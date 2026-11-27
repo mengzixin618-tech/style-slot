@@ -1,1 +1,51 @@
 # style-slot
+
+# 后端模块
+
+对应团队方案 V2.0 中“同学甲”的交付范围：统一发奖、活动版本与热更新、游戏状态与穿搭、图鉴、分享加次、官方压测。Python 3.11+，单进程多线程 HTTP/1.1，SQLite WAL 持久化；运行依赖只有 Windows 时区数据库 tzdata。
+
+## 本地启动
+
+1. 在[比赛官网](https://careers.shein.cn/AI-Challenge)下载 O4.zip，解压到 `official/`。目录允许保留资料包外层文件夹。官方数据不随 Git 推送；有授权的队友各自下载。
+2. Windows 在项目根目录运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+macOS/Linux：`sh start.sh`。启动脚本首次安装依赖、复制官方 catalog.csv，随后启动后端。默认地址 `http://127.0.0.1:8000`，健康检查 `GET /health`。首次安装依赖需要联网，之后可直接用 `.venv/Scripts/python.exe -m backend.server` 离线运行。
+
+管理端和 reset 接口分别读取 `STYLE_SLOT_ADMIN_TOKEN`、`O4_RESET_TOKEN`。可以先在终端设置，再执行启动脚本；为空时启动脚本会随机生成。直接运行 Python 时未设置令牌则对应管理/reset 接口返回 401。程序不会自动读取 `.env`；`.env.example` 仅列出配置项。不要将管理令牌放进消费者应用的构建环境或提交 Git。
+
+服务数据在 `data/style_slot.sqlite3`。重启会继续读取已发布活动和历史数据；`--config` 只用于数据库第一次初始化，修改文件后请通过发布接口生效。默认示例活动从纽约时间 2026-11-27 开始至 12-31 结束，这是便于联调的示例时间。压测会自行下发当前有效窗口。
+
+## 团队接入入口
+
+- 前端与后端接口：[docs/API.md](docs/API.md)；可直接复制的 TypeScript 客户端：[contracts/client.ts](contracts/client.ts)。
+- Git 目录分工、分支与合并流程：[docs/TEAM_INTEGRATION.md](docs/TEAM_INTEGRATION.md)。
+- AI 同学的接入方法、未完成边界：[docs/AI_ADAPTER.md](docs/AI_ADAPTER.md)。
+- 已完成的测试与官方压测结果：[docs/VERIFICATION.md](docs/VERIFICATION.md)。
+- 并发原子实现：`backend/engine.py` 的 `transaction()` 与 `draw()`。概率库存和次数都在同一事务中更新，抽空不回落，统计同步提交。
+
+## 验证
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe scripts/verify_official.py --seed 2026 --strict
+.\.venv\Scripts\python.exe scripts/verify_official.py --seed 7319 --audit
+.\.venv\Scripts\python.exe scripts/verify_official.py --seed 9187
+```
+
+官方 checker 从 `official/` 原样调用，不修改脚本。每次自建隔离的临时数据库及随机令牌，运行结束清理服务，不会重置正在演示的活动。报告保存在 `reports/`，包含真实官方参数、结果、配置哈希和延迟。报告不自动作为最终提交；全队冻结配置和仓库后需再生成正式报告。
+
+## 已有与待整合部分
+
+后端已提供可运行 JSON API。游戏点评当前是明确标记的预设文案，服装图层 URL 为 null，由前端同学按 item_id 绑定原创素材；没有编造 AI 生成记录或前端截图。AI 一句话生成、修改与跨站复用引擎由同学乙接入；未接入时相关接口明确返回 503，已发布活动和抽奖照常运行。
+
+最终提交还需要全队整合前端、AI 模块、真实 14 条生成日志及 M02 快照、报告、视频和证据索引，再运行官方 submission_check。当前后端交付不能代替整份参赛作品的提交验收。
+
+## 数据与部署范围
+
+本版本为方案所需的单机单进程服务，使用启动锁防止同一数据库启动多个进程，不支持多 worker 横向部署。SQLite `synchronous=NORMAL` 保证事务一致性及正常进程重启恢复；机器断电时最后少量事务可能丢失，需要更强持久性时改用 FULL 并重新测性能。消费者按赛题使用 user_id，无真实登录；用户可更换 ID，分享按“生成战报并主动点击分享”计一次，不验证外部社交平台发布。
+
+仅后端接口，不包含 HTTPS/公网入口。统一发奖 `/api/draw` 为官方协议保留，不会强制游戏前置条件。消费者使用 `/api/game/spin` 一次完成游戏和发奖，**同一次操作不要再调用 `/api/draw`**。
