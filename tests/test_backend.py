@@ -1,0 +1,187 @@
+import copy
+import csv
+import json
+import tempfile
+import threading
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+
+from backend.catalog import Catalog, SLOTS
+from backend.config import validate
+from backend.engine import Engine, APIError
+from backend.server import make_server
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class EngineTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        # Original synthetic fixture keeps CI independent of restricted organizer data.
+        self.catalog_path = Path(self.tmp.name)/'catalog.csv'
+        with self.catalog_path.open('w',encoding='utf-8',newline='') as f:
+            writer=csv.DictWriter(f,fieldnames=['item_id','name_zh','name_en','color','price_usd','tags'])
+            writer.writeheader()
+            for ids in SLOTS.values():
+                for i in ids:
+                    writer.writerow(dict(item_id=i,name_zh='测试单品'+i,name_en='Test item '+i,color='测试蓝',price_usd=10,tags='通勤|运动'))
+        self.c = json.loads((ROOT/'configs/style_slot.json').read_text(encoding='utf-8'))
+        self.now = datetime(2026,11,28,12,tzinfo=timezone.utc)
+        self.e = Engine(Path(self.tmp.name)/'test.db', self.c, Catalog(self.catalog_path), clock=lambda:self.now)
+
+    def tearDown(self):
+        self.e.db.close()
+        self.tmp.cleanup()
+
+    def update(self, c):
+        return self.e.publish(c, self.e.versions()['version'], in_progress=True)
+
+    def test_same_user_concurrency_and_wins_cap(self):
+        c = copy.deepcopy(self.c)
+        c['tiers'][0]['probability'] = 1
+        for t in c['tiers'][1:]: t['probability'] = 0
+        self.update(c)
+        def draw(_):
+            try: return self.e.draw('one-user')
+            except APIError as ex: return ex.status
+        with ThreadPoolExecutor(max_workers=32) as pool:
+            values = list(pool.map(draw, range(100)))
+        ok = [x for x in values if isinstance(x,dict)]
+        self.assertEqual(sorted(x['remaining_chances'] for x in ok), [0,1])
+        self.assertEqual(sum(x['prize_id'] is not None for x in ok),1)
+        self.assertEqual(values.count(429),98)
+        self.assertEqual(self.e.stats()['total_draws'],2)
+
+    def test_inventory_never_oversells_and_no_fallback(self):
+        c = copy.deepcopy(self.c)
+        c['tiers'][0].update(probability=1, stock_total=1)
+        for t in c['tiers'][1:]: t['probability'] = 0
+        self.update(c)
+        with ThreadPoolExecutor(max_workers=32) as pool:
+            out = list(pool.map(lambda i:self.e.draw(f'u{i}'), range(150)))
+        self.assertEqual(sum(x['prize_id'] is not None for x in out),1)
+        self.assertEqual(self.e.stats()['unique_users'],150)
+        self.assertEqual(self.e.stats()['tiers'][1]['issued'],0)
+
+    def test_spin_idempotency_recovers_after_restart_and_share(self):
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            out = list(pool.map(lambda _:self.e.draw('u','request-1',True),range(30)))
+        self.assertTrue(all(x == out[0] for x in out))
+        self.assertEqual(self.e.stats()['total_draws'],1)
+        self.assertEqual({x['slot_type'] for x in out[0]['outfit_items']},{'top','bottom','shoes'})
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            grants = list(pool.map(lambda _:self.e.share('u',out[0]['play_id']),range(30)))
+        self.assertEqual(sum(x['granted'] for x in grants),1)
+        db_path = Path(self.tmp.name)/'test.db'
+        self.e.db.close()
+        self.e = Engine(db_path,self.c,Catalog(self.catalog_path),clock=lambda:self.now)
+        self.assertEqual(self.e.draw('u','request-1',True),out[0])
+        self.assertEqual(self.e.stats()['total_draws'],1)
+
+    def test_hot_update_rollback_preserves_history_and_optimistic_version(self):
+        for i in range(120): self.e.draw(f'u{i}')
+        before = self.e.stats()
+        c = copy.deepcopy(self.c); c['limits']['per_user_draws'] = 3
+        c['tiers'][0]['stock_total'] += 30
+        self.update(c)
+        after = self.e.stats()
+        self.assertEqual(before['total_draws'],after['total_draws'])
+        self.assertEqual(before['unique_users'],after['unique_users'])
+        self.assertEqual([t['issued'] for t in before['tiers']],[t['issued'] for t in after['tiers']])
+        self.assertEqual(self.e.state('u0')['remaining_chances'],2)
+        with self.assertRaises(APIError): self.e.publish(c,1)
+        self.e.rollback(c['activity_id'],1,2)
+        self.assertEqual(self.e.state('u0')['remaining_chances'],1)
+        self.assertEqual(self.e.stats(),before)
+
+    def test_daily_reset_uses_site_midnight_and_distinct_users_persist(self):
+        self.now = datetime(2026,11,28,4,59,tzinfo=timezone.utc) # NY 23:59
+        self.e.draw('u'); self.e.draw('u')
+        with self.assertRaises(APIError): self.e.draw('u')
+        self.now += timedelta(minutes=2)
+        self.assertEqual(self.e.draw('u')['remaining_chances'],1)
+        self.assertEqual(self.e.stats()['unique_users'],1)
+        self.assertEqual(self.e.stats()['total_draws'],3)
+
+    def test_invalid_configs_and_outside_window_do_not_mutate(self):
+        for field,value in [('probability',float('nan')),('probability',True),('probability',1.5),('stock_total',1.5),('stock_total',True)]:
+            c=copy.deepcopy(self.c);c['tiers'][0][field]=value
+            with self.assertRaises(ValueError): validate(c)
+        self.now = datetime(2027,1,2,tzinfo=timezone.utc)
+        with self.assertRaises(APIError) as ctx: self.e.draw('u')
+        self.assertEqual(ctx.exception.status,403)
+        self.assertEqual(self.e.stats()['total_draws'],0)
+        for uid in [None,0,True,'','x'*129]:
+            with self.assertRaises(APIError): self.e.draw(uid)
+
+    def test_failed_spin_rolls_back_and_reset_is_explicit(self):
+        original = self.e.catalog.pick
+        self.e.catalog.pick = lambda: (_ for _ in ()).throw(RuntimeError('asset unavailable'))
+        with self.assertRaises(RuntimeError): self.e.draw('u','fail',True)
+        self.assertEqual(self.e.stats()['total_draws'],0)
+        self.e.catalog.pick = original
+        self.e.draw('u')
+        minimal = {'activity_id':self.c['activity_id'],'per_user_draws':2,'per_user_wins':1,'tiers':self.c['tiers'],'time_window':self.c['time_window']}
+        self.e.publish(minimal,reset=True)
+        self.assertEqual(self.e.stats()['total_draws'],0)
+        self.assertEqual(self.e.versions()['config']['limits']['reset_period'],'none')
+
+    def test_http_auth_validation_and_cors(self):
+        srv = make_server(self.e, port=0, reset_token='test-reset', admin_token='test-admin', origins=['http://localhost:5173'])
+        thread = threading.Thread(target=srv.serve_forever,daemon=True);thread.start()
+        base = f'http://127.0.0.1:{srv.server_port}'
+        def req(path,data=None,headers=None):
+            r = Request(base+path,data=data,headers=headers or {})
+            try:
+                with urlopen(r) as response: return response.status,json.load(response),response.headers
+            except HTTPError as err:
+                with err: return err.code,json.load(err),err.headers
+        try:
+            self.assertEqual(req('/api/draw',b'[]')[0],400)
+            self.assertEqual(req('/api/draw',b'{')[0],400)
+            self.assertEqual(req('/api/draw',b'{}')[0],400)
+            self.assertEqual(req('/api/reset',b'{}')[0],401)
+            self.assertEqual(req('/api/admin/activities')[0],401)
+            status,body,headers=req('/health',headers={'Origin':'http://localhost:5173'})
+            self.assertEqual(status,200)
+            self.assertEqual(headers['Access-Control-Allow-Origin'],'http://localhost:5173')
+            self.assertEqual(req('/api/admin/ai/generate',b'{"input_text":"hello"}',{'X-Admin-Token':'test-admin'})[0],503)
+        finally:
+            srv.shutdown();srv.server_close();thread.join()
+
+    def test_cross_site_new_activity_isolates_users_and_inventory(self):
+        self.e.draw('u','one',True)
+        old=self.e.stats()
+        c=copy.deepcopy(self.c)
+        c.update(activity_id='gb_copy',region='GB')
+        c['time_window']={'start':'2026-11-27T00:00:00+00:00','end':'2026-12-31T23:59:59+00:00','timezone':'Europe/London'}
+        for t in c['tiers']:
+            if 'currency' in t['reward']: t['reward']['currency']='GBP'
+        self.e.publish(c,expected_version=0)
+        self.assertEqual(self.e.stats()['total_draws'],0)
+        self.assertEqual(self.e.state('u')['remaining_chances'],2)
+        self.assertEqual(self.e.stats(self.c['activity_id']),old)
+        self.assertEqual(self.e.play('u','one',self.c['activity_id'])['activity_id'],self.c['activity_id'])
+
+    def test_share_old_day_and_unsafe_rollback_blocked(self):
+        play=self.e.draw('u','one',True)
+        self.now += timedelta(days=1)
+        with self.assertRaises(APIError) as ex: self.e.share('u',play['play_id'])
+        self.assertEqual(ex.exception.status,409)
+        c=copy.deepcopy(self.c)
+        c['tiers'][0]['probability']=1
+        for t in c['tiers'][1:]: t['probability']=0
+        c['tiers'][0]['stock_total']=200
+        self.update(c)
+        for i in range(101): self.e.draw(f'winner{i}')
+        before=self.e.stats()
+        with self.assertRaises(APIError): self.e.rollback(c['activity_id'],1,2)
+        self.assertEqual(self.e.stats(),before)
+        self.assertEqual(self.e.versions()['version'],2)
+
+
+if __name__ == '__main__': unittest.main()

@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+!.env.example
+data/*.sqlite3*
+data/*.lock
+data/catalog.csv
+official/
+tmp/
+reports/
+output/
+submission/stats_snapshots/
+node_modules/
+dist/
+*.log
+# Team proposal and organizer data stay local; do not push these to a public repo.
+*.pdf
