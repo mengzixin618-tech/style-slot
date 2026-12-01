@@ -1,4 +1,5 @@
 """Start the frontend on 5173 and the original game/AI modules on 8000."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -20,10 +21,17 @@ def module_root(package, branch):
 
 
 class FrontHandler(SimpleHTTPRequestHandler):
+    home = None
+
     def do_GET(self):
         # Only serve frontend assets, including when this file is copied into a merged repository.
         from urllib.parse import urlsplit
         path = urlsplit(self.path).path
+        if path == "/" and self.home:
+            self.send_response(302)
+            self.send_header("Location", self.home)
+            self.end_headers()
+            return
         if path != "/" and (path.count("/") != 1 or not path.endswith((".html", ".js", ".css"))):
             self.send_error(404)
             return
@@ -36,7 +44,29 @@ class FrontHandler(SimpleHTTPRequestHandler):
         pass
 
 
+class DemoHandler(FrontHandler):
+    home = "/demo.html"
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--demo", action="store_true", help="Run the standalone game on port 5174 (no catalog required)")
+    parser.add_argument("--open", action="store_true", help="Open the standalone game in your browser")
+    args = parser.parse_args()
+    if args.demo:
+        url = "http://127.0.0.1:5174/demo.html"
+        with ThreadingHTTPServer(("127.0.0.1", 5174), partial(DemoHandler, directory=str(FRONT))) as server:
+            print(f"Standalone demo: {url}   Keep this terminal open. Ctrl+C to stop.", flush=True)
+            if args.open:
+                import webbrowser
+                webbrowser.open(url)
+            try:
+                server.serve_forever()
+            except KeyboardInterrupt:
+                pass
+        return
+    if args.open:
+        parser.error("--open requires --demo")
     backend = module_root("backend", "style-slot-feat-backend-core")
     ai_root = module_root("ai_engine", "style-slot-feat-ai-engine")
     sys.path[:0] = [str(backend), str(ai_root)]
@@ -50,8 +80,9 @@ def main():
         options = [backend / "data" / "catalog.csv", *FRONT.parent.glob("*/03_*/catalog.csv"),
                    *(backend / "official").rglob("catalog.csv")]
         catalog = next((str(p) for p in options if p.is_file()), None)
-    if not catalog:
-        raise SystemExit("Set STYLE_SLOT_CATALOG_PATH to the organizer's catalog.csv.")
+    if not catalog or not Path(catalog).is_file():
+        raise SystemExit("Game service needs the organizer's catalog.csv. Place it in data/catalog.csv or set "
+                         "STYLE_SLOT_CATALOG_PATH to the file. For the standalone game, run: python frontend/serve.py --demo")
     os.environ["STYLE_SLOT_CATALOG_PATH"] = catalog
     config = json.loads((backend / "configs" / "style_slot.json").read_text(encoding="utf-8"))
     token = os.environ.get("STYLE_SLOT_ADMIN_TOKEN") or secrets.token_urlsafe(24)
