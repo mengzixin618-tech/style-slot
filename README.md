@@ -1,3 +1,9 @@
+# Style Slot
+
+玩家端、运营端和 API 可通过 `python frontend/serve.py` 一起启动。首次运行请准备官方 catalog.csv 和 Python 时区依赖。
+
+[v2.2.0 立体试衣台与手腕修正](docs/RELEASE-v2.2.0.md) · [v2.1.0 发型与配饰](docs/RELEASE-v2.1.0.md) · [v2.0.0 体验与规则优化](docs/RELEASE-v2.0.0.md) · [v1.0.0 首次整合](docs/RELEASE-v1.0.0.md) · [前端联调说明](frontend/README.md)
+
 # style-slot
 
 # 后端模块
@@ -40,7 +46,7 @@ macOS/Linux：`sh start.sh`。启动脚本首次安装依赖、复制官方 cata
 
 ## 已有与待整合部分
 
-后端已提供可运行 JSON API。游戏点评当前是明确标记的预设文案，服装图层 URL 为 null，由前端同学按 item_id 绑定原创素材；没有编造 AI 生成记录或前端截图。AI 一句话生成、修改与跨站复用引擎由同学乙接入；未接入时相关接口明确返回 503，已发布活动和抽奖照常运行。
+游戏先展示规则生成的预设点评；玩家可对已保存的作品请求 AI 点评。服装图层由前端按 item_id 绘制。一句话生成、修改与复用由 ai_engine 提供。真实模型依赖服务端环境变量。
 
 最终提交还需要全队整合前端、AI 模块、真实 14 条生成日志及 M02 快照、报告、视频和证据索引，再运行官方 submission_check。当前后端交付不能代替整份参赛作品的提交验收。
 

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f8f2">
+  <title>Style Slot · 随机穿搭实验室</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="bar"><div class="wrap head">
+    <a class="brand" href="#game"><span class="brand-icon" aria-hidden="true">✳</span> STYLE SLOT</a>
+    <nav aria-label="页面"><a href="#game" id="nav-game">游戏</a><a href="#studio" id="nav-studio">运营工作台</a></nav>
+  </div></header>
+  <main class="wrap">
+    <section id="game">
+      <div class="intro"><div><div class="eyebrow"><i></i><span id="event-name">黑五穿搭实验室</span></div><h1>Style Slot<span>.</span></h1></div><p>摇出上衣、下装和鞋履，<br>收下你的穿搭卡，再试试抽奖运气。</p></div>
+      <div class="game-grid">
+<div class="fitting-room"><figure class="look player-look"><div class="look-top"><span class="ticket">LOOKBOOK</span><span id="look-no">预览造型</span></div><div class="measure" aria-hidden="true"></div><canvas id="model" width="800" height="900" role="img" aria-label="穿搭造型"></canvas><figcaption><small id="look-small">试衣台</small><strong id="look-title">今日混搭</strong></figcaption></figure>
+<div class="view-tools" id="view-tools" role="group" aria-label="查看造型细节"><button type="button" data-view="full" aria-pressed="true">全身</button><button type="button" data-view="face" aria-pressed="false">脸部与配饰</button><button type="button" data-view="fabric" aria-pressed="false">手部与面料</button><button type="button" data-view="feet" aria-pressed="false">鞋履</button><a href="#styling-heading" class="mobile-fit">试戴 ↓</a></div>
+<section class="styling" aria-labelledby="styling-heading"><h2 id="styling-heading">发型与配饰</h2><p>试戴不消耗次数。选好的发型和配饰会随穿搭卡保存。</p><canvas id="fitting-detail" width="550" height="264" aria-hidden="true"></canvas><div id="accessories"></div></section></div>
+        <section class="machine live-machine" aria-labelledby="spin-title"><div class="draw-controls">
+          <div class="machine-header"><h2 id="spin-title">穿搭摇摇机</h2><span class="counter">剩余 <b id="left">–</b> 次</span></div>
+          <div id="reels" class="reels"></div>
+          <button id="spin" class="primary wide" disabled><span aria-hidden="true">✳</span> 摇出我的穿搭</button>
+          <div class="play-feedback" role="status" id="notice"></div>
+          <button id="recover" class="secondary" hidden>查询本轮结果</button>
+          </div><div class="game-outcome"><section class="result" id="result" hidden aria-labelledby="result-title">
+            <h3 id="result-title">本轮穿搭卡</h3><p id="comment"></p><p id="award"></p><button id="save" class="secondary">保存穿搭卡 PNG</button>
+          </section>
+          <details class="rules" open><summary>奖池与玩法规则</summary><p id="rules-text"></p><div class="prize"><span>模拟 5 美元券</span><span id="odds"></span></div><p>券仅作本地演示。造型与奖品独立抽取。</p></details></div>
+        </section>
+      </div>
+    </section>
+    <section id="studio" hidden>
+      <div class="intro"><div><div class="eyebrow"><i></i>运营工作台</div><h1>Studio<span>.</span></h1></div><p>本地规则模拟 · 草稿确认后生效</p></div>
+      <div class="studio-grid">
+        <form class="panel" id="editor"><h2>活动草稿</h2>
+          <label for="prompt">模拟一句话修改</label>
+          <div class="inputrow"><input id="prompt" placeholder="把每日次数改为 3 次"><button type="button" class="secondary" id="parse">解析</button></div>
+          <small>本地示例支持“把每日次数改为 N 次”。其他字段可直接编辑。</small>
+          <label for="title-field">活动名称</label><input id="title-field" maxlength="32" required>
+          <div class="fields"><label>每日次数<input id="limit" type="number" min="1" max="99" required></label><label>中奖概率（%）<input id="prob" type="number" min="0" max="100" step="any" required></label><label>奖品总库存<input id="stock" type="number" min="0" required></label></div>
+          <button class="primary" type="submit">预览修改</button>
+        </form>
+        <section class="panel"><h2>发布预览</h2><p id="live-version"></p><div id="preview"></div><button class="primary" id="publish" disabled>确认发布到本机</button>
+          <details class="rules"><summary>历史版本与回滚</summary><div id="history"></div></details>
+        </section>
+      </div>
+      <div id="studio-note" role="status"></div>
+      <details class="test-panel"><summary>联调工具 · 下一轮模拟场景</summary><label>选择后回到游戏试玩
+        <select id="scenario"><option value="normal">按配置概率</option><option value="win">模拟中奖（需有库存）</option><option value="miss">模拟未中奖</option><option value="timeout">结果已保存但响应超时</option></select></label>
+        <p>场景只影响本机下一次成功参与。要继续测试，可在草稿中提高每日次数并确认发布。</p>
+      </details>
+    </section>
+  </main>
+  <footer class="wrap"><b>STYLE SLOT</b><span>本地模拟版 · 数据保存在当前浏览器</span></footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

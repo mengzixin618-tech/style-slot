@@ -117,6 +117,9 @@ class Handler(BaseHTTPRequestHandler):
                 result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'))
             elif method == 'POST' and path == '/api/game/share':
                 result = e.share(b.get('user_id'), b.get('play_id'), b.get('activity_id'))
+            elif method == 'POST' and path == '/api/game/commentary':
+                fn = getattr(self.server.ai, 'commentary', None)
+                result = e.enrich_play(b.get('user_id'), b.get('request_id'), b.get('activity_id'), fn)
             elif method == 'GET' and path == '/api/game/play':
                 result = e.play(query.get('user_id'), query.get('request_id'), query.get('activity_id'))
             elif method == 'GET' and path == '/api/admin/activities':

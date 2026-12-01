@@ -69,7 +69,7 @@ Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 J
 
 `POST /api/game/share` 请求 `{"user_id":"u1","play_id":"已有战报ID","activity_id":"原活动ID"}`，返回 `{"granted":1,"remaining_chances":2}`。每个 reset_period 只加一次配置中的 share_bonus_draws；重复为 granted=0。daily 要求当前站点当日产生的战报。分享按生成战报后主动点击分享计，不核验外部平台，也不做现金奖励。活动窗口外为 403。
 
-图鉴：1 首次穿搭；2 通勤/商务；3 派对/亮片/质感；4 运动/户外/透气；5 配置 theme 包含黑五/年末大促/新年倒计时；6 前五格全亮或完成 5 次 spin。SSR/SR/R 为娱乐徽章，与概率无关。预设点评明确返回 source=preset 和 label=预设趣味评语。
+图鉴：1 首次穿搭；2 通勤/商务；3 派对/亮片/质感；4 运动/户外/透气；5 配置 theme 包含黑五/年末大促/新年倒计时；6 前五格全亮或完成 5 次 spin。SSR/SR/R 为娱乐徽章，与概率无关。首轮点评返回 source=preset。玩家可主动请求实时点评，生成成功后 source=ai。
 
 ## 发布、热更新与回滚
 
@@ -94,3 +94,7 @@ config 替换为完整草稿；200 返回 ok/activity_id/version/changes。chang
 ## AI 草稿路由
 
 generate 请求 `{"input_text":"一句话需求"}`；modify 请求 `{"input_text":"修改要求","base_config":{},"in_progress":true}`。成功输出由同学乙模块生成，字段遵循官方评测结构，可含 summary。没有接入模块时返回 503 ai_not_configured。草稿必须经校验并由运营显式 publish 才会生效，后端不伪造 AI 调用与生成日志。
+
+## V2 穿搭点评
+
+POST /api/game/commentary 接受 user_id、activity_id 和原 request_id，返回完整 Play。对应活动版本用于确定主题；模型调用发生在抽奖事务之外。成功的 AI 文案保存于原作品，重复查询可直接返回。模型未配置或服务回退时保留预设评语；未知作品返回 404。此接口不扣次数、不抽奖。

@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f8f2">
+<title>Style Slot · 穿搭摇摇机</title><link rel="stylesheet" href="./style.css">
+</head><body>
+<header class="bar"><div class="wrap head"><a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true">✳</span> STYLE SLOT</a><nav><a href="./index.html" aria-current="page">游戏</a><a href="./studio.html" id="studio-link">运营工作台</a></nav></div></header>
+<main class="wrap"><div class="intro"><div><div class="eyebrow"><i></i><span id="event-name">穿搭实验室</span></div><h1>Style Slot<span>.</span></h1></div><p id="subtitle">摇出三件单品，收藏你的造型。<br>每完成一轮，就有一次抽奖机会。</p></div>
+<div class="game-grid"><div class="fitting-room"><figure class="look player-look"><div class="look-top"><span class="ticket">LOOKBOOK</span><span id="look-no">预览造型</span></div><div class="measure" aria-hidden="true"></div><canvas id="model" width="800" height="900" role="img" aria-label="穿搭造型"></canvas><figcaption><small id="look-small">试衣台</small><strong id="look-title">今日混搭</strong></figcaption></figure>
+<div class="view-tools" id="view-tools" role="group" aria-label="查看造型细节"><button type="button" data-view="full" aria-pressed="true">全身</button><button type="button" data-view="face" aria-pressed="false">脸部与配饰</button><button type="button" data-view="fabric" aria-pressed="false">手部与面料</button><button type="button" data-view="feet" aria-pressed="false">鞋履</button><a href="#styling-heading" class="mobile-fit">试戴 ↓</a></div>
+<section class="styling" aria-labelledby="styling-heading"><h2 id="styling-heading">发型与配饰</h2><p>试戴不消耗次数。选好的发型和配饰会随穿搭卡保存。</p><canvas id="fitting-detail" width="550" height="264" aria-hidden="true"></canvas><div id="accessories"></div></section></div>
+<section class="machine live-machine"><div class="draw-controls"><div class="machine-header"><h2>穿搭摇摇机</h2><span class="counter">剩余 <b id="left">–</b> 次</span></div><div class="reels" id="reels"></div>
+<button id="spin" class="primary wide" disabled>✳ 摇出我的穿搭</button><p id="notice" class="play-feedback" role="status">正在连接活动…</p><button id="recover" class="secondary" hidden>找回本轮结果</button><button id="retry" class="secondary" hidden>刷新活动</button>
+</div><div class="game-outcome"><section id="result" class="result" hidden><small id="source"></small><h3 id="result-title"></h3><p id="comment"></p><button id="enrich" class="secondary">请 AI 点评这套穿搭</button><p id="ai-note" role="status"></p><p id="award" class="award"></p><div class="actions"><button id="save" class="secondary">保存 PNG</button><button id="share" class="primary">分享穿搭卡</button></div><p id="share-note" role="status"></p></section>
+<details class="rules" open><summary>奖池与玩法规则</summary><p id="rules-text"></p><div id="tiers"></div><p id="window"></p><p>服装稀有度仅用于收藏。奖品为比赛演示权益。</p></details></div></section></div>
+<section class="collection panel"><div class="machine-header"><h2>风格图鉴</h2><span id="progress"></span></div><div class="badges" id="badges"></div></section>
+<details class="rules" id="album"><summary>我的穿搭记录</summary><p>此浏览器收藏的作品，按最近参与排序。</p><div id="album-list"></div></details>
+</main><footer class="wrap"><b>STYLE SLOT</b><a href="./demo.html">独立模拟试玩</a></footer>
+<script type="module" src="./player.js"></script></body></html>

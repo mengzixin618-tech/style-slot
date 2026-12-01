@@ -107,6 +107,35 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.e.stats()['unique_users'],1)
         self.assertEqual(self.e.stats()['total_draws'],3)
 
+    def test_wins_cap_survives_midnight_and_restart(self):
+        config = copy.deepcopy(self.c)
+        for i, tier in enumerate(config['tiers']):
+            tier['probability'] = float(i == 0)
+        self.update(config)
+        self.now = datetime(2026, 11, 28, 4, 59, tzinfo=timezone.utc)
+        first = self.e.draw('returning')
+        self.assertIsNotNone(first['prize_id'])
+        self.e.db.close()
+        self.now += timedelta(minutes=2)
+        self.e = Engine(Path(self.tmp.name)/'test.db', config, Catalog(self.catalog_path), clock=lambda:self.now)
+        next_day = self.e.draw('returning')
+        self.assertEqual(next_day, {'prize_id': None, 'remaining_chances': 1})
+        self.assertIsNotNone(self.e.draw('new-player')['prize_id'])
+
+    def test_commentary_updates_only_existing_card_and_reuses_result(self):
+        play = self.e.draw('player', 'r1', spin=True)
+        stats = self.e.stats()
+        def writer(items, **kwargs):
+            self.assertEqual(items, play['outfit_items'])
+            return dict(play['commentary_data'], source='ai', outfit_title='测试点评')
+        updated = self.e.enrich_play('player', 'r1', play['activity_id'], writer)
+        self.assertEqual(updated['commentary_data']['source'], 'ai')
+        self.assertEqual(updated['play_id'], play['play_id'])
+        self.assertEqual(updated['prize_id'], play['prize_id'])
+        again = self.e.enrich_play('player', 'r1', play['activity_id'], lambda *_a, **_k: self.fail('duplicate call'))
+        self.assertEqual(again, updated)
+        self.assertEqual(self.e.stats(), stats)
+
     def test_invalid_configs_and_outside_window_do_not_mutate(self):
         for field,value in [('probability',float('nan')),('probability',True),('probability',1.5),('stock_total',1.5),('stock_total',True)]:
             c=copy.deepcopy(self.c);c['tiers'][0][field]=value

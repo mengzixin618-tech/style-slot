@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Style Slot · 运营工作台</title><link rel="stylesheet" href="./style.css"></head><body>
+<header class="bar"><div class="wrap head"><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">✳</span> STYLE SLOT</a><nav><a id="game-link" href="./">游戏</a><a href="studio.html" aria-current="page">运营工作台</a></nav></div></header>
+<main class="wrap"><div class="intro"><div><div class="eyebrow"><i></i>运营工作台</div><h1>Studio<span>.</span></h1></div><p id="connection">连接后可管理活动</p></div>
+<form class="panel access" id="auth"><label>管理令牌<input type="password" id="token" required autocomplete="off"></label><label>活动编号（留空载入当前活动）<input id="activity-id" placeholder="us_bf_style_slot_2026"></label><button class="primary">连接活动</button></form>
+<p role="status" id="ops-status" class="statusline"></p>
+<div id="workspace" hidden><div class="studio-grid">
+<section class="panel"><h2>配置草稿</h2><form id="ai-form"><label>操作<select id="intent"><option value="modify">修改当前活动</option><option value="generate">生成新活动</option><option value="reuse">复制到其他站点</option></select></label><label>运营需求<textarea id="prompt" required rows="3" placeholder="把每人每天的基础次数从 2 次改为 3 次"></textarea></label><button class="secondary">生成 AI 草稿</button></form>
+<div class="ai-output" id="ai-output" role="status"></div>
+<form id="edit"><label>活动标题<input id="title-field" required></label><div class="fields"><label>基础次数<input id="limit" type="number" min="1" step="1" required></label><label>次数周期<select id="period"><option value="daily">每日</option><option value="none">整场</option></select></label></div><div id="prize-inputs"></div>
+<details><summary>完整配置 JSON</summary><p class="muted">可调整日期、多语言、奖品类型和玩法参数。</p><textarea id="json" rows="9" spellcheck="false" aria-label="完整配置"></textarea><button class="secondary" type="button" id="apply-json">应用 JSON 到表单</button></details>
+<button class="primary">校验并预览</button></form></section>
+<section class="panel preview-panel"><h2>发布预览</h2><p id="version" class="muted"></p><div id="preview"><p>校验草稿后查看玩家可见的活动规则。</p></div><div id="diff"></div><button id="publish" class="primary" disabled>确认发布</button><p id="published-link"></p></section></div>
+<section class="panel ops-history"><div class="machine-header"><h2>活动统计与版本</h2><button id="reload" class="secondary">重新载入</button></div><p id="stats"></p><div id="history"></div><div id="rollback-box" hidden><p id="rollback-text"></p><button id="rollback" class="primary">确认回滚</button><button id="cancel" class="secondary">取消</button></div></section></div></main>
+<footer class="wrap"><b>STYLE SLOT</b><a href="./demo.html#studio">模拟工作台</a></footer><script type="module" src="studio.js"></script></body></html>

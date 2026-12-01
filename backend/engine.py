@@ -167,7 +167,13 @@ class Engine:
                     selected = t
                     break
             wins_limit = c['limits']['per_user_wins']
-            if selected and (wins_limit is None or u['wins'] < wins_limit):
+            wins = u['wins']
+            if selected and wins_limit is not None and period != 'all':
+                wins = self.db.execute(
+                    'SELECT COALESCE(SUM(wins),0) FROM counters WHERE activity=? AND uid=?',
+                    (aid, uid),
+                ).fetchone()[0]
+            if selected and (wins_limit is None or wins < wins_limit):
                 updated = self.db.execute('UPDATE stock SET issued=issued+1 WHERE activity=? AND prize=? AND issued<?', (aid, selected['prize_id'], selected['stock_total'])).rowcount
                 if not updated:
                     selected = None  # exhausted tiers never fall through to another tier
@@ -250,6 +256,30 @@ class Engine:
             if not saved:
                 raise APIError(404, 'play_not_found')
             return json.loads(saved[0])
+
+    def enrich_play(self, uid, request_id, aid, generate):
+        play = self.play(uid, request_id, aid)
+        if play['commentary_data']['source'] == 'ai' or generate is None:
+            return play
+        with self.lock:
+            version = self.db.execute('SELECT config FROM versions WHERE activity=? AND version=?',
+                                      (play['activity_id'], play['config_version'])).fetchone()
+        if version is None:
+            raise APIError(404, 'version_not_found')
+        theme = json.loads(version[0]).get('gameplay_rules', {}).get('theme', '穿搭挑战')
+        # Model calls run outside the draw lock. Save only text for this exact saved play.
+        result = generate(play['outfit_items'], event_theme=theme, timeout_s=3.0)
+        if result.get('source') != 'ai':
+            return play
+        with self.transaction():
+            current = self.play(uid, request_id, play['activity_id'])
+            if current['play_id'] != play['play_id']:
+                raise APIError(409, 'play_changed')
+            if current['commentary_data']['source'] != 'ai':
+                current['commentary_data'] = result
+                self.db.execute('UPDATE plays SET result=? WHERE play_id=?',
+                                (json.dumps(current, ensure_ascii=False), current['play_id']))
+            return current
 
     def versions(self, aid=None):
         with self.lock:
