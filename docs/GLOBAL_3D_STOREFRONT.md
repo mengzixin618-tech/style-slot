@@ -6,7 +6,25 @@
 
 点击造型里的单品或下方衣橱卡片，打开商品详情、收藏商品或切换试穿。试穿同类别商品后，其余商品保持原搭配。摇出穿搭继续走既有开奖流程。已保存的造型记录包含模特、配饰及后来试穿的单品。
 
-3D 试衣台按商品 ID 组装可旋转的独立网格。领口、按钮、袖口、口袋、鞋跟、鞋底和耳环均有几何结构。材质、光照及局部纹理使用 GPU 渲染。23 张商品缩略图由同一组网格渲染而成。三位模特的面部和发型来自有许可的样角资产，保留了原网格、UV 和法线材质。衣服、鞋和配饰是按照目录描述设计的虚构样品。所附资产来源和许可见 `frontend/assets/legal/`。Three.js MIT 许可见 `frontend/assets/vendor/LICENSE`。
+## Blender 人物与换装
+
+试衣间会按当前选择载入 Mei、Aisha 或 Kenji 的 Blender 导出模型。每个人的脸、头发、颈部、手臂和手来自同一个授权人物，固定在同一个站姿。换上短袖或长袖时，网页会同步更换与袖长配套的露肤网格。每件衣服、每双鞋和每组配饰都按模特分别定位。游戏、商品卡和分享图使用相同的模型及材质。
+
+在试衣间选择「手部与袖口」可以放大看袖缘、手腕和手指。点击耳饰会把镜头移到耳侧，选择「脸部与配饰」可回到人像近景。左右拖动或用方向键旋转，使用加减按钮缩放。也可用地址参数 `view=face` 或 `view=hand` 直接打开对应近景。Mei 保留了样角原有的 2048 × 2048 面部颜色、法线、粗糙度与发片纹理。浏览器播放只需 WebGL 2，组员安装 Blender 后可以继续编辑源模型。
+
+### 重新导出
+
+使用 Blender 4.5 LTS。准备三份完整的授权人物文件 `mei.glb`、`aisha.glb` 和 `kenji.glb`，放入同一个目录。人物来源为 Microsoft Rocketbox 的 Avatar Studio 版本，使用须保留仓库 `frontend/assets/legal/` 下的两份 MIT 许可。运行时使用的 Three.js 许可在 `frontend/assets/vendor/LICENSE`。衣鞋和装饰品依据赛题的虚构商品描述制作。
+
+在仓库根目录运行以下命令。将输入目录替换为本机完整人物所在目录。
+
+```powershell
+blender --background --python scripts/blender_atelier.py -- --source "D:/Monash/Shein/建模/Atelier-Sources" --output frontend/assets/atelier --blend Style-Slot-Atelier.blend
+```
+
+命令会生成三份可编辑的 Blender 工程。主文件展示 Mei，另外两个文件带 `-aisha`、`-kenji` 后缀。打开后在右上角的大纲视图展开集合，按商品编号切换可见性。长袖衬衫配 `Skin | shirt`，短袖款配 `Skin | tee`。纹理已嵌入工程。
+
+模型位于 `frontend/assets/atelier/`。其中的相机位置以各人物自己的眼、手、脚等位置为依据。网页按 GLB 网格携带的 `slot` 和 `item` 属性选择单品，用上衣的 `skin` 属性匹配手臂。修改 GLB 后，在本地试玩里检查正侧背、袖口、鞋口及配饰落点。启动独立试玩并在 Node 环境中提供 Playwright 后，可运行 `node scripts/render_atelier.cjs` 从新模型重新导出 23 张商品图和人物预览图。
 
 ## 从图片生成候选 GLB
 

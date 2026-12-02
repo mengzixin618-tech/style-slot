@@ -4,7 +4,13 @@ import {productName} from './storefront.js';
 import {localize,t} from './store-locale.js';
 
 let capture;
-export async function makeLookCard({items,look,model,title,comment,number=0,date}){
+let previousExport=Promise.resolve();
+export function makeLookCard(selection){
+  const task=previousExport.then(()=>renderLookCard(selection));
+  previousExport=task.catch(()=>{});
+  return task;
+}
+async function renderLookCard({items,look,model,title,comment,number=0,date}){
   if(!capture)capture=import('./fashion-3d.js').then(({createFashionStudio})=>createFashionStudio(document.createElement('canvas')));
   const studio=await capture;
   const outfit=items.map((p,i)=>itemAt(i,p.item_id));

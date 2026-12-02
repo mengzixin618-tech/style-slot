@@ -51,7 +51,8 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
   let renderer,setup,revision=0;
   let disabled=false,assetsReady=false;
   function needRenderer(){
-    if(!setup)setup=import('./fashion-3d.js').then(({createFashionStudio})=>createFashionStudio(canvas));
+    if(!setup)setup=import('./fashion-3d.js').then(({createFashionStudio})=>createFashionStudio(canvas))
+      .catch(error=>{setup=null;throw error;});
     return setup;
   }
   function draw(){
@@ -66,20 +67,27 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
   }
   async function renderModel(){
     const version=++revision;
+    canvas.setAttribute('aria-busy','true');
+    stage.textContent=t('loading3d');stage.hidden=false;
     try{
       renderer=await needRenderer();
       await renderer.setLook(ids.map((id,i)=>itemAt(i,id)),look,model);
       if(version!==revision)return;
-      stage.hidden=true;assetsReady=true;poster.hidden=true;draw();
+      stage.hidden=true;assetsReady=true;poster.hidden=true;
+      canvas.setAttribute('aria-busy','false');draw();
     }catch(error){
       if(version!==revision)return;
       console.warn('3D viewer:',error?.message);
-      stage.textContent=t('webglFailed');stage.hidden=false;canvas.removeAttribute('data-rendered');poster.hidden=true;
+      assetsReady=false;
+      canvas.setAttribute('aria-busy','false');
+      stage.textContent=t('webglFailed');stage.hidden=false;canvas.removeAttribute('data-rendered');poster.hidden=false;
     }
   }
   function focus(next){
-    view=next;zoom=1;orientation=next==='face'?-12:next==='feet'?26:0;
-    for(const button of $('view-tools').querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===view));
+    const angles={face:-12,feet:26,hand:40,ear:45};
+    view=next;zoom=1;orientation=angles[next]||0;
+    const activeButton={ear:'face',neck:'fabric'}[view]||view;
+    for(const button of $('view-tools').querySelectorAll('[data-view]'))button.setAttribute('aria-pressed',String(button.dataset.view===activeButton));
     schedule();
   }
   function scale(factor){zoom=Math.max(.76,Math.min(2.25,zoom*factor));schedule();}
@@ -104,6 +112,8 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
   $('view-tools').onclick=e=>{const value=e.target.closest('[data-view]')?.dataset.view;if(value)focus(value);};
   $('reset-look').onclick=()=>focus('full');
   $('zoom-in').onclick=()=>scale(1.17);$('zoom-out').onclick=()=>scale(1/1.17);
+  const initialView=new URLSearchParams(location.search).get('view');
+  if(['face','hand','fabric','feet','ear'].includes(initialView))focus(initialView);
 
   function styleSettings(){
     const accessories=accessoryGroups.map(({key,choices})=>{
@@ -112,7 +122,7 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
         const label=value==='none'?'noSelection':value==='bun'?'original':value==='wave'?'chestnut':value;
         const b=element('button',t(label));b.type='button';b.dataset.group=key;b.dataset.item=value;b.disabled=disabled;
         b.setAttribute('aria-pressed',String(look[key]===value));
-        b.onclick=()=>{onStyle({...look,[key]:value},model);focus(key==='neck'?'neck':'face');};
+        b.onclick=()=>{onStyle({...look,[key]:value},model);focus({ear:'ear',neck:'neck'}[key]||'face');};
         field.append(b);
       }
       return field;
@@ -189,7 +199,7 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
     if(!opened||disabled)return;
     $('product-dialog').close();
     if(assetType[opened.item_id]){
-      const [type,value]=assetType[opened.item_id];onStyle({...look,[type]:value},model);focus(type==='neck'?'neck':'face');
+      const [type,value]=assetType[opened.item_id];onStyle({...look,[type]:value},model);focus(type);
     }else{
       onTry(opened.item_id,opened.slot_type);focus({top:'fabric',bottom:'bottom',shoes:'feet'}[opened.slot_type]);
     }

@@ -208,6 +208,30 @@ async function main(){
       return count;
     });
     assert.equal(catalogCheck,21);
+    const photographed = await page.evaluate(async () => {
+      const {createFashionStudio} = await import('/fashion-3d.js');
+      const {loadCatalog, featured} = await import('/storefront.js');
+      const {itemAt} = await import('/wardrobe.js');
+      const {fitAccessories} = await import('/accessories.js');
+      const catalog = await loadCatalog();
+      const studio = createFashionStudio(document.createElement('canvas'));
+      const look = fitAccessories({ear:'drop', neck:'silk', eyes:'wire'});
+      const poses = [];
+      for (const profile of ['mei','aisha','kenji']) {
+        const items = featured.map((id, slot) => itemAt(slot, id));
+        for (const [slot, key] of ['top','bottom','shoes'].entries()) {
+          for (const sku of catalog[key]) {
+            const change = [...items];
+            change[slot] = itemAt(slot, sku.item_id);
+            await studio.setLook(change, look, profile);
+          }
+        }
+        await studio.setLook(items, look, profile);
+        poses.push(studio.render(128,160,'hand',40,1,false).toDataURL());
+      }
+      return new Set(poses).size;
+    });
+    assert.equal(photographed,3,'The Blender wardrobes load and the three posed hands render independently');
     assert.deepEqual(errors,[]);console.log('PASS: player, recovery, prizes, sharing, collection, PNG, 375px, studio, validation, conflicts, AI UI, rollback, time windows, standalone demo.');
   }finally{if(browser)await browser.close();service.kill();}
 }
