@@ -11,8 +11,11 @@ from .eval_runner import run_evaluation_suite, write_eval_and_log
 from .llm_client import DeepSeekClient, LLMConfigurationError, LLMProviderError
 from .reference_data import (
     format_rfc3339_in_tz,
+    get_market_events,
+    get_market_profile,
     get_site_info,
     get_style_slot_pools,
+    list_all_markets,
     load_catalog,
     load_sites,
     normalize_region,
@@ -42,6 +45,9 @@ __all__ = [
     "load_catalog",
     "get_style_slot_pools",
     "get_site_info",
+    "get_market_profile",
+    "get_market_events",
+    "list_all_markets",
     "normalize_region",
     "resolve_timezone",
     "format_rfc3339_in_tz",

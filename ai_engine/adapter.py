@@ -69,6 +69,8 @@ def generate(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = 
         "manual_edits": eo.get("manual_edits", []),
         "summary": bundle.get("summary", ""),
         "validation": bundle["validation"],
+        "market_profile": bundle.get("market_profile"),
+        "recommended_events": bundle.get("recommended_events", []),
         "calls": bundle.get("calls", []),
     }
 
@@ -128,6 +130,8 @@ def modify(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = No
         "manual_edits": eo.get("manual_edits", []),
         "summary": bundle.get("summary", ""),
         "validation": bundle["validation"],
+        "market_profile": bundle.get("market_profile"),
+        "recommended_events": bundle.get("recommended_events", []),
         "calls": bundle.get("calls", []),
     }
 
@@ -136,9 +140,10 @@ def commentary(
     outfit_items: List[Dict[str, Any]],
     event_theme: str = "黑五狂欢",
     timeout_s: float = 3.0,
+    locale: str = "zh",
     *,
     llm_client: Optional[DeepSeekClient] = None,
 ) -> Dict[str, Any]:
-    """Generate 3-second bounded outfit commentary with automatic preset fallback."""
+    """Generate 3-second bounded outfit commentary in the target locale with automatic preset fallback."""
     svc = OutfitCommentaryService(llm_client=llm_client or DeepSeekClient())
-    return svc.generate_from_items(outfit_items, event_theme=event_theme, timeout_s=timeout_s)
+    return svc.generate_from_items(outfit_items, event_theme=event_theme, timeout_s=timeout_s, locale=locale)

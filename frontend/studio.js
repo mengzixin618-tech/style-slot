@@ -2,9 +2,11 @@ import {$,element,request,query,title,rules,tierRows,windowLabel,rewardName,acti
 import {drawFigure} from './illustration.js';
 import {initialOutfit,registerItems} from './wardrobe.js';
 import {paintCampaign} from './campaign-view.js';
+import {isRtl,localeLabel,t} from './i18n.js';
 
 let live, working, checked, rollbackVersion, jsonDirty=false, busy=false, blocked=false;
 let previewOutfit=initialOutfit;
+let marketsByCode=new Map();
 const adminPath='/api/admin/activities';
 $('activity-id').value=activityParam;
 const note=text=>{$('ops-status').textContent=text;};
@@ -15,6 +17,37 @@ function invalidate(){
 }
 function clearRollback(){rollbackVersion=null;$('rollback-box').hidden=true;}
 function encode(){return JSON.stringify(working,null,2);}
+function parseLocalesInput(raw){
+  const list=String(raw||'').split(/[,，;\s]+/).map(s=>s.trim()).filter(Boolean);
+  return [...new Set(list)];
+}
+function syncDefaultLocaleSelect(locales,current){
+  const sel=$('default-locale');
+  const list=locales.length?locales:['en'];
+  sel.replaceChildren(...list.map(loc=>{
+    const opt=element('option',localeLabel(loc));
+    opt.value=loc;
+    return opt;
+  }));
+  sel.value=list.includes(current)?current:list[0];
+}
+function renderMarketInfo(region){
+  const box=$('market-info');
+  const info=marketsByCode.get(String(region||'').toUpperCase());
+  if(!info){box.hidden=true;box.replaceChildren();return;}
+  box.hidden=false;
+  box.replaceChildren();
+  const header=element('div',`市场画像：${info.region}（${info.site_name}）· 币种 ${info.currency} · 默认时区 ${info.default_timezone} · 默认语言 ${info.default_locale}${info.rtl?' · RTL':''}`);
+  box.append(header);
+  if(Array.isArray(info.events)&&info.events.length){
+    const chips=element('div',undefined,'event-chips');
+    for(const ev of info.events){
+      const label=ev.event_name_zh||ev.name_zh||ev.event_name;
+      chips.append(element('span',`${label}（${ev.start_date.slice(5)}~${ev.end_date.slice(5)}）`,'event-chip'));
+    }
+    box.append(chips);
+  }
+}
 function field(labelText,type,value,step,min,max){
   const label=element('label',labelText), input=element('input');
   Object.assign(input,{type,value,step,min,required:true});if(max!=null)input.max=max;
@@ -22,10 +55,15 @@ function field(labelText,type,value,step,min,max){
 }
 function fill(cfg){
   working=structuredClone(cfg);invalidate();jsonDirty=false;
-  $('title-field').value=title(cfg);$('period').value=cfg.limits.reset_period;
+  const locales=Array.isArray(cfg.locales)&&cfg.locales.length?cfg.locales:[cfg.default_locale||'en'];
+  const defLoc=cfg.default_locale||locales[0];
+  $('title-field').value=title(cfg,defLoc);$('period').value=cfg.limits.reset_period;
   $('limit').value=cfg.limits.per_user_draws;
+  $('locales').value=locales.join(', ');
+  syncDefaultLocaleSelect(locales,defLoc);
+  renderMarketInfo(cfg.region);
   $('prize-inputs').replaceChildren(...cfg.tiers.map((t,i)=>{
-    const group=element('fieldset'), legend=element('legend',rewardName(t.reward));
+    const group=element('fieldset'), legend=element('legend',rewardName(t.reward,'zh'));
     const row=element('div',undefined,'fields');
     row.append(field('概率（%）','number',Number((100*t.probability).toFixed(8)),'any',0,100),field('库存','number',t.stock_total,1,0));
     group.dataset.index=i;group.append(legend,row);return group;
@@ -34,10 +72,20 @@ function fill(cfg){
 }
 function readForm(){
   const cfg=structuredClone(working);
+  const locales=parseLocalesInput($('locales').value);
+  if(!locales.length)throw new Error('请至少填写一个支持语言代码（如 en 或 fr, en）。');
+  const prevDefault=cfg.default_locale;
+  cfg.locales=locales;
+  const chosenDefault=$('default-locale').value;
+  cfg.default_locale=locales.includes(chosenDefault)?chosenDefault:locales[0];
+  if(cfg.theme && typeof cfg.theme==='object'){
+    cfg.theme.rtl=isRtl(cfg.default_locale);
+  }
   const name=$('title-field').value.trim();
   if(!name)throw new Error('请填写活动标题。');
-  if(name!==title(cfg)){
-    cfg.copy??={};cfg.copy[cfg.default_locale]??={};cfg.copy[cfg.default_locale].title=name;
+  if(name!==title(cfg,prevDefault) || cfg.default_locale!==prevDefault){
+    cfg.copy??={};cfg.copy[cfg.default_locale]??={};
+    if(name!==title(cfg,cfg.default_locale))cfg.copy[cfg.default_locale].title=name;
   }
   cfg.limits.per_user_draws=$('limit').valueAsNumber;cfg.limits.reset_period=$('period').value;
   for(const group of $('prize-inputs').children){
@@ -64,23 +112,37 @@ function differences(changes){
   }
   box.append(details);
 }
-function showPreview(cfg){
+function showPreview(cfg,previewLocale){
+  const locales=Array.isArray(cfg.locales)&&cfg.locales.length?cfg.locales:[cfg.default_locale||'en'];
+  const loc=previewLocale && locales.includes(previewLocale)?previewLocale:(cfg.default_locale||locales[0]);
   const box=$('preview');box.replaceChildren();
   const card=element('article',undefined,'mini-game');
-  card.append(element('small','玩家预览 · 新玩家首轮'));
+  const langBar=element('div',undefined,'preview-lang-bar');
+  langBar.append(element('small','玩家预览 · 新玩家首轮'+(isRtl(loc)?' · RTL':'')));
+  const langSelect=element('select');
+  langSelect.id='preview-lang';
+  langSelect.setAttribute('aria-label','预览语言');
+  for(const code of locales){
+    const opt=element('option',localeLabel(code));opt.value=code;langSelect.append(opt);
+  }
+  langSelect.value=loc;
+  langSelect.onchange=()=>showPreview(cfg,langSelect.value);
+  langBar.append(langSelect);
+  card.append(langBar);
   const heading=element('h3'), subtitle=element('p'), stage=element('div',undefined,'look draft-stage');
   const cta=element('button',undefined,'primary wide'), remaining=element('b');
   cta.type='button';cta.disabled=true;
-  const counter=element('p','基础机会 · ');counter.append(remaining,document.createTextNode(' 次'));
-  paintCampaign(cfg,{title:heading,subtitle,stage,cta,remaining},cfg.limits.per_user_draws);
+  const counter=element('p');
+  counter.append(document.createTextNode(t(loc,'remainingPrefix')),remaining,document.createTextNode(t(loc,'remainingSuffix')));
+  paintCampaign(cfg,{title:heading,subtitle,stage,cta,remaining,container:card},cfg.limits.per_user_draws,loc);
   card.append(heading,subtitle);
   if(cfg.gameplay==='style_slot'){
     const model=element('canvas');model.width=400;model.height=720;
     model.setAttribute('aria-label','玩家首屏造型预览');drawFigure(model,previewOutfit);stage.append(model);card.append(stage,counter,cta);
   }
-  card.append(element('small',cfg.region+' · '+cfg.gameplay+' · '+cfg.default_locale),
-    element('p',rules(cfg)),element('small',windowLabel(cfg)));
-  const pool=element('div');tierRows(pool,cfg.tiers);card.append(pool);box.append(card);
+  card.append(element('small',cfg.region+' · '+cfg.gameplay+' · '+loc+' ('+locales.join('/')+')'),
+    element('p',rules(cfg,loc)),element('small',windowLabel(cfg,loc)));
+  const pool=element('div');tierRows(pool,cfg.tiers,loc);card.append(pool);box.append(card);
   if(cfg.assumptions?.length){
     const list=element('ul');for(const a of cfg.assumptions)list.append(element('li',a.path+' · '+repr(a.value)+' · '+a.reason));
     box.append(element('h3','系统补全项'),list);
@@ -89,6 +151,10 @@ function showPreview(cfg){
 function aiMessage(result){
   const box=$('ai-output');box.replaceChildren();
   if(result.summary)box.append(element('p',result.summary));
+  if(Array.isArray(result.recommended_events)&&result.recommended_events.length){
+    const evText=result.recommended_events.map(e=>`${e.event_name_zh||e.name_zh||e.event_name} (${e.start_date}~${e.end_date})`).join(' / ');
+    box.append(element('p','站点商业营销参考节点：'+evText,'muted'));
+  }
   for(const issue of result.issues||[])box.append(element('p',(issue.path?issue.path+' · ':'')+issue.message));
   for(const q of result.questions||[])box.append(element('p',q));
 }
@@ -114,10 +180,16 @@ async function load(id){
     const items=['top','bottom','shoes'].map(slot=>catalog.slots[slot][0]);
     registerItems(items);previewOutfit=items.map(item=>item.item_id);
   }
+  if(!marketsByCode.size){
+    try{
+      const m=await request('/api/markets');
+      for(const item of m.markets||[])marketsByCode.set(String(item.region).toUpperCase(),item);
+    }catch{}
+  }
   live=activity;blocked=false;clearRollback();
   $('workspace').hidden=false;
   $('activity-id').value=live.activity_id;$('game-link').href=activityUrl(live.activity_id);
-  $('connection').textContent=live.config.region+' · '+live.activity_id;
+  $('connection').textContent=live.config.region+' · '+live.activity_id+' · '+(live.config.locales||[live.config.default_locale]).join('/');
   $('version').textContent='当前生效 V'+live.version+' · '+title(live.config);
   $('stats').textContent='总参与 '+stats.total_draws+' 次 · '+stats.unique_users+' 位玩家 · 已发 '+stats.tiers.reduce((n,t)=>n+t.issued,0)+' 份奖品';
   $('history').replaceChildren();
@@ -152,6 +224,9 @@ $('reload').onclick=()=>action(async()=>{await load(live.activity_id);return '�
 $('edit').oninput=e=>{
   blocked=false;
   invalidate();clearRollback();
+  if(e.target===$('locales')){
+    syncDefaultLocaleSelect(parseLocalesInput($('locales').value),$('default-locale').value);
+  }
   if(e.target===$('json'))jsonDirty=true;
   else{
     if(jsonDirty){note('表单已更新，JSON 已同步为表单内容。');jsonDirty=false;}

@@ -1,8 +1,9 @@
-import {itemAt} from './wardrobe.js';
+import {itemAt,itemName} from './wardrobe.js';
 import {oval} from './drawing.js';
 import {body,portrait,longHairBack} from './portrait.js';
 import {top,bottom,shoe} from './garments.js';
 import {earring,neckwear,eyewear,fitAccessories,wornNames,hairName} from './accessories.js';
+import {t} from './i18n.js';
 
 const garments=[top,bottom,shoe];
 const frames={full:[32,8,136,329],face:[55,8,88,89],neck:[64,57,75,76],fabric:[30,100,129,95],feet:[29,281,134,55]};
@@ -46,10 +47,11 @@ function cardImage(play,description){
   if(description.rarity){c.textAlign='right';c.fillText(description.rarity+' / OOTD',672,126);c.textAlign='left';}
   c.save();c.translate(185,140);c.scale(1.8,1.8);figure(c,play.outfit,fitAccessories(play.accessories));c.restore();
   c.fillStyle='#e2fc79';c.fillRect(0,775,720,325);
+  const locale=description.locale||play.locale||'zh';
   c.fillStyle='#202534';c.font='bold 42px sans-serif';c.fillText(description.title,46,837,628);
-  c.font='24px sans-serif';c.fillText(play.outfit.map((id,i)=>itemAt(i,id).name).join(' / '),46,887,628);
-  const look=fitAccessories(play.accessories),extras=wornNames(look);
-  c.font='20px sans-serif';c.fillText(hairName(look)+'  ·  '+(extras.join(' / ')||'无配饰'),46,925,628);
+  c.font='24px sans-serif';c.fillText(play.outfit.map((id,i)=>itemName(i,id,locale)).join(' / '),46,887,628);
+  const look=fitAccessories(play.accessories),extras=wornNames(look,locale);
+  c.font='20px sans-serif';c.fillText(hairName(look,locale)+'  ·  '+(extras.join(' / ')||t(locale,'noAccessories')),46,925,628);
   c.font='18px monospace';c.fillText('LOOK '+String(play.number).padStart(3,'0')+'   /   '+play.day,46,963);
   c.font='20px sans-serif';
   let lineText='',y=999;

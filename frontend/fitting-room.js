@@ -1,23 +1,32 @@
 import {$,element} from './client.js';
-import {initialOutfit,itemAt} from './wardrobe.js';
-import {accessoryGroups,fitAccessories,hairName,wornNames} from './accessories.js';
+import {initialOutfit,itemAt,itemName} from './wardrobe.js';
+import {accessoryGroups,accessoryGroupLabel,accessoryChoiceLabel,fitAccessories,hairName,wornNames} from './accessories.js';
 import {drawFigure} from './illustration.js';
 import {createOutfitBuilder} from './outfit-model.js';
 import {renderTurntable} from './turntable-renderer.js';
+import {t} from './i18n.js';
 
 export function bindFittingRoom(onChange){
-  let view='full',detail='face',onStage=initialOutfit,styling=fitAccessories();
+  let view='full',detail='face',onStage=initialOutfit,styling=fitAccessories(),locale='zh';
   const canvas=$('model'),build=createOutfitBuilder();
   let modelKey='',parts=[],angle=0,drag=null,frame=0;
-  const accessoryButtons=[];
-  const controls=element('div',undefined,'turn-controls'),help=element('small','左右拖动旋转');
+  const accessoryButtons=[], accessoryLegends=[];
+  const controls=element('div',undefined,'turn-controls'),help=element('small',t(locale,'orbitHelp'));
   help.id='orbit-help';
   const angleText=element('span','0°','orbit-angle');
   controls.append(help);
-  for(const [label,name,step] of [['‹','向左旋转',-30],['›','向右旋转',30],['回正','回到正面',0]]){
-    const b=element('button',label);b.type='button';b.setAttribute('aria-label',name);b.title=name;
+  const orbitButtons=[];
+  for(const [labelKey,nameKey,step,fixedLabel] of [
+    [null,'orbitLeft',-30,'‹'],
+    [null,'orbitRight',30,'›'],
+    ['orbitReset','orbitResetTitle',0,null]
+  ]){
+    const b=element('button',fixedLabel||t(locale,labelKey));b.type='button';
+    const titleText=t(locale,nameKey);
+    b.setAttribute('aria-label',titleText);b.title=titleText;
     b.onclick=()=>turn(step?angle+step:0);
     controls.append(b);
+    orbitButtons.push({button:b,labelKey,nameKey,fixedLabel});
   }
   controls.insertBefore(angleText,controls.children[2]);
   canvas.closest('figure').querySelector('figcaption').append(controls);
@@ -34,8 +43,9 @@ export function bindFittingRoom(onChange){
     if(nextKey!==modelKey){parts=build(onStage,styling);modelKey=nextKey;}
     renderTurntable(canvas,parts,view,angle);
     const deg=Math.round(angle)%360;
+    const dirs=[t(locale,'dirFront'),t(locale,'dirSide'),t(locale,'dirBack'),t(locale,'dirSide')];
     angleText.textContent=deg+'°';canvas.setAttribute('aria-valuenow',String(deg));
-    canvas.setAttribute('aria-valuetext',deg+'°，'+['正面','侧面','背面','侧面'][Math.round(deg/90)%4]);
+    canvas.setAttribute('aria-valuetext',deg+'°, '+dirs[Math.round(deg/90)%4]);
   }
   function turn(value){
     angle=(value%360+360)%360;
@@ -63,12 +73,15 @@ export function bindFittingRoom(onChange){
   function paintModel(){
     paintStage();
     if($('fitting-detail').clientWidth)drawFigure($('fitting-detail'),onStage,styling,detail);
-    const labels=onStage.map((id,i)=>itemAt(i,id).name).concat(hairName(styling),wornNames(styling));
-    canvas.setAttribute('aria-label',labels.join('、')+'，'+$('view-tools').querySelector('[aria-pressed=true]').textContent);
+    const labels=onStage.map((id,i)=>itemName(i,id,locale)).concat(hairName(styling,locale),wornNames(styling,locale));
+    const activeViewBtn=$('view-tools').querySelector('[aria-pressed=true]');
+    canvas.setAttribute('aria-label',labels.join(' / ')+(activeViewBtn?' · '+activeViewBtn.textContent:''));
   }
   for(const {key:group,label,choices} of accessoryGroups){
     const field=element('fieldset'),legend=element('legend',label);
+    legend.dataset.group=group;
     field.append(legend);
+    accessoryLegends.push(legend);
     for(const [id,name] of choices){
       const button=element('button',name);button.type='button';button.disabled=true;
       button.dataset.group=group;button.dataset.item=id;
@@ -85,6 +98,33 @@ export function bindFittingRoom(onChange){
   function syncAccessories(){
     for(const b of accessoryButtons)b.setAttribute('aria-pressed',String(styling[b.dataset.group]===b.dataset.item));
   }
+  function applyLocale(nextLocale){
+    locale=nextLocale||'zh';
+    help.textContent=t(locale,'orbitHelp');
+    for(const item of orbitButtons){
+      if(item.labelKey)item.button.textContent=t(locale,item.labelKey);
+      const nameText=t(locale,item.nameKey);
+      item.button.setAttribute('aria-label',nameText);
+      item.button.title=nameText;
+    }
+    for(const legend of accessoryLegends){
+      legend.textContent=accessoryGroupLabel(legend.dataset.group,locale);
+    }
+    for(const button of accessoryButtons){
+      button.textContent=accessoryChoiceLabel(button.dataset.group,button.dataset.item,locale);
+    }
+    const vt=$('view-tools');
+    if(vt){
+      vt.setAttribute('aria-label',t(locale,'viewGroupLabel'));
+      const map={full:'viewFull',face:'viewFace',fabric:'viewFabric',feet:'viewFeet'};
+      for(const b of vt.querySelectorAll('button')){
+        if(map[b.dataset.view])b.textContent=t(locale,map[b.dataset.view]);
+      }
+      const mob=vt.querySelector('.mobile-fit');
+      if(mob)mob.textContent=t(locale,'mobileFit');
+    }
+    paintModel();
+  }
   for(const button of $('view-tools').querySelectorAll('button')){
     button.onclick=()=>{
       view=button.dataset.view;
@@ -94,7 +134,12 @@ export function bindFittingRoom(onChange){
   }
   new ResizeObserver(paintModel).observe($('model'));syncAccessories();
   return {
-    show(ids,look){onStage=ids;styling=fitAccessories(look);syncAccessories();paintModel();},
+    show(ids,look,nextLocale){
+      onStage=ids;styling=fitAccessories(look);
+      if(nextLocale&&nextLocale!==locale){syncAccessories();applyLocale(nextLocale);}
+      else{syncAccessories();paintModel();}
+    },
+    setLocale(nextLocale){applyLocale(nextLocale);},
     setDisabled(value){for(const button of accessoryButtons)button.disabled=value;}
   };
 }

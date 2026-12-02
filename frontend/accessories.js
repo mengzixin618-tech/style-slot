@@ -1,4 +1,5 @@
 import {gradient,line,metal,oval,path,shape} from './drawing.js';
+import {t} from './i18n.js';
 
 export const accessoryGroups = [
   {key:'ear', label:'耳饰', choices:[['none','无耳饰'],['pearl','墨绿珍珠耳环'],['hoop','细金圈'],['drop','水晶长耳坠']]},
@@ -11,10 +12,18 @@ export function fitAccessories(saved) {
   return Object.fromEntries(accessoryGroups.map(({key,choices})=>[key,
     choices.some(([id])=>id===saved?.[key])?saved[key]:defaultAccessories[key]]));
 }
-export function wornNames(look) {
-  return accessoryGroups.filter(({key})=>key!=='hair').flatMap(({key,choices})=>choices.filter(([id])=>id!=='none'&&id===look[key]).map(([,name])=>name));
+export function accessoryGroupLabel(groupKey, locale='zh') {
+  return t(locale, 'accGroup_' + groupKey);
 }
-export const hairName=look=>accessoryGroups.find(g=>g.key==='hair').choices.find(([id])=>id===look.hair)[1];
+export function accessoryChoiceLabel(groupKey, itemId, locale='zh') {
+  return t(locale, 'acc_' + groupKey + '_' + itemId);
+}
+export function wornNames(look, locale='zh') {
+  return accessoryGroups
+    .filter(({key})=>key!=='hair')
+    .flatMap(({key,choices})=>choices.filter(([id])=>id!=='none'&&id===look[key]).map(([id])=>accessoryChoiceLabel(key,id,locale)));
+}
+export const hairName=(look, locale='zh')=>accessoryChoiceLabel('hair', look.hair, locale);
 export function earring(c,kind,far) {
   if(kind==='none')return;
   c.save();c.translate(far?112.7:80.8,far?50.7:51.9);if(far)c.scale(.76,.88);

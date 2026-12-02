@@ -1,4 +1,5 @@
 import copy
+import inspect
 import json
 import random
 import sqlite3
@@ -136,7 +137,7 @@ class Engine:
         r = self.db.execute('SELECT * FROM counters WHERE activity=? AND uid=? AND period=?', (aid, uid, period)).fetchone()
         return dict(r) if r else dict(draws=0, wins=0, bonus=0, shared=0)
 
-    def draw(self, uid, request_id=None, spin=False, aid=None):
+    def draw(self, uid, request_id=None, spin=False, aid=None, locale=None):
         user_id(uid)
         if spin and (not isinstance(request_id, str) or not 1 <= len(request_id) <= 128):
             raise APIError(400, 'request_id_required')
@@ -192,14 +193,15 @@ class Engine:
                     if any(word in tags for word in words):
                         badges.add(badge)
                 theme = c.get('gameplay_rules', {}).get('theme', '')
-                if any(word in theme for word in ('黑五', '年末大促', '新年倒计时')):
+                if any(word in theme for word in ('黑五', '年末大促', '新年倒计时', 'Black Friday', 'Mega Sale')):
                     badges.add(5)
                 play_count = self.db.execute('SELECT COUNT(*) FROM plays WHERE activity=? AND uid=?', (aid, uid)).fetchone()[0] + 1
                 if len(badges & {1, 2, 3, 4, 5}) == 5 or play_count >= 5:
                     badges.add(6)
                 self.db.execute('UPDATE users SET badges=? WHERE activity=? AND uid=?', (json.dumps(sorted(badges)), aid, uid))
+                active_locale = locale if isinstance(locale, str) and locale.strip() else c.get('default_locale', 'zh')
                 result = dict(result, activity_id=aid, play_id=uuid.uuid4().hex, request_id=request_id,
-                              config_version=row['version'], outfit_items=items, commentary_data=commentary(items),
+                              config_version=row['version'], outfit_items=items, commentary_data=commentary(items, locale=active_locale),
                               reward=copy.deepcopy(selected.get('reward')) if selected else None,
                               collection={'unlocked_badge_ids': sorted(badges), 'play_count': play_count}, created_at=now.isoformat())
                 self.db.execute('INSERT INTO plays VALUES(?,?,?,?,?)', (aid, uid, request_id, result['play_id'], json.dumps(result, ensure_ascii=False)))
@@ -257,25 +259,45 @@ class Engine:
                 raise APIError(404, 'play_not_found')
             return json.loads(saved[0])
 
-    def enrich_play(self, uid, request_id, aid, generate):
+    def enrich_play(self, uid, request_id, aid, generate, locale=None):
         play = self.play(uid, request_id, aid)
-        if play['commentary_data']['source'] == 'ai' or generate is None:
+        req_locale = locale.strip() if isinstance(locale, str) and locale.strip() else None
+        req_primary = req_locale.split('-')[0].lower() if req_locale else None
+        cur_data = play.get('commentary_data') or {}
+        if cur_data.get('source') == 'ai' and (req_primary is None or cur_data.get('locale') == req_primary):
             return play
         with self.lock:
             version = self.db.execute('SELECT config FROM versions WHERE activity=? AND version=?',
                                       (play['activity_id'], play['config_version'])).fetchone()
         if version is None:
             raise APIError(404, 'version_not_found')
-        theme = json.loads(version[0]).get('gameplay_rules', {}).get('theme', '穿搭挑战')
+        ver_cfg = json.loads(version[0])
+        target_locale = req_locale or ver_cfg.get('default_locale', 'zh')
+        if generate is None:
+            if req_primary and cur_data.get('locale') != req_primary:
+                return dict(play, commentary_data=commentary(play['outfit_items'], locale=target_locale))
+            return play
+        theme = ver_cfg.get('gameplay_rules', {}).get('theme', '穿搭挑战')
         # Model calls run outside the draw lock. Save only text for this exact saved play.
-        result = generate(play['outfit_items'], event_theme=theme, timeout_s=3.0)
+        sig = inspect.signature(generate)
+        accepts_locale = 'locale' in sig.parameters or any(
+            p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values()
+        )
+        if accepts_locale:
+            result = generate(play['outfit_items'], event_theme=theme, timeout_s=3.0, locale=target_locale)
+        else:
+            result = generate(play['outfit_items'], event_theme=theme, timeout_s=3.0)
         if result.get('source') != 'ai':
+            if req_primary and cur_data.get('locale') != req_primary:
+                return dict(play, commentary_data=commentary(play['outfit_items'], locale=target_locale))
             return play
         with self.transaction():
             current = self.play(uid, request_id, play['activity_id'])
             if current['play_id'] != play['play_id']:
                 raise APIError(409, 'play_changed')
-            if current['commentary_data']['source'] != 'ai':
+            cur_ai = current['commentary_data'].get('source') == 'ai'
+            cur_loc = current['commentary_data'].get('locale')
+            if (not cur_ai) or (req_primary is not None and cur_loc != result.get('locale')):
                 current['commentary_data'] = result
                 self.db.execute('UPDATE plays SET result=? WHERE play_id=?',
                                 (json.dumps(current, ensure_ascii=False), current['play_id']))

@@ -70,7 +70,7 @@ async function main(){
     const sideAngle=await stage.getAttribute('aria-valuenow');
     await page.click('[data-view="fabric"]');await choice('ear','drop').click();
     assert.equal(await stage.getAttribute('aria-valuenow'),sideAngle);
-    await page.getByRole('button',{name:'回到正面'}).click();await waitAngle(0);
+    await page.getByRole('button',{name:'Reset to front view'}).click();await waitAngle(0);
     // Exercise a real browser touch sequence on the same mobile viewport.
     await stage.scrollIntoViewIfNeeded();const touchBox=await stage.boundingBox(),ty=touchBox.y+touchBox.height*.45;
     const cdp=await ctx.newCDPSession(page);
@@ -80,7 +80,7 @@ async function main(){
     }
     await page.waitForFunction(()=>Math.abs(Number(document.querySelector('#model').getAttribute('aria-valuenow'))-90)<=2);
     await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();
-    await page.getByRole('button',{name:'回到正面'}).click();await waitAngle(0);
+    await page.getByRole('button',{name:'Reset to front view'}).click();await waitAngle(0);
     await page.click('[data-view="face"]');
     for(const [group,first,second] of [['ear','hoop','drop'],['neck','silk','scarf'],['eyes','wire','amber'],['hair','bun','wave']]){
       await choice(group,first).click();const before=await art();
@@ -92,10 +92,10 @@ async function main(){
     // First spin wins, and retry after a lost response must return exactly the originally committed play.
     await page.route('**/api/game/spin',async route=>{await route.fetch();await route.abort('failed');},{times:1});
     await page.click('#spin');await page.locator('#recover').waitFor();
-    await page.reload();await page.click('#recover');await has(page,'#award','50 USD');await has(page,'#left','1');
+    await page.reload();await page.click('#recover');await has(page,'#award','$50');await has(page,'#left','1');
     const first=await page.locator('#comment').innerText();
     await active('ear','drop');await active('neck','tie');await active('hair','wave');
-    await page.click('#enrich');await has(page,'#ai-note','保留');await has(page,'#left','1');
+    await page.click('#enrich');await has(page,'#ai-note','preset');await has(page,'#left','1');
     await page.reload();await has(page,'#comment',first);
     await page.locator('#album summary').click();
     assert.equal(await page.locator('#album-list button').count(),1);
@@ -114,11 +114,11 @@ async function main(){
         throw new DOMException('Cancelled','AbortError');
       }});
     });
-    await page.click('#share');await has(page,'#share-note','已取消');
+    await page.click('#share');await has(page,'#share-note','canceled');
     assert.equal(await page.evaluate(()=>window.sharedDigest),Array.from(require('node:crypto').createHash('sha256').update(firstCard).digest()).join(','));
     await page.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
-    await page.click('#share');await has(page,'#share-note','增加 1');await has(page,'#left','2');
-    await page.click('#share');await has(page,'#share-note','无新增');
+    await page.click('#share');await has(page,'#share-note','+1');await has(page,'#left','2');
+    await page.click('#share');await has(page,'#share-note','No extra');
     assert(await page.locator('.badge.unlocked').count()>0);
     await open(ops,'/studio.html?activity_id=frontend_test');
     await ops.fill('#token','wrong');await ops.click('#auth button');await has(ops,'#ops-status','管理令牌无效');
@@ -130,7 +130,7 @@ async function main(){
     await ops.click('#publish');await has(ops,'#ops-status','已发布 V2');
     await page.reload();await has(page,'#left','3');await has(page,'#comment',first);
     await ops.locator('.history-row button').last().click();await ops.click('#rollback');await has(ops,'#ops-status','回滚成功');
-    await page.reload();await has(page,'#left','2');await page.click('#spin');await has(page,'#award','未中奖');
+    await page.reload();await has(page,'#left','2');await page.click('#spin');await has(page,'#award','No prize');
     await choice('ear','none').click();await choice('neck','scarf').click();
     if(!(await page.locator('#album').evaluate(el=>el.open)))await page.locator('#album summary').click();
     assert(firstCard.equals(await pngFrom(page.locator('#album-list button').last())));
@@ -165,10 +165,30 @@ async function main(){
       await ops.click('#publish');await has(ops,'#ops-status','已发布');
       assert.equal(await ops.inputValue('#activity-id'),candidate.activity_id);
     }
-    for(const [id,start,end,message] of [['past','2000','2001','已结束'],['future','2090','2091','尚未开始']]){
+    for(const [id,start,end,message] of [['past','2000','2001','ended'],['future','2090','2091','not started']]){
       const c=structuredClone(cfg);c.activity_id=id;c.time_window.start=start+'-01-01T00:00:00+00:00';c.time_window.end=end+'-01-01T00:00:00+00:00';
       await admin('/publish',{expected_version:0,config:c});await open(page,'/?activity_id='+id);await has(page,'#notice',message);assert(await page.locator('#spin').isDisabled());
     }
+    // Verify automatic language switching (FR bilingual + manual switcher) and Arabic RTL mode.
+    const frCfg=structuredClone(cfg);
+    frCfg.activity_id='fr_i18n_test';frCfg.region='FR';frCfg.locales=['fr','en'];frCfg.default_locale='fr';
+    frCfg.copy={fr:{title:'Grande Promo FR',subtitle:'Tentez votre chance !',cta:'Lancer mon look'},en:{title:'FR Mega Sale',subtitle:'Spin to win!',cta:'Spin Now'}};
+    frCfg.tiers.forEach(t=>{if(t.reward.currency)t.reward.currency='EUR';});
+    await admin('/publish',{expected_version:0,config:frCfg});
+    await open(page,'/?activity_id=fr_i18n_test');await has(page,'#spin','Lancer mon look');
+    assert.equal(await page.evaluate(()=>document.documentElement.lang),'fr-FR');
+    assert.equal(await page.evaluate(()=>document.documentElement.dir),'ltr');
+    await page.selectOption('#lang-select','en');await has(page,'#spin','Spin Now');
+    assert.equal(await page.evaluate(()=>document.documentElement.lang),'en-US');
+
+    const arCfg=structuredClone(cfg);
+    arCfg.activity_id='sa_rtl_test';arCfg.region='SA';arCfg.locales=['ar','en'];arCfg.default_locale='ar';
+    arCfg.copy={ar:{title:'عروض الموسم الكبرى',subtitle:'جرّب حظك الآن!',cta:'نسّق إطلالتي'},en:{title:'Season Mega Sale',subtitle:'Try your luck!',cta:'Spin Now'}};
+    arCfg.tiers.forEach(t=>{if(t.reward.currency)t.reward.currency='SAR';});
+    await admin('/publish',{expected_version:0,config:arCfg});
+    await open(page,'/?activity_id=sa_rtl_test');await has(page,'#spin','نسّق إطلالتي');
+    assert.equal(await page.evaluate(()=>document.documentElement.dir),'rtl');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await open(page,'/demo.html');await choice('hair','wave').click();await choice('neck','scarf').click();
     await page.getByRole('button',{name:'向右旋转'}).click();await waitAngle(30);
     await page.click('#spin');await has(page,'#left','1');await active('hair','wave');await active('neck','scarf');
