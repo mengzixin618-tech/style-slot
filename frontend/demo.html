@@ -6,6 +6,14 @@
   <meta name="theme-color" content="#f8f8f2">
   <title>Style Slot · 随机穿搭实验室</title>
   <link rel="stylesheet" href="./style.css">
+  <script>
+    if (location.hash !== '#studio') {
+      const storefront = new URL('./index.html', location.href);
+      storefront.search = location.search;
+      storefront.searchParams.set('demo', '1');
+      location.replace(storefront);
+    }
+  </script>
 </head>
 <body>
   <header class="bar"><div class="wrap head">

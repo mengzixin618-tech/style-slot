@@ -29,7 +29,7 @@ const cuts = {
 };
 export function registerItems(items){
   for(const item of items){
-    officialItems.set(item.item_id,{id:item.item_id,name:item.name_zh,color:colors[item.color]||'#9c9eae',
+    officialItems.set(item.item_id,{...item,id:item.item_id,name:item.name_zh,color:colors[item.color]||'#9c9eae',
       cut:cuts[item.item_id]||({top:'plain',bottom:'pants',shoes:'sneakers'})[item.slot_type]});
   }
 }

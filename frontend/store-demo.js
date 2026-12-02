@@ -1,0 +1,59 @@
+import {loadCatalog,slots} from './storefront.js';
+import {markets} from './store-locale.js';
+
+const playState=market=>'style-slot.store-demo.'+market;
+const empty=()=>({plays:[],shared:[]});
+const read=key=>JSON.parse(localStorage.getItem(key)||'null')||empty();
+const localDay=(time,zone)=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,dateStyle:'short'}).format(new Date(time));
+const demoError=(code,status)=>Object.assign(new Error(code),{code,status});
+const credits={coupon:5};
+export function createPreviewService(market){
+  const key=playState(market),details=markets[market];
+  const zone=details.timezone;
+  const cfg={activity_id:'demo-'+market,region:market,default_locale:details.lang,locales:[details.lang],gameplay:'style_slot',
+    time_window:{start:'2000-01-01T00:00:00Z',end:'2099-12-31T23:59:59Z',timezone:zone},
+    limits:{per_user_draws:2,per_user_wins:1,reset_period:'daily'},gameplay_rules:{share_bonus_draws:1}};
+  const reward={type:'coupon',value:credits.coupon,currency:details.currency};
+  function current(data){
+    const today=localDay(Date.now(),zone);
+    const plays=data.plays.filter(p=>localDay(p.created_at,zone)===today);
+    const bonus=data.shared.includes(today)?1:0;
+    const collection={play_count:data.plays.length,unlocked_badge_ids:data.plays.length?[1]:[]};
+    return {activity_id:cfg.activity_id,config:cfg,used_chances:plays.length,bonus_chances:bonus,
+      remaining_chances:Math.max(0,2+bonus-plays.length),status:'active',collection,
+      tiers:[{reward,stock_total:30,stock_remaining:Math.max(0,30-data.plays.filter(p=>p.prize_id).length),probability:.2}]};
+  }
+  async function route(path,body,data){
+    const url=new URL(path,location.href),action=url.pathname.split('/').at(-1),status=current(data);
+    const playId=body?.request_id||url.searchParams.get('request_id');
+    const played=data.plays.find(p=>p.request_id===playId);
+    if(action==='state')return status;
+    if(action==='catalog')return {slots:await loadCatalog()};
+    if(action==='play'||action==='commentary'){if(!played)throw demoError('play_not_found',404);return played;}
+    if(action==='spin'){
+      if(played)return played;
+      if(!status.remaining_chances)throw demoError('no_chances_left',409);
+      const catalog=await loadCatalog();
+      const outfit_items=slots.map(slot=>catalog[slot][Math.floor(Math.random()*catalog[slot].length)]);
+      const won=status.tiers[0].stock_remaining>0&&!data.plays.some(p=>p.prize_id)&&Math.random()<.2;
+      const play={play_id:playId,request_id:playId,outfit_items,created_at:new Date().toISOString(),
+        prize_id:won?'DEMO':null,reward:won?reward:null,collection:{play_count:data.plays.length+1,unlocked_badge_ids:[1]},
+        remaining_chances:status.remaining_chances-1,
+        commentary_data:{source:'preset',rarity_label:'',label:'',outfit_title:'',style_tag:'',commentary:'',share_caption:''}};
+      data.plays.push(play);localStorage.setItem(key,JSON.stringify(data));return play;
+    }
+    if(action==='share'){
+      const today=localDay(Date.now(),zone);
+      const play=data.plays.find(p=>p.play_id===body.play_id);
+      if(!play||localDay(play.created_at,zone)!==today)throw demoError('play_not_in_current_period',409);
+      const granted=data.shared.includes(today)?0:1;
+      if(granted){data.shared.push(today);localStorage.setItem(key,JSON.stringify(data));}
+      return {granted,remaining_chances:current(data).remaining_chances};
+    }
+    throw demoError('not_found',404);
+  }
+  return (path,body)=>{
+    const call=()=>route(path,body,read(key));
+    return navigator.locks&&body?navigator.locks.request(key,call):call();
+  };
+}

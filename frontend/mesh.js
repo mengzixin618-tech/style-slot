@@ -25,8 +25,18 @@ function surface(material,rows,segments,point,closed=true){
 }
 
 // A section is [height, centreX, radiusX, depth, centreZ]. End faces close the volume.
-export function loft(material,sections,{segments=32,adjust,arc}={}){
-  const rows=sections.map(([y,x,rx,rz,z=0])=>[y,x,rx,rz,z]);
+export function loft(material,sections,{segments=32,adjust,arc,smooth=false}={}){
+  const profile=sections.map(([y,x,rx,rz,z=0])=>[y,x,rx,rz,z]);
+  const rows=smooth?profile.flatMap((a,i)=>{
+    if(i===profile.length-1)return [a];
+    const b=profile[i+1],prior=profile[i-1]||a,next=profile[i+2]||b;
+    return [0,.25,.5,.75].map(t=>a.map((start,k)=>{
+      const d=b[k]-start;
+      if(k===0)return start+t*d;
+      const v=start+.5*t*((b[k]-prior[k])+t*((2*prior[k]-5*start+4*b[k]-next[k])+t*(-prior[k]+3*start-3*b[k]+next[k])));
+      return k===2||k===3?Math.max(.03,v):v;
+    }));
+  }):profile;
   if(!arc){
     for(const end of [0,1]){
       const [y,x,,,z]=end?rows.at(-1):rows[0], cap=[y+(end?.02:-.02),x,.03,.03,z];

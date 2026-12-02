@@ -6,6 +6,7 @@ from pathlib import Path
 import secrets
 import sys
 import threading
+from urllib.parse import unquote, urlsplit
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -22,17 +23,24 @@ def module_root(package, branch):
 
 class FrontHandler(SimpleHTTPRequestHandler):
     home = None
+    extensions_map = SimpleHTTPRequestHandler.extensions_map | {".glb": "model/gltf-binary"}
 
     def do_GET(self):
         # Only serve frontend assets, including when this file is copied into a merged repository.
-        from urllib.parse import urlsplit
-        path = urlsplit(self.path).path
+        path = unquote(urlsplit(self.path).path)
         if path == "/" and self.home:
             self.send_response(302)
             self.send_header("Location", self.home)
             self.end_headers()
             return
-        if path != "/" and (path.count("/") != 1 or not path.endswith((".html", ".js", ".css"))):
+        def allowed():
+            bits = path.lstrip("/").split("/")
+            if any(bit.startswith(".") or "\\" in bit or ":" in bit for bit in bits):
+                return False
+            if len(bits) == 1:
+                return path.endswith((".html", ".js", ".css"))
+            return bits[0] == "assets" and path.endswith((".js", ".json", ".jpg", ".webp", ".png", ".glb", ".txt", ".md"))
+        if path != "/" and not allowed():
             self.send_error(404)
             return
         super().do_GET()
@@ -45,7 +53,7 @@ class FrontHandler(SimpleHTTPRequestHandler):
 
 
 class DemoHandler(FrontHandler):
-    home = "/demo.html"
+    home = "/index.html?demo=1"
 
 
 def main():
@@ -54,7 +62,7 @@ def main():
     parser.add_argument("--open", action="store_true", help="Open the standalone game in your browser")
     args = parser.parse_args()
     if args.demo:
-        url = "http://127.0.0.1:5174/demo.html"
+        url = "http://127.0.0.1:5174/"
         with ThreadingHTTPServer(("127.0.0.1", 5174), partial(DemoHandler, directory=str(FRONT))) as server:
             print(f"Standalone demo: {url}   Keep this terminal open. Ctrl+C to stop.", flush=True)
             if args.open:

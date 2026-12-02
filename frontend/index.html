@@ -1,17 +1,95 @@
-<!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f8f2">
-<title>Style Slot · 穿搭摇摇机</title><link rel="stylesheet" href="./style.css">
-</head><body>
-<header class="bar"><div class="wrap head"><a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true">✳</span> STYLE SLOT</a><nav><a href="./index.html" aria-current="page">游戏</a><a href="./studio.html" id="studio-link">运营工作台</a></nav></div></header>
-<main class="wrap"><div class="intro"><div><div class="eyebrow"><i></i><span id="event-name">穿搭实验室</span></div><h1>Style Slot<span>.</span></h1></div><p id="subtitle">摇出三件单品，收藏你的造型。<br>每完成一轮，就有一次抽奖机会。</p></div>
-<div class="game-grid"><div class="fitting-room"><figure class="look player-look"><div class="look-top"><span class="ticket">LOOKBOOK</span><span id="look-no">预览造型</span></div><div class="measure" aria-hidden="true"></div><canvas id="model" width="800" height="900" role="img" aria-label="穿搭造型"></canvas><figcaption><small id="look-small">试衣台</small><strong id="look-title">今日混搭</strong></figcaption></figure>
-<div class="view-tools" id="view-tools" role="group" aria-label="查看造型细节"><button type="button" data-view="full" aria-pressed="true">全身</button><button type="button" data-view="face" aria-pressed="false">脸部与配饰</button><button type="button" data-view="fabric" aria-pressed="false">手部与面料</button><button type="button" data-view="feet" aria-pressed="false">鞋履</button><a href="#styling-heading" class="mobile-fit">试戴 ↓</a></div>
-<section class="styling" aria-labelledby="styling-heading"><h2 id="styling-heading">发型与配饰</h2><p>试戴不消耗次数。选好的发型和配饰会随穿搭卡保存。</p><canvas id="fitting-detail" width="550" height="264" aria-hidden="true"></canvas><div id="accessories"></div></section></div>
-<section class="machine live-machine"><div class="draw-controls"><div class="machine-header"><h2>穿搭摇摇机</h2><span class="counter">剩余 <b id="left">–</b> 次</span></div><div class="reels" id="reels"></div>
-<button id="spin" class="primary wide" disabled>✳ 摇出我的穿搭</button><p id="notice" class="play-feedback" role="status">正在连接活动…</p><button id="recover" class="secondary" hidden>找回本轮结果</button><button id="retry" class="secondary" hidden>刷新活动</button>
-</div><div class="game-outcome"><section id="result" class="result" hidden><small id="source"></small><h3 id="result-title"></h3><p id="comment"></p><button id="enrich" class="secondary">请 AI 点评这套穿搭</button><p id="ai-note" role="status"></p><p id="award" class="award"></p><div class="actions"><button id="save" class="secondary">保存 PNG</button><button id="share" class="primary">分享穿搭卡</button></div><p id="share-note" role="status"></p></section>
-<details class="rules" open><summary>奖池与玩法规则</summary><p id="rules-text"></p><div id="tiers"></div><p id="window"></p><p>服装稀有度仅用于收藏。奖品为比赛演示权益。</p></details></div></section></div>
-<section class="collection panel"><div class="machine-header"><h2>风格图鉴</h2><span id="progress"></span></div><div class="badges" id="badges"></div></section>
-<details class="rules" id="album"><summary>我的穿搭记录</summary><p>此浏览器收藏的作品，按最近参与排序。</p><div id="album-list"></div></details>
-</main><footer class="wrap"><b>STYLE SLOT</b><a href="./demo.html">独立模拟试玩</a></footer>
-<script type="module" src="./player.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Style Slot | The Fitting Room</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./storefront.css">
+  <script type="importmap">{"imports":{"three":"./assets/vendor/build/three.module.js"}}</script>
+</head>
+<body class="storefront">
+  <div class="promotion"><span id="event-name">The Look Edit</span><span aria-hidden="true"> ✦ </span><a href="#game-rules" data-t="promotion">Play & discover the edit</a></div>
+  <header class="store-header">
+    <div class="store-container store-top">
+      <a href="./index.html" id="home-link" class="wordmark">STYLE SLOT</a>
+      <nav class="nav-links" aria-label="Shopping categories">
+        <a href="#fitting" data-t="fitting">Fitting Room</a><a href="#shop" data-category-link="top" data-t="tops">Tops</a>
+        <a href="#shop" data-category-link="bottom" data-t="bottoms">Bottoms</a><a href="#shop" data-category-link="shoes" data-t="shoes">Shoes</a>
+        <a href="#shop" data-category-link="accessories" data-t="accessories">Accessories</a>
+      </nav>
+      <div class="market-controls">
+        <label id="market-control" hidden><span class="sr-only" data-t="marketLabel">Market</span><select id="market"></select></label>
+        <span id="market-chip" class="market-chip">US</span>
+        <label><span class="sr-only" data-t="language">Language</span><select id="language" aria-label="Language"></select></label>
+        <a class="saved-link" href="#shop" data-category-link="saved"><b aria-hidden="true">♡</b><span data-t="saved">Saved</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="store-container">
+    <section id="fitting" aria-labelledby="fitting-title">
+      <div class="campaign-heading">
+        <div><div class="breadcrumb"><a href="#shop" data-t="edit">The Style Edit</a><span aria-hidden="true">/</span><span data-t="fitting">Fitting Room</span></div>
+          <h1 id="fitting-title" data-t="hero">The Fitting Room</h1>
+          <p id="subtitle">Turn a surprise outfit into your own look.</p></div>
+        <span id="preview-mode" class="preview-mode" hidden data-t="demo">Demo activity</span>
+      </div>
+      <div class="fitting-layout">
+        <div class="visual-area">
+          <div class="stage-frame">
+            <img id="stage-poster" class="stage-poster" src="./assets/looks/editorial.webp" alt="">
+            <canvas id="model" width="800" height="900" tabindex="0" aria-label="3D fitting room"></canvas>
+            <div class="stage-top"><span class="stage-chip" id="stage-mode">360° · 3D</span><span class="stage-chip" id="look-no">Fitting room</span></div>
+            <div class="stage-bottom"><span id="view-hint" data-t="drag">Drag to rotate</span><button id="reset-look" type="button" data-t="reset">Reset view</button></div>
+            <span id="stage-status" class="stage-status" role="status" data-t="loading3d">Loading 3D model…</span>
+          </div>
+          <div class="view-tools" id="view-tools" aria-label="Camera view">
+            <button data-view="full" aria-pressed="true" data-t="full">Full look</button><button data-view="face" aria-pressed="false" data-t="face">Face & jewelry</button>
+            <button data-view="fabric" aria-pressed="false" data-t="fabric">Fabric</button><button data-view="feet" aria-pressed="false" data-t="feet">Shoes</button>
+            <button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+          <section class="models-control" aria-labelledby="models-label">
+            <div><h2 id="models-label" data-t="model">Choose your model</h2><p data-t="modelHint">See the same pieces on different silhouettes.</p></div>
+            <div id="models"></div>
+          </section>
+        </div>
+        <aside class="look-panel" aria-labelledby="look-title">
+          <div class="look-panel-head"><p id="look-small" class="upper" data-t="styled">STYLED FOR YOU</p><span class="counter"><b id="left">–</b> <span data-t="chances">plays left</span></span></div>
+          <h2 id="look-title">Your look</h2>
+          <p class="look-instruction" data-t="instruction">Tap a piece to see its details. Change your look whenever you like.</p>
+          <div class="reels" id="reels"></div>
+          <section id="styling-heading" class="styling-inline">
+            <div class="accessory-head"><h3 data-t="tryAccessories">Try on accessories</h3><a href="#shop" data-category-link="accessories" data-t="viewAll">View all</a></div>
+            <div id="accessories"></div>
+          </section>
+          <button id="spin" class="shop-button block" disabled><span data-t="spin">Shuffle my look</span></button>
+          <p id="notice" class="play-feedback" role="status"></p>
+          <div class="actions"><button id="recover" type="button" class="secondary" hidden data-t="recover">Recover this play</button><button id="retry" type="button" class="secondary" hidden data-t="retry">Retry</button></div>
+          <section id="result" class="result" hidden>
+            <small id="source"></small><h3 id="result-title"></h3><p id="comment"></p>
+            <button id="enrich" class="text-button" data-t="ai">Ask AI for styling notes</button><p id="ai-note" role="status"></p><p id="award"></p>
+            <div class="actions"><button id="save" class="secondary" data-t="savePng">Save PNG</button><button id="share" class="secondary" data-t="share">Share look</button></div><p id="share-note" role="status"></p>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section class="shop-section" id="shop" aria-labelledby="shop-title">
+      <div class="section-heading"><div><h2 id="shop-title" data-t="shopTitle">Shop the edit</h2><p data-t="shopCaption">Explore the pieces and see how they style together.</p></div><div id="shop-filters" class="filter-list"></div></div>
+      <div id="shop-grid" class="shop-grid"></div><button id="more-products" class="secondary more-products" hidden data-t="more">View more pieces</button>
+    </section>
+    <section class="understore" aria-label="Activity information">
+      <details class="rules" id="game-rules"><summary data-t="rulesTitle">Activity rules & rewards</summary><p id="rules-text"></p><div id="tiers"></div><p id="window"></p><p data-t="rewardNote">Rewards are simulated for the competition demo.</p></details>
+      <details class="collection" id="style-collection"><summary><span data-t="collection">Style collection</span> <span id="progress"></span></summary><div class="badges" id="badges"></div></details>
+      <details class="rules" id="album"><summary data-t="album">My saved looks</summary><p data-t="localAlbum">Looks saved in this browser.</p><div id="album-list"></div></details>
+    </section>
+  </main>
+  <footer class="store-footer"><div class="store-container"><b>STYLE SLOT</b><div><a href="./studio.html" id="studio-link" data-t="studio">Campaign studio</a><a href="./index.html?demo=1" data-t="standalone">Standalone demo</a></div></div></footer>
+  <dialog id="product-dialog" class="product-dialog">
+    <div class="drawer-head"><h2 data-t="details">Product details</h2><button id="close-product" type="button" aria-label="Close" data-label="close">×</button></div>
+    <img id="product-image" alt=""><div id="product-body"></div>
+    <div class="product-actions"><button id="try-product" class="shop-button block" data-t="tryOn">Try on in 3D</button><button id="save-product" class="secondary block" data-t="saveProduct">Save product</button></div>
+  </dialog>
+  <script type="module" src="./player.js"></script>
+</body>
+</html>
