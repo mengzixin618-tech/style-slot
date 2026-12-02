@@ -1,10 +1,38 @@
+# Style Slot
+
+## 组员第一次试玩
+
+下载或克隆 `release/style-slot-v2-2` 分支，ZIP 下载后先解压。在装有 Python 3.11 或更新版本的电脑上，**Windows 双击仓库根目录的 `start-demo.cmd`**，浏览器会打开独立试玩。也可以在项目根目录运行以下命令（macOS/Linux 通常使用 `python3`）。
+
+```sh
+python frontend/serve.py --demo
+```
+
+打开 [独立试玩](http://127.0.0.1:5174/demo.html)，可以摇出造型、旋转 360°、试戴配饰、导出 PNG。这种模式使用浏览器里的模拟数据，只需 Python 标准库。每位组员都要在自己的电脑启动服务，试玩期间保持终端打开。GitHub 的分支页面用于查看和下载源码。
+
+## 完整联调（玩家页、运营台和真实游戏 API）
+
+将比赛资料包的 `03_样例数据/catalog.csv` 放到仓库的 `data/catalog.csv`（可自行创建目录），或将 `STYLE_SLOT_CATALOG_PATH` 指向本机商品表。然后在仓库根目录执行：
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -B frontend/serve.py
+```
+
+macOS/Linux 创建环境时可用 `python3 -m venv .venv`，后两行的解释器替换为 `.venv/bin/python`。启动后打开 [正式玩家页](http://127.0.0.1:5173/) 或 [运营台](http://127.0.0.1:5173/studio.html)。终端会显示本机运营令牌。基础游戏可以使用预设点评，实时模型功能需由运行服务的组员配置密钥。
+
+如果网页提示“拒绝连接”，请先看启动终端是否还在运行，并核对模式和端口。完整模式的 [API 健康检查](http://127.0.0.1:8000/health) 可用于确认后端已就绪。若只启动了 `start.ps1` 或 `start.sh`，它们提供的是下面的后端开发服务。
+
+[v2.2.0 立体试衣台与手腕修正](docs/RELEASE-v2.2.0.md) · [v2.1.0 发型与配饰](docs/RELEASE-v2.1.0.md) · [v2.0.0 体验与规则优化](docs/RELEASE-v2.0.0.md) · [v1.0.0 首次整合](docs/RELEASE-v1.0.0.md) · [前端联调说明](frontend/README.md)
+
 # style-slot
 
 # 后端模块
 
 对应团队方案 V2.0 中“同学甲”的交付范围：统一发奖、活动版本与热更新、游戏状态与穿搭、图鉴、分享加次、官方压测。Python 3.11+，单进程多线程 HTTP/1.1，SQLite WAL 持久化；运行依赖只有 Windows 时区数据库 tzdata。
 
-## 本地启动
+## 单独启动后端 API
 
 1. 在[比赛官网](https://careers.shein.cn/AI-Challenge)下载 O4.zip，解压到 `official/`。目录允许保留资料包外层文件夹。官方数据不随 Git 推送；有授权的队友各自下载。
 2. Windows 在项目根目录运行：
@@ -40,7 +68,7 @@ macOS/Linux：`sh start.sh`。启动脚本首次安装依赖、复制官方 cata
 
 ## 已有与待整合部分
 
-后端已提供可运行 JSON API。游戏点评当前是明确标记的预设文案，服装图层 URL 为 null，由前端同学按 item_id 绑定原创素材；没有编造 AI 生成记录或前端截图。AI 一句话生成、修改与跨站复用引擎由同学乙接入；未接入时相关接口明确返回 503，已发布活动和抽奖照常运行。
+游戏先展示规则生成的预设点评；玩家可对已保存的作品请求 AI 点评。服装图层由前端按 item_id 绘制。一句话生成、修改与复用由 ai_engine 提供。真实模型依赖服务端环境变量。
 
 最终提交还需要全队整合前端、AI 模块、真实 14 条生成日志及 M02 快照、报告、视频和证据索引，再运行官方 submission_check。当前后端交付不能代替整份参赛作品的提交验收。
 

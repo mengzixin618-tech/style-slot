@@ -107,6 +107,35 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.e.stats()['unique_users'],1)
         self.assertEqual(self.e.stats()['total_draws'],3)
 
+    def test_wins_cap_survives_midnight_and_restart(self):
+        config = copy.deepcopy(self.c)
+        for i, tier in enumerate(config['tiers']):
+            tier['probability'] = float(i == 0)
+        self.update(config)
+        self.now = datetime(2026, 11, 28, 4, 59, tzinfo=timezone.utc)
+        first = self.e.draw('returning')
+        self.assertIsNotNone(first['prize_id'])
+        self.e.db.close()
+        self.now += timedelta(minutes=2)
+        self.e = Engine(Path(self.tmp.name)/'test.db', config, Catalog(self.catalog_path), clock=lambda:self.now)
+        next_day = self.e.draw('returning')
+        self.assertEqual(next_day, {'prize_id': None, 'remaining_chances': 1})
+        self.assertIsNotNone(self.e.draw('new-player')['prize_id'])
+
+    def test_commentary_updates_only_existing_card_and_reuses_result(self):
+        play = self.e.draw('player', 'r1', spin=True)
+        stats = self.e.stats()
+        def writer(items, **kwargs):
+            self.assertEqual(items, play['outfit_items'])
+            return dict(play['commentary_data'], source='ai', outfit_title='测试点评')
+        updated = self.e.enrich_play('player', 'r1', play['activity_id'], writer)
+        self.assertEqual(updated['commentary_data']['source'], 'ai')
+        self.assertEqual(updated['play_id'], play['play_id'])
+        self.assertEqual(updated['prize_id'], play['prize_id'])
+        again = self.e.enrich_play('player', 'r1', play['activity_id'], lambda *_a, **_k: self.fail('duplicate call'))
+        self.assertEqual(again, updated)
+        self.assertEqual(self.e.stats(), stats)
+
     def test_invalid_configs_and_outside_window_do_not_mutate(self):
         for field,value in [('probability',float('nan')),('probability',True),('probability',1.5),('stock_total',1.5),('stock_total',True)]:
             c=copy.deepcopy(self.c);c['tiers'][0][field]=value
@@ -182,6 +211,46 @@ class EngineTest(unittest.TestCase):
         with self.assertRaises(APIError): self.e.rollback(c['activity_id'],1,2)
         self.assertEqual(self.e.stats(),before)
         self.assertEqual(self.e.versions()['version'],2)
+
+    def test_multilocale_commentary_and_markets_http_endpoint(self):
+        play_fr = self.e.draw('u-fr', 'req-fr', spin=True, locale='fr')
+        self.assertEqual(play_fr['commentary_data']['locale'], 'fr')
+        self.assertEqual(play_fr['commentary_data']['source'], 'preset')
+        # Re-requesting commentary in another locale without AI returns localized preset commentary cleanly
+        ar_view = self.e.enrich_play('u-fr', 'req-fr', play_fr['activity_id'], None, locale='ar')
+        self.assertEqual(ar_view['commentary_data']['locale'], 'ar')
+        # AI writer receives the requested locale kwarg
+        seen = {}
+        def ai_writer(items, event_theme='', timeout_s=3.0, locale='zh'):
+            seen['locale'] = locale
+            return dict(play_fr['commentary_data'], source='ai', locale=locale, outfit_title='Look FR')
+        ai_fr = self.e.enrich_play('u-fr', 'req-fr', play_fr['activity_id'], ai_writer, locale='fr')
+        self.assertEqual(seen['locale'], 'fr')
+        self.assertEqual(ai_fr['commentary_data']['source'], 'ai')
+        self.assertEqual(ai_fr['commentary_data']['outfit_title'], 'Look FR')
+
+        srv = make_server(self.e, port=0, reset_token='test-reset', admin_token='test-admin', origins=['http://localhost:5173'])
+        thread = threading.Thread(target=srv.serve_forever, daemon=True); thread.start()
+        base = f'http://127.0.0.1:{srv.server_port}'
+        try:
+            with urlopen(Request(base + '/api/markets')) as resp:
+                self.assertEqual(resp.status, 200)
+                markets_body = json.load(resp)
+            codes = {m['region'] for m in markets_body['markets']}
+            self.assertEqual(len(codes), 35)
+            self.assertTrue({'FR', 'US', 'CH', 'HK', 'TW', 'IL', 'VN', 'CL'}.issubset(codes))
+            with urlopen(Request(base + '/api/markets/FR/events')) as resp:
+                self.assertEqual(resp.status, 200)
+                fr_body = json.load(resp)
+            self.assertEqual(fr_body['market']['currency'], 'EUR')
+            self.assertTrue(len(fr_body['events']) >= 1)
+            with urlopen(Request(base + '/api/markets/IL/events')) as resp:
+                self.assertEqual(resp.status, 200)
+                il_body = json.load(resp)
+            self.assertEqual(il_body['market']['currency'], 'ILS')
+            self.assertTrue(il_body['market']['rtl'])
+        finally:
+            srv.shutdown(); srv.server_close(); thread.join()
 
 
 if __name__ == '__main__': unittest.main()

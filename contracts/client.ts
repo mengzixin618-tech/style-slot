@@ -19,7 +19,7 @@ export interface Play {
   prize_id: string|null; remaining_chances: number; reward: Reward|null;
   outfit_items: Item[]; collection: Collection; created_at: string;
   commentary_data: { outfit_title: string; style_tag: string; rarity_label: "R"|"SR"|"SSR";
-    commentary: string; share_caption: string; source: "preset"; label: string; rarity_affects_rewards: false };
+    commentary: string; share_caption: string; source: "preset"|"ai"; label: string; rarity_affects_rewards: false };
 }
 export interface GameState {
   activity_id: string; config_version: number; config: Config; status: "active"|"not_started"|"ended";
@@ -46,6 +46,7 @@ export function createClient(baseURL = "", adminToken?: string) {
     state: (user_id:string, activity_id?:string) => request<GameState>("/api/game/state?"+query({user_id,...(activity_id?{activity_id}:{})})),
     spin: (user_id:string, request_id:string, activity_id:string) => request<Play>("/api/game/spin",{user_id,request_id,activity_id}),
     recover: (user_id:string, request_id:string, activity_id:string) => request<Play>("/api/game/play?"+query({user_id,request_id,activity_id})),
+    commentary: (user_id:string, request_id:string, activity_id:string) => request<Play>("/api/game/commentary",{user_id,request_id,activity_id}),
     share: (user_id:string, play_id:string, activity_id:string) => request<{granted:number;remaining_chances:number}>("/api/game/share",{user_id,play_id,activity_id}),
     activity: (activity_id?:string) => request<{activity_id:string;version:number;config:Config;versions:{version:number;created:string}[]}>("/api/admin/activities"+(activity_id?"?"+query({activity_id}):""),undefined,true),
     publish: (config:Config, expected_version:number, in_progress=false) => request<{ok:true;version:number}>("/api/admin/activities/publish",{config,expected_version,in_progress},true),

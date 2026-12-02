@@ -18,6 +18,14 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_BODY = 256 * 1024
 
 
+def _load_markets_helper():
+    try:
+        from ai_engine.reference_data import get_market_events, get_market_profile, list_all_markets
+        return list_all_markets, get_market_profile, get_market_events
+    except Exception:
+        return None, None, None
+
+
 class Server(ThreadingHTTPServer):
     daemon_threads = True
     request_queue_size = 256
@@ -113,10 +121,23 @@ class Handler(BaseHTTPRequestHandler):
                 result = e.state(query.get('user_id'), query.get('activity_id'))
             elif method == 'GET' and path == '/api/game/catalog':
                 result = {'slots': e.catalog.pools}
+            elif method == 'GET' and path == '/api/markets':
+                list_all, _, _ = _load_markets_helper()
+                result = {'markets': list_all() if list_all else []}
+            elif method == 'GET' and path.startswith('/api/markets/') and path.endswith('/events'):
+                parts = [p for p in path.split('/') if p]
+                region_id = parts[2] if len(parts) == 4 else ''
+                _, get_profile, get_events = _load_markets_helper()
+                if not region_id or not get_profile or not get_events:
+                    raise APIError(404, 'market_not_found')
+                result = {'market': get_profile(region_id), 'events': get_events(region_id)}
             elif method == 'POST' and path == '/api/game/spin':
-                result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'))
+                result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'), locale=b.get('locale'))
             elif method == 'POST' and path == '/api/game/share':
                 result = e.share(b.get('user_id'), b.get('play_id'), b.get('activity_id'))
+            elif method == 'POST' and path == '/api/game/commentary':
+                fn = getattr(self.server.ai, 'commentary', None)
+                result = e.enrich_play(b.get('user_id'), b.get('request_id'), b.get('activity_id'), fn, locale=b.get('locale'))
             elif method == 'GET' and path == '/api/game/play':
                 result = e.play(query.get('user_id'), query.get('request_id'), query.get('activity_id'))
             elif method == 'GET' and path == '/api/admin/activities':

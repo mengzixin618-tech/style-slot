@@ -52,7 +52,7 @@
     }
   ],
   "gameplay_rules": {
-    "theme": "黑五狂欢",
+    "theme": "Black Friday Style Lab",
     "share_bonus_draws": 1,
     "reels": [
       "top",
@@ -61,6 +61,21 @@
     ],
     "ootd_card": true,
     "style_collection": true
+  },
+  "copy": {
+    "en": {
+      "title": "Black Friday Style Lab",
+      "subtitle": "Spin for a top, bottom, and shoes. Save your OOTD card and enter the prize draw.",
+      "cta": "Spin My Outfit",
+      "rules": "2 daily draws (reset at America/New_York midnight). Share your OOTD card once per day for +1 bonus draw."
+    }
+  },
+  "no_prize": {
+    "i18n": {
+      "en": {
+        "text": "No prize this round — your OOTD card is saved!"
+      }
+    }
   },
   "assumptions": [],
   "compliance": {
