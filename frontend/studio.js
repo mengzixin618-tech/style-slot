@@ -1,17 +1,32 @@
 import {$,element,request,query,title,rules,tierRows,windowLabel,rewardName,activityUrl,authorize,activityParam} from './client.js';
-import {drawFigure} from './illustration.js';
-import {initialOutfit,registerItems} from './wardrobe.js';
 import {paintCampaign} from './campaign-view.js';
 import {isRtl,localeLabel,t} from './i18n.js';
 
+import {initPool,fillPool,getPool,showMetrics,previewSelection} from './studio-pool.js';
+
 let live, working, checked, rollbackVersion, jsonDirty=false, busy=false, blocked=false;
-let previewOutfit=initialOutfit;
 let marketsByCode=new Map();
 const adminPath='/api/admin/activities';
 $('activity-id').value=activityParam;
-const note=text=>{$('ops-status').textContent=text;};
+function playerLinks(id){
+  $('game-link').href=id?activityUrl(id):'./index.html';
+  const photo=new URL('./ai-fitting.html?live=1',location.href);
+  if(id)photo.searchParams.set('activity_id',id);
+  $('look-link').href=photo.href;
+}
+playerLinks(activityParam);
+$('switch-activity').onclick=()=>{
+  const open=$('auth').classList.toggle('expanded');
+  $('switch-activity').setAttribute('aria-expanded',String(open));
+  if(open)$('activity-id').focus();
+};
+function note(text,error=false){
+  $('ops-status').textContent=text;
+  $('ops-status').toggleAttribute('data-error',error);
+}
 function invalidate(){
   checked=null;$('publish').disabled=true;
+  $('publish').textContent='确认发布';
   $('preview').replaceChildren(element('p','请校验草稿并核对预览。'));
   $('diff').replaceChildren();
 }
@@ -54,7 +69,7 @@ function field(labelText,type,value,step,min,max){
   label.append(input);return label;
 }
 function fill(cfg){
-  working=structuredClone(cfg);invalidate();jsonDirty=false;
+  working=structuredClone(cfg);invalidate();jsonDirty=false;fillPool(cfg);
   const locales=Array.isArray(cfg.locales)&&cfg.locales.length?cfg.locales:[cfg.default_locale||'en'];
   const defLoc=cfg.default_locale||locales[0];
   $('title-field').value=title(cfg,defLoc);$('period').value=cfg.limits.reset_period;
@@ -72,6 +87,9 @@ function fill(cfg){
 }
 function readForm(){
   const cfg=structuredClone(working);
+  const pool=getPool();
+  if(pool){cfg.gameplay_rules??={};cfg.gameplay_rules.product_pool=pool;}
+  else if(cfg.gameplay_rules)delete cfg.gameplay_rules.product_pool;
   const locales=parseLocalesInput($('locales').value);
   if(!locales.length)throw new Error('请至少填写一个支持语言代码（如 en 或 fr, en）。');
   const prevDefault=cfg.default_locale;
@@ -101,7 +119,7 @@ function diff(before,after,path=''){
   }
   return [{path,before,after}];
 }
-const repr=v=>v===undefined?'未设置':typeof v==='string'?v:JSON.stringify(v);
+const repr=v=>v&&Array.isArray(v.photo)?('写实商品 '+v.photo.length+' 件'):v===undefined?'未设置':typeof v==='string'?v:JSON.stringify(v);
 function differences(changes){
   const box=$('diff');box.replaceChildren();
   if(!changes.length){box.append(element('p','配置与当前版本相同。'));return;}
@@ -137,12 +155,19 @@ function showPreview(cfg,previewLocale){
   paintCampaign(cfg,{title:heading,subtitle,stage,cta,remaining,container:card},cfg.limits.per_user_draws,loc);
   card.append(heading,subtitle);
   if(cfg.gameplay==='style_slot'){
-    const model=element('canvas');model.width=400;model.height=720;
-    model.setAttribute('aria-label','玩家首屏造型预览');drawFigure(model,previewOutfit);stage.append(model);card.append(stage,counter,cta);
+    const selection=previewSelection(cfg);
+    if(selection.id){
+      const model=element('img');
+      model.alt='活动商品池中的写实造型';
+      model.src='./assets/ai-wardrobe/'+selection.id+'-0.webp';
+      stage.append(model);
+    }
+    card.append(stage,counter,cta);
   }
   card.append(element('small',cfg.region+' · '+cfg.gameplay+' · '+loc+' ('+locales.join('/')+')'),
     element('p',rules(cfg,loc)),element('small',windowLabel(cfg,loc)));
   const pool=element('div');tierRows(pool,cfg.tiers,loc);card.append(pool);box.append(card);
+  if(cfg.gameplay_rules?.product_pool){const p=cfg.gameplay_rules.product_pool;box.append(element('p','本次选品：写实商品 '+p.photo.length+' 件 · 可抽整套 '+previewSelection(cfg).looks+' 套。'));}
   if(cfg.assumptions?.length){
     const list=element('ul');for(const a of cfg.assumptions)list.append(element('li',a.path+' · '+repr(a.value)+' · '+a.reason));
     box.append(element('h3','系统补全项'),list);
@@ -174,12 +199,10 @@ async function preview(fromJson=false){
 }
 async function load(id){
   const params={activity_id:id};
-  const [activity,stats]=await Promise.all([request(query(adminPath,params)),request(query(adminPath+'/stats',params))]);
-  if(previewOutfit===initialOutfit){
-    const catalog=await request('/api/game/catalog');
-    const items=['top','bottom','shoes'].map(slot=>catalog.slots[slot][0]);
-    registerItems(items);previewOutfit=items.map(item=>item.item_id);
-  }
+  const activity=await request(query(adminPath,params));
+  const scope={activity_id:activity.activity_id};
+  const [stats,catalogData,report]=await Promise.all([request(query(adminPath+'/stats',scope)),request('/api/admin/products'),request(query(adminPath+'/products/report',scope))]);
+  initPool(catalogData);showMetrics(report);
   if(!marketsByCode.size){
     try{
       const m=await request('/api/markets');
@@ -188,10 +211,14 @@ async function load(id){
   }
   live=activity;blocked=false;clearRollback();
   $('workspace').hidden=false;
-  $('activity-id').value=live.activity_id;$('game-link').href=activityUrl(live.activity_id);
+  $('auth').classList.remove('expanded');$('switch-activity').setAttribute('aria-expanded','false');
+  $('activity-id').value=live.activity_id;playerLinks(live.activity_id);
+  $('published-link').replaceChildren();
   $('connection').textContent=live.config.region+' · '+live.activity_id+' · '+(live.config.locales||[live.config.default_locale]).join('/');
   $('version').textContent='当前生效 V'+live.version+' · '+title(live.config);
-  $('stats').textContent='总参与 '+stats.total_draws+' 次 · '+stats.unique_users+' 位玩家 · 已发 '+stats.tiers.reduce((n,t)=>n+t.issued,0)+' 份奖品';
+  $('stat-draws').textContent=stats.total_draws.toLocaleString('zh-CN');
+  $('stat-users').textContent=stats.unique_users.toLocaleString('zh-CN');
+  $('stat-issued').textContent=stats.tiers.reduce((n,t)=>n+t.issued,0).toLocaleString('zh-CN');
   $('history').replaceChildren();
   for(const v of live.versions){
     const row=element('div',undefined,'history-row');row.append(element('span','V'+v.version+' · '+new Date(v.created).toLocaleString('zh-CN')));
@@ -208,18 +235,30 @@ async function load(id){
 }
 async function action(fn){
   if(busy)return;
+  const trigger=document.activeElement, source=trigger?.closest('form');
+  let focusTarget;
   busy=true;$('workspace').inert=true;$('auth').inert=true;note('处理中…');
-  try{const message=await fn();note(message||'');}
+  try{
+    const message=await fn();note(message||'');
+    if((source?.id==='edit'||source?.id==='ai-form') && $('preview').querySelector('.mini-game'))focusTarget=$('preview-heading');
+    else if(source?.id==='ai-form')focusTarget=$('ai-output').hasChildNodes()?$('ai-output'):$('ops-status');
+    else if(['publish','rollback'].includes(trigger?.id)||source?.id==='auth')focusTarget=$('ops-status');
+  }
   catch(e){
-    if(e.status===401){$('workspace').hidden=true;authorize('');}
+    if(e.status===401){$('workspace').hidden=true;authorize('');$('connection').textContent='正式活动 · 需要管理令牌';playerLinks(activityParam);}
     if(e.status===409){invalidate();clearRollback();}
-    note(e.message);
-  }finally{busy=false;$('workspace').inert=false;$('auth').inert=false;}
+    note(e.message,true);focusTarget=$('ops-status');
+  }finally{
+    busy=false;$('workspace').inert=false;$('auth').inert=false;
+    if(focusTarget){focusTarget.tabIndex=-1;focusTarget.focus();}
+  }
 }
 $('auth').onsubmit=e=>{e.preventDefault();action(async()=>{
-  $('workspace').hidden=true;authorize($('token').value);
+  $('workspace').hidden=true;$('connection').textContent='正式活动 · 需要管理令牌';
+  playerLinks(activityParam);authorize($('token').value);
   await load($('activity-id').value.trim());return '已连接，可编辑当前活动或生成新活动。';
 });};
+$('refresh-metrics').onclick=()=>action(async()=>{showMetrics(await request(query(adminPath+'/products/report',{activity_id:live.activity_id})));return '商品数据已刷新。';});
 $('reload').onclick=()=>action(async()=>{await load(live.activity_id);return '已重新载入线上配置。';});
 $('edit').oninput=e=>{
   blocked=false;

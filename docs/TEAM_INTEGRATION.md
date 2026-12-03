@@ -4,15 +4,11 @@
 
 运行 `python scripts/package_backend.py` 可生成 `output/style-slot-backend.zip`。交接包包含后端、AI Agent 源码、写实商品清单、接口契约和测试。联调网页时使用同一版本仓库中的 `frontend/` 和图片资源。
 
-## 写实版与原版联调
+## 活动与玩家页如何对接
 
-| 负责模块 | 两个版本如何对接 |
-|---|---|
-| 抽奖后端 | 老客户端沿用原请求。写实客户端使用 `presentation=ai-photo` 并按响应的 `photo_look` 展示。两个入口使用同一玩家 ID 和活动 ID，重试使用首次抽取的请求 ID。 |
-| AI Agent | 活动生成、修改、跨站复用和发布沿用原接口。点评接收本次实际抽到的单品，一个连衣裙造型会包含连衣裙、鞋、袜和配饰。文案按活动语言生成，模型离线时使用预设内容。 |
-| 前端 | 正式活动可从 3D 页进入写实页，活动标题、抽取按钮、次数和奖励读取服务端数据。启动器提供本地演示，单文件 HTML 用于离线试搭。 |
+运营在工作台发布活动、选品和奖池。玩家进入活动链接后，前端根据活动版本筛选可用商品。后端每次抽取返回一个 `photo_look` 和实际单品，前端展示对应的八张写实图。重试复用同一个请求编号。AI Agent 根据实际单品提供点评，并处理活动生成、修改与跨站复用。
 
-后端与 Agent 联调运行 `python -m unittest discover -s tests -v`。浏览器回归使用 `frontend/tests/ui.cjs`，其中包括发布法语活动、在两个试衣间之间切换并核对剩余次数。启动依赖见 [前端联调说明](../frontend/README.md)，公共字段见 [API 文档](API.md)。
+运行 `python -m unittest discover -s tests -v` 检查后端与 Agent。浏览器测试入口是 `frontend/tests/merchandising.cjs`，覆盖工作台发布、玩家抽取、营销统计和回滚。[前端联调说明](../frontend/README.md) · [API 文档](API.md)
 
 ## 目录及负责人
 
@@ -62,7 +58,7 @@ proxy: { '/api': 'http://127.0.0.1:8000', '/health': 'http://127.0.0.1:8000' }
 
 消费者点击一次 SPIN，先生成 `crypto.randomUUID()` 并保存至本地待恢复请求，再调用 `spin(userId, requestId, activityId)`。按钮等待时禁用。若网络失败，先调用 recover 或以相同 requestId 重试 spin；只有完成本轮后用户再次主动点击，才创建新 requestId。恢复时始终传原 activity_id，避免运营切换活动后查错记录。
 
-动画和 SVG 换装都根据后端返回的三个 item_id；不得在前端再次随机一套显示。战报保存 PNG 和原画图层由前端生成，后端提供卡片所需数据。奖励和 SSR 徽章分开显示。
+造型图片、单品详情和造型卡均以本次抽取结果为准。抽奖与造型评级独立计算。
 
 ## 每次合并验收
 

@@ -120,7 +120,14 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'GET' and path == '/api/game/state':
                 result = e.state(query.get('user_id'), query.get('activity_id'))
             elif method == 'GET' and path == '/api/game/catalog':
-                result = {'slots': e.catalog.pools}
+                with e.lock:
+                    _, cfg = e.active(query.get('activity_id'))
+                    if 'version' in query:
+                        version = e.db.execute('SELECT config FROM versions WHERE activity=? AND version=?',(cfg['activity_id'],int(query['version']))).fetchone()
+                        if not version:
+                            raise APIError(404,'version_not_found')
+                        cfg = json.loads(version[0])
+                    result = e.merchandise.catalog_response(cfg.get('gameplay_rules',{}).get('product_pool'))
             elif method == 'GET' and path == '/api/markets':
                 list_all, _, _ = _load_markets_helper()
                 result = {'markets': list_all() if list_all else []}
@@ -134,6 +141,12 @@ class Handler(BaseHTTPRequestHandler):
                 if profile is None:
                     raise APIError(404, 'market_not_found')
                 result = {'market': profile, 'events': get_events(region_id)}
+            elif method == 'GET' and path == '/api/admin/products':
+                result = e.merchandise.catalog_response()
+            elif method == 'GET' and path == '/api/admin/activities/products/report':
+                result = e.product_report(query.get('activity_id'))
+            elif method == 'POST' and path == '/api/game/product-events':
+                result = e.record_product_events(b)
             elif method == 'POST' and path == '/api/game/spin':
                 result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'), locale=b.get('locale'), presentation=b.get('presentation'))
             elif method == 'POST' and path == '/api/game/share':
@@ -148,7 +161,7 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'GET' and path == '/api/admin/activities/stats':
                 result = e.stats(query.get('activity_id'))
             elif method == 'POST' and path == '/api/admin/activities/validate':
-                result = {'valid': True, 'config': validate(b.get('config'), full=True)}
+                result = {'valid': True, 'config': e.validate_draft(b.get('config'))}
             elif method == 'POST' and path == '/api/admin/activities/publish':
                 result = e.publish(b.get('config'), b.get('expected_version'), b.get('in_progress', False))
             elif method == 'POST' and path == '/api/admin/activities/rollback':
@@ -209,7 +222,7 @@ def main():
         raise SystemExit('同一数据库已有服务运行，请停止旧进程或使用其他 --db')
     with open(a.config, encoding='utf-8') as f:
         config = json.load(f)
-    engine = Engine(a.db, config, Catalog(ROOT/'data/catalog.csv'))
+    engine = Engine(a.db, config, Catalog())
     module = os.environ.get('STYLE_SLOT_AI_MODULE')
     ai = importlib.import_module(module) if module else None
     srv = make_server(engine, a.host, a.port, os.environ.get('O4_RESET_TOKEN',''),

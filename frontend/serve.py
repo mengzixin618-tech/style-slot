@@ -22,13 +22,12 @@ def module_root(package, branch):
 
 
 class FrontServer(ThreadingHTTPServer):
-    # A fresh fitting room opens ES modules, photos and 3D assets concurrently.
+    # A fresh fitting room opens ES modules and photos concurrently.
     request_queue_size = 128
 
 
 class FrontHandler(SimpleHTTPRequestHandler):
     home = None
-    extensions_map = SimpleHTTPRequestHandler.extensions_map | {".glb": "model/gltf-binary"}
 
     def do_GET(self):
         # Only serve frontend assets, including when this file is copied into a merged repository.
@@ -44,7 +43,7 @@ class FrontHandler(SimpleHTTPRequestHandler):
                 return False
             if len(bits) == 1:
                 return path.endswith((".html", ".js", ".css"))
-            return bits[0] == "assets" and path.endswith((".js", ".json", ".jpg", ".webp", ".png", ".glb", ".txt", ".md"))
+            return bits[0] == "assets" and path.endswith((".js", ".json", ".jpg", ".webp", ".png", ".txt", ".md"))
         if path != "/" and not allowed():
             self.send_error(404)
             return
@@ -105,10 +104,8 @@ def main():
         options = [backend / "data" / "catalog.csv", *FRONT.parent.glob("*/03_*/catalog.csv"),
                    *(backend / "official").rglob("catalog.csv")]
         catalog = next((str(p) for p in options if p.is_file()), None)
-    if not catalog or not Path(catalog).is_file():
-        raise SystemExit("Game service needs the organizer's catalog.csv. Place it in data/catalog.csv or set "
-                         "STYLE_SLOT_CATALOG_PATH to the file. For the standalone game, run: python frontend/serve.py --demo")
-    os.environ["STYLE_SLOT_CATALOG_PATH"] = catalog
+    if catalog and Path(catalog).is_file():
+        os.environ["STYLE_SLOT_CATALOG_PATH"] = catalog
     config = json.loads((backend / "configs" / "style_slot.json").read_text(encoding="utf-8"))
     token = os.environ.get("STYLE_SLOT_ADMIN_TOKEN") or secrets.token_urlsafe(24)
     # A frontend-only preview owns a separate database; the official service and checker use theirs.
@@ -119,7 +116,7 @@ def main():
         db = str(directory / "game.sqlite3")
     origins = ["http://127.0.0.1:5173", "http://localhost:5173"]
     with FrontServer(("127.0.0.1", 5173), partial(FrontHandler, directory=str(FRONT))) as front:
-        engine = Engine(db, config, Catalog(catalog))
+        engine = Engine(db, config, Catalog())
         try:
             with make_server(engine, port=8000, admin_token=token, origins=origins, ai=adapter,
                              reset_token=os.environ.get("O4_RESET_TOKEN", "")) as api:

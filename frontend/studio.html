@@ -1,14 +1,96 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Style Slot · 运营工作台</title><link rel="stylesheet" href="./style.css"></head><body>
-<header class="bar"><div class="wrap head"><a class="brand" href="./"><span class="brand-icon" aria-hidden="true">✳</span> STYLE SLOT</a><nav><a id="game-link" href="./">游戏</a><a href="studio.html" aria-current="page">运营工作台</a></nav></div></header>
-<main class="wrap"><div class="intro"><div><div class="eyebrow"><i></i>运营工作台</div><h1>Studio<span>.</span></h1></div><p id="connection">连接后可管理活动</p></div>
-<form class="panel access" id="auth"><label>管理令牌<input type="password" id="token" required autocomplete="off"></label><label>活动编号（留空载入当前活动）<input id="activity-id" placeholder="us_bf_style_slot_2026"></label><button class="primary">连接活动</button></form>
-<p role="status" id="ops-status" class="statusline"></p>
-<div id="workspace" hidden><div class="studio-grid">
-<section class="panel"><h2>配置草稿</h2><form id="ai-form"><label>操作<select id="intent"><option value="modify">修改当前活动</option><option value="generate">生成新活动</option><option value="reuse">复制到其他站点</option></select></label><label>运营需求<textarea id="prompt" required rows="3" placeholder="把每人每天的基础次数从 2 次改为 3 次"></textarea></label><button class="secondary">生成 AI 草稿</button></form>
-<div class="ai-output" id="ai-output" role="status"></div>
-<form id="edit"><div id="market-info" class="market-meta" hidden></div><label>活动标题<input id="title-field" required></label><div class="fields"><label>基础次数<input id="limit" type="number" min="1" step="1" required></label><label>次数周期<select id="period"><option value="daily">每日</option><option value="none">整场</option></select></label><label>默认语言<select id="default-locale"></select></label></div><label>支持语言列表（逗号分隔，如 fr, en）<input id="locales" placeholder="en" required></label><div id="prize-inputs"></div>
-<details><summary>完整配置 JSON</summary><p class="muted">可调整日期、多语言、奖品类型和玩法参数。</p><textarea id="json" rows="9" spellcheck="false" aria-label="完整配置"></textarea><button class="secondary" type="button" id="apply-json">应用 JSON 到表单</button></details>
-<button class="primary">校验并预览</button></form></section>
-<section class="panel preview-panel"><h2>发布预览</h2><p id="version" class="muted"></p><div id="preview"><p>校验草稿后查看玩家可见的活动规则。</p></div><div id="diff"></div><button id="publish" class="primary" disabled>确认发布</button><p id="published-link"></p></section></div>
-<section class="panel ops-history"><div class="machine-header"><h2>活动统计与版本</h2><button id="reload" class="secondary">重新载入</button></div><p id="stats"></p><div id="history"></div><div id="rollback-box" hidden><p id="rollback-text"></p><button id="rollback" class="primary">确认回滚</button><button id="cancel" class="secondary">取消</button></div></section></div></main>
-<footer class="wrap"><b>STYLE SLOT</b><a href="./demo.html#studio">模拟工作台</a></footer><script type="module" src="studio.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#202320">
+  <link rel="icon" href="data:,">
+  <title>Style Slot · 运营工作台</title>
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+  <header class="bar"><div class="wrap head">
+    <a class="brand" href="./">STYLE SLOT</a>
+    <nav aria-label="页面"><a href="./studio.html" aria-current="page">运营工作台</a><a id="game-link" href="./">玩家活动 ↗</a></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="intro"><h1>运营工作台</h1><div class="connection-bar"><p id="connection">正式活动 · 需要管理令牌</p><button id="switch-activity" type="button" aria-controls="auth" aria-expanded="false">切换活动</button></div></div>
+    <div class="ops-entry">
+      <a class="lookbook" id="look-link" href="./ai-fitting.html?live=1">
+        <div class="lookbook-frames"><img src="./assets/ai-wardrobe/look34-0.webp" alt="红白条纹穿搭正面"><img src="./assets/ai-wardrobe/look34-3.webp" alt="同一套造型的后侧视角"></div>
+        <div class="lookbook-caption"><span>试衣间造型 <b>红白节拍</b></span><span>查看写实试衣间 ↗</span></div>
+      </a>
+      <form class="panel access" id="auth">
+        <h2>连接活动</h2>
+        <p class="muted access-help">输入服务启动时提供的管理令牌，即可载入活动配置和发奖记录。</p>
+        <label>管理令牌<input type="password" id="token" required autocomplete="off"></label>
+        <label>活动编号 <small>选填</small><input id="activity-id" placeholder="留空载入当前活动" spellcheck="false"></label>
+        <button class="primary">连接活动</button>
+        <a class="access-demo" href="./demo.html#studio">免令牌体验模拟工作台 ↗</a>
+      </form>
+    </div>
+    <p role="status" id="ops-status" class="statusline"></p>
+    <div id="workspace" hidden>
+      <nav class="section-nav" aria-label="工作台章节"><a href="#draft-section">配置草稿</a><a href="#preview-section">发布预览</a><a href="#history-section">统计与版本</a></nav>
+      <div class="studio-grid">
+        <section id="draft-section" class="panel"><h2>配置草稿</h2>
+          <form id="ai-form">
+            <h3>用 AI 起草</h3>
+            <label>操作<select id="intent"><option value="modify">修改当前活动</option><option value="generate">生成新活动</option><option value="reuse">复制到其他站点</option></select></label>
+            <label>运营需求<textarea id="prompt" required rows="3" placeholder="把每人每天的基础次数从 2 次改为 3 次"></textarea></label>
+            <button class="secondary">生成 AI 草稿</button>
+          </form>
+          <div class="ai-output" id="ai-output" role="status"></div>
+          <form id="edit">
+            <h3>编辑活动规则</h3>
+            <div id="market-info" class="market-meta" hidden></div>
+            <label>活动标题<input id="title-field" required></label>
+            <div class="fields"><label>基础次数<input id="limit" type="number" min="1" step="1" required></label><label>次数周期<select id="period"><option value="daily">每日</option><option value="none">整场</option></select></label><label>默认语言<select id="default-locale"></select></label></div>
+            <label>支持语言 <small>用逗号分隔</small><input id="locales" placeholder="fr, en" required></label>
+            <details id="pool-panel">
+              <summary>活动商品池</summary>
+              <label class="pool-check"><input id="pool-enabled" type="checkbox">为此活动指定商品</label>
+              <p class="muted">默认沿用AI 写实衣橱的完整目录。自定义选品随活动版本发布。</p>
+              <div id="pool-editor" hidden>
+                <div class="fields"><label>品类<select id="pool-slot"></select></label><label>搜索商品<input type="search" id="pool-search" placeholder="名称、编号或 SKU"></label></div>
+                <div class="fields"><label>市场<input id="pool-market" placeholder="如 US"></label><label>季节<input id="pool-season" placeholder="如 春夏"></label><label>可售状态<select id="pool-stock"><option value="">全部</option><option value="yes">可售</option><option value="no">停售</option><option value="unknown">未标注</option></select></label></div>
+                <div class="fields"><label>最低价（USD）<input id="pool-min" type="number" min="0" step="any"></label><label>最高价（USD）<input id="pool-max" type="number" min="0" step="any"></label></div>
+                <p class="pool-tools"><button type="button" id="pool-all">选中筛选结果</button><button type="button" id="pool-none">取消筛选结果</button></p>
+                <div id="pool-list" aria-label="可选商品"></div>
+                <label>写实图库造型<select id="pool-look"></select></label>
+                <button type="button" id="pool-add-look">加入整套商品</button>
+                <details><summary>导入选品清单与商品资料</summary>
+                  <p class="muted">使用已入库的商品编号。可从当前清单生成 JSON，再补录单品的市场、季节、美元价格和可售状态。</p>
+                  <input type="file" id="pool-file" accept=".json,application/json" aria-label="读取 JSON 文件">
+                  <textarea id="pool-json" rows="6" aria-label="选品清单 JSON" placeholder='{"photo":[…],"metadata":{}}'></textarea>
+                  <button type="button" id="pool-template">显示当前清单</button><button type="button" id="pool-import">应用导入清单</button>
+                  <p id="pool-message" role="status"></p>
+                </details>
+              </div><p id="pool-summary" role="status"></p>
+            </details>
+            <div id="prize-inputs"></div>
+            <details><summary>完整配置 JSON</summary><p class="muted">可调整日期、多语言、奖品类型和玩法参数。</p><textarea id="json" rows="9" spellcheck="false" aria-label="完整配置"></textarea><button class="secondary" type="button" id="apply-json">应用 JSON 到表单</button></details>
+            <button class="primary">校验并预览</button>
+          </form>
+        </section>
+        <section id="preview-section" class="panel preview-panel">
+          <h2 tabindex="-1" id="preview-heading">发布预览</h2><p id="version" class="muted"></p>
+          <figure class="preview-cover"><img src="./assets/ai-wardrobe/look34-0.webp" alt="红白条纹穿搭"><figcaption>写实试衣间 · 造型参考</figcaption></figure>
+          <div id="preview"></div><div id="diff"></div><button id="publish" class="primary" disabled>确认发布</button><p id="published-link"></p>
+        </section>
+      </div>
+      <section id="history-section" class="panel ops-history">
+        <div class="machine-header"><h2>统计与版本</h2><button id="reload" class="secondary">重新载入</button></div>
+        <dl id="stats"><div><dt>参与次数</dt><dd id="stat-draws"></dd></div><div><dt>参与玩家</dt><dd id="stat-users"></dd></div><div><dt>已发奖品</dt><dd id="stat-issued"></dd></div></dl>
+        <section aria-labelledby="metrics-heading"><div class="machine-header"><h3 id="metrics-heading">商品营销表现</h3><button type="button" id="refresh-metrics">刷新商品数据</button></div>
+          <p class="muted">按本活动全部版本汇总。曝光、详情、外跳和单品收藏按商品去重计算会话数；详情打开率为有曝光且打开详情的会话占曝光会话的比例。</p>
+          <p id="metrics-summary" role="status"></p>
+          <div class="metrics-scroll"><table id="metrics-table"><thead><tr><th>商品</th><th>曝光</th><th>详情</th><th>打开率</th><th>外跳</th><th>收藏</th></tr></thead><tbody></tbody></table></div></section>
+        <h3>版本记录</h3><div id="history"></div>
+        <div id="rollback-box" hidden><p id="rollback-text"></p><button id="rollback" class="primary">确认回滚</button><button id="cancel" class="secondary">取消</button></div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><b>STYLE SLOT</b><a href="./demo.html#studio">本机规则模拟 ↗</a></footer>
+  <script type="module" src="./studio.js"></script>
+</body></html>

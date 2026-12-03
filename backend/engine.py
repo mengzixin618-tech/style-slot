@@ -9,6 +9,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
+from .merchandise import Merchandise
 from .config import validate, diff
 from .catalog import commentary, locale_bucket
 
@@ -43,6 +44,12 @@ class Engine:
         CREATE TABLE IF NOT EXISTS plays(activity TEXT, uid TEXT, request TEXT, play_id TEXT UNIQUE, result TEXT,
             PRIMARY KEY(activity,uid,request));
         ''')
+        self.db.executescript('''
+        CREATE TABLE IF NOT EXISTS product_events(activity TEXT, event_id TEXT, version INTEGER,
+            session TEXT, kind TEXT, subject TEXT, look_id TEXT, PRIMARY KEY(activity,event_id));
+        CREATE INDEX IF NOT EXISTS product_metrics ON product_events(activity,subject,session,kind);
+        ''')
+        self.merchandise = Merchandise()
         self.catalog, self.clock = catalog, clock or (lambda: datetime.now(timezone.utc))
         self.rng = random.SystemRandom()
         if not self.db.execute("SELECT value FROM meta WHERE key='active'").fetchone():
@@ -67,17 +74,22 @@ class Engine:
         row = self.db.execute('SELECT * FROM activities WHERE id=?', (activity_id,)).fetchone()
         if row is None:
             raise APIError(404, 'activity_not_found')
-        return row, json.loads(row['config'])
+        return row, self.merchandise.read_config(json.loads(row['config']))
 
     def period(self, config, now=None):
         return (now or self.clock()).astimezone(ZoneInfo(config['time_window']['timezone'])).date().isoformat() if config['limits']['reset_period'] == 'daily' else 'all'
+
+    def validate_draft(self, raw):
+        cfg = validate(raw, full=True)
+        self.merchandise.validate(cfg)
+        return cfg
 
     def publish(self, raw, expected_version=None, in_progress=False, reset=False):
         if expected_version is not None and (type(expected_version) is not int or expected_version < 0):
             raise APIError(400, 'invalid_expected_version')
         if type(in_progress) is not bool:
             raise APIError(400, 'invalid_in_progress')
-        c = validate(raw, full=not reset)
+        c = validate(raw) if reset else self.validate_draft(raw)
         if reset:
             c['limits']['reset_period'] = 'none'
             c['gameplay_rules'] = {}  # minimum checker config never grants extra chances
@@ -85,7 +97,7 @@ class Engine:
         with self.transaction():
             old = self.db.execute('SELECT * FROM activities WHERE id=?', (aid,)).fetchone()
             if reset:
-                for table in ('stock', 'users', 'counters', 'versions', 'plays'):
+                for table in ('stock', 'users', 'counters', 'versions', 'plays', 'product_events'):
                     self.db.execute(f'DELETE FROM {table} WHERE activity=?', (aid,))
                 self.db.execute('DELETE FROM activities WHERE id=?', (aid,))
                 old = None
@@ -124,7 +136,7 @@ class Engine:
             if not row:
                 raise APIError(404, 'version_not_found')
             # Rollback restores config only; issued prizes and user history cannot be undone.
-            return self.publish(json.loads(row[0]), expected_version=expected_version)
+            return self.publish(self.merchandise.read_config(json.loads(row[0])), expected_version=expected_version)
 
     def stats(self, aid=None):
         with self.lock:
@@ -132,6 +144,62 @@ class Engine:
             issued = dict(self.db.execute('SELECT prize,issued FROM stock WHERE activity=?', (row['id'],)))
             return {'activity_id': row['id'], 'tiers': [dict(prize_id=t['prize_id'], stock_total=t['stock_total'], issued=issued[t['prize_id']]) for t in c['tiers']],
                     'total_draws': row['total'], 'unique_users': self.db.execute('SELECT COUNT(*) FROM users WHERE activity=?', (row['id'],)).fetchone()[0]}
+
+    def record_product_events(self, body):
+        aid = body.get('activity_id')
+        sid = user_id(body.get('session_id'))
+        version = body.get('version')
+        events = body.get('events')
+        if not isinstance(aid,str) or type(version) is not int or not isinstance(events,list) or not 1 <= len(events) <= 50:
+            raise ValueError('无效的商品事件批次。')
+        with self.transaction():
+            row = self.db.execute('SELECT config FROM versions WHERE activity=? AND version=?',(aid,version)).fetchone()
+            if not row:
+                raise APIError(404,'version_not_found')
+            pool = json.loads(row[0]).get('gameplay_rules',{}).get('product_pool')
+            products = self.merchandise.products
+            eligible = set(pool['photo']) if pool else products.keys()
+            looks = set(self.merchandise.photo_looks(pool))
+            rows = []
+            for ev in events:
+                if not isinstance(ev,dict):
+                    raise ValueError('无效的商品事件。')
+                eid = user_id(ev.get('id'))
+                kind, subject, look = ev.get('kind'), ev.get('subject'), ev.get('look_id')
+                if not isinstance(subject,str) or kind not in ('impression','detail','outbound','save_product','save_look'):
+                    raise ValueError('无效的事件类型或商品编号。')
+                if kind == 'save_look':
+                    if subject not in looks or look != subject:
+                        raise ValueError('未知造型。')
+                elif subject not in eligible:
+                    raise ValueError('商品不在该版本的活动池内。')
+                elif look is not None and (not isinstance(look,str) or look not in looks or subject not in self.merchandise.looks[look]):
+                    raise ValueError('商品与造型不匹配。')
+                rows.append((aid,eid,version,sid,kind,subject,look))
+            self.db.executemany('INSERT OR IGNORE INTO product_events VALUES(?,?,?,?,?,?,?)', rows)
+        return {'ok': True}
+
+    def product_report(self, aid=None):
+        with self.lock:
+            activity, cfg = self.active(aid)
+            rows = self.db.execute("""
+                WITH sessions AS (
+                    SELECT subject,session, MAX(kind='impression') seen, MAX(kind='detail') opened,
+                        MAX(kind='outbound') outbound, MAX(kind='save_product') saved
+                    FROM product_events WHERE activity=? AND kind!='save_look' GROUP BY subject,session
+                ) SELECT subject, SUM(seen) impressions, SUM(opened) details, SUM(outbound) outbound,
+                    SUM(saved) saves, SUM(seen*opened) seen_and_opened FROM sessions GROUP BY subject
+            """, (activity['id'],))
+            tracked = {r['subject']: dict(r) for r in rows}
+            pool = cfg.get('gameplay_rules',{}).get('product_pool')
+            selected = set(pool['photo']) if pool else self.merchandise.products.keys()
+            result = []
+            for key in sorted(set(selected) | (tracked.keys() & self.merchandise.products.keys())):
+                m = self.merchandise.products.get(key,{})
+                counts = tracked.get(key,dict(impressions=0,details=0,outbound=0,saves=0,seen_and_opened=0))
+                result.append(dict(counts, subject=key, name=m.get('name',key), edition=m.get('edition'), selected=key in selected))
+            saves = self.db.execute("SELECT COUNT(*) FROM product_events WHERE activity=? AND kind='save_look'",(activity['id'],)).fetchone()[0]
+            return dict(activity_id=activity['id'], products=result, look_saves=saves)
 
     def _counter(self, aid, uid, period):
         r = self.db.execute('SELECT * FROM counters WHERE activity=? AND uid=? AND period=?', (aid, uid, period)).fetchone()
@@ -151,10 +219,8 @@ class Engine:
                 if saved:
                     return json.loads(saved[0])
                 photo_look = None
-                if presentation == 'ai-photo':
-                    photo_look, items = self.catalog.pick_photo()
-                else:
-                    items = self.catalog.pick()  # prepare before charging; failures roll back
+                pool = c.get('gameplay_rules', {}).get('product_pool')
+                photo_look, items = self.catalog.pick_photo(self.merchandise.photo_looks(pool))
             now = self.clock()
             start, end = [datetime.fromisoformat(c['time_window'][k].replace('Z', '+00:00')) for k in ('start', 'end')]
             if not start <= now <= end:

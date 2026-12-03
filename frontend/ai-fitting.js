@@ -9,8 +9,8 @@
   const imageFile=file=>portable?window.photoPack.files[file]:base+file;
   const frameFile=(look,index)=>imageFile(look.id+'-'+index+'.webp');
   const strings={
-    zh:{previous:'回看活动造型',note:'搭配点评',share:'分享活动造型',copied:'造型文案已复制',bonus:'额外次数',edition:'AI 写实试衣间',fitting:'试衣间',wardrobe:'商品衣橱',saved:'收藏',collection:'我的造型',drag:'左右拖动查看',spin:'随机试搭 ↻',save:'收藏造型',savedLook:'已收藏 ✓',card:'下载造型卡 ↓',source:'SHEIN 商品页 ↗',try:'保留此件，随机搭配',all:'全部',top:'上衣与外套',bottom:'下装',shoes:'鞋履',socks:'袜子',acc:'包袋与帽饰',dress:'连衣裙',full:'全身',torso:'上身',legs:'下装',feet:'鞋袜',mix:'随机穿搭',dressMix:'连衣裙穿搭',intro:'件商品',sets:'套写实搭配',copy:'点单品查看 SHEIN 原图，或保留这件再搭一套。图中其他造型配件仅作示意。',three:'3D 试衣间 ↗',zoom:'放大原图',reset:'还原大小',release:'取消保留',kept:'已保留',empty:'你收藏的造型会出现在这里。',savedCard:'造型卡已生成。',draw:'活动抽取',left:'剩余次数',win:'已获得活动奖励',miss:'本轮抽取完成',failed:'载入失败，请重试。',recover:'重试本轮抽取',offline:'活动连接失败，点击重连',remove:'移除收藏',unavailable:'图片载入失败，点击重试',again:'重试',sku:'商品编号',photo:'AI 试穿',views:['正面','左前','左侧','左后','背面','右后','右侧','右前']},
-    en:{previous:'Last campaign look',note:'Styling note',share:'Share campaign look',copied:'Look caption copied',bonus:'Bonus draws',edition:'The AI fitting room',fitting:'Fitting room',wardrobe:'Shop the wardrobe',saved:'Saved',collection:'Saved looks',drag:'Drag to rotate',spin:'Shuffle look ↻',save:'Save look',savedLook:'Saved ✓',card:'Download look card ↓',source:'View on SHEIN ↗',try:'Hold this piece & shuffle',all:'All',top:'Tops & layers',bottom:'Bottoms',shoes:'Shoes',socks:'Socks',acc:'Bags & hats',dress:'Dresses',full:'Full look',torso:'Top',legs:'Bottom',feet:'Footwear',mix:'The separates edit',dressMix:'The dress edit',intro:'pieces',sets:'photo looks',copy:'Select a piece to see its original photo or hold it for another look. Additional styling is illustrative.',three:'3D fitting room ↗',zoom:'Zoom product photo',reset:'Reset zoom',release:'Release piece',kept:'Holding',empty:'Your saved looks will appear here.',savedCard:'Look card created.',draw:'Enter campaign draw',left:'Draws left',win:'Campaign reward awarded',miss:'Draw complete',failed:'Could not load. Try again.',recover:'Retry this draw',offline:'Reconnect to campaign',remove:'Remove saved look',unavailable:'Photo failed to load. Retry',again:'Retry',sku:'Product ID',photo:'AI try-on',views:['Front','Front left','Left','Back left','Back','Back right','Right','Front right']}
+    zh:{previous:'回看活动造型',note:'搭配点评',share:'分享活动造型',copied:'造型文案已复制',bonus:'额外次数',edition:'AI 写实试衣间',fitting:'试衣间',wardrobe:'商品衣橱',saved:'收藏',collection:'我的造型',drag:'左右拖动查看',spin:'随机试搭 ↻',save:'收藏造型',savedLook:'已收藏 ✓',card:'下载造型卡 ↓',source:'SHEIN 商品页 ↗',try:'保留此件，随机搭配',all:'全部',top:'上衣与外套',bottom:'下装',shoes:'鞋履',socks:'袜子',acc:'包袋与帽饰',dress:'连衣裙',full:'全身',torso:'上身',legs:'下装',feet:'鞋袜',mix:'随机穿搭',dressMix:'连衣裙穿搭',intro:'件商品',sets:'套写实搭配',copy:'点单品查看 SHEIN 原图，或保留这件再搭一套。图中其他造型配件仅作示意。',zoom:'放大原图',reset:'还原大小',release:'取消保留',kept:'已保留',empty:'你收藏的造型会出现在这里。',savedCard:'造型卡已生成。',draw:'活动抽取',left:'剩余次数',win:'已获得活动奖励',miss:'本轮抽取完成',failed:'载入失败，请重试。',recover:'重试本轮抽取',offline:'活动连接失败，点击重连',remove:'移除收藏',unavailable:'图片载入失败，点击重试',again:'重试',sku:'商品编号',photo:'AI 试穿',views:['正面','左前','左侧','左后','背面','右后','右侧','右前']},
+    en:{previous:'Last campaign look',note:'Styling note',share:'Share campaign look',copied:'Look caption copied',bonus:'Bonus draws',edition:'The AI fitting room',fitting:'Fitting room',wardrobe:'Shop the wardrobe',saved:'Saved',collection:'Saved looks',drag:'Drag to rotate',spin:'Shuffle look ↻',save:'Save look',savedLook:'Saved ✓',card:'Download look card ↓',source:'View on SHEIN ↗',try:'Hold this piece & shuffle',all:'All',top:'Tops & layers',bottom:'Bottoms',shoes:'Shoes',socks:'Socks',acc:'Bags & hats',dress:'Dresses',full:'Full look',torso:'Top',legs:'Bottom',feet:'Footwear',mix:'The separates edit',dressMix:'The dress edit',intro:'pieces',sets:'photo looks',copy:'Select a piece to see its original photo or hold it for another look. Additional styling is illustrative.',zoom:'Zoom product photo',reset:'Reset zoom',release:'Release piece',kept:'Holding',empty:'Your saved looks will appear here.',savedCard:'Look card created.',draw:'Enter campaign draw',left:'Draws left',win:'Campaign reward awarded',miss:'Draw complete',failed:'Could not load. Try again.',recover:'Retry this draw',offline:'Reconnect to campaign',remove:'Remove saved look',unavailable:'Photo failed to load. Retry',again:'Retry',sku:'Product ID',photo:'AI try-on',views:['Front','Front left','Left','Back left','Back','Back right','Right','Front right']}
   };
   const ram=new Map();
   function get(k){try{return localStorage.getItem(k)??ram.get(k);}catch{return ram.get(k);}}
@@ -23,7 +23,8 @@
   const tr=key=>strings[lang][key];
   const itemName=p=>lang==='zh'?p.name:(p.short_en||p.en);
   function readSaved(){try{return JSON.parse(get(scope+'saved')||'{}')||{};}catch{return {};}}
-  let lastPlay=null;
+  let lastPlay=null,metrics=null,poolVersion,detailLook=null;
+  let viewLooks=data.looks,viewKeys=Object.keys(data.products);
   let current=data.looks.find(l=>l.id===get(scope+'look'))||data.looks.find(l=>l.id==='look08')||data.looks[0],angle=0,crop='full',held='',filter='all',activeItem='',busy=false,spinToken=0;
   const viewCount=8;
   const crops={full:[1,50],torso:[2.35,25],legs:[2.25,55],feet:[3.25,94]};
@@ -42,28 +43,30 @@
     byId('model').style.transform='scale('+scale+')';byId('model').style.transformOrigin='50% '+y+'%';
     for(const b of byId('crops').children)pressed(b,b.dataset.crop===crop);
   }
-  function piece(key){
-    const item=data.products[key],b=button('',()=>detail(key)),im=new Image();
+  function piece(key,lookId=null){
+    const item=data.products[key],b=button('',()=>detail(key,lookId)),im=new Image();
+    b.dataset.productId=item.id;if(typeof lookId==='string')b.dataset.lookId=lookId;
     b.className='product';im.src=imageFile(key+'.webp');im.alt='';im.loading='lazy';
+    b.disabled=!viewKeys.includes(key);
     const cat=document.createElement('span'),name=document.createElement('strong');
     cat.textContent=tr(item.slot);name.textContent=itemName(item);b.append(im,cat,name);return b;
   }
   function renderCatalog(){
-    byId('catalog').replaceChildren(...Object.keys(data.products).filter(k=>filter==='all'||data.products[k].slot===filter).map(piece));
+    byId('catalog').replaceChildren(...viewKeys.filter(k=>filter==='all'||data.products[k].slot===filter).map(piece));
     const categories=['all','top','bottom','dress','shoes','socks','acc'];
     byId('filters').replaceChildren(...categories.map(k=>pressed(button(tr(k),()=>{filter=k;renderCatalog();}),filter===k)));
   }
   function syncSave(){
     const saved=readSaved();
-    byId('count').textContent=Object.keys(saved).length;
+    byId('count').textContent=viewLooks.filter(l=>saved[l.id]!==undefined).length;
     byId('save').textContent=saved[current.id]!==undefined?tr('savedLook'):tr('save');
     pressed(byId('save'),saved[current.id]!==undefined);
   }
   function display(look,index=0){
     current=look;set(scope+'look',look.id);showAngle(index);setCrop(crop);
-    byId('lookId').textContent=look.id.slice(4)+' / '+data.looks.length;
+    byId('lookId').textContent=look.id.slice(4);
     byId('lookTitle').textContent=look.title[lang];
-    byId('items').replaceChildren(...look.items.map(piece));byId('lookCopy').textContent=tr('copy');
+    byId('items').replaceChildren(...look.items.map(k=>piece(k,look.id)));byId('lookCopy').textContent=tr('copy');
     byId('unlock').hidden=!held;
     byId('unlock').textContent=held?tr('release')+' · '+itemName(data.products[held]):'';
     syncSave();renderPlayTools();
@@ -88,30 +91,43 @@
     const token=++spinToken;busy=true;byId('shuffle').disabled=true;byId('main').classList.add('rolling');
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     try{
-      if(!reduce){
-        const reels=look.items.map(key=>Object.keys(data.products).filter(k=>data.products[k].slot===data.products[key].slot));
+      if(!reduce && viewLooks.some(l=>l.id===look.id)){
+        const reels=look.items.map(key=>viewKeys.filter(k=>data.products[k].slot===data.products[key].slot));
         for(let n=0;n<=reels.length;n++){
           if(token!==spinToken)return;
           const keys=reels.map((pool,i)=>i<n?look.items[i]:pool[Math.floor(Math.random()*pool.length)]);
-          byId('items').replaceChildren(...keys.map(piece));
+          byId('items').replaceChildren(...keys.map(k=>piece(k)));
           await new Promise(r=>setTimeout(r,65+n*17));
         }
       }
       if(token===spinToken)display(look);
     }finally{if(token===spinToken){busy=false;byId('shuffle').disabled=false;byId('main').classList.remove('rolling');}}
   }
-  function shuffle(){if(busy||loadingDraw)return;status();const pool=held?data.looks.filter(l=>l.items.includes(held)):data.looks;return animateLook(drawFrom(pool));}
-  function detail(key){
-    if(busy)return;activeItem=key;const p=data.products[key],dialog=byId('detail');
+  function shuffle(){if(busy||loadingDraw)return;status();const pool=held?viewLooks.filter(l=>l.items.includes(held)):viewLooks;if(!pool.length)return;return animateLook(drawFrom(pool));}
+  function detail(key,lookId){
+    if(busy||!viewKeys.includes(key))return;activeItem=key;detailLook=lookId;const p=data.products[key],dialog=byId('detail');
+    metrics?.track('detail',p.id,lookId);byId('try').disabled=!viewKeys.includes(key);
     byId('itemTitle').textContent=itemName(p);byId('product').src=imageFile(key+'.webp');byId('product').alt=itemName(p);
     byId('source').href=p.url;byId('sku').textContent=tr('sku')+' '+p.sku;
-    document.querySelector('.photo').classList.remove('zoom');byId('zoom').textContent=tr('zoom');dialog.showModal();
+    document.querySelector('.photo').classList.remove('zoom');byId('zoom').textContent=tr('zoom');syncProductSave();dialog.showModal();
   }
   byId('zoom').onclick=()=>{const on=document.querySelector('.photo').classList.toggle('zoom');byId('zoom').textContent=tr(on?'reset':'zoom');};
+  function syncProductSave(){
+    const saved=get(scope+'product.'+activeItem)==='1';
+    byId('save-product').textContent=lang==='zh'?(saved?'已收藏单品':'收藏单品'):(saved?'Piece saved':'Save piece');
+    byId('save-product').setAttribute('aria-pressed',String(saved));
+  }
+  byId('save-product').onclick=()=>{
+    const key=scope+'product.'+activeItem,adding=get(key)!=='1';
+    set(key,adding?'1':'');
+    if(adding)metrics?.track('save_product',data.products[activeItem].id,detailLook);
+    syncProductSave();
+  };
+  byId('source').onclick=()=>{if(activeItem)metrics?.track('outbound',data.products[activeItem].id,detailLook);};
   byId('try').onclick=()=>{held=activeItem;byId('detail').close();shuffle();byId('main').scrollIntoView();};
   byId('unlock').onclick=()=>{held='';display(current,angle);};byId('shuffle').onclick=shuffle;
-  byId('save').onclick=()=>{const saved=readSaved();if(saved[current.id]!==undefined)delete saved[current.id];else saved[current.id]=angle;set(scope+'saved',JSON.stringify(saved));syncSave();};
-  byId('albumBtn').onclick=()=>{const saved=readSaved(),entries=data.looks.filter(l=>saved[l.id]!==undefined);
+  byId('save').onclick=()=>{const saved=readSaved();if(saved[current.id]!==undefined)delete saved[current.id];else {saved[current.id]=angle;metrics?.track('save_look',current.id,current.id);}set(scope+'saved',JSON.stringify(saved));syncSave();};
+  byId('albumBtn').onclick=()=>{const saved=readSaved(),entries=viewLooks.filter(l=>saved[l.id]!==undefined);
     byId('savedList').replaceChildren(...entries.map(l=>{const index=Number(saved[l.id])||0,b=button(l.id.toUpperCase(),()=>{held='';display(l,index);byId('album').close();byId('main').scrollIntoView();});const im=new Image();im.src=frameFile(l,index);im.alt='';b.prepend(im);return b;}));
     if(!entries.length)byId('savedList').textContent=tr('empty');byId('album').showModal();
   };
@@ -135,7 +151,7 @@
     if(note?.share_caption)g.fillText(note.share_caption,26,1220,728);
     const a=document.createElement('a');a.download=title+'-'+angle*45+'.png';a.href=c.toDataURL('image/png');a.click();status(tr('savedCard'));
   }catch{status(tr('failed'));}};
-  const canCampaign=!portable&&(url.searchParams.has('live')||url.searchParams.get('demo')==='1');
+  const canCampaign=!portable;
   let campaignState=null,api,uid,aid,modeKey,loadingDraw=false,campaignUI;
   const market=url.searchParams.get('market')||'US';
   function renderChance(){
@@ -154,21 +170,36 @@
     byId('campaign-rules').hidden=!campaignState;
     byId('chance').textContent=campaignState?tr('left')+' '+campaignState.remaining_chances:'';
   }
+  function applyPool(state){
+    const pool=state.config?.gameplay_rules?.product_pool;
+    if(poolVersion===state.config_version && poolVersion!==undefined)return;
+    poolVersion=state.config_version;
+    const allowed=pool?new Set(pool.photo):null;
+    viewLooks=allowed?data.looks.filter(l=>l.items.every(k=>allowed.has(data.products[k].id))):data.looks;
+    const covered=new Set(viewLooks.flatMap(l=>l.items));
+    viewKeys=Object.keys(data.products).filter(k=>!allowed||covered.has(k));
+    if(!viewLooks.length)throw Error(tr('failed'));
+    if(byId('album').open)byId('album').close();
+    if(!viewLooks.some(l=>l.id===current.id))current=viewLooks[0];
+    if(!viewKeys.includes(held))held='';
+    if(byId('detail').open&&!viewKeys.includes(activeItem))byId('detail').close();
+    metrics?.context(state.activity_id,state.config_version,viewKeys.map(k=>data.products[k].id),viewLooks.map(l=>l.id));
+    translate();byId('shuffle').disabled=false;
+  }
   async function loadCampaign(){
     campaignUI=await import('./client.js');
     const {request,query}=campaignUI;campaignUI.setUiLocale(campaignLocale);const demo=url.searchParams.get('demo')==='1';
-    if(demo){const [{createPreviewService},{markets}]=await Promise.all([import('./store-demo.js'),import('./store-locale.js')]);const m=Object.hasOwn(markets,market)?market:'US';api=createPreviewService(m,data);}
-    else api=request;
+    if(demo){const {createPreviewService,markets}=await import('./store-demo.js');const m=Object.hasOwn(markets,market)?market:'US';api=createPreviewService(m,data);}
+    else {api=request;if(!metrics)metrics=(await import('./product-metrics.js')).createMetrics();}
     uid=get('style-slot.player.v1')||crypto.randomUUID();set('style-slot.player.v1',uid);aid=demo?'demo-'+market:(aid||url.searchParams.get('activity_id'));
     campaignState=await api(query('/api/game/state',{user_id:uid,activity_id:aid}));
-    aid=campaignState.activity_id;
+    aid=campaignState.activity_id;applyPool(campaignState);
     if(!demo){
-      returnUrl.searchParams.set('activity_id',aid);
+      updateStudioLink();
       if(!new URL(location.href).searchParams.has('activity_id')){
         const here=new URL(location.href);here.searchParams.set('activity_id',aid);history.replaceState(null,'',here);
       }
     }
-    byId('three').href=returnUrl.href;
     modeKey=scope+uid+'.'+aid;
     try{const cached=JSON.parse(get(modeKey+'.last')||'null');if(cached&&data.looks.some(l=>l.id===cached.photo_look))lastPlay=cached;}catch{/* Earlier previews may lack a result. */}
     renderChance();renderPlayTools();
@@ -212,34 +243,45 @@
       const look=data.looks.find(l=>l.id===result.photo_look);
       if(!look)throw Error(tr('failed'));
       lastPlay={request_id:id,play_id:result.play_id,photo_look:look.id,reward:result.reward,note:result.commentary_data,noteLocale:campaignLocale};set(modeKey+'.last',JSON.stringify(lastPlay));
-      set(modeKey+'.pending','');campaignState={...campaignState,remaining_chances:result.remaining_chances};held='';await animateLook(look);status(result.reward?tr('win')+' · '+campaignUI.rewardName(result.reward,campaignLocale):tr('miss'));
+      set(modeKey+'.pending','');
+      if(!viewLooks.some(l=>l.id===look.id) && result.config_version!==poolVersion){try{await loadCampaign();}catch{/* The committed play remains available locally. */}}
+      campaignState={...campaignState,remaining_chances:result.remaining_chances};held='';await animateLook(look);status(result.reward?tr('win')+' · '+campaignUI.rewardName(result.reward,campaignLocale):tr('miss'));
     }catch(e){if(e.status>=400&&e.status<500){set(modeKey+'.pending','');await loadCampaign().catch(()=>{});}status(e.message||tr('failed'));}
     finally{loadingDraw=false;renderChance();}
   };
+  function updateStudioLink(){
+    if(portable)return;
+    const demo=url.searchParams.get('demo')==='1';
+    byId('studio-entry').textContent=lang==='zh'?(demo?'本机模拟工作台':'运营工作台'):(demo?'Local practice studio':'Campaign studio');
+    const entry=new URL(demo?'./demo.html#studio':'./studio.html',url);
+    const activity=aid||url.searchParams.get('activity_id');
+    if(demo)entry.searchParams.set('market',market);
+    if(!demo && activity)entry.searchParams.set('activity_id',activity);
+    byId('studio-entry').href=entry.href;
+    byId('studio-footer').hidden=false;
+  }
   function translate(){
+    updateStudioLink();
     document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.querySelectorAll('[data-i]').forEach(el=>el.textContent=tr(el.dataset.i));
-    byId('lang').textContent=lang==='zh'?'EN':'中文';byId('three').textContent=tr('three');
-    byId('intro').textContent=Object.keys(data.products).length+' '+tr('intro')+'  /  '+data.looks.length+' '+tr('sets');
+    byId('lang').textContent=lang==='zh'?'EN':'中文';
+    byId('intro').textContent=viewKeys.length+' '+tr('intro')+'  /  '+viewLooks.length+' '+tr('sets');
     byId('crops').replaceChildren(...Object.keys(crops).map(k=>{const b=button(tr(k),()=>setCrop(k));b.dataset.crop=k;return b;}));
     byId('angles').replaceChildren(...tr('views').map((s,i)=>{const b=button(i*45+'°',()=>showAngle(i));b.title=s;b.setAttribute('aria-label',s);return b;}));
     display(current,angle);renderCatalog();renderChance();
   }
   byId('lang').onclick=()=>{lang=lang==='zh'?'en':'zh';campaignLocale=lang;
-    returnUrl.searchParams.set('lang',lang);byId('three').href=returnUrl.href;
     if(!portable){const here=new URL(location.href);here.searchParams.set('lang',lang);history.replaceState(null,'',here);}
     set(scope+'language',lang);translate();};
-  const returnUrl=new URL('./index.html',url);returnUrl.search=url.search;returnUrl.searchParams.delete('live');if(!url.searchParams.has('live'))returnUrl.searchParams.set('demo','1');
-  if(portable){byId('three').hidden=true;}else byId('three').href=returnUrl.href;
-  translate();byId('shuffle').disabled=false;
+  if(!canCampaign||url.searchParams.get('demo')==='1'){translate();byId('shuffle').disabled=false;}
   if(canCampaign){
-    loadCampaign().catch(()=>renderChance());
+    loadCampaign().catch(e=>{renderChance();status(e.message||tr('failed'));});
     const refresh=async()=>{
       if(!campaignState||document.hidden||loadingDraw||busy)return;
       const previous=campaignState;
       try{
         const params=new URLSearchParams({user_id:uid,activity_id:aid});
         const next=await api('/api/game/state?'+params);
-        if(previous===campaignState&&!loadingDraw&&!busy){campaignState=next;renderChance();}
+        if(previous===campaignState&&!loadingDraw&&!busy){campaignState=next;applyPool(next);renderChance();}
       }catch{/* Keep the last known activity available for retry. */}
     };
     window.addEventListener('focus',refresh);

@@ -1,75 +1,36 @@
-// 本地模拟数据适配层。页面只调用此模块；真实接口接入点见 README。
-import {wardrobe, itemAt} from './wardrobe.js';
-
-const KEY = 'style-slot.mock.v1';
-const stylingKey = 'style-slot.mock.styling.';
-function readStyling(id='preview') {
-  try{return JSON.parse(localStorage.getItem(stylingKey+id));}catch{return null;}
-}
-function withStyling(play){
-  return play?{...play,accessories:readStyling(play.play_id)??play.accessories}:null;
-}
-const ZONE = 'America/New_York';
-const defaults = {title:'黑五穿搭实验室', dailyLimit:2, probability:20, stock:50};
-const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-const day = () => new Intl.DateTimeFormat('en-CA',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-function read() {
-  const raw = localStorage.getItem(KEY);
-  return raw ? JSON.parse(raw) : {versions:[{...defaults,version:1}], plays:[], scenario:'normal'};
-}
-function latest(state) { return state.versions[state.versions.length-1]; }
-function mutate(action) {
-  function run() {
-    const state = read();
-    const result = action(state);
-    localStorage.setItem(KEY, JSON.stringify(state));
-    return result;
+export const markets={
+  US:{label:'United States',lang:'en',locale:'en-US',currency:'USD',timezone:'America/New_York'},
+  FR:{label:'France',lang:'fr',locale:'fr-FR',currency:'EUR',timezone:'Europe/Paris'},
+  JP:{label:'日本',lang:'ja',locale:'ja-JP',currency:'JPY',timezone:'Asia/Tokyo'},
+  MX:{label:'México',lang:'es',locale:'es-MX',currency:'MXN',timezone:'America/Mexico_City'},
+  AU:{label:'Australia',lang:'en',locale:'en-AU',currency:'AUD',timezone:'Australia/Sydney'},
+  AE:{label:'الإمارات',lang:'ar',locale:'ar-AE',currency:'AED',timezone:'Asia/Dubai'}
+};
+export const market=Object.hasOwn(markets,new URL(location.href).searchParams.get('market'))?new URL(location.href).searchParams.get('market'):'US';
+const defaults={title:'Style Slot',dailyLimit:2,probability:20,stock:30,version:1};
+export const stateKey=region=>'style-slot.store-demo.'+region;
+export function readState(region){
+  const data=JSON.parse(localStorage.getItem(stateKey(region))||'{}');
+  if(!data.versions?.length){
+    const legacy=region==='US'?JSON.parse(localStorage.getItem('style-slot.mock.v1')||'{}'):{};
+    data.versions=legacy.versions?.length?legacy.versions:[defaults];
   }
-  return navigator.locks ? navigator.locks.request(KEY,run) : Promise.resolve().then(run);
+  return {plays:[],shared:[],scenario:'normal',...data};
 }
-function totals(state) {
-  const used = state.plays.filter(play => play.day === day()).length;
-  const issued = state.plays.filter(play => play.prize_id !== null).length;
-  return {used, issued, remaining:Math.max(0, latest(state).dailyLimit-used)};
+export const day=(time,zone)=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,dateStyle:'short'}).format(new Date(time));
+function totals(data){
+  const zone=markets[market].timezone, today=day(Date.now(),zone);
+  return {issued:data.plays.filter(p=>p.prize_id).length,used:data.plays.filter(p=>day(p.created_at,zone)===today).length};
 }
-export async function getActivity() {
-  const state = read();
-  return {config:latest(state), ...totals(state), last:withStyling(state.plays.at(-1)),styling:readStyling(),
-    versions:state.versions, scenario:state.scenario};
+function latest(data){return data.versions.at(-1);}
+function mutate(fn){
+  const key=stateKey(market);
+  const run=()=>{const state=readState(market);fn(state);localStorage.setItem(key,JSON.stringify(state));};
+  return navigator.locks?navigator.locks.request(key,run):Promise.resolve().then(run);
 }
-export async function getPlay(id) {
-  return withStyling(read().plays.find(play => play.play_id === id));
-}
-export function setStyling(look,playId){
-  const value=JSON.stringify(look);
-  if(playId)localStorage.setItem(stylingKey+playId,value);
-  localStorage.setItem(stylingKey+'preview',value);
-}
-export async function startPlay(requestId) {
-  await pause(450);
-  const result = await mutate(state => {
-    const existing = state.plays.find(play => play.play_id === requestId);
-    if (existing) return {play:existing};
-    const cfg = latest(state);
-    const {remaining,issued} = totals(state);
-    if (!remaining) throw new Error('今日次数已用完，纽约时间零点后再来。');
-    const outfit = wardrobe.map(pool => pool[Math.floor(Math.random()*pool.length)].id);
-    const scenario = state.scenario;
-    const wins = scenario === 'win' || (scenario !== 'miss' && Math.random()*100 < cfg.probability);
-    const play = {play_id:requestId, day:day(), outfit, activity:cfg.title,accessories:readStyling(),
-      number:state.plays.length+1, version:cfg.version,
-      prize_id:wins && issued < cfg.stock ? 'DEMO_COUPON_5' : null};
-    state.plays.push(play);
-    state.scenario = 'normal';
-    return {play, lost:scenario === 'timeout'};
-  });
-  if (result.lost) throw new Error('模拟响应超时，请查询本轮结果。');
-  return result.play;
-}
-export function caption(play) {
-  const [top,bottom,shoe] = play.outfit.map((id,i) => itemAt(i,id));
-  return {title:top.style === shoe.style ? top.style+'同频' : top.style+'混搭日',
-    text:top.name+'定下主色，'+bottom.name+'接住轮廓，最后用'+shoe.name+'收尾。'};
+export function getActivity(){
+  const data=readState(market);
+  return {config:latest(data),versions:data.versions,scenario:data.scenario,...totals(data)};
 }
 export function validate(config, issued=0) {
   if (!config.title.trim() || config.title.length>32) throw new Error('活动名称需填写 1–32 个字符。');

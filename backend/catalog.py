@@ -1,13 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 import json
-import csv
 import random
-
-
-# Explicitly selected separates: dresses and full sets cannot be a single reel.
-SLOTS = {'top': ['C003', 'C004', 'C007', 'C008', 'C010', 'C011', 'C013', 'C014', 'C015', 'C017', 'C018', 'C040', 'C041'],
-         'bottom': ['C002', 'C006', 'C012', 'C016', 'C039'], 'shoes': ['C025', 'C026', 'C027', 'C028', 'C029', 'C030']}
 
 
 @lru_cache(maxsize=1)
@@ -17,21 +11,16 @@ def photo_catalog():
 
 
 class Catalog:
-    def __init__(self, path):
-        with open(path, encoding='utf-8-sig', newline='') as f:
-            rows = {r['item_id']: r for r in csv.DictReader(f)}
-        self.pools = {}
-        for slot, ids in SLOTS.items():
-            self.pools[slot] = [dict(item_id=i, slot_type=slot, name_zh=rows[i]['name_zh'],
-                                     name_en=rows[i]['name_en'], color=rows[i]['color'],
-                                     price_usd=float(rows[i]['price_usd']), currency='USD',
-                                     tags=rows[i]['tags'].split('|'), layer_svg=None) for i in ids
-                                if i in rows or i not in {'C039','C040','C041'}]
+    def __init__(self):
         self.rng = random.SystemRandom()  # independent of the reward RNG
 
-    def pick_photo(self):
+    def pick_photo(self, look_ids=None):
         catalog = photo_catalog()
-        look = self.rng.choice(catalog['looks'])
+        looks = catalog['looks']
+        if look_ids is not None:
+            allowed = set(look_ids)
+            looks = [look for look in looks if look['id'] in allowed]
+        look = self.rng.choice(looks)
         items = []
         for key in look['items']:
             item = catalog['products'][key]
@@ -39,9 +28,6 @@ class Catalog:
                               name_zh=item['name'], name_en=item['short_en'],
                               color=item['color'], tags=item['tags'], photo_key=key))
         return look['id'], items
-
-    def pick(self):
-        return [self.rng.choice(self.pools[s]) for s in ('top', 'bottom', 'shoes')]
 
 
 PRESET_LABELS = {

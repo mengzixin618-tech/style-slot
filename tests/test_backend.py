@@ -1,5 +1,4 @@
 import copy
-import csv
 import json
 import tempfile
 import threading
@@ -10,7 +9,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 
-from backend.catalog import Catalog, SLOTS
+from backend.catalog import Catalog
 from backend.config import validate
 from backend.engine import Engine, APIError
 from backend.server import make_server
@@ -21,17 +20,9 @@ ROOT = Path(__file__).resolve().parent.parent
 class EngineTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        # Original synthetic fixture keeps CI independent of restricted organizer data.
-        self.catalog_path = Path(self.tmp.name)/'catalog.csv'
-        with self.catalog_path.open('w',encoding='utf-8',newline='') as f:
-            writer=csv.DictWriter(f,fieldnames=['item_id','name_zh','name_en','color','price_usd','tags'])
-            writer.writeheader()
-            for ids in SLOTS.values():
-                for i in ids:
-                    writer.writerow(dict(item_id=i,name_zh='测试单品'+i,name_en='Test item '+i,color='测试蓝',price_usd=10,tags='通勤|运动'))
         self.c = json.loads((ROOT/'configs/style_slot.json').read_text(encoding='utf-8'))
         self.now = datetime(2026,11,28,12,tzinfo=timezone.utc)
-        self.e = Engine(Path(self.tmp.name)/'test.db', self.c, Catalog(self.catalog_path), clock=lambda:self.now)
+        self.e = Engine(Path(self.tmp.name)/'test.db', self.c, Catalog(), clock=lambda:self.now)
 
     def tearDown(self):
         self.e.db.close()
@@ -50,10 +41,65 @@ class EngineTest(unittest.TestCase):
                          [data['products'][key]['id'] for key in look['items']])
         self.assertEqual(self.e.draw('photo-user', 'photo-1', spin=True, presentation='ai-photo'), first)
         self.assertEqual(self.e.play('photo-user', 'photo-1', locale='en')['photo_look'], look['id'])
-        traditional = self.e.draw('photo-user', 'three-2', spin=True)
-        self.assertNotIn('photo_look', traditional)
-        self.assertEqual(len(traditional['outfit_items']), 3)
+        default = self.e.draw('photo-user', 'second', spin=True)
+        self.assertIn(default['photo_look'], self.e.merchandise.looks)
         self.assertEqual(self.e.state('photo-user')['remaining_chances'], 0)
+
+    def test_versioned_pool_validation_draws_and_rollback(self):
+        inventory = self.e.merchandise
+        look, photo = next(iter(inventory.looks.items()))
+        cfg = copy.deepcopy(self.c)
+        pool = dict(photo=photo, metadata={photo[0]: {'markets':[cfg['region']], 'available':True}})
+        cfg['gameplay_rules']['product_pool'] = pool
+        self.assertEqual(self.e.validate_draft(cfg), cfg)
+        self.update(cfg)
+        spin = self.e.draw('shop', 'new', spin=True, presentation='ai-photo')
+        self.assertIn(spin['photo_look'], inventory.photo_looks(pool))
+        self.assertEqual({p['item_id'] for p in spin['outfit_items']},set(photo))
+        result = self.e.draw('shop','second',spin=True)
+        self.assertEqual([p['item_id'] for p in result['outfit_items']],photo)
+        for field,new in [('photo',photo[:-1]),('photo',photo+photo),('metadata',{photo[0]:{'available':False}})]:
+            bad=copy.deepcopy(cfg);bad['gameplay_rules']['product_pool'][field]=new
+            with self.assertRaises(ValueError):self.e.validate_draft(bad)
+            with self.assertRaises(ValueError):self.update(bad)
+        self.e.rollback(cfg['activity_id'],1,2)
+        self.assertNotIn('product_pool',self.e.versions()['config']['gameplay_rules'])
+        self.assertEqual(self.e.draw('shop','new',spin=True,presentation='ai-photo'),spin)
+        self.assertEqual(self.e.stats()['total_draws'],2)
+
+    def test_legacy_campaign_can_play_and_roll_back_with_original_quota(self):
+        cfg = copy.deepcopy(self.c)
+        aid = cfg['activity_id']
+        look, ids = next(iter(self.e.merchandise.looks.items()))
+        pool = {'photo':ids, 'metadata':{ids[0]:{'available':True}}}
+        cfg['gameplay_rules']['product_pool'] = dict(pool, three_d=['C003'], metadata={**pool['metadata'],'C003':{'available':True}})
+        raw = json.dumps(cfg)
+        self.e.db.execute('UPDATE activities SET config=? WHERE id=?',(raw,aid))
+        self.e.db.execute('UPDATE versions SET config=? WHERE activity=?',(raw,aid))
+        self.assertEqual(self.e.versions(aid)['config']['gameplay_rules']['product_pool'],pool)
+        first = self.e.draw('legacy-player','first',True)
+        self.assertEqual(first['photo_look'],look)
+        self.update(copy.deepcopy(self.c))
+        self.e.rollback(aid,1,2)
+        self.assertEqual(self.e.draw('legacy-player','first',True),first)
+        self.assertEqual(self.e.state('legacy-player')['remaining_chances'],1)
+        self.assertEqual(self.e.versions(aid)['config']['gameplay_rules']['product_pool'],pool)
+
+    def test_marketing_events_are_scoped_deduplicated_and_separate_from_draws(self):
+        aid=self.c['activity_id'];look,photo=next(iter(self.e.merchandise.looks.items()));item=photo[0]
+        events=[{'id':kind,'kind':kind,'subject':item,'look_id':look} for kind in ('impression','detail','outbound')]
+        events.append({'id':'saved','kind':'save_look','subject':look,'look_id':look})
+        body=dict(activity_id=aid,version=1,session_id='anonymous-a',events=events)
+        self.e.record_product_events(body);self.e.record_product_events(body)
+        self.e.record_product_events(dict(body,session_id='anonymous-b',events=[dict(events[0],id='other')]))
+        self.update(copy.deepcopy(self.c))
+        self.e.record_product_events(dict(body,events=[dict(events[1],id='late')]))
+        report=self.e.product_report(aid);row=next(p for p in report['products'] if p['subject']==item)
+        self.assertEqual((row['impressions'],row['details'],row['seen_and_opened'],row['outbound'],report['look_saves']),(2,1,1,1,1))
+        with self.assertRaises(ValueError):self.e.record_product_events(dict(body,events=[dict(events[0],subject='missing')]))
+        other=copy.deepcopy(self.c);other['activity_id']='other_site';self.e.publish(other,0)
+        self.assertFalse(any(p['details'] for p in self.e.product_report('other_site')['products']))
+        self.assertEqual(self.e.stats(aid)['total_draws'],0)
 
     def test_same_user_concurrency_and_wins_cap(self):
         c = copy.deepcopy(self.c)
@@ -87,13 +133,13 @@ class EngineTest(unittest.TestCase):
             out = list(pool.map(lambda _:self.e.draw('u','request-1',True),range(30)))
         self.assertTrue(all(x == out[0] for x in out))
         self.assertEqual(self.e.stats()['total_draws'],1)
-        self.assertEqual({x['slot_type'] for x in out[0]['outfit_items']},{'top','bottom','shoes'})
+        self.assertEqual([x['item_id'] for x in out[0]['outfit_items']],self.e.merchandise.looks[out[0]['photo_look']])
         with ThreadPoolExecutor(max_workers=16) as pool:
             grants = list(pool.map(lambda _:self.e.share('u',out[0]['play_id']),range(30)))
         self.assertEqual(sum(x['granted'] for x in grants),1)
         db_path = Path(self.tmp.name)/'test.db'
         self.e.db.close()
-        self.e = Engine(db_path,self.c,Catalog(self.catalog_path),clock=lambda:self.now)
+        self.e = Engine(db_path,self.c,Catalog(),clock=lambda:self.now)
         self.assertEqual(self.e.draw('u','request-1',True),out[0])
         self.assertEqual(self.e.stats()['total_draws'],1)
 
@@ -132,7 +178,7 @@ class EngineTest(unittest.TestCase):
         self.assertIsNotNone(first['prize_id'])
         self.e.db.close()
         self.now += timedelta(minutes=2)
-        self.e = Engine(Path(self.tmp.name)/'test.db', config, Catalog(self.catalog_path), clock=lambda:self.now)
+        self.e = Engine(Path(self.tmp.name)/'test.db', config, Catalog(), clock=lambda:self.now)
         next_day = self.e.draw('returning')
         self.assertEqual(next_day, {'prize_id': None, 'remaining_chances': 1})
         self.assertIsNotNone(self.e.draw('new-player')['prize_id'])
@@ -163,11 +209,11 @@ class EngineTest(unittest.TestCase):
             with self.assertRaises(APIError): self.e.draw(uid)
 
     def test_failed_spin_rolls_back_and_reset_is_explicit(self):
-        original = self.e.catalog.pick
-        self.e.catalog.pick = lambda: (_ for _ in ()).throw(RuntimeError('asset unavailable'))
+        original = self.e.catalog.pick_photo
+        self.e.catalog.pick_photo = lambda *_: (_ for _ in ()).throw(RuntimeError('asset unavailable'))
         with self.assertRaises(RuntimeError): self.e.draw('u','fail',True)
         self.assertEqual(self.e.stats()['total_draws'],0)
-        self.e.catalog.pick = original
+        self.e.catalog.pick_photo = original
         self.e.draw('u')
         minimal = {'activity_id':self.c['activity_id'],'per_user_draws':2,'per_user_wins':1,'tiers':self.c['tiers'],'time_window':self.c['time_window']}
         self.e.publish(minimal,reset=True)
@@ -239,7 +285,7 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.e.enrich_play('reader', 'look', aid, unexpected_call, locale='fr'), saved)
         translated = self.e.play('reader', 'look', aid, locale='de-DE')
         self.assertEqual(translated['play_id'], saved['play_id'])
-        self.assertEqual(translated['commentary_data']['locale'], 'de')
+        self.assertEqual(translated['commentary_data']['locale'], 'de-DE')
         self.assertEqual(self.e.play('reader', 'look', aid), saved)
         self.assertEqual(self.e.stats(aid)['total_draws'], 1)
 

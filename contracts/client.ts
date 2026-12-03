@@ -1,8 +1,8 @@
 /** Shared client, API v1.0. Use a Vite /api proxy for same-origin integration. */
-export type Slot = "top" | "bottom" | "shoes";
+export type Slot = "top" | "bottom" | "dress" | "shoes" | "socks" | "acc";
 export interface Item {
   item_id: string; slot_type: Slot; name_zh: string; name_en: string;
-  price_usd: number; currency: "USD"; color: string; tags: string[]; layer_svg: null;
+  sku: string; photo_key: string; color: string; tags: string[];
 }
 export interface Reward { type: "coupon"|"product"|"points"|"gift"|"free_shipping"; value: number; currency?: string; min_spend?: number }
 export interface Tier { prize_id: string; probability: number; stock_total: number; reward: Reward }
@@ -17,16 +17,12 @@ export interface Collection { unlocked_badge_ids: number[]; play_count: number }
 export interface Play {
   activity_id: string; play_id: string; request_id: string; config_version: number;
   prize_id: string|null; remaining_chances: number; reward: Reward|null;
-  outfit_items: Item[]; collection: Collection; created_at: string;
+  photo_look: string; outfit_items: Item[]; collection: Collection; created_at: string;
   commentary_data: { outfit_title: string; style_tag: string; rarity_label: "R"|"SR"|"SSR";
     commentary: string; share_caption: string; source: "preset"|"ai"; label: string; rarity_affects_rewards: false };
 }
-export interface PhotoItem extends Pick<Item, "item_id"|"name_zh"|"name_en"|"color"|"tags"> {
-  slot_type: Slot|"dress"|"socks"|"acc"; photo_key: string; sku: string;
-}
-export interface PhotoPlay extends Omit<Play, "outfit_items"> {
-  photo_look: string; outfit_items: PhotoItem[];
-}
+export type PhotoItem = Item;
+export type PhotoPlay = Play;
 export interface GameState {
   activity_id: string; config_version: number; config: Config; status: "active"|"not_started"|"ended";
   remaining_chances: number; base_chances: number; bonus_chances: number; used_chances: number;

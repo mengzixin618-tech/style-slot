@@ -48,7 +48,7 @@ def ensure_demo():
 
 if __name__ == "__main__":
     port = ensure_demo()
-    page = "index.html" if "--3d" in sys.argv else "ai-fitting.html"
+    page = "ai-fitting.html"
     url = f"http://127.0.0.1:{port}/{page}?demo=1&market=MX&lang=zh"
     print(url, flush=True)
     if "--check" not in sys.argv:

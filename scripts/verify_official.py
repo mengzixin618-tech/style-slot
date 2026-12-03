@@ -28,7 +28,7 @@ def main():
     (ROOT/'reports').mkdir(exist_ok=True)
     report=ROOT/'reports'/f'checker_{args.seed}{"_audit" if args.audit else ""}{"_strict" if args.strict else ""}.json'
     with tempfile.TemporaryDirectory() as tmp:
-        e=Engine(Path(tmp)/'verify.db',json.loads(config.read_text(encoding='utf-8')),Catalog(ROOT/'data/catalog.csv'))
+        e=Engine(Path(tmp)/'verify.db',json.loads(config.read_text(encoding='utf-8')),Catalog())
         token=secrets.token_hex(24)
         srv=make_server(e,port=0,reset_token=token)
         th=threading.Thread(target=srv.serve_forever,daemon=True);th.start()
