@@ -21,6 +21,12 @@ export interface Play {
   commentary_data: { outfit_title: string; style_tag: string; rarity_label: "R"|"SR"|"SSR";
     commentary: string; share_caption: string; source: "preset"|"ai"; label: string; rarity_affects_rewards: false };
 }
+export interface PhotoItem extends Pick<Item, "item_id"|"name_zh"|"name_en"|"color"|"tags"> {
+  slot_type: Slot|"dress"|"socks"|"acc"; photo_key: string; sku: string;
+}
+export interface PhotoPlay extends Omit<Play, "outfit_items"> {
+  photo_look: string; outfit_items: PhotoItem[];
+}
 export interface GameState {
   activity_id: string; config_version: number; config: Config; status: "active"|"not_started"|"ended";
   remaining_chances: number; base_chances: number; bonus_chances: number; used_chances: number;
@@ -45,6 +51,12 @@ export function createClient(baseURL = "", adminToken?: string) {
   return {
     state: (user_id:string, activity_id?:string) => request<GameState>("/api/game/state?"+query({user_id,...(activity_id?{activity_id}:{})})),
     spin: (user_id:string, request_id:string, activity_id:string) => request<Play>("/api/game/spin",{user_id,request_id,activity_id}),
+    spinPhoto: (user_id:string, request_id:string, activity_id:string, locale?:string) =>
+      request<PhotoPlay>("/api/game/spin",{user_id,request_id,activity_id,locale,presentation:"ai-photo"}),
+    recoverPhoto: (user_id:string, request_id:string, activity_id:string, locale?:string) =>
+      request<PhotoPlay>("/api/game/play?"+query({user_id,request_id,activity_id,...(locale?{locale}:{})})),
+    photoCommentary: (user_id:string, request_id:string, activity_id:string, locale?:string) =>
+      request<PhotoPlay>("/api/game/commentary",{user_id,request_id,activity_id,locale}),
     recover: (user_id:string, request_id:string, activity_id:string) => request<Play>("/api/game/play?"+query({user_id,request_id,activity_id})),
     commentary: (user_id:string, request_id:string, activity_id:string) => request<Play>("/api/game/commentary",{user_id,request_id,activity_id}),
     share: (user_id:string, play_id:string, activity_id:string) => request<{granted:number;remaining_chances:number}>("/api/game/share",{user_id,play_id,activity_id}),

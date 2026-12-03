@@ -7,7 +7,7 @@ const read=key=>JSON.parse(localStorage.getItem(key)||'null')||empty();
 const localDay=(time,zone)=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,dateStyle:'short'}).format(new Date(time));
 const demoError=(code,status)=>Object.assign(new Error(code),{code,status});
 const credits={coupon:5};
-export function createPreviewService(market){
+export function createPreviewService(market, photoCatalog=null){
   const key=playState(market),details=markets[market];
   const zone=details.timezone;
   const cfg={activity_id:'demo-'+market,region:market,default_locale:details.lang,locales:[details.lang],gameplay:'style_slot',
@@ -33,13 +33,23 @@ export function createPreviewService(market){
     if(action==='spin'){
       if(played)return played;
       if(!status.remaining_chances)throw demoError('no_chances_left',409);
-      const catalog=await loadCatalog();
-      const outfit_items=slots.map(slot=>catalog[slot][Math.floor(Math.random()*catalog[slot].length)]);
+      let photoLook, outfit_items;
+      if(body.presentation==='ai-photo' && photoCatalog){
+        photoLook=photoCatalog.looks[Math.floor(Math.random()*photoCatalog.looks.length)];
+        outfit_items=photoLook.items.map(key=>{
+          const item=photoCatalog.products[key];
+          return {item_id:item.id,slot_type:item.slot,name_zh:item.name,name_en:item.short_en,sku:item.sku,color:item.color,tags:item.tags,photo_key:key};
+        });
+      }else{
+        const catalog=await loadCatalog();
+        outfit_items=slots.map(slot=>catalog[slot][Math.floor(Math.random()*catalog[slot].length)]);
+      }
       const won=status.tiers[0].stock_remaining>0&&!data.plays.some(p=>p.prize_id)&&Math.random()<.2;
       const play={play_id:playId,request_id:playId,outfit_items,created_at:new Date().toISOString(),
         prize_id:won?'DEMO':null,reward:won?reward:null,collection:{play_count:data.plays.length+1,unlocked_badge_ids:[1]},
         remaining_chances:status.remaining_chances-1,
         commentary_data:{source:'preset',rarity_label:'',label:'',outfit_title:'',style_tag:'',commentary:'',share_caption:''}};
+      if(photoLook)play.photo_look=photoLook.id;
       data.plays.push(play);localStorage.setItem(key,JSON.stringify(data));return play;
     }
     if(action==='share'){

@@ -11,8 +11,8 @@ from .reference_data import find_catalog_item
 from .validator import contains_prize_promise
 
 LOCALE_LABELS: Dict[str, Dict[str, str]] = {
-    "zh": {"ai": "AI 实时趣味评语", "preset": "预设趣味评语", "style": "街头混搭", "title": "今日混搭主理人", "join": "、", "body": "{names}，三件单品碰出今天的出街灵感。", "share": "我的今日混搭已出炉，来试试你的穿搭灵感！"},
-    "zh-hant": {"ai": "AI 即時趣味評語", "preset": "預設趣味評語", "style": "街頭混搭", "title": "今日混搭主理人", "join": "、", "body": "{names}，三件單品碰出今天的出街靈感。", "share": "我的今日混搭已出爐，來試試你的穿搭靈感！"},
+    "zh": {"ai": "AI 实时趣味评语", "preset": "预设趣味评语", "style": "街头混搭", "title": "今日混搭主理人", "join": "、", "body": "{names}，单品碰出今天的出街灵感。", "share": "我的今日混搭已出炉，来试试你的穿搭灵感！"},
+    "zh-hant": {"ai": "AI 即時趣味評語", "preset": "預設趣味評語", "style": "街頭混搭", "title": "今日混搭主理人", "join": "、", "body": "{names}，單品碰出今天的出街靈感。", "share": "我的今日混搭已出爐，來試試你的穿搭靈感！"},
     "en": {"ai": "AI Live Style Note", "preset": "Preset Style Note", "style": "Street Mix", "title": "Daily Style Remix", "join": ", ", "body": "{names} come together for an unexpected street-ready silhouette.", "share": "Just spun my Style Slot look—try your own outfit remix!"},
     "fr": {"ai": "Note Style IA", "preset": "Note Style Prédéfinie", "style": "Mix Urbain", "title": "Silhouette du Jour", "join": ", ", "body": "{names} s'associent pour créer une allure urbaine pleine de contraste.", "share": "Mon look Style Slot est prêt—à vous de tenter votre mix !"},
     "de": {"ai": "KI-Styling-Notiz", "preset": "Voreingestellte Notiz", "style": "Street-Mix", "title": "Tages-Styling", "join": ", ", "body": "{names} bilden zusammen einen überraschenden Street-Style-Kontrast.", "share": "Mein Style-Slot-Look steht—probier deinen eigenen Mix!"},
@@ -20,8 +20,8 @@ LOCALE_LABELS: Dict[str, Dict[str, str]] = {
     "nl": {"ai": "AI Stijlnotitie", "preset": "Standaard Stijlnotitie", "style": "Street Mix", "title": "Look van de Dag", "join": ", ", "body": "{names} vormen samen een verrassende en draagbare streetstyle.", "share": "Mijn Style Slot-look is klaar—probeer jouw eigen mix!"},
     "pl": {"ai": "Notatka Stylu AI", "preset": "Domyślna Notatka", "style": "Miejski Mix", "title": "Stylizacja Dnia", "join": ", ", "body": "{names} tworzą razem wyrazisty miejski zestaw pełen kontrastu.", "share": "Moja stylizacja Style Slot gotowa—sprawdź swój mix!"},
     "sv": {"ai": "AI-stilkommentar", "preset": "Förvald stilkommentar", "style": "Street Mix", "title": "Dagens Look", "join": ", ", "body": "{names} möts i en oväntad och stilsäker stadssiluett.", "share": "Min Style Slot-look är klar—testa din egen kombination!"},
-    "ja": {"ai": "AI リアルタイム講評", "preset": "プリセット講評", "style": "ストリートミックス", "title": "本日のミックスコーデ", "join": "・", "body": "{names}の3点が意外なバランスで街映えコーデに仕上がりました。", "share": "今日のStyle Slotコーデが完成！あなたも試してみて。"},
-    "ko": {"ai": "AI 실시간 스타일 노트", "preset": "기본 스타일 노트", "style": "스트릿 믹스", "title": "오늘의 믹스 코디", "join": ", ", "body": "{names} 세 아이템이 감각적인 대비로 데일리 룩을 완성합니다.", "share": "오늘의 Style Slot 코디 완성! 나만의 조합도 뽑아보세요."},
+    "ja": {"ai": "AI リアルタイム講評", "preset": "プリセット講評", "style": "ストリートミックス", "title": "本日のミックスコーデ", "join": "・", "body": "{names}が意外なバランスで街映えコーデに仕上がりました。", "share": "今日のStyle Slotコーデが完成！あなたも試してみて。"},
+    "ko": {"ai": "AI 실시간 스타일 노트", "preset": "기본 스타일 노트", "style": "스트릿 믹스", "title": "오늘의 믹스 코디", "join": ", ", "body": "{names} 아이템이 감각적인 대비로 데일리 룩을 완성합니다.", "share": "오늘의 Style Slot 코디 완성! 나만의 조합도 뽑아보세요."},
     "th": {"ai": "คำแนะนำสไตล์ AI", "preset": "คำแนะนำสไตล์พื้นฐาน", "style": "สตรีทมิกซ์", "title": "ลุคประจำวัน", "join": ", ", "body": "{names} มิกซ์เข้ากันอย่างลงตัวในสไตล์สตรีทพร้อมออกนอกบ้าน", "share": "ลุค Style Slot ของฉันพร้อมแล้ว ลองสุ่มสไตล์ของคุณเลย!"},
     "id": {"ai": "Catatan Gaya AI", "preset": "Catatan Gaya Bawaan", "style": "Mix Jalanan", "title": "Gaya Hari Ini", "join": ", ", "body": "{names} berpadu menciptakan siluet kasual yang kontras dan segar.", "share": "Look Style Slot milikku sudah jadi—coba kombinasi gayamu!"},
     "ms": {"ai": "Nota Gaya AI", "preset": "Nota Gaya Pratetap", "style": "Gaya Jalanan", "title": "Gaya Harian", "join": ", ", "body": "{names} digabungkan untuk mencipta siluet santai yang menyerlah.", "share": "Gaya Style Slot saya sudah siap—cuba padanan anda pula!"},
@@ -132,6 +132,8 @@ class OutfitCommentaryService:
         timeout_s: float = 3.0,
         locale: str = "zh",
     ) -> Dict[str, Any]:
+        if outfit_items and isinstance(outfit_items[0], dict) and outfit_items[0].get('photo_key'):
+            return self._describe(outfit_items, event_theme, timeout_s, locale)
         if len(outfit_items) < 3:
             return preset_commentary(outfit_items, event_theme, locale=locale)
         return self.generate_commentary(
@@ -155,7 +157,9 @@ class OutfitCommentaryService:
         top = _resolve_item(top_item, "潮酷上装")
         bottom = _resolve_item(bottom_item, "百搭下装")
         shoes = _resolve_item(shoes_item, "休闲鞋履")
-        items = [top, bottom, shoes]
+        return self._describe([top, bottom, shoes], event_theme, timeout_s, locale)
+
+    def _describe(self, items, event_theme, timeout_s, locale):
         lang = _primary_lang(locale)
         pack = LOCALE_LABELS.get(lang, LOCALE_LABELS["en"])
 
@@ -163,17 +167,14 @@ class OutfitCommentaryService:
             return preset_commentary(items, event_theme, locale=locale)
 
         use_zh = lang in ("zh", "zh-hant")
-        t_name = top.get("name_zh") if use_zh else (top.get("name_en") or top.get("name_zh"))
-        b_name = bottom.get("name_zh") if use_zh else (bottom.get("name_en") or bottom.get("name_zh"))
-        s_name = shoes.get("name_zh") if use_zh else (shoes.get("name_en") or shoes.get("name_zh"))
-
-        user_prompt = (
-            f"目标输出语言 locale：{locale}\n"
-            f"商业大促主题：{event_theme}\n"
-            f"上衣：{t_name}（颜色：{top.get('color', '')}，标签：{','.join(top.get('tags', []))}）\n"
-            f"下装：{b_name}（颜色：{bottom.get('color', '')}，标签：{','.join(bottom.get('tags', []))}）\n"
-            f"鞋履：{s_name}（颜色：{shoes.get('color', '')}，标签：{','.join(shoes.get('tags', []))}）"
-        )
+        slot_labels = {'top': '上衣', 'bottom': '下装', 'shoes': '鞋履', 'socks': '袜子',
+                       'dress': '连衣裙', 'acc': '配饰'}
+        descriptions = []
+        for index, item in enumerate(items):
+            slot = item.get('slot_type') or ('top', 'bottom', 'shoes')[min(index, 2)]
+            name = item.get('name_zh') if use_zh else (item.get('name_en') or item.get('name_zh'))
+            descriptions.append(f"{slot_labels.get(slot, slot)}：{name}（颜色：{item.get('color', '')}，标签：{','.join(item.get('tags', []))}）")
+        user_prompt = '\n'.join([f"目标输出语言 locale：{locale}", f"商业大促主题：{event_theme}", *descriptions])
         try:
             res, _ = self.llm.chat_json(
                 system_prompt=COMMENTARY_SYSTEM_PROMPT,

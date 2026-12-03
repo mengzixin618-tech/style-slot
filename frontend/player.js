@@ -195,6 +195,12 @@ function renderAlbum(){
   }
 }
 function render(){
+  const target = new URL('./ai-fitting.html', location.href);
+  target.search = location.search;
+  target.searchParams.set('lang', localize.locale);
+  if (!demo) target.searchParams.set('live', '1');
+  $('photo-edition').href = target.href;
+  $('photo-edition').textContent = localize.language==='zh'?'AI 试衣间':'AI Lookbook';
   if(!state){renderLook();renderLimits();return;}
   const copy=campaignCopy();
   $('event-name').textContent=campaignTitle();

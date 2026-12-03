@@ -61,7 +61,9 @@ Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 J
 {"user_id":"u1","request_id":"由前端生成的UUID","activity_id":"us_bf_style_slot_2026"}
 ```
 
-200 返回包含 `play_id`、`request_id`、`activity_id`、`config_version`、`created_at`、`prize_id`、`remaining_chances`、`reward`、三个 `outfit_items`、`commentary_data`、`collection`。完整 TypeScript 字段见 contracts/client.ts。未中奖 reward=null；中奖 reward 与当时已生效配置一致，前端必须显示该记录的 reward，不能拿最新配置猜奖品。
+原 3D 请求的 200 返回包含 `play_id`、`request_id`、`activity_id`、`config_version`、`created_at`、`prize_id`、`remaining_chances`、`reward`、三个 `outfit_items`、`commentary_data`、`collection`。完整 TypeScript 字段见 contracts/client.ts。未中奖 reward=null；中奖 reward 与当时已生效配置一致，前端必须显示该记录的 reward，不能拿最新配置猜奖品。
+
+写实版在同一请求中传入 `"presentation": "ai-photo"`，可选 `locale` 指定点评语言。返回的 `photo_look` 对应八视角图片，`outfit_items` 含分体装五件或连衣裙搭配四件。每件包括 `item_id`、`sku`、`photo_key`、`slot_type`、中英文名、颜色和风格标签。按商品部位读取，可选值为 `top`、`bottom`、`dress`、`shoes`、`socks`、`acc`。两个版本共用活动库存、次数和分享奖励。客户端可用 `spinPhoto`、`recoverPhoto` 和 `photoCommentary` 对同一笔写实抽取调用相应接口。历史记录按首次请求保存的内容返回。
 
 幂等键作用域为 activity_id + user_id + request_id。同键返回原结果，包括原剩余次数，不再发奖；刷新当前次数请读 state。服务器处理完成但响应丢失时，同键重试仍恢复原结果。非 style_slot 活动调用 spin 返回 409，统一 draw 仍支持所有玩法。单品 `layer_svg=null`，由前端用 item_id 匹配图层；USD 是商品目录参考价，不随站点换算。
 

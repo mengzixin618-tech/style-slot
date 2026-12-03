@@ -49,9 +49,12 @@ export function activityUrl(id,lang){
   if(lang)url.searchParams.set('lang',lang);
   return url.href;
 }
+export function pickCampaignCopy(config,locale){
+  return pickLocalized(config.copy,locale,config.default_locale);
+}
 export function title(config,locale){
   const loc=locale||config.default_locale||'zh';
-  const entry=pickLocalized(config.copy,loc,config.default_locale);
+  const entry=pickCampaignCopy(config,loc);
   return entry?.title||config.gameplay_rules?.theme||config.activity_id;
 }
 export function rewardName(r,locale='zh',tierI18n){

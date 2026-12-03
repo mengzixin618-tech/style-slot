@@ -40,6 +40,21 @@ class EngineTest(unittest.TestCase):
     def update(self, c):
         return self.e.publish(c, self.e.versions()['version'], in_progress=True)
 
+    def test_photo_draw_matches_published_images_and_shares_activity_limit(self):
+        from backend.catalog import photo_catalog
+
+        data = photo_catalog()
+        first = self.e.draw('photo-user', 'photo-1', spin=True, presentation='ai-photo')
+        look = next(x for x in data['looks'] if x['id'] == first['photo_look'])
+        self.assertEqual([x['item_id'] for x in first['outfit_items']],
+                         [data['products'][key]['id'] for key in look['items']])
+        self.assertEqual(self.e.draw('photo-user', 'photo-1', spin=True, presentation='ai-photo'), first)
+        self.assertEqual(self.e.play('photo-user', 'photo-1', locale='en')['photo_look'], look['id'])
+        traditional = self.e.draw('photo-user', 'three-2', spin=True)
+        self.assertNotIn('photo_look', traditional)
+        self.assertEqual(len(traditional['outfit_items']), 3)
+        self.assertEqual(self.e.state('photo-user')['remaining_chances'], 0)
+
     def test_same_user_concurrency_and_wins_cap(self):
         c = copy.deepcopy(self.c)
         c['tiers'][0]['probability'] = 1

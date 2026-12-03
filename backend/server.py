@@ -135,7 +135,7 @@ class Handler(BaseHTTPRequestHandler):
                     raise APIError(404, 'market_not_found')
                 result = {'market': profile, 'events': get_events(region_id)}
             elif method == 'POST' and path == '/api/game/spin':
-                result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'), locale=b.get('locale'))
+                result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'), locale=b.get('locale'), presentation=b.get('presentation'))
             elif method == 'POST' and path == '/api/game/share':
                 result = e.share(b.get('user_id'), b.get('play_id'), b.get('activity_id'))
             elif method == 'POST' and path == '/api/game/commentary':

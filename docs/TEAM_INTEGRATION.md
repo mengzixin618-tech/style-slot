@@ -2,7 +2,17 @@
 
 团队仓库：[mengzixin618-tech/style-slot](https://github.com/mengzixin618-tech/style-slot)。后端在 `feat/backend-core` 分支提交，通过 Pull Request 合并到 `main`。不要把整个本地工作文件夹不加检查地上传，也不要覆盖队友已有文件。
 
-可先将 `output/style-slot-backend.zip` 发给队友，其中仅含后端源码、契约和说明，不含官方资料、密钥、数据库或依赖目录。用 `python scripts/package_backend.py` 可重新生成；解压合入前仍须检查已有同名文件。
+运行 `python scripts/package_backend.py` 可生成 `output/style-slot-backend.zip`。交接包包含后端、AI Agent 源码、写实商品清单、接口契约和测试。联调网页时使用同一版本仓库中的 `frontend/` 和图片资源。
+
+## 写实版与原版联调
+
+| 负责模块 | 两个版本如何对接 |
+|---|---|
+| 抽奖后端 | 老客户端沿用原请求。写实客户端使用 `presentation=ai-photo` 并按响应的 `photo_look` 展示。两个入口使用同一玩家 ID 和活动 ID，重试使用首次抽取的请求 ID。 |
+| AI Agent | 活动生成、修改、跨站复用和发布沿用原接口。点评接收本次实际抽到的单品，一个连衣裙造型会包含连衣裙、鞋、袜和配饰。文案按活动语言生成，模型离线时使用预设内容。 |
+| 前端 | 正式活动可从 3D 页进入写实页，活动标题、抽取按钮、次数和奖励读取服务端数据。启动器提供本地演示，单文件 HTML 用于离线试搭。 |
+
+后端与 Agent 联调运行 `python -m unittest discover -s tests -v`。浏览器回归使用 `frontend/tests/ui.cjs`，其中包括发布法语活动、在两个试衣间之间切换并核对剩余次数。启动依赖见 [前端联调说明](../frontend/README.md)，公共字段见 [API 文档](API.md)。
 
 ## 目录及负责人
 

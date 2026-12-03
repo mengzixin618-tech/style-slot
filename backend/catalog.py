@@ -1,3 +1,6 @@
+from functools import lru_cache
+from pathlib import Path
+import json
 import csv
 import random
 
@@ -5,6 +8,12 @@ import random
 # Explicitly selected separates: dresses and full sets cannot be a single reel.
 SLOTS = {'top': ['C003', 'C004', 'C007', 'C008', 'C010', 'C011', 'C013', 'C014', 'C015', 'C017', 'C018', 'C040', 'C041'],
          'bottom': ['C002', 'C006', 'C012', 'C016', 'C039'], 'shoes': ['C025', 'C026', 'C027', 'C028', 'C029', 'C030']}
+
+
+@lru_cache(maxsize=1)
+def photo_catalog():
+    path = Path(__file__).resolve().parents[1] / 'frontend/assets/ai-wardrobe/catalog.json'
+    return json.loads(path.read_text(encoding='utf-8'))
 
 
 class Catalog:
@@ -19,6 +28,17 @@ class Catalog:
                                      tags=rows[i]['tags'].split('|'), layer_svg=None) for i in ids
                                 if i in rows or i not in {'C039','C040','C041'}]
         self.rng = random.SystemRandom()  # independent of the reward RNG
+
+    def pick_photo(self):
+        catalog = photo_catalog()
+        look = self.rng.choice(catalog['looks'])
+        items = []
+        for key in look['items']:
+            item = catalog['products'][key]
+            items.append(dict(item_id=item['id'], slot_type=item['slot'], sku=item['sku'],
+                              name_zh=item['name'], name_en=item['short_en'],
+                              color=item['color'], tags=item['tags'], photo_key=key))
+        return look['id'], items
 
     def pick(self):
         return [self.rng.choice(self.pools[s]) for s in ('top', 'bottom', 'shoes')]
@@ -55,8 +75,11 @@ def locale_bucket(locale):
 
 
 def commentary(items, locale='zh'):
-    top, bottom, shoes = items
     lang = locale_bucket(locale)
+    if items and 'photo_key' in items[0]:
+        from ai_engine.commentary import preset_commentary
+        return preset_commentary(items, locale=locale)
+    top, bottom, shoes = items
     colors = {x['color'] for x in items}
     rarity = 'SSR' if len(colors) == 1 else 'SR' if len(colors) == 2 else 'R'
 

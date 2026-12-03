@@ -137,7 +137,7 @@ class Engine:
         r = self.db.execute('SELECT * FROM counters WHERE activity=? AND uid=? AND period=?', (aid, uid, period)).fetchone()
         return dict(r) if r else dict(draws=0, wins=0, bonus=0, shared=0)
 
-    def draw(self, uid, request_id=None, spin=False, aid=None, locale=None):
+    def draw(self, uid, request_id=None, spin=False, aid=None, locale=None, presentation=None):
         user_id(uid)
         if spin and (not isinstance(request_id, str) or not 1 <= len(request_id) <= 128):
             raise APIError(400, 'request_id_required')
@@ -150,7 +150,11 @@ class Engine:
                 saved = self.db.execute('SELECT result FROM plays WHERE activity=? AND uid=? AND request=?', (aid, uid, request_id)).fetchone()
                 if saved:
                     return json.loads(saved[0])
-                items = self.catalog.pick()  # prepare before charging; failures roll back
+                photo_look = None
+                if presentation == 'ai-photo':
+                    photo_look, items = self.catalog.pick_photo()
+                else:
+                    items = self.catalog.pick()  # prepare before charging; failures roll back
             now = self.clock()
             start, end = [datetime.fromisoformat(c['time_window'][k].replace('Z', '+00:00')) for k in ('start', 'end')]
             if not start <= now <= end:
@@ -204,6 +208,8 @@ class Engine:
                               config_version=row['version'], outfit_items=items, commentary_data=commentary(items, locale=active_locale),
                               reward=copy.deepcopy(selected.get('reward')) if selected else None,
                               collection={'unlocked_badge_ids': sorted(badges), 'play_count': play_count}, created_at=now.isoformat())
+                if photo_look:
+                    result['photo_look'] = photo_look
                 self.db.execute('INSERT INTO plays VALUES(?,?,?,?,?)', (aid, uid, request_id, result['play_id'], json.dumps(result, ensure_ascii=False)))
             return result
 

@@ -22,6 +22,6 @@ def modify(request: dict) -> dict:
 
 AI 模块生成跨站复用时采用新的 activity_id。同 ID 热更新允许调整概率、参与上限、库存等，保留历史；不允许改变 reset_period、时区或站点来绕过限制，也不允许删除旧奖品或改变其 reward。回滚到旧库存若小于已发数量会返回 409，应先修正配置，而不是追回已发奖品。
 
-V2 的 POST /api/game/commentary 已接入 adapter.commentary，输入是既有作品的三件单品与活动版本对应的主题。客户端可先展示服务端生成的预设评语，再按需请求模型点评；更新只作用于原作品。
+V2 的 POST /api/game/commentary 已接入 adapter.commentary，输入是既有作品的实际单品和当时活动版本的主题。原版传入三件单品，写实版按部位传入四件或五件。客户端可先展示服务端生成的预设评语，再按需请求模型点评；更新只作用于原作品。
 
 M02 证据需要先用 G07 配置在开放时间内产生至少 100 次成功参与，读取 `/api/stats` 保存 before；通过 publish（带 expected_version）更新；再读取并保存 after。检查 total_draws、unique_users、issued 严格不变。不要使用 reset 做热更新，也不要用手工构造的统计快照充当运行证据。当前后端测试含同语义的 120 次保留性验证，但并非 G07/M02 正式提交证据。

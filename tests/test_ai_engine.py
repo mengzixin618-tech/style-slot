@@ -283,6 +283,31 @@ class AIEngineTest(unittest.TestCase):
         badges = evaluate_style_badges(items[0], items[1], items[2], event_theme="黑五狂欢", total_plays_after_this=1)
         self.assertEqual(badges, [1, 2, 3, 4, 5, 6])
 
+    def test_photo_commentary_lists_every_slot_and_preserves_safeguards(self):
+        from unittest.mock import patch
+        from ai_engine.commentary import OutfitCommentaryService
+        from backend.catalog import photo_catalog, commentary as backend_note
+
+        products = photo_catalog()['products']
+        for keys in [('top1', 'bottom7', 'shoes1', 'socks12', 'acc13'),
+                     ('dress2', 'shoes1', 'socks12', 'acc13')]:
+            items = [dict(photo_key=k, slot_type=products[k]['slot'], name_zh=products[k]['name'],
+                          name_en=products[k]['short_en'], tags=products[k]['tags'], color=products[k]['color']) for k in keys]
+            fake = SyntheticLLMClient('auto')
+            with patch.object(fake, 'chat_json', wraps=fake.chat_json) as call:
+                result = commentary(items, event_theme='Summer', locale='fr', llm_client=fake)
+            self.assertEqual(result['source'], 'ai')
+            for item in items:
+                self.assertIn(item['name_en'], call.call_args.kwargs['user_prompt'])
+            self.assertIn('连衣裙', call.call_args.kwargs['system_prompt'])
+            self.assertFalse(result['rarity_affects_rewards'])
+            self.assertEqual(backend_note(items, 'fr')['locale'], 'fr')
+            self.assertIn(items[-1]['name_en'], backend_note(items, 'fr')['commentary'])
+            self.assertEqual(commentary(items, llm_client=SyntheticLLMClient('promise_violation'))['source'], 'preset')
+        # Older integrations may supply product IDs rather than dictionaries.
+        legacy = OutfitCommentaryService(SyntheticLLMClient('auto'))
+        self.assertEqual(legacy.generate_from_items(['C007','C006','C030'])['source'], 'ai')
+
     def test_market_calendar_and_multilocale_localization(self):
         markets = list_all_markets()
         codes = {m["region"] for m in markets}

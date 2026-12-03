@@ -207,6 +207,22 @@ async function main(){
     await page.goto(base+'/?activity_id=fr_i18n_test');await has(page,'#spin','Spin Now');
     assert.equal(await page.locator('#language').inputValue(),'en');
 
+    // Carry the published French activity, selected language and quota across editions.
+    await page.selectOption('#language','fr');
+    await page.click('#photo-edition');
+    await has(page,'#campaign-name','Grande Promo FR');
+    await has(page,'#draw','Lancer mon look');
+    await has(page,'#chance','1');
+    const photoResponse=page.waitForResponse(res=>res.url().endsWith('/api/game/spin'));
+    await page.click('#draw');
+    const photo=await (await photoResponse).json();
+    assert(photo.photo_look && photo.outfit_items.some(i=>i.slot_type==='socks'));
+    await has(page,'#chance','0');
+    assert.equal(new URL(await page.locator('#three').getAttribute('href')).searchParams.get('activity_id'),frCfg.activity_id);
+    await page.click('#three');
+    await has(page,'#left','0');
+    assert.equal((await admin('/stats?activity_id=fr_i18n_test')).total_draws,2);
+
     const arCfg=structuredClone(cfg);
     arCfg.activity_id='sa_rtl_test';arCfg.region='SA';arCfg.locales=['ar','en'];arCfg.default_locale='ar';
     arCfg.copy={ar:{title:'عروض الموسم الكبرى',subtitle:'جرّب حظك الآن!',cta:'نسّق إطلالتي'},en:{title:'Season Mega Sale',subtitle:'Try your luck!',cta:'Spin Now'}};
@@ -223,6 +239,9 @@ async function main(){
     await page.locator('#market').selectOption('FR');
     await page.locator('#language').selectOption('fr');
     await has(page,'#shop-title','sélection');
+    const photoTarget=new URL(await page.locator('#photo-edition').getAttribute('href'));
+    assert.equal(photoTarget.searchParams.get('market'),'FR');
+    assert(photoTarget.searchParams.get('lang').startsWith('fr'));
     assert.equal(await page.locator('html').getAttribute('lang'),'fr-FR');
     await page.locator('#shop-grid [data-sku=C003]').click();
     await has(page,'#product-body','USD');
