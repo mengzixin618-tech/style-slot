@@ -21,6 +21,11 @@ PI = math.pi
 TAU = 2 * PI
 sin, cos = math.sin, math.cos
 V = Vector
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from atelier_feet import lower_foot
+from atelier_dress_shoes import DressLast
+from atelier_bag_watch import add_accessories
+from atelier_prints import apply_prints, PRINTS
 
 
 def srgb(hex_color):
@@ -268,9 +273,11 @@ TOPS={
  'C008':('sequin','be8558'),'C010':('coat','dbadb5'),'C011':('tee','315e53'),
  'C013':('oxford','89a2b1'),'C014':('hoodie','35415b'),'C015':('bomber','d3c5a8'),
  'C017':('linen','daadb5'),'C018':('polo','e6e0ce'),'jacket':('bomber','3558c9'),
+ 'C040':('tee','ab9fbd'),'C041':('bomber','c5a04e'),
  'sweater':('turtle','df7966'),'tee':('stripe','eee2c6')}
 BOTTOMS={'C002':('wide','813c51'),'C006':('maxi','315b51'),'C012':('cargo','303c59'),
-         'C016':('denim','be8459'),'pants':('wide','343743'),'skirt':('pleat','d0de76'),'denim':('denim','7ca1c1')}
+         'C016':('denim','be8459'),'C039':('leggings','a8aaac'),
+         'pants':('wide','343743'),'skirt':('pleat','d0de76'),'denim':('denim','7ca1c1')}
 SHOES={'C025':('chunky','b9bec2'),'C026':('pump','d3c5a8'),'C027':('slipper','dbadb5'),
        'C028':('chelsea','d4a6a6'),'C029':('sandal','aaa0bd'),'C030':('runner','b1b9bf'),
        'sneakers':('chunky','eae8de'),'boots':('chelsea','a2644c'),'loafers':('loafer','39313b')}
@@ -347,7 +354,7 @@ def neckline(m,obj,mat,detail,tee,kind,color):
     neck=m.b['Neck']
     head=ray_surface(m.seeds['Body'])
     cloth=ray_surface(obj)
-    if tee and kind=='sequin':
+    if tee:
         rows=[]
         for t in np.linspace(0,1,20):
             row=[]
@@ -401,13 +408,15 @@ def neckline(m,obj,mat,detail,tee,kind,color):
             uv0=panel.data.uv_layers.new(name='Donor atlas')
             for loop in panel.data.loops:
                 uv0.data[loop.index].uv=(.26,.35)
+            if kind!='sequin':
+                continue
             uv=panel.data.uv_layers.new(name='Fitted repeat')
             for face in panel.data.polygons:
                 axis=0 if abs(face.normal.y)>.43 else 1
                 for i in face.loop_indices:
                     point=panel.data.vertices[panel.data.loops[i].vertex_index].co
                     uv.data[i].uv=(point[axis]*27,point.z*27)
-        edging=flat('Beaded neckline '+obj['item'],color,.32,.42)
+        edging=flat('Bound neckline '+obj['item'],color,.48,.25 if kind=='sequin' else 0)
         detail.piping(edging,rows[0],.0024,8,True)
     if not tee:
         # A few original collar/shoulder triangles on these donor shirts are
@@ -449,8 +458,7 @@ def waistband_return(detail,material,rim,center):
 
 
 def measure_waists(m):
-    center=V((m.b['Hips'].x,m.y+.014,0))
-    m.waist_center=center
+    center=m.waist_center
     sides=96
     dirs=[V((cos(a),sin(a),0)) for a in np.arange(sides)*TAU/sides]
     groups=[]
@@ -508,15 +516,15 @@ def settle_top(m,p,sleeve,kind):
         t=np.clip((m.rim_high+.076*m.h-p.z)/(.067*m.h),0,1)
         t=t*t*(3-2*t)
         p.z-=.045*m.h*t*blend
-        limit=lerp(m.tuck_radius[i],m.tuck_radius[j],f)-.011*m.w
+        limit=lerp(m.tuck_radius[i],m.tuck_radius[j],f)-.004
         # The tucked tail finishes inside the middle of the waistband. It
         # cannot reappear where the front trouser panel narrows below the belt.
         fold_line=m.rim_low-.010*m.h
         if p.z<fold_line:
             excess=fold_line-p.z
-            limit-=.063*m.w*min(1,excess/(.031*m.h))
+            limit-=.018*min(1,excess/(.031*m.h))
             p.z=fold_line-.014*m.h*(1-math.exp(-excess/(.014*m.h)))
-        inside=min(r,limit)
+        inside=limit
         newr=lerp(r,inside,t*blend)
     else:
         # Longer layers cover the most projecting trouser or skirt at this height.
@@ -536,8 +544,8 @@ def make_top(m,item,kind,color):
     bulky=kind in {'puffer','coat','bomber','hoodie','turtle','cardigan'}
     weld_subdivide(obj,2 if kind in {'puffer','sequin'} else 1)
     mat=cloth_material(obj.data.materials[0], 'Textile_'+item,color,
-                       {'satin':.47,'sequin':.27,'bomber':.52,'puffer':.45,'linen':.84}.get(kind,.69),
-                       .5 if kind=='sequin' else 0)
+                       {'satin':.52,'sequin':.46,'bomber':.52,'puffer':.45,'linen':.84}.get(kind,.69),
+                       .27 if kind=='sequin' else 0)
     assign(obj,mat)
     groups={g.index:g.name for g in obj.vertex_groups}
     h,w,d=m.h,m.w,m.d
@@ -587,6 +595,10 @@ def make_top(m,item,kind,color):
     # Shape the opening and trim from actual oriented surface intersections.
     if kind in {'satin','oxford','linen','coat','cardigan','bomber','puffer'}:
         lower={'satin':.964,'oxford':.91,'linen':.92,'coat':.72,'cardigan':.90,'bomber':.979,'puffer':1.014}[kind]*h
+        # Trim ends on the finished front panel, including the raised tucked hem.
+        # A centre line below that panel would hang in the isolated product shot.
+        hem=min(v.co.z for v in obj.data.vertices if abs(v.co.x-x)<.045*w and v.co.y<m.y-.030*d)
+        lower=max(lower,hem+.009*h)
         upper=(1.36 if kind not in {'bomber','puffer'} else 1.43)*h
         coords=[(x+.004*sin(i*PI),lerp(lower,upper,i)) for i in np.linspace(0,1,43)]
         zipper=kind in {'puffer','bomber'}
@@ -610,12 +622,12 @@ def make_top(m,item,kind,color):
         if kind in {'oxford','bomber','coat','cardigan'}:
             sides=[1] if kind=='oxford' else [-1,1]
             for sign in sides:
-                cz=(1.26 if kind=='oxford' else 1.01)*h
+                cz=max((1.26 if kind=='oxford' else 1.01)*h,hem+.052*h)
                 cx=m.x+sign*.085*w
                 pts=[front(tree,cx+dx*w,cz+dz*h,.003) for dx,dz in [(-.032,.029),(-.031,-.021),(0,-.036),(.03,-.020),(.032,.029)]]
                 detail.piping(thread,pts,.00145)
                 detail.piping(trim,[pts[0],front(tree,cx,cz+.029*h,.0038),pts[-1]],.0027)
-    if kind in {'turtle','puffer','hoodie','polo','bomber'}:
+    if kind in {'turtle','puffer','hoodie','bomber'} and item!='C041':
         high={'turtle':.049,'puffer':.038,'hoodie':.027,'polo':.012,'bomber':.014}[kind]
         rows=[]
         neck=m.b['Neck']
@@ -626,11 +638,24 @@ def make_top(m,item,kind,color):
         detail.surface(trim,rows)
         detail.piping(trim,rows[-1],.0021,closed=True)
     if kind=='polo':
+        for sign in (-1,1):
+            collar=[]
+            for t in np.linspace(0,1,18):
+                width=.017*(1-t)+.001
+                cx=x+sign*(.018+.052*t)*w
+                cz=(1.426+.037*t)*h
+                collar.append([front(tree,cx,cz+q*width,.0042) for q in (-1,0,1)])
+            detail.surface(trim,collar,loop=False)
         coords=[(x,(1.405-t*.067)*h) for t in np.linspace(0,1,12)]
         sew_front(detail,tree,trim,coords,.007)
         for xx,zz in coords[::5]:
             detail.sphere(button,front(tree,xx,zz,.0045),(.003,.002,.003),6)
-    if kind=='hoodie':
+    if item=='C040':
+        piping=flat('Reflective running seams','d1cbd8',.46,.18)
+        for sign in (-1,1):
+            line=[front(tree,m.x+sign*(.065+.073*t)*w,(1.432-.174*t)*h,.0022) for t in np.linspace(0,1,32)]
+            detail.piping(piping,line,.0016)
+    if kind=='hoodie' or item=='C041':
         neck=m.b['Neck']
         rows=[]
         for t in np.linspace(0,1,22):
@@ -677,10 +702,10 @@ def tailor_cuffs(obj,m,kind):
             cp=centers[side]
             foot=m.b[side+'Foot']
             phi=math.atan2((v.co.y-cp.y)/.076,(v.co.x-cp.x)/.067)
-            hem_z={'wide':.122,'denim':.103,'cargo':.119}[kind]*m.h
+            hem_z={'wide':.122,'denim':.103,'cargo':.119,'leggings':.142}[kind]*m.h
             fold=(.0027*cos(5*phi+t*1.8)+.0016*sin(3*phi-t*2))*t
-            rx={'wide':.077,'denim':.067,'cargo':.058}[kind]*m.w+fold+hem_return
-            ry={'wide':.080,'denim':.071,'cargo':.061}[kind]*m.d+fold+hem_return
+            rx={'wide':.077,'denim':.067,'cargo':.058,'leggings':.038}[kind]*m.w+fold+hem_return
+            ry={'wide':.080,'denim':.071,'cargo':.061,'leggings':.043}[kind]*m.d+fold+hem_return
             end=V((foot.x+rx*cos(phi),foot.y-.005+ry*sin(phi),
                    hem_z+.0027*cos(2*phi+.4)+.0016*sin(3*phi)))
             p=v.co.lerp(end,t)
@@ -724,19 +749,29 @@ def sew_cargo_patch(detail,m,tree,side,material,thread):
     detail.piping(thread,flap[-1],.0012)
 
 
-def skirt_skin(detail,m,hem):
-    for side in ('Left','Right'):
-        ankle, knee, hip = [m.b[side+n] for n in ('Foot','Leg','UpLeg')]
-        radii=[(0,.029,.034),(.065,.033,.037),(.18,.040,.044),(.32,.053,.056),
-               (.41,.053,.054),(.51,.047,.050),(.58,.054,.055),(.76,.062,.069)]
-        rows=[]
-        for z in np.linspace(ankle.z-.039,hem+.05*m.h,39):
-            t=(z-ankle.z)/(hip.z-ankle.z)
-            c=m.leg(side,z)
-            rx,ry=profile(radii,t)
-            rows.append([V((c.x+rx*m.w*cos(a),c.y+ry*m.d*sin(a)+.008*sin(PI*max(0,t)*2),z))
-                         for a in np.arange(32)*TAU/32])
-        detail.surface(m.skin,rows,cap=True)
+def fit_block(m):
+    # Measure the torso from inside out, avoiding the sleeves on the outer rays.
+    center=m.b['Hips'].lerp(m.b['Spine1'],.59)
+    m.waist_z=center.z
+    m.waist_center=V((center.x,center.y,0))
+    tree=ray_surface(m.seeds['Top_tee'])
+    angles=np.arange(160)*TAU/160
+    radii=[]
+    for a in angles:
+        direction=V((cos(a),sin(a),0))
+        hit,_,_,_=tree.ray_cast(center,direction,.36)
+        radii.append((hit-center).length if hit is not None else np.nan)
+    valid=np.flatnonzero(np.isfinite(radii))
+    if len(valid)<100:
+        raise ValueError('Insufficient closed torso section for '+m.name)
+    radius=np.interp(range(160),valid,np.array(radii)[valid],period=160)
+    smooth=sum(weight*np.roll(radius,i) for i,weight in enumerate([1,2,3,2,1],-2))/9
+    m.block_radius=np.clip(smooth*.97,.070,.205)+.003
+    m.block_angles=angles
+
+
+def block_radius(m,angle):
+    return float(np.interp(angle,m.block_angles,m.block_radius,period=TAU))
 
 
 def radial(tree,center,angle,z,estimate,margin=0):
@@ -750,11 +785,10 @@ def make_bottom(m,item,kind,color):
     w,d,h=m.w,m.d,m.h
     detail=Sewing('bottom',item)
     facing=flat('Waistband '+item,color,.72)
-    center=(m.b['Hips'].x,m.y+.014)
+    center=(m.waist_center.x,m.waist_center.y)
     if kind in {'pleat','maxi'}:
-        high=.986*h
+        high=m.waist_z
         low=(.24 if kind=='maxi' else .63)*h
-        skirt_skin(detail,m,low)
         skirt=flat('Textile_'+item,color,.72)
         rows=[]
         for t in np.linspace(0,1,49):
@@ -762,16 +796,23 @@ def make_bottom(m,item,kind,color):
             row=[]
             for a in np.arange(160)*TAU/160:
                 fold=sin(18*a+.24*t)+.34*sin(36*a+.48*t)
-                fl=(.002+.013*t**.65)*fold
-                rx=lerp(.153,.27 if kind=='maxi' else .245,t**.66)*w+fl
-                ry=lerp(.119,.21 if kind=='maxi' else .18,t**.7)*d+fl
-                row.append(V((center[0]+rx*cos(a)-.018*t,center[1]+ry*sin(a),
-                              zz+.006*t**3*sin(a*5)+.004*t*t*fold)))
+                belt=block_radius(m,a)
+                ease=min(1,t/.19)
+                # Open the pleats gradually below the sewn hip yoke.
+                hip=.034*ease*ease*(3-2*ease)
+                drape=(.077 if kind=='maxi' else .064)*t**1.28
+                radius=belt+hip+drape+(.0007+.009*min(1,t/.25))*fold
+                vertical=zz+.004*t**3*sin(a*5)+.0025*t*t*fold
+                row.append(V((center[0]+radius*cos(a)-.012*t,
+                              center[1]+radius*sin(a)-.007*t,vertical)))
             rows.append(row)
         detail.surface(skirt,rows[::-1])
-        detail.piping(facing,rows[-1],.0018,closed=True)
-        rim=ellipse(*center,high,.154*w,.120*d,80)
-        detail.surface(facing,[ellipse(*center,high-.036*h,.16*w,.125*d,80),rim])
+        detail.piping(facing,rows[-1],.0015,closed=True)
+        rim=rows[0]
+        upper=[V((p.x+.0009*cos(a),p.y+.0009*sin(a),p.z+.001)) for p,a in zip(rim,m.block_angles)]
+        lower=[V((p.x+.001*cos(a),p.y+.001*sin(a),p.z)) for p,a in zip(rows[2],m.block_angles)]
+        detail.surface(facing,[lower,upper])
+        rim=upper
         waistband_return(detail,facing,rim,center)
         detail.flush()
         return
@@ -779,13 +820,14 @@ def make_bottom(m,item,kind,color):
     weld_subdivide(obj,1)
     mat=cloth_material(obj.data.materials[0],'Textile_'+item,color,.78 if kind=='denim' else .69)
     assign(obj,mat)
+    old_waist=max(v.co.z for v in obj.data.vertices)
     for v in obj.data.vertices:
         p=v.co
         # Select the nearest leg centre at this height, independent of stance.
         bases=[m.leg(s,p.z) for s in ('Left','Right')]
         c=min(bases,key=lambda b:(b.x-p.x)**2+(b.y-p.y)**2)
         t=max(0,min(1,(.76*h-p.z)/(.66*h)))
-        gain={'wide':.37,'denim':.105,'cargo':.235}[kind]*t**.7
+        gain={'wide':.37,'denim':.105,'cargo':.235,'leggings':-.29}[kind]*t**.7
         if kind=='cargo':
             gain-=.33*max(0,1-abs(p.z/h-.093)/.08)
         a=math.atan2(p.y-c.y,p.x-c.x)
@@ -796,6 +838,18 @@ def make_bottom(m,item,kind,color):
             p.z+=.064*h*t**3
         if kind=='cargo':
             p.z+=.031*h*t**3
+        blend=float(np.clip((p.z-old_waist+.15*h)/(.134*h),0,1))
+        blend*=blend*(3-2*blend)
+        if blend:
+            direction=V((p.x-center[0],p.y-center[1],0))
+            r=direction.length
+            if r>.04:
+                angle=math.atan2(direction.y,direction.x)
+                fitted=block_radius(m,angle)+.009+max(0,old_waist-p.z)*.16
+                shift=direction*(blend*(fitted/r-1))
+                p.x+=shift.x
+                p.y+=shift.y
+            p.z+=blend*(m.waist_z-.036*h-old_waist)
     obj.data.update()
     tailor_cuffs(obj,m,kind)
     tree=ray_surface(obj)
@@ -807,10 +861,20 @@ def make_bottom(m,item,kind,color):
         row=[radial(tree,center,a,sample,.15,.002) for a in np.arange(80)*TAU/80]
         for j,p in enumerate(row):
             p.z=z
+            if kind=='leggings':
+                a=j*TAU/80
+                ease=.012+.18*max(0,waist-z)
+                taper=np.clip((waist+.036*h-z)/(.036*h),0,1)
+                radius=block_radius(m,a)+.0015+ease*taper
+                p.x=center[0]+radius*cos(a)
+                p.y=center[1]+radius*sin(a)
+                continue
             # Slight taper towards the top of a tailored high waistband.
             if z>sample:
-                p.x=center[0]+(p.x-center[0])*(1-(z-sample)*.68)
-                p.y=center[1]+(p.y-center[1])*(1-(z-sample)*.68)
+                a=j*TAU/80
+                t=min(1,(z-sample)/(.047*h))
+                p.x=lerp(p.x,center[0]+block_radius(m,a)*cos(a),t)
+                p.y=lerp(p.y,center[1]+block_radius(m,a)*sin(a),t)
         rows.append(row)
     detail.surface(facing,rows)
     # The inner fly facing spans the join between the waistband and the
@@ -825,6 +889,20 @@ def make_bottom(m,item,kind,color):
     detail.surface(facing,underlap[::-1])
     waistband_return(detail,facing,rows[-1],center)
     detail.piping(facing,rows[-1],.0015,closed=True)
+    if kind=='leggings':
+        # A broad integrated yoga waistband has neither belt loops nor a fly.
+        for side in ('Left','Right'):
+            points=[]
+            sign=1 if side=='Left' else -1
+            for z in np.linspace(.157*h,.86*h,75):
+                origin=m.leg(side,z)+V((sign*.27,-.005,0))
+                hit,_,_,_=tree.ray_cast(origin,V((-sign,0,0)),.5)
+                if hit is not None:
+                    points.append(hit+V((sign*.0008,0,0)))
+            if len(points)>1:
+                detail.piping(flat('Flatlock yoga seam','838a91',.83),points,.0013)
+        detail.flush()
+        return
     stitch=flat('Denim topstitch' if kind=='denim' else 'Thread '+item,'b89b69' if kind=='denim' else color,.83)
     for a in [-2.28,-.88,.87,2.20]:
         ix=round(a/TAU*80)%80
@@ -877,57 +955,6 @@ class Foot:
         return pts
 
 
-def foot_skin(detail,foot,mat,zbase=.009,open_toe=False):
-    # Toe and heel masses share one continuous dorsal surface under low-cut shoes.
-    profiles=[(-.057,.006,.031),(-.045,.023,.06),(-.02,.033,.086),(.012,.033,.105),
-              (.045,.031,.091),(.082,.037,.067),(.115,.046,.045),(.145,.046,.032),
-              (.168,.037,.026),(.184,.020,.021),(.192,.005,.018)]
-    rows=[]
-    for t in np.linspace(-.057,.153 if open_toe else .192,38):
-        width,high=profile(profiles,t)
-        if open_toe and t>.133:
-            soften=(t-.133)/.020
-            width*=1-.16*soften
-            high-=.010*soften
-        rows.append([foot.at(width*cos(a)-.006*foot.outside*max(0,t/.19)**2,t,
-                             zbase+(high-zbase)*max(0,(1+sin(a))*.5)**.78) for a in np.arange(32)*TAU/32])
-    detail.surface(mat,rows[::-1],cap=True)
-
-
-def sculpt_toes(detail,foot,mat):
-    # A shortened forefoot ends at the toe webs beneath the forward strap.
-    # Each digit has its own alignment, medial width, joint and rounded pad.
-    nail=flat('Dermis nail '+foot.m.name,{'mei':'bc9384','aisha':'96766a','kenji':'bf9b8a'}[foot.m.name],.39)
-    descriptors=[(-.031,.201,.0124,.018),(-.009,.199,.0098,.0157),(.009,.192,.0086,.014),
-                 (.0245,.184,.0077,.013),(.038,.174,.0066,.012)]
-    for i,(across,end,width,height) in enumerate(descriptors):
-        s=foot.outside
-        start=.131+.002*i
-        def toe_frame(t):
-            yy=lerp(start,end,t)
-            xx=s*(across-.004*t+.0014*sin(t*PI))
-            zz=.0175+.004*max(0,(yy-.14)/.06)
-            # Rounded at the tip, a shallow dorsal dip at the distal joint.
-            w=width*np.interp(t,[0,.19,.44,.59,.78,.90,.98,1],[.71,1.05,.93,.83,.91,.86,.49,.04])
-            hh=height*np.interp(t,[0,.20,.43,.57,.75,.88,.97,1],[.65,.96,1,.80,.84,.72,.43,.08])
-            return xx,yy,zz,w,hh
-        rows=[]
-        for t in np.linspace(0,1,31):
-            x,y,z,w,h=toe_frame(t)
-            rows.append([foot.at(x+w*cos(a),y,z+h*(sin(a)+1)*.5) for a in np.arange(24)*TAU/24])
-        detail.surface(mat,rows[::-1],cap=True)
-        nailrings=[]
-        for r in np.linspace(.002,1,6):
-            row=[]
-            for a in np.arange(24)*TAU/24:
-                t=.796+r*.09*sin(a)
-                x,y,z,w,h=toe_frame(t)
-                side=r*.57*cos(a)
-                row.append(foot.at(x+w*side,y,z+h*(1+math.sqrt(max(0,1-side*side)))*.5+.00038))
-            nailrings.append(row)
-        detail.surface(nail,nailrings)
-
-
 def make_shoes(m,item,kind,color):
     detail=Sewing('shoes',item)
     leather=flat('Upper_'+item,color,.58 if kind in {'slipper','runner','chunky'} else .4)
@@ -940,12 +967,21 @@ def make_shoes(m,item,kind,color):
         ft=Foot(m,side)
         soleh={'pump':.010,'loafer':.015,'sandal':.013,'chelsea':.022,'runner':.030,'chunky':.040,'slipper':.022}[kind]
         outline=ft.outline(kind)
+        dress=DressLast(kind,ft.outside,soleh) if kind in {'pump','loafer'} else None
+        if dress:
+            outline=[]
+            for a in np.linspace(0,TAU,144,endpoint=False):
+                y=lerp(dress.heel,dress.end,(1-cos(a))*.5)
+                cx,w,_,_=dress.section(y)
+                outline.append((cx+np.sign(sin(a))*w,y))
         sole_rows=[]
         for t in np.linspace(0,1,7):
             row=[]
             for x,y in outline:
                 toe=max(0,(y-.14)/.075)
                 lift=(.031*max(0,1-(y+.045)/.15) if kind=='pump' else .008*toe**2)
+                if dress:
+                    lift=dress.floor(y)-soleh-.002
                 row.append(ft.at(x*(1+.035*sin(PI*t)),y,.002+lift+t*soleh))
             sole_rows.append(row)
         detail.surface(rubber,sole_rows,cap=True)
@@ -955,20 +991,24 @@ def make_shoes(m,item,kind,color):
             for z,rx,ry,cy in [(0,.010,.010,-.027),(.005,.010,.010,-.028),(.029,.014,.017,-.027),(.043,.022,.026,-.025)]:
                 heelrows.append([ft.at(rx*cos(a),cy+ry*sin(a),z) for a in np.arange(24)*TAU/24])
             detail.surface(leather,heelrows,cap=True)
-        # Each shoe includes the volume visible through the collar or openings.
-        if kind in {'sandal','pump','slipper','loafer'}:
-            foot_skin(detail,ft,m.skin,soleh*.74,open_toe=kind=='sandal')
+        nail=flat('Dermis nail '+m.name,{'mei':'c39984','aisha':'936c59','kenji':'b78f79'}[m.name],.46)
+        foot=lower_foot(detail,ft,side,kind,soleh,nail,finish_mesh)
+        if dress:
+            dress.panels(ft,detail,leather,lining,edge,flat('Dress shoe saddle stitch '+item,color,.76))
+            if kind=='loafer':
+                pts=[ft.at(x,.095,foot.floor(.095)+dress.section(.095)[2]*
+                           max(0,1-((x-dress.section(.095)[0])/dress.section(.095)[1])**2)**.43+.001)
+                     for x in np.linspace(-.036,.036,26)]
+                detail.piping(edge,pts,.0035)
+            continue
         if kind=='sandal':
-            sculpt_toes(detail,ft,m.skin)
-            for longitudinal,width,incline in [(.124,.023,.014),(.085,.020,-.021),(.024,.015,.014)]:
+            for longitudinal,width,incline in [(.132,.015,.009),(.090,.014,-.018),(.054,.010,.011)]:
                 rows=[]
-                for a in np.linspace(0,PI,27):
+                for a in np.linspace(-.7,PI+.7,55):
                     row=[]
-                    for dj in np.linspace(-1,1,6):
+                    for dj in np.linspace(-1,1,9):
                         y=longitudinal+incline*cos(a)+width*dj
-                        xx=(.048 if y>.07 else .04)*cos(a)
-                        zz=.019+(.053 if y>.07 else .096)*max(0,sin(a))**.78+.002*cos(dj*PI)
-                        row.append(ft.at(xx,y,zz))
+                        row.append(foot.strap(y,a))
                     rows.append(row)
                 detail.surface(leather,rows,loop=False)
                 detail.piping(edge,[r[0] for r in rows],.0011)
@@ -978,11 +1018,12 @@ def make_shoes(m,item,kind,color):
             # High-pile mule vamp, open at the heel.
             rows=[]
             for t in np.linspace(0,1,27):
-                y=.040+.154*t
-                width=profile([(.04,.041),(.12,.051),(.15,.046),(.19,.024),(.198,.008)],y)[0]
-                high=.092*(1-t)**.58+.026
-                rows.append([ft.at(width*cos(a),y,soleh+.001+high*sin(a)**.8) for a in np.linspace(0,PI,27)])
+                y=.044+.163*t
+                width=profile([(.044,.041),(.12,.051),(.15,.049),(.18,.044),(.196,.030),(.207,.003)],y)[0]
+                high=.059*(1-t)**.58+.008
+                rows.append([ft.at(width*cos(a)-.007*ft.outside*t,y,foot.floor(y)+.001+high*sin(a)**.8) for a in np.linspace(0,PI,35)])
             detail.surface(leather,rows,loop=False)
+            detail.surface(leather,[rows[-1],[ft.at(-.007*ft.outside,.207,foot.floor(.207))]*len(rows[-1])],loop=False)
             detail.piping(leather,rows[0],.006)
             continue
         isboot=kind=='chelsea'
@@ -990,17 +1031,10 @@ def make_shoes(m,item,kind,color):
         for t in np.linspace(0,1,28):
             row=[]
             for x,y in outline:
-                if kind in {'pump','loafer'}:
-                    # A deep, forward-opening topline for the pump and penny loafer.
-                    collar_y=(y+.061)/(.294 if kind=='pump' else .267)
-                    topy=lerp(-.042,.112 if kind=='loafer' else .129,collar_y)
-                    topx=x*.77
-                    high=.069+.031*max(0,1-abs(y+.02)/.11)-.035*max(0,(y-.07)/.14)
-                else:
-                    collar_y=(y+.061)/.266
-                    topy=lerp(-.046,.050,collar_y)
-                    topx=x*(.74 if isboot else .79)
-                    high=(.170 if isboot else .096)+(.013 if isboot else .008)*cos(collar_y*TAU)
+                collar_y=(y+.061)/.266
+                topy=lerp(-.046,.050,collar_y)
+                topx=x*(.74 if isboot else .79)
+                high=(.170 if isboot else .096)+(.013 if isboot else .008)*cos(collar_y*TAU)
                 # Delayed forward contraction preserves a shaped toe and instep.
                 u=t**(2.7 if isboot else 1.75)
                 if isboot:
@@ -1014,6 +1048,37 @@ def make_shoes(m,item,kind,color):
                 row.append(ft.at(xx,yy,zz))
             rows.append(row)
         detail.surface(leather,rows)
+        if kind in {'runner','chunky'}:
+            overlay=flat('Suede panels '+item,'889891' if kind=='runner' else 'bcb7a7',.87)
+            stripe=flat('Foxing stripe '+item,'455e59',.79)
+            detail.piping(stripe,sole_rows[-3],.0016,closed=True)
+            # Cut and topstitch heel and toe overlays on the shaped upper.
+            for toe in (False,True):
+                patch=[]
+                for j,row in enumerate(rows[:15]):
+                    patch_row=[]
+                    for k,(xx,yy) in enumerate(outline):
+                        level=(.141+.026*j/14 if toe else -.010-.021*j/14)
+                        if (yy>=level if toe else yy<=level):
+                            patch_row.append(k)
+                    if j==0:
+                        if not toe:
+                            patch_row.sort(key=lambda k:(k+len(outline)//2)%len(outline))
+                        columns=patch_row
+                    # Constant vertex count; the curved leading edge follows the toe.
+                    if not toe:
+                        patch_row.sort(key=lambda k:(k+len(outline)//2)%len(outline))
+                    if len(patch_row)>1:
+                        line=[]
+                        for q in np.linspace(0,len(patch_row)-1,len(columns)):
+                            lo=int(q);hi=min(lo+1,len(patch_row)-1)
+                            p=row[patch_row[lo]].lerp(row[patch_row[hi]],q-lo)
+                            direction=(p-ft.at(0,.055,.017)).normalized()
+                            line.append(p+direction*.0012)
+                        patch.append(line)
+                if patch:
+                    detail.surface(overlay,patch,loop=False)
+                    detail.piping(lace,patch[-1],.00068)
         detail.piping(lining,rows[-1],.0024,closed=True)
         if isboot:
             for s in (-1,1):
@@ -1050,11 +1115,6 @@ def make_shoes(m,item,kind,color):
                     for j in [-1,1]:
                         ix=(int(len(outline)*(.27 if sign>0 else .73))+j*2)%len(outline)
                         detail.piping(edge,[r[(ix+i//4)%len(outline)] for i,r in enumerate(rows[5:21])],.0025)
-        if kind=='loafer':
-            band=[]
-            for a in np.linspace(0,PI,22):
-                band.append([ft.at(.038*cos(a),.082+v,.057+.024*sin(a)) for v in [-.009,.009]])
-            detail.surface(edge,band,loop=False)
     detail.flush()
 def make_accessories(m):
     left,right=m.b['LeftEye'],m.b['RightEye']
@@ -1208,7 +1268,7 @@ def confirm_export_colors(target):
     for material in document['materials']:
         if material['name'].startswith('Textile_'):
             item=material['name'][8:]
-            material['pbrMetallicRoughness']['baseColorFactor']=list(srgb(dyes[item]))
+            material['pbrMetallicRoughness']['baseColorFactor']=([1,1,1,1] if item in PRINTS else list(srgb(dyes[item])))
     payload=json.dumps(document,separators=(',',':'),ensure_ascii=False).encode('utf-8')
     payload+=b' '*(-len(payload)%4)
     binary=data[20+length:]
@@ -1218,6 +1278,8 @@ def confirm_export_colors(target):
 def build(name,args):
     seeds,bones=make_source(args.source/(name+'.glb'))
     model=Model(seeds,bones,name)
+    model.sock_toe=flat('Hosiery toe pocket','efe9da',.93)
+    fit_block(model)
     skin_foundation(model)
     for item,(kind,color) in BOTTOMS.items():
         make_bottom(model,item,kind,color)
@@ -1231,7 +1293,9 @@ def build(name,args):
     sys.path.insert(0,str(Path(__file__).resolve().parent))
     from atelier_leather import finish_boots
     finish_boots(model,Foot,Sewing,flat)
+    apply_prints(model)
     eye,ears=make_accessories(model)
+    add_accessories(model,Sewing,flat,ray_surface)
     frame=framing(model,eye,ears)
     for o in seeds.values():
         bpy.data.objects.remove(o,do_unlink=True)
@@ -1244,10 +1308,10 @@ def build(name,args):
     confirm_export_colors(target)
     if args.blend:
         scene=bpy.context.scene
-        looks={'mei':('Top | C004','Bottom | C002','Shoes | C028','Ear | pearl'),
+        looks={'mei':('Top | C018','Bottom | C006','Shoes | C025','Ear | pearl'),
                'aisha':('Top | C003','Bottom | C006','Shoes | C026','Ear | hoop','Eyes | wire'),
                'kenji':('Top | C013','Bottom | C012','Shoes | C025','Eyes | wire','Neck | tie')}
-        active={'Base | face','Base | hair','Skin | shirt',*looks[name]}
+        active={'Base | face','Base | hair','Skin | tee' if name=='mei' else 'Skin | shirt',*looks[name]}
         for coll in list(scene.collection.children):
             visible=coll.name in active
             coll.hide_viewport=coll.hide_render=not visible

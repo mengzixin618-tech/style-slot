@@ -1,20 +1,36 @@
 import {gradient,line,metal,oval,path,shape} from './drawing.js';
+import {t} from './i18n.js';
+import {storeText} from './store-locale.js';
 
 export const accessoryGroups = [
   {key:'ear', label:'耳饰', choices:[['none','无耳饰'],['pearl','墨绿珍珠耳环'],['hoop','细金圈'],['drop','水晶长耳坠']]},
   {key:'neck', label:'颈饰', choices:[['none','无颈饰'],['silk','墨绿真丝方巾'],['scarf','印花长围巾'],['tie','酒红斜纹领带']]},
   {key:'eyes', label:'眼镜', choices:[['none','无眼镜'],['amber','琥珀猫眼墨镜'],['wire','细金框眼镜']]},
-  {key:'hair', label:'发型', choices:[['bun','侧分盘发'],['wave','栗棕长卷发']]}
+  {key:'hair', label:'发型', choices:[['bun','侧分盘发'],['wave','栗棕长卷发']]},
+  {key:'socks', label:'袜饰', choices:[['none','无袜饰'],['crew','奶油白罗纹短袜'],['varsity','森林绿双杠中筒袜']]},
+  {key:'bag', label:'手袋', choices:[['none','无手袋'],['tote','酒红托特包']]},
+  {key:'wrist', label:'腕饰', choices:[['none','无腕饰'],['watch','薰衣草紫金属手表']]}
 ];
-export const defaultAccessories={ear:'pearl',neck:'none',eyes:'none',hair:'bun'};
+export const defaultAccessories={ear:'pearl',neck:'none',eyes:'none',hair:'bun',socks:'none',bag:'none',wrist:'none'};
+export const accessoryProducts={C031:['bag','tote'],C033:['neck','silk'],C035:['wrist','watch'],C036:['ear','pearl']};
 export function fitAccessories(saved) {
   return Object.fromEntries(accessoryGroups.map(({key,choices})=>[key,
     choices.some(([id])=>id===saved?.[key])?saved[key]:defaultAccessories[key]]));
 }
-export function wornNames(look) {
-  return accessoryGroups.filter(({key})=>key!=='hair').flatMap(({key,choices})=>choices.filter(([id])=>id!=='none'&&id===look[key]).map(([,name])=>name));
+export function accessoryGroupLabel(groupKey, locale='zh') {
+  return storeText(groupKey,locale);
 }
-export const hairName=look=>accessoryGroups.find(g=>g.key==='hair').choices.find(([id])=>id===look.hair)[1];
+export function accessoryChoiceLabel(groupKey, itemId, locale='zh') {
+  const key='acc_' + groupKey + '_' + itemId;
+  const name=t(locale,key);
+  return name===key?storeText(itemId==='none'?'noSelection':itemId,locale):name;
+}
+export function wornNames(look, locale='zh') {
+  return accessoryGroups
+    .filter(({key})=>key!=='hair')
+    .flatMap(({key,choices})=>choices.filter(([id])=>id!=='none'&&id===look[key]).map(([id])=>accessoryChoiceLabel(key,id,locale)));
+}
+export const hairName=(look, locale='zh')=>accessoryChoiceLabel('hair', look.hair, locale);
 export function earring(c,kind,far) {
   if(kind==='none')return;
   c.save();c.translate(far?112.7:80.8,far?50.7:51.9);if(far)c.scale(.76,.88);

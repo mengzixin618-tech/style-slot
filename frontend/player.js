@@ -1,4 +1,5 @@
-import {$,element,query,request,activityUrl,activityParam} from './client.js';
+import {$,element,query,request,activityUrl,activityParam,setUiLocale,rewardName,rules} from './client.js';
+import {dictFor,dictKey,matchLocaleInList,t as campaignText} from './i18n.js';
 import {registerItems} from './wardrobe.js';
 import {fitAccessories} from './accessories.js';
 import {connectStore,featured,loadCatalog,productName,slots} from './storefront.js';
@@ -13,7 +14,7 @@ const uidKey='style-slot.player.v1';
 let uid=localStorage.getItem(uidKey);
 if(!uid){uid=crypto.randomUUID();localStorage.setItem(uidKey,uid);}
 let aid=demo?'demo-'+market:activityParam,state,last,catalog,liveCatalog=false,busy=false,loading=false;
-let selection=null,marketRevision=0;
+let selection=null,marketRevision=0,noteRevision=0;
 const marketLooks={US:featured,FR:['C010','C002','C028'],JP:['C003','C006','C026'],
   MX:['C008','C002','C029'],AU:['C017','C016','C029'],AE:['C013','C006','C026']};
 const key=type=>'style-slot.live.'+type+'.'+uid+'.'+aid;
@@ -35,7 +36,7 @@ function saveFittingSelection(){
   if(entry){entry.styledItems=selection.map(item=>item.item_id);localStorage.setItem(key('album'),JSON.stringify(album));}
 }
 
-const store=connectStore({demo,onLanguage:()=>{chooseLanguage();render();},onMarket:changeMarket,
+const store=connectStore({demo,onLanguage:changeLanguage,onMarket:changeMarket,
   onStyle(look,model){
     const album=looks(),entry=album.find(e=>e.id===last?.request_id);
     localStorage.setItem(key('styling'),JSON.stringify(look));localStorage.setItem(key('model'),model);
@@ -51,8 +52,32 @@ const store=connectStore({demo,onLanguage:()=>{chooseLanguage();render();},onMar
   }
 });
 function chooseLanguage(){
-  localize.chooseMarket(state?.config.region||market,(state?.config.default_locale||'').toLowerCase().split('-')[0]);
+  const cfg=state?.config;
+  if(cfg&&!localize.explicit)localize.explicit=localStorage.getItem(key('lang'));
+  localize.chooseMarket(cfg?.region||market,cfg?.default_locale,cfg?.locales);
+  setUiLocale(localize.locale);
   store.setLanguage();
+}
+function localizedEntry(entries){
+  const key=matchLocaleInList(localize.selection,Object.keys(entries||{}));
+  return key?entries[key]:null;
+}
+function playPath(id){
+  return gamePath('play',{request_id:id,locale:localize.locale});
+}
+async function changeLanguage(){
+  if(aid)localStorage.setItem(key('lang'),localize.explicit);
+  chooseLanguage();render();
+  if(demo||!last)return;
+  const id=last.play_id,revision=++noteRevision;
+  $('ai-note').textContent='';
+  try{
+    const updated=await api(playPath(last.request_id));
+    if(last?.play_id!==id||revision!==noteRevision)return;
+    last=updated;saveNote(updated);render();
+  }catch(error){
+    if(last?.play_id===id&&revision===noteRevision)$('ai-note').textContent=error.message;
+  }
 }
 function changeMarket(next){
   if(!demo||busy||next===market)return;
@@ -62,31 +87,25 @@ function changeMarket(next){
 }
 function campaignCopy(){
   const cfg=state?.config;
-  return cfg?.copy?.[localize.language]||cfg?.copy?.[localize.locale]||{};
+  return localizedEntry(cfg?.copy)||{};
 }
 function campaignTitle(){
   const copy=campaignCopy(),fallback={en:'The Look Edit',zh:'精选穿搭活动',fr:'La sélection de fin d’année',ja:'スタイル特集',ar:'تشكيلة الأزياء',es:'Selección de estilo'};
-  return copy.title||(localize.language==='zh'?state?.config?.gameplay_rules?.theme:null)||fallback[localize.language];
+  return copy.title||(localize.language==='zh'?state?.config?.gameplay_rules?.theme:null)||fallback[localize.language]||campaignText(localize.locale,'defaultEvent');
+}
+function matchesNote(note){
+  const lang=dictKey(note?.locale||'zh');
+  return lang===localize.language||(lang==='en'&&dictFor(localize.locale)===dictFor('en'));
 }
 function commentFor(play){
   const note=play?.commentary_data;
-  const localized=localize.language==='zh'&&note?.outfit_title;
-  return {title:localized?note.outfit_title:t('localizedLook'),comment:localized?note.commentary:t('localizedText'),style:localized?note.style_tag:t('currentLook')};
+  const localized=note?.outfit_title&&matchesNote(note);
+  return {title:localized?note.outfit_title:t('localizedLook'),comment:localized?note.commentary:t('localizedText'),
+    caption:localized?note.share_caption:'',style:localized?note.style_tag:t('currentLook')};
 }
-function money(reward){
-  if(!reward)return '';
-  if(reward.value!=null&&reward.currency){
-    const amount=localize.amount(reward.value,reward.currency);
-    const min={en:'min. spend',zh:'满',fr:'min. d’achat',es:'compra mínima',ja:'最低購入額',ar:'الحد الأدنى للشراء'};
-    return reward.min_spend==null?amount:amount+' · '+min[localize.language]+' '+localize.amount(reward.min_spend,reward.currency);
-  }
-  const terms={
-    coupon:{en:'Coupon',zh:'优惠券',fr:'Coupon',es:'Cupón',ja:'クーポン',ar:'قسيمة'},
-    free_shipping:{en:'Free shipping',zh:'免邮券',fr:'Livraison offerte',es:'Envío gratis',ja:'送料無料',ar:'شحن مجاني'},
-    points:{en:'points',zh:'积分',fr:'points',es:'puntos',ja:'ポイント',ar:'نقاط'},
-    gift:{en:'Gift',zh:'活动礼品',fr:'Cadeau',es:'Regalo',ja:'ギフト',ar:'هدية'}
-  };
-  return [reward.type==='points'?reward.value:null,terms[reward.type]?.[localize.language]||reward.type].filter(x=>x!=null).join(' ');
+function money(reward,prize){
+  const label=localizedEntry(prize?.i18n);
+  return label?.name||rewardName(reward,localize.locale);
 }
 function ordered(items){return slots.map(slot=>items.find(item=>item.slot_type===slot));}
 function restoredItems(ids){return ids?.map((id,i)=>catalog?.[slots[i]].find(item=>item.item_id===id)).filter(Boolean);}
@@ -109,11 +128,15 @@ function renderLook(){
   $('result').hidden=!show;
   if(show){
     const copy=last.commentary_data;
-    $('source').textContent=copy.rarity_label||'';
+    const sameLanguage=matchesNote(copy);
+    $('source').textContent=[sameLanguage?copy.label:'',copy.rarity_label].filter(Boolean).join(' · ');
     $('result-title').textContent=note.title;
     $('comment').textContent=note.comment;
-    $('award').textContent=last.prize_id?t('won')+' '+money(last.reward):t('lost');
-    $('enrich').hidden=demo||copy.source==='ai';
+    const originalVersion=last.config_version===state?.config_version;
+    const prize=originalVersion?state?.tiers?.find(tier=>tier.prize_id===last.prize_id):null;
+    $('award').textContent=last.prize_id?campaignText(localize.locale,'awardWin',{reward:money(last.reward,prize)}):
+      (originalVersion&&localizedEntry(state?.config.no_prize?.i18n)?.text)||t('lost');
+    $('enrich').hidden=demo||(copy.source==='ai'&&sameLanguage);
   }
 }
 function dateLabel(value,timezone){
@@ -124,26 +147,23 @@ function renderRules(){
   if(!state)return;
   const {config:cfg,tiers}=state,{timezone,start,end}=cfg.time_window;
   const fmt=new Intl.NumberFormat(localize.locale||localize.language,{style:'percent',maximumFractionDigits:5});
-  $('rules-text').textContent=[state.remaining_chances+' '+t('chances'),state.bonus_chances?t('shareBonus')+' '+state.bonus_chances:''].filter(Boolean).join(' · ');
+  $('rules-text').textContent=campaignText(localize.locale,'rulesUsage',{rules:rules(cfg,localize.locale),used:state.used_chances,bonus:state.bonus_chances});
   $('window').textContent=[dateLabel(start,timezone),dateLabel(end,timezone),timezone].join(' – ');
   $('tiers').replaceChildren(...tiers.map(tier=>{
     const row=element('div',undefined,'prize');
-    row.append(element('b',money(tier.reward)),element('bdi',fmt.format(tier.probability)+' · '+(tier.stock_remaining??tier.stock_total)));
+    row.append(element('b',money(tier.reward,tier)),element('bdi',fmt.format(tier.probability)+' · '+(tier.stock_remaining??tier.stock_total)));
     return row;
   }));
   $('progress').textContent=state.collection.unlocked_badge_ids.length+' / 6';
-  const phrases={
-    en:['First look','Office edit','Party edit','Sport edit','Limited event','Stylist'],
-    zh:['初次出街','通勤搭档','派对主角','运动出街','限定造型','混搭大师'],
-    fr:['Première tenue','Style bureau','Style soirée','Style sport','Événement limité','Styliste'],
-    es:['Primer conjunto','Estilo oficina','Estilo fiesta','Estilo deportivo','Evento limitado','Estilista'],
-    ja:['初コーデ','通勤コーデ','パーティー','スポーツ','限定イベント','スタイリスト'],
-    ar:['الإطلالة الأولى','إطلالة العمل','إطلالة الحفلة','إطلالة رياضية','فعالية محدودة','منسق أزياء']
-  };
-  $('badges').replaceChildren(...phrases[localize.language].map((name,i)=>element('div',name,state.collection.unlocked_badge_ids.includes(i+1)?'badge unlocked':'badge')));
+  const badges=dictFor(localize.locale).badges;
+  $('badges').replaceChildren(...badges.map(([name,why],i)=>{
+    const badge=element('div',name,state.collection.unlocked_badge_ids.includes(i+1)?'badge unlocked':'badge');
+    badge.title=why;return badge;
+  }));
 }
 function renderLimits(){
   store.setDisabled(busy||!!pending()||!catalog);
+  $('language').disabled=busy;
   const supported=state?.config?.gameplay==='style_slot';
   $('spin').disabled=busy||!!pending()||!supported||state.status!=='active'||!state.remaining_chances;
   $('recover').hidden=busy||!pending();
@@ -164,11 +184,11 @@ function renderAlbum(){
   if(!entries.length){$('album-list').append(element('p',t('noAlbum')));return;}
   for(const previous of entries){
     const row=element('div',undefined,'history-row');
-    row.append(element('span','LOOK '+previous.number+' · '+(localize.language==='zh'&&previous.name?previous.name:t('lookTitle'))));
+    row.append(element('span','LOOK '+previous.number+' · '+(previous.names?.[localize.language]||(dictKey(previous.locale||'zh')===localize.language&&previous.name)||t('lookTitle'))));
     const button=element('button',t('savePng'),'secondary');
     button.onclick=async()=>{
       button.disabled=true;
-      try{const play=await api(gamePath('play',{request_id:previous.id}));downloadCard(await makeLookCard(argsFor(play)));}
+      try{const play=await api(playPath(previous.id));downloadCard(await makeLookCard(argsFor(play)));}
       catch{notify(t('webglFailed'));}finally{button.disabled=false;}
     };
     row.append(button);$('album-list').append(row);
@@ -210,7 +230,7 @@ async function load(){
       aid=snapshot.activity_id;
       const url=new URL(location.href);url.searchParams.set('activity_id',aid);history.replaceState(null,'',url);
     }
-    state=snapshot;
+    state=snapshot;chooseLanguage();
     if(!demo&&!liveCatalog){
       const {slots:serverCatalog}=await api('/api/game/catalog');
       catalog={...catalog,...serverCatalog};
@@ -220,7 +240,7 @@ async function load(){
     const stored=localStorage.getItem(key('last'));
     if(stored&&stored!==last?.request_id&&!pending()){
       try{
-        const play=await api(gamePath('play',{request_id:stored}));
+        const play=await api(playPath(stored));
         if(revision===marketRevision){
           last=play;
           const restored=restoredItems(entryFor(last)?.styledItems);
@@ -232,12 +252,19 @@ async function load(){
     if(revision!==marketRevision)return;
     chooseLanguage();render();
   }catch(error){
-    if(revision===marketRevision){notify(localize.language==='zh'?error.message:t('offline'));$('spin').disabled=true;$('retry').hidden=false;$('recover').hidden=!pending();}
+    if(revision===marketRevision){notify(error.message||t('offline'));$('spin').disabled=true;$('retry').hidden=false;$('recover').hidden=!pending();}
   }finally{if(revision===marketRevision)loading=false;}
+}
+function saveNote(play){
+  const album=looks(),entry=album.find(row=>row.id===play.request_id);
+  const note=play.commentary_data;
+  if(!entry||!note.outfit_title)return;
+  entry.names={...entry.names,[dictKey(note.locale||'zh')]:note.outfit_title};
+  localStorage.setItem(key('album'),JSON.stringify(album));
 }
 function record(play){
   const previous=entryFor(play),current=choice();
-  const entry={id:play.request_id,number:play.collection.play_count,name:play.commentary_data.outfit_title,
+  const entry={id:play.request_id,number:play.collection.play_count,name:play.commentary_data.outfit_title,locale:play.commentary_data.locale,
     accessories:previous?.accessories||current.look,model:previous?.model||current.model};
   localStorage.setItem(key('album'),JSON.stringify([entry,...looks().filter(e=>e.id!==play.request_id)].slice(0,50)));
   localStorage.setItem(key('last'),play.request_id);localStorage.removeItem(key('pending'));
@@ -254,9 +281,9 @@ async function run(recovery){
   try{
     let play;
     if(recovery){
-      try{play=await api(gamePath('play',{request_id:id}));}catch(error){if(error.status!==404)throw error;}
+      try{play=await api(playPath(id));}catch(error){if(error.status!==404)throw error;}
     }
-    if(!play)play=await api('/api/game/spin',{activity_id:aid,user_id:uid,request_id:id});
+    if(!play)play=await api('/api/game/spin',{activity_id:aid,user_id:uid,request_id:id,locale:localize.locale});
     record(play);
     state.remaining_chances=play.remaining_chances;state.collection=play.collection;
     await fetchState();render();
@@ -266,18 +293,19 @@ async function run(recovery){
       localStorage.removeItem(key('pending'));
       try{await fetchState();render();}catch{$('retry').hidden=false;}
     }
-    notify(pending()?t('pending'):localize.language==='zh'&&error.message?t(error.message):t('offline'));
+    notify(pending()?t('pending'):error.message||t('offline'));
   }finally{busy=false;$('market').disabled=false;$('reels').classList.remove('shuffling');renderLimits();}
 }
 $('spin').onclick=()=>run(false);$('recover').onclick=()=>run(true);$('retry').onclick=load;
 $('enrich').onclick=async()=>{
   if(!last||busy)return;
+  noteRevision++;
   busy=true;$('market').disabled=true;renderLimits();$('enrich').disabled=true;$('ai-note').textContent=t('busy');
   try{
-    const updated=await api('/api/game/commentary',{user_id:uid,activity_id:aid,request_id:last.request_id});
+    const updated=await api('/api/game/commentary',{user_id:uid,activity_id:aid,request_id:last.request_id,locale:localize.locale});
     if(updated.play_id!==last.play_id)throw Error(t('offline'));
-    last=updated;renderLook();$('ai-note').textContent=updated.commentary_data.source==='ai'?'':t('aiFallback');
-  }catch(error){$('ai-note').textContent=localize.language==='zh'?error.message:t('aiFallback');}
+    last=updated;saveNote(updated);render();$('ai-note').textContent=updated.commentary_data.source==='ai'?'':t('aiFallback');
+  }catch(error){$('ai-note').textContent=error.message||t('aiFallback');}
   finally{busy=false;$('market').disabled=false;$('enrich').disabled=false;renderLimits();}
 };
 $('save').onclick=async()=>{
@@ -290,9 +318,9 @@ $('share').onclick=async()=>{
   if(!last||busy)return;
   busy=true;$('market').disabled=true;renderLimits();
   const notes=commentFor(last);
-  const url=demo?location.href:activityUrl(aid);
+  const url=demo?location.href:activityUrl(aid,localize.selection);
   try{
-    const payload={title:notes.title,text:notes.comment,url};
+    const payload={title:notes.title,text:notes.caption||notes.comment,url};
     if(navigator.share){
       const probe=new File([''], 'look.png',{type:'image/png'});
       if(navigator.canShare?.({files:[probe]})){
@@ -303,9 +331,9 @@ $('share').onclick=async()=>{
     }
     else await navigator.clipboard.writeText(notes.title+' · '+outfit().map(productName).join(' / ')+' '+url);
     const shared=await api('/api/game/share',{user_id:uid,activity_id:aid,play_id:last.play_id});
-    $('share-note').textContent=t('shareDone')+(shared.granted?' '+t('shareBonus')+' '+shared.granted+'.':'');
+    $('share-note').textContent=t('shareDone')+campaignText(localize.locale,shared.granted?'shareBonusAdded':'shareBonusNone',{n:shared.granted});
     state.remaining_chances=shared.remaining_chances;await fetchState();render();
-  }catch(error){if(error.name!=='AbortError')$('share-note').textContent=localize.language==='zh'?error.message:t('offline');}
+  }catch(error){$('share-note').textContent=error.name==='AbortError'?campaignText(localize.locale,'shareCanceled'):error.message||t('offline');}
   finally{busy=false;$('market').disabled=false;renderLimits();}
 };
 window.addEventListener('focus',load);

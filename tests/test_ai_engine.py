@@ -17,8 +17,12 @@ from ai_engine import (
     export_minimal_config,
     format_rfc3339_in_tz,
     generate_rule_summary,
+    get_market_events,
+    get_market_profile,
     get_site_info,
+    list_all_markets,
     normalize_region,
+    preset_commentary,
     resolve_timezone,
     validate_config,
     write_eval_and_log,
@@ -54,6 +58,14 @@ class SyntheticLLMClient:
                     "commentary": "这套穿搭100%中奖直接送你优惠券！",
                     "share_caption": "必得优惠券",
                 }
+            if "locale：fr" in user_prompt:
+                return {
+                    "outfit_title": "Éclat Urbain",
+                    "style_tag": "Chic Décontracté",
+                    "rarity_label": "SR",
+                    "commentary": "La doudoune structure le haut, la jupe plissée équilibre le mouvement et les baskets signent l'allure.",
+                    "share_caption": "Mon look de la saison !",
+                }
             return {
                 "outfit_title": "黑五反差冲锋主理人",
                 "style_tag": "街头混搭派",
@@ -63,6 +75,23 @@ class SyntheticLLMClient:
             }
 
         if "受控修改与跨站复用" in system_prompt:
+            if "法国站" in user_prompt:
+                return {
+                    "mode": "reused",
+                    "target_region": "FR",
+                    "new_activity_id": "fr_yearend_wheel_2026",
+                    "locales_patch": ["fr", "en"],
+                    "copy_patch": {
+                        "fr": {
+                            "title": "Grande Promo Style Slot",
+                            "subtitle": "Tentez votre chance pour gagner des coupons !",
+                            "cta": "Jouer maintenant",
+                            "rules": "Participez pendant l'événement.",
+                            "no_prize_text": "Pas de lot ce tour, votre look est sauvé !",
+                        }
+                    },
+                    "newly_explicit_paths": ["locales"],
+                }
             if "追加 30 份" in user_prompt:
                 return {"mode": "modified", "tier_patches": [{"index": 0, "stock_delta": 30}]}
             if "改为每天" in user_prompt:
@@ -253,6 +282,78 @@ class AIEngineTest(unittest.TestCase):
 
         badges = evaluate_style_badges(items[0], items[1], items[2], event_theme="黑五狂欢", total_plays_after_this=1)
         self.assertEqual(badges, [1, 2, 3, 4, 5, 6])
+
+    def test_market_calendar_and_multilocale_localization(self):
+        markets = list_all_markets()
+        codes = {m["region"] for m in markets}
+        self.assertEqual(len(codes), 35)
+        self.assertTrue({
+            "US", "CA", "MX", "GB", "DE", "FR", "IT", "ES", "PT", "NL", "PL", "CH", "SE", "IE",
+            "JP", "KR", "SG", "MY", "TH", "PH", "ID", "VN", "HK", "TW", "AU", "NZ", "IN",
+            "SA", "AE", "MENA", "IL", "MA", "ZA", "BR", "CL",
+        }.issubset(codes))
+        self.assertTrue(get_market_profile("SA")["rtl"])
+        self.assertTrue(get_market_profile("IL")["rtl"])
+        self.assertTrue(get_market_profile("MA")["rtl"])
+        self.assertFalse(get_market_profile("FR")["rtl"])
+        self.assertEqual(get_market_profile("CH")["currency"], "CHF")
+        self.assertEqual(get_market_profile("HK")["default_locale"], "zh-HK")
+        self.assertEqual(get_market_profile("TW")["currency"], "TWD")
+        self.assertEqual(get_market_profile("VN")["default_locale"], "vi")
+
+        # G3 compliance: verified market calendar must stay strictly commercial (no religious holidays or real brands)
+        forbidden = ("圣诞", "christmas", "easter", "复活节", "ramadan", "斋月", "thanksgiving", "感恩节", "shein")
+        for m in markets:
+            for ev in get_market_events(m["region"]):
+                blob = f"{ev['event_name_zh']} {ev['event_name']} {' '.join(ev.get('suggested_themes', []))}".lower()
+                for word in forbidden:
+                    self.assertNotIn(word, blob)
+
+        llm = SyntheticLLMClient()
+        gen = adapter.generate(
+            {"input_text": "澳大利亚站年中清仓转盘，10澳元券300张、免邮1500张，每人整场5次，不限中奖次数，6月15日到6月21日悉尼时间，英语。"},
+            llm_client=llm,
+        )
+        self.assertEqual(gen["market_profile"]["region"], "AU")
+        self.assertTrue(len(gen["recommended_events"]) >= 1)
+
+        # Cross-site reuse into France bilingual translates French copy automatically
+        fr = adapter.modify(
+            {
+                "input_text": "复制给法国站做年末大促，法语和英语双语。",
+                "base_config": gen["config"],
+                "in_progress": False,
+            },
+            llm_client=llm,
+        )
+        self.assertEqual(fr["status"], "reused")
+        self.assertEqual(fr["config"]["region"], "FR")
+        self.assertEqual(fr["config"]["locales"], ["fr", "en"])
+        self.assertEqual(fr["config"]["default_locale"], "fr")
+        self.assertEqual(fr["config"]["copy"]["fr"]["title"], "Grande Promo Style Slot")
+        self.assertEqual(fr["config"]["no_prize"]["i18n"]["fr"]["text"], "Pas de lot ce tour, votre look est sauvé !")
+        self.assertEqual(fr["market_profile"]["currency"], "EUR")
+
+        # Multi-locale commentary (AI French + preset Arabic)
+        items = [
+            {"item_id": "C007", "name_zh": "短款羽绒服", "name_en": "Cropped Puffer", "color": "藏青", "tags": ["通勤"]},
+            {"item_id": "C006", "name_zh": "百褶半身长裙", "name_en": "Pleated Midi Skirt", "color": "墨绿", "tags": ["派对"]},
+            {"item_id": "C030", "name_zh": "透气跑步鞋", "name_en": "Breathable Runners", "color": "浅灰", "tags": ["运动"]},
+        ]
+        fr_comm = commentary(items, event_theme="Year-End Mega Sale", locale="fr", llm_client=llm)
+        self.assertEqual(fr_comm["source"], "ai")
+        self.assertEqual(fr_comm["locale"], "fr")
+        self.assertEqual(fr_comm["outfit_title"], "Éclat Urbain")
+
+        ar_preset = preset_commentary(items, locale="ar")
+        self.assertEqual(ar_preset["source"], "preset")
+        self.assertEqual(ar_preset["locale"], "ar")
+        self.assertIn("Cropped Puffer", ar_preset["commentary"])
+
+        for extra_loc in ("zh-TW", "zh-HK", "it", "nl", "pl", "sv", "ko", "th", "id", "ms", "vi", "he"):
+            p = preset_commentary(items, locale=extra_loc)
+            self.assertEqual(p["source"], "preset")
+            self.assertTrue(len(p["commentary"]) > 8, f"Empty preset commentary for {extra_loc}")
 
 
 if __name__ == "__main__":

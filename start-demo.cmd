@@ -3,8 +3,8 @@ setlocal
 cd /d "%~dp0"
 where py >nul 2>nul
 if errorlevel 1 (
-    python frontend\serve.py --demo --open
+    python scripts\open_demo.py
 ) else (
-    py -3 frontend\serve.py --demo --open
+    py -3 scripts\open_demo.py
 )
 if errorlevel 1 pause

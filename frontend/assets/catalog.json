@@ -98,6 +98,24 @@
       "slot_type": "top",
       "price_usd": 22.99,
       "currency": "USD"
+    },
+    {
+      "item_id": "C040",
+      "name_en": "Lavender Quick-Dry Training Tee",
+      "name_zh": "薰衣草紫速干运动T恤",
+      "color": "薰衣草紫",
+      "slot_type": "top",
+      "price_usd": 15.99,
+      "currency": "USD"
+    },
+    {
+      "item_id": "C041",
+      "name_en": "Mustard UV Protection Jacket",
+      "name_zh": "芥末黄防晒皮肤衣",
+      "color": "芥末黄",
+      "slot_type": "top",
+      "price_usd": 19.99,
+      "currency": "USD"
     }
   ],
   "bottom": [
@@ -135,6 +153,15 @@
       "color": "焦糖",
       "slot_type": "bottom",
       "price_usd": 26.99,
+      "currency": "USD"
+    },
+    {
+      "item_id": "C039",
+      "name_en": "Light Grey High-Rise Yoga Leggings",
+      "name_zh": "浅灰高腰瑜伽裤",
+      "color": "浅灰",
+      "slot_type": "bottom",
+      "price_usd": 17.99,
       "currency": "USD"
     }
   ],
@@ -196,12 +223,30 @@
   ],
   "accessories": [
     {
+      "item_id": "C031",
+      "name_en": "Burgundy Oversized Tote Bag",
+      "name_zh": "酒红大容量托特包",
+      "color": "酒红",
+      "slot_type": "accessories",
+      "price_usd": 14.99,
+      "currency": "USD"
+    },
+    {
       "item_id": "C033",
       "name_en": "Forest Green Satin Square Scarf",
       "name_zh": "墨绿真丝质感方巾",
       "color": "墨绿",
       "slot_type": "accessories",
       "price_usd": 9.99,
+      "currency": "USD"
+    },
+    {
+      "item_id": "C035",
+      "name_en": "Lavender Minimalist Metal Watch",
+      "name_zh": "薰衣草紫极简金属手表",
+      "color": "薰衣草紫",
+      "slot_type": "accessories",
+      "price_usd": 23.99,
       "currency": "USD"
     },
     {

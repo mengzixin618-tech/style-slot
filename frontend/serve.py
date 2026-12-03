@@ -21,6 +21,11 @@ def module_root(package, branch):
     raise SystemExit(f"Could not find {package}. Place frontend/, backend/ and ai_engine/ in the shared repository.")
 
 
+class FrontServer(ThreadingHTTPServer):
+    # A fresh fitting room opens ES modules, photos and 3D assets concurrently.
+    request_queue_size = 128
+
+
 class FrontHandler(SimpleHTTPRequestHandler):
     home = None
     extensions_map = SimpleHTTPRequestHandler.extensions_map | {".glb": "model/gltf-binary"}
@@ -55,15 +60,27 @@ class FrontHandler(SimpleHTTPRequestHandler):
 class DemoHandler(FrontHandler):
     home = "/index.html?demo=1"
 
+    def do_GET(self):
+        if self.path == "/demo-instance":
+            import hashlib
+            token = hashlib.sha256(str(FRONT).encode()).hexdigest().encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(token)))
+            self.end_headers()
+            self.wfile.write(token)
+            return
+        super().do_GET()
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="Run the standalone game on port 5174 (no catalog required)")
     parser.add_argument("--open", action="store_true", help="Open the standalone game in your browser")
+    parser.add_argument("--port", type=int, default=5174, help="Standalone demo port")
     args = parser.parse_args()
     if args.demo:
-        url = "http://127.0.0.1:5174/"
-        with ThreadingHTTPServer(("127.0.0.1", 5174), partial(DemoHandler, directory=str(FRONT))) as server:
+        url = f"http://127.0.0.1:{args.port}/"
+        with FrontServer(("127.0.0.1", args.port), partial(DemoHandler, directory=str(FRONT))) as server:
             print(f"Standalone demo: {url}   Keep this terminal open. Ctrl+C to stop.", flush=True)
             if args.open:
                 import webbrowser
@@ -101,7 +118,7 @@ def main():
         directory.mkdir(exist_ok=True)
         db = str(directory / "game.sqlite3")
     origins = ["http://127.0.0.1:5173", "http://localhost:5173"]
-    with ThreadingHTTPServer(("127.0.0.1", 5173), partial(FrontHandler, directory=str(FRONT))) as front:
+    with FrontServer(("127.0.0.1", 5173), partial(FrontHandler, directory=str(FRONT))) as front:
         engine = Engine(db, config, Catalog(catalog))
         try:
             with make_server(engine, port=8000, admin_token=token, origins=origins, ai=adapter,

@@ -13,6 +13,7 @@ async function main(){
     env:{...process.env,STYLE_SLOT_PREVIEW_DB:':memory:',STYLE_SLOT_ADMIN_TOKEN:token,DEEPSEEK_API_KEY:''}
   });
   let browser;
+  const errors=[],failedModules=[];
   try{
     await new Promise((resolve,reject)=>{
       const timeout=setTimeout(()=>reject(Error('Local startup timed out')),12000);
@@ -25,7 +26,13 @@ async function main(){
     const ctx=await browser.newContext({viewport:{width:375,height:812},reducedMotion:'reduce',permissions:['clipboard-write','clipboard-read']});
     const page=await ctx.newPage(), ops=await ctx.newPage();
     await ctx.addInitScript(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
-    const errors=[];for(const p of [page,ops]){p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));}
+    for(const p of [page,ops]){
+      p.setDefaultTimeout(15000);
+      p.on('pageerror',e=>errors.push(e.message));
+      p.on('requestfailed',req=>{
+        if(req.resourceType()==='script')failedModules.push([new URL(req.url()).pathname,req.failure()?.errorText]);
+      });
+    }
     const has=(p,sel,v)=>p.waitForFunction(([s,t])=>document.querySelector(s)?.textContent.includes(t),[sel,v],{timeout:15000});
     const base='http://127.0.0.1:5173';
     const open=async(p,endpoint)=>{const url=new URL(endpoint,base);url.searchParams.set('lang','zh');await p.goto(url.href);};
@@ -125,7 +132,8 @@ async function main(){
     await ops.fill('#token','wrong');await ops.click('#auth button');await has(ops,'#ops-status','管理令牌无效');
     await ops.fill('#token',token);await ops.click('#auth button');await has(ops,'#version','V1');
     await ops.fill('#limit','3');await ops.click('#edit button.primary');await has(ops,'#diff','2 → 3');
-    assert((await ops.locator('.mini-game .wide').innerText()).includes(await page.locator('#spin').innerText()));
+    assert((await ops.locator('.mini-game .wide').innerText()).includes(cfg.copy.en.cta));
+    await has(ops,'#market-info','USD');assert(await ops.locator('#market-info .event-chip').count()>0);
     assert.equal(await ops.locator('.mini-game b').first().innerText(),'3');
     assert.equal((await admin('?activity_id=frontend_test')).config.limits.per_user_draws,2);
     await ops.click('#publish');await has(ops,'#ops-status','已发布 V2');
@@ -170,6 +178,43 @@ async function main(){
       const c=structuredClone(cfg);c.activity_id=id;c.time_window.start=start+'-01-01T00:00:00+00:00';c.time_window.end=end+'-01-01T00:00:00+00:00';
       await admin('/publish',{expected_version:0,config:c});await open(page,'/?activity_id='+id);await has(page,'#notice',message);assert(await page.locator('#spin').isDisabled());
     }
+    // Verify campaign languages, localized saved rounds, and Arabic RTL in the 3D storefront.
+    const frCfg=structuredClone(cfg);
+    frCfg.activity_id='fr_i18n_test';frCfg.region='FR';frCfg.locales=['fr','en','de'];frCfg.default_locale='fr';
+    frCfg.copy={fr:{title:'Grande Promo FR',subtitle:'Tentez votre chance !',cta:'Lancer mon look'},en:{title:'FR Mega Sale',subtitle:'Spin to win!',cta:'Spin Now'}};
+    frCfg.tiers.forEach(t=>{if(t.reward.currency)t.reward.currency='EUR';});
+    await admin('/publish',{expected_version:0,config:frCfg});
+    await page.goto(base+'/?activity_id=fr_i18n_test');await has(page,'#spin','Lancer mon look');
+    assert.equal(await page.evaluate(()=>document.documentElement.lang),'fr-FR');
+    assert.equal(await page.evaluate(()=>document.documentElement.dir),'ltr');
+    const spinResponse=page.waitForResponse(res=>res.url().endsWith('/api/game/spin'));
+    await page.click('#spin');
+    const round=await (await spinResponse).json();
+    assert.equal(round.commentary_data.locale,'fr');
+    await has(page,'#comment',round.commentary_data.commentary);
+    await page.selectOption('#language','de');
+    await has(page,'#source','Stilhinweis');
+    await has(page,'#left','1');
+    const aiNote=page.waitForResponse(res=>res.url().endsWith('/api/game/commentary'));
+    await page.click('#enrich');
+    const response=await aiNote;
+    assert.equal(response.request().postDataJSON().locale,'de-DE');
+    await has(page,'#comment',(await response.json()).commentary_data.commentary);
+    assert.equal((await admin('/stats?activity_id=fr_i18n_test')).total_draws,1);
+    await page.selectOption('#language','en');await has(page,'#spin','Spin Now');
+    assert.equal(await page.evaluate(()=>document.documentElement.lang),'en-US');
+
+    await page.goto(base+'/?activity_id=fr_i18n_test');await has(page,'#spin','Spin Now');
+    assert.equal(await page.locator('#language').inputValue(),'en');
+
+    const arCfg=structuredClone(cfg);
+    arCfg.activity_id='sa_rtl_test';arCfg.region='SA';arCfg.locales=['ar','en'];arCfg.default_locale='ar';
+    arCfg.copy={ar:{title:'عروض الموسم الكبرى',subtitle:'جرّب حظك الآن!',cta:'نسّق إطلالتي'},en:{title:'Season Mega Sale',subtitle:'Try your luck!',cta:'Spin Now'}};
+    arCfg.tiers.forEach(t=>{if(t.reward.currency)t.reward.currency='SAR';});
+    await admin('/publish',{expected_version:0,config:arCfg});
+    await page.goto(base+'/?activity_id=sa_rtl_test');await has(page,'#spin','نسّق إطلالتي');
+    assert.equal(await page.evaluate(()=>document.documentElement.dir),'rtl');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await open(page,'/index.html?demo=1');await choice('hair','wave').click();await choice('neck','scarf').click();
     await page.locator('#model[data-rendered=true]').waitFor();await stage.press('ArrowRight');await waitAngle(15);
     await page.click('#spin');await has(page,'#left','1');await active('hair','wave');await active('neck','scarf');
@@ -181,8 +226,22 @@ async function main(){
     assert.equal(await page.locator('html').getAttribute('lang'),'fr-FR');
     await page.locator('#shop-grid [data-sku=C003]').click();
     await has(page,'#product-body','USD');
+    await page.locator('#open-photo').click();
+    await page.waitForFunction(()=>document.querySelector('#large-photo').naturalWidth>=1500);
+    await page.locator('#photo-more').click();
+    assert.equal(await page.locator('#photo-scale').innerText(),'150%');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#product-dialog').evaluate(d=>d.open),true);
     await page.locator('#try-product').click();
     assert.equal(await page.locator('#reels [data-sku=C003]').count(),1);
+    await page.locator('#shop-grid [data-sku=C031]').click();
+    await page.locator('#try-product').click();
+    await active('bag','tote');
+    await choice('wrist','watch').click();
+    await choice('socks','varsity').click();
+    await active('socks','varsity');
+    await page.reload();await active('socks','varsity');
+    await active('bag','tote');await active('wrist','watch');
     await page.locator('#language').selectOption('ar');
     assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
     await page.setViewportSize({width:1280,height:900});await open(page,'/?activity_id=frontend_test');await has(page,'#left','1');
@@ -207,7 +266,7 @@ async function main(){
       }
       return count;
     });
-    assert.equal(catalogCheck,21);
+    assert.equal(catalogCheck,24);
     const photographed = await page.evaluate(async () => {
       const {createFashionStudio} = await import('/fashion-3d.js');
       const {loadCatalog, featured} = await import('/storefront.js');
@@ -233,6 +292,9 @@ async function main(){
     });
     assert.equal(photographed,3,'The Blender wardrobes load and the three posed hands render independently');
     assert.deepEqual(errors,[]);console.log('PASS: player, recovery, prizes, sharing, collection, PNG, 375px, studio, validation, conflicts, AI UI, rollback, time windows, standalone demo.');
+  }catch(error){
+    if(errors.length||failedModules.length)console.error('Browser diagnostics:',errors,failedModules.slice(-12));
+    throw error;
   }finally{if(browser)await browser.close();service.kill();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -93,17 +93,51 @@ function loadWardrobe(id) {
 
 function makeInstance(source, anisotropy) {
   const root = new THREE.Group(), groups = new Map(), hair = new Map();
+  const hosiery = {value:0}, calfLimit = {value:.17}, footMaterials = new Map(), pockets = [], nails = [];
   for (const [key, prototype] of source) {
     const group = prototype.clone();
     const isHair = key === 'base/hair' || key === 'hair/wave';
     group.traverse(mesh => {
       if (!mesh.isMesh) return;
+      if (mesh.material.name === 'Hosiery toe pocket') pockets.push(mesh);
+      if (mesh.material.name.startsWith('Dermis nail ')) nails.push(mesh);
       function prepare(material) {
         for (const map of [material.map, material.normalMap, material.roughnessMap]) {
           if (map && map.anisotropy !== anisotropy) {
             map.anisotropy = anisotropy;
             map.needsUpdate = true;
           }
+        }
+        if (/^(Dermis (?!nail)|Hosiery toe pocket)/.test(material.name)) {
+          if (!footMaterials.has(material)) {
+            const copy = material.clone();
+            copy.customProgramCacheKey = () => 'woven-socks-1';
+            copy.onBeforeCompile = shader => {
+              shader.uniforms.sockStyle = hosiery;
+              shader.uniforms.calfLimit = calfLimit;
+              shader.vertexShader = 'varying vec3 anklePosition;\n' + shader.vertexShader.replace(
+                '#include <worldpos_vertex>', '#include <worldpos_vertex>\n anklePosition=(modelMatrix*vec4(transformed,1.)).xyz;');
+              shader.fragmentShader = 'varying vec3 anklePosition;\nuniform float sockStyle, calfLimit;\n' + shader.fragmentShader.replace(
+                '#include <color_fragment>', `#include <color_fragment>
+                  if(anklePosition.y>calfLimit) discard;
+                  float cuff = sockStyle < 1.5 ? .182 : .255;
+                  float hem = cuff - anklePosition.y;
+                  float knitMask = step(.5,sockStyle)*smoothstep(-.0007,.0007,hem);
+                  float ribUV = (anklePosition.x+.47*anklePosition.z)*330.;
+                  float rib = cos(6.28318*ribUV)*(1.-smoothstep(.18,.49,fwidth(ribUV)));
+                  vec3 yarn = vec3(.88,.82,.68);
+                  if(sockStyle>1.5){
+                    yarn=vec3(.040,.105,.072);
+                    float bar = max(1.-smoothstep(.0028,.004,abs(hem-.013)),1.-smoothstep(.0028,.004,abs(hem-.026)));
+                    yarn=mix(yarn,vec3(.88,.83,.69),bar);
+                  }
+                  yarn *= 1.+.055*rib-.16*exp(-abs(hem-.002)*650.);
+                  diffuseColor.rgb=mix(diffuseColor.rgb,yarn,knitMask);
+                `).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,.94,knitMask);');
+            };
+            footMaterials.set(material,copy);
+          }
+          return footMaterials.get(material);
         }
         if (!isHair) return material;
         const copy = material.clone();
@@ -127,6 +161,10 @@ function makeInstance(source, anisotropy) {
   return {
     root, groups,
     setSelection(selection, tint) {
+      hosiery.value = ({crew:1,varsity:2})[selection.socks] || 0;
+      calfLimit.value = selection.bottom==='C006' ? .36 : selection.bottom==='skirt' ? .71 : .165;
+      for (const mesh of pockets) mesh.visible = hosiery.value > 0;
+      for (const mesh of nails) mesh.visible = !hosiery.value;
       for (const group of groups.values()) {
         const {slot, item} = group.userData;
         if (slot === 'base' && item === 'hair') {
@@ -227,10 +265,10 @@ export function createProductStudio(canvas) {
   shadow.visible = false;
   renderer.setClearColor('#f0eeea');
   let current, privateGeometry = [];
-  async function draw(items, index, look, w = 360, h = 425, angle = .24) {
+  async function draw(items, index, look, w = 360, h = 425, angle = .24, accessory) {
     const source = await loadWardrobe('mei');
     const key = index < slots.length ? slots[index] + '/' + items[index].id :
-      look.neck && look.neck !== 'none' ? 'neck/' + look.neck : 'ear/' + look.ear;
+      accessory ? accessory.join('/') : look.neck && look.neck !== 'none' ? 'neck/' + look.neck : 'ear/' + look.ear;
     const model = source.get(key);
     if (!model) throw new Error('Missing Blender product: ' + key);
     current?.removeFromParent();
@@ -241,7 +279,10 @@ export function createProductStudio(canvas) {
     // Remove those meshes for isolated product photographs.
     const removable = [];
     current.traverse(part => {
-      if (part.isMesh && [].concat(part.material).every(m => /^(Dermis |Skin_)/i.test(m.name))) removable.push(part);
+      if (part.isMesh && [].concat(part.material).every(m => /^(Dermis |Skin_|Hosiery )/i.test(m.name))) removable.push(part);
+      else if (part.isMesh) for (const mat of [].concat(part.material)) {
+        for (const tex of [mat.map,mat.normalMap]) if (tex) tex.anisotropy = Math.min(8,renderer.capabilities.getMaxAnisotropy());
+      }
     });
     for (const part of removable) part.removeFromParent();
     scene.add(current);

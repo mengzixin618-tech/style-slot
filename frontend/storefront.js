@@ -1,20 +1,22 @@
 import {$,element} from './client.js';
-import {accessoryGroups,fitAccessories} from './accessories.js';
+import {accessoryGroups,accessoryProducts,fitAccessories} from './accessories.js';
 import {itemAt,registerItems} from './wardrobe.js';
-import {localize,languages,markets,t} from './store-locale.js';
+import {localize,markets,t} from './store-locale.js';
+import {connectProductZoom} from './product-zoom.js';
 
 const labels={top:'tops',bottom:'bottoms',shoes:'shoes',accessories:'accessories'};
 export const slots=['top','bottom','shoes'];
 export const featured=['C004','C002','C028'];
-const itemOrder='C003 C004 C007 C008 C010 C011 C013 C014 C015 C017 C018 C002 C006 C012 C016 C025 C026 C027 C028 C029 C030 C033 C036'.split(' ');
+const itemOrder='C003 C004 C007 C008 C010 C011 C013 C014 C015 C017 C018 C002 C006 C012 C016 C025 C026 C027 C028 C029 C030 C033 C036 C031 C035 C039 C040 C041'.split(' ');
 const localNames={
-  fr:'Cardigan en maille avoine|Chemise en satin vert forêt|Doudoune courte bleu marine|Top à sequins caramel|Manteau long rose poudré|T-shirt épais vert forêt|Chemise Oxford bleu grisé|Sweat à capuche bleu marine|Blouson léger avoine|Chemise ample en lin rose|Polo en maille ivoire|Pantalon large taille haute bordeaux|Jupe longue plissée vert forêt|Pantalon cargo bleu marine|Jean droit caramel|Baskets épaisses gris clair|Escarpins pointus avoine|Chaussons duveteux roses|Bottines Chelsea rose poudré|Sandales tressées lavande|Baskets de course gris clair|Carré satiné vert forêt|Boucles à perles vert forêt',
-  es:'Cárdigan de punto avena|Camisa de satén verde bosque|Chaqueta acolchada corta azul marino|Top de lentejuelas caramelo|Abrigo largo rosa empolvado|Camiseta gruesa verde bosque|Camisa Oxford azul grisáceo|Sudadera con capucha azul marino|Bomber ligero avena|Camisa amplia de lino rosa|Polo tejido marfil|Pantalón ancho de tiro alto burdeos|Falda larga plisada verde bosque|Pantalón cargo azul marino|Jeans rectos caramelo|Tenis de suela gruesa gris claro|Zapatos de tacón bajo avena|Pantuflas afelpadas rosas|Botines Chelsea rosa empolvado|Sandalias trenzadas lavanda|Tenis de correr gris claro|Pañuelo satinado verde bosque|Aretes de perlas verde bosque',
-  ja:'オートミールのニットカーディガン|深緑のサテンシャツ|ネイビーのショートダウン|キャラメル色のスパンコールトップス|淡いピンクのロングコート|深緑の厚手Tシャツ|くすみブルーのオックスフォードシャツ|ネイビーのパーカー|オートミールのライトブルゾン|淡いピンクのリネンシャツ|アイボリーのニットポロ|ボルドーのハイウエストワイドパンツ|深緑のプリーツマキシスカート|ネイビーのカーゴジョガー|キャラメル色のストレートジーンズ|ライトグレーの厚底スニーカー|オートミールのポインテッドパンプス|ピンクのふわふわスリッパ|淡いピンクのチェルシーブーツ|ラベンダーの編みサンダル|ライトグレーのランニングシューズ|深緑のサテンスカーフ|深緑のパールイヤリング',
-  ar:'كارديغان محبوك بلون الشوفان|قميص ساتان أخضر داكن|سترة مبطنة قصيرة كحلية|توب ترتر بلون الكراميل|معطف طويل وردي فاتح|تي شيرت سميك أخضر داكن|قميص أكسفورد أزرق باهت|هودي كحلي|سترة خفيفة بلون الشوفان|قميص كتان واسع وردي|بولو محبوك عاجي|بنطال واسع بخصر عالٍ عنابي|تنورة طويلة بطيات خضراء داكنة|بنطال كارغو كحلي|جينز مستقيم بلون الكراميل|حذاء رياضي سميك رمادي فاتح|حذاء مدبب منخفض الكعب|خف وردي ناعم|بوت تشيلسي وردي فاتح|صندل مضفّر لافندر|حذاء جري رمادي فاتح|وشاح ساتان أخضر داكن|أقراط لؤلؤ أخضر داكن'
+  fr:'Cardigan en maille avoine|Chemise en satin vert forêt|Doudoune courte bleu marine|Top à sequins caramel|Manteau long rose poudré|T-shirt épais vert forêt|Chemise Oxford bleu grisé|Sweat à capuche bleu marine|Blouson léger avoine|Chemise ample en lin rose|Polo en maille ivoire|Pantalon large taille haute bordeaux|Jupe longue plissée vert forêt|Pantalon cargo bleu marine|Jean droit caramel|Baskets épaisses gris clair|Escarpins pointus avoine|Chaussons duveteux roses|Bottines Chelsea rose poudré|Sandales tressées lavande|Baskets de course gris clair|Carré satiné vert forêt|Boucles à perles vert forêt|Grand cabas bordeaux|Montre en métal lavande|Legging de yoga taille haute gris clair|T-shirt de sport lavande à séchage rapide|Veste de protection solaire moutarde',
+  es:'Cárdigan de punto avena|Camisa de satén verde bosque|Chaqueta acolchada corta azul marino|Top de lentejuelas caramelo|Abrigo largo rosa empolvado|Camiseta gruesa verde bosque|Camisa Oxford azul grisáceo|Sudadera con capucha azul marino|Bomber ligero avena|Camisa amplia de lino rosa|Polo tejido marfil|Pantalón ancho de tiro alto burdeos|Falda larga plisada verde bosque|Pantalón cargo azul marino|Jeans rectos caramelo|Tenis de suela gruesa gris claro|Zapatos de tacón bajo avena|Pantuflas afelpadas rosas|Botines Chelsea rosa empolvado|Sandalias trenzadas lavanda|Tenis de correr gris claro|Pañuelo satinado verde bosque|Aretes de perlas verde bosque|Bolso tote grande burdeos|Reloj metálico lavanda|Leggings de yoga gris claro de cintura alta|Camiseta deportiva lavanda de secado rápido|Chaqueta solar mostaza',
+  ja:'オートミールのニットカーディガン|深緑のサテンシャツ|ネイビーのショートダウン|キャラメル色のスパンコールトップス|淡いピンクのロングコート|深緑の厚手Tシャツ|くすみブルーのオックスフォードシャツ|ネイビーのパーカー|オートミールのライトブルゾン|淡いピンクのリネンシャツ|アイボリーのニットポロ|ボルドーのハイウエストワイドパンツ|深緑のプリーツマキシスカート|ネイビーのカーゴジョガー|キャラメル色のストレートジーンズ|ライトグレーの厚底スニーカー|オートミールのポインテッドパンプス|ピンクのふわふわスリッパ|淡いピンクのチェルシーブーツ|ラベンダーの編みサンダル|ライトグレーのランニングシューズ|深緑のサテンスカーフ|深緑のパールイヤリング|ボルドーの大容量トートバッグ|ラベンダーのメタルウォッチ|ライトグレーのハイライズヨガレギンス|ラベンダーの速乾トレーニングTシャツ|マスタード色のUVジャケット',
+  ar:'كارديغان محبوك بلون الشوفان|قميص ساتان أخضر داكن|سترة مبطنة قصيرة كحلية|توب ترتر بلون الكراميل|معطف طويل وردي فاتح|تي شيرت سميك أخضر داكن|قميص أكسفورد أزرق باهت|هودي كحلي|سترة خفيفة بلون الشوفان|قميص كتان واسع وردي|بولو محبوك عاجي|بنطال واسع بخصر عالٍ عنابي|تنورة طويلة بطيات خضراء داكنة|بنطال كارغو كحلي|جينز مستقيم بلون الكراميل|حذاء رياضي سميك رمادي فاتح|حذاء مدبب منخفض الكعب|خف وردي ناعم|بوت تشيلسي وردي فاتح|صندل مضفّر لافندر|حذاء جري رمادي فاتح|وشاح ساتان أخضر داكن|أقراط لؤلؤ أخضر داكن|حقيبة كبيرة عنابية|ساعة معدنية بلون اللافندر|بنطال يوغا رمادي فاتح بخصر مرتفع|قميص رياضي لافندر سريع الجفاف|سترة خردلية للوقاية من الشمس'
 };
 const translated=Object.fromEntries(Object.entries(localNames).map(([lang,line])=>[lang,line.split('|')]));
 const colorWords={
+  '芥末黄':['Mustard','Moutarde','Mostaza','マスタード','خردلي'],
   '燕麦色':['Oatmeal','Avoine','Avena','オートミール','شوفاني'],'墨绿':['Forest green','Vert forêt','Verde bosque','深緑','أخضر داكن'],
   '藏青':['Navy','Bleu marine','Azul marino','ネイビー','كحلي'],'焦糖':['Caramel','Caramel','Caramelo','キャラメル','كراميل'],
   '浅粉':['Blush','Rose poudré','Rosa empolvado','淡いピンク','وردي فاتح'],'雾霾蓝':['Dusty blue','Bleu grisé','Azul grisáceo','くすみブルー','أزرق باهت'],
@@ -22,12 +24,13 @@ const colorWords={
   '浅灰':['Light grey','Gris clair','Gris claro','ライトグレー','رمادي فاتح'],'薰衣草紫':['Lavender','Lavande','Lavanda','ラベンダー','لافندر']
 };
 export function productName(item){
-  if(localize.language==='zh')return item.name_zh||item.name;
+  if(localize.language.startsWith('zh'))return item.name_zh||item.name;
   return translated[localize.language]?.[itemOrder.indexOf(item.item_id||item.id)]||item.name_en||item.name;
 }
-const productColor=item=>colorWords[item.color]?.[['en','fr','es','ja','ar'].indexOf(localize.language)]||item.color;
+const productColor=item=>localize.language.startsWith('zh')?item.color:
+  colorWords[item.color]?.[['en','fr','es','ja','ar'].indexOf(localize.language)]||colorWords[item.color]?.[0]||item.color;
 const imageUrl=item=>new URL(`./assets/products/${item.item_id}.webp`,import.meta.url).href;
-const assetType={C033:['neck','silk'],C036:['ear','pearl']};
+const accessoryView={ear:'ear',neck:'neck',socks:'feet',bag:'full',wrist:'hand',hair:'face',eyes:'face'};
 const profiles={mei:'Mei',aisha:'Aisha',kenji:'Kenji'};
 let data;
 export async function loadCatalog(){
@@ -44,6 +47,7 @@ function setParameter(key,value){
 const addOption=(node,value,label)=>{const o=new Option(label,value);node.add(o);};
 
 export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
+  const zoomPhoto=connectProductZoom();
   const canvas=$('model'),stage=$('stage-status'),poster=$('stage-poster');
   const renderedCards=new Map();
   let catalog,filter='all',limit=5,opened,orientation=0,zoom=1,view='full',drag,raf;
@@ -57,7 +61,8 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
   }
   function draw(){
     if(!renderer||!assetsReady)return;
-    const box=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);
+    const box=canvas.getBoundingClientRect(),dpr=Math.min(2,Math.max(devicePixelRatio||1,1.5),
+      1920/Math.max(1,box.width,box.height));
     renderer.render(box.width*dpr,box.height*dpr,view,orientation,zoom);
     canvas.setAttribute('aria-valuenow',String(Math.round((orientation%360+360)%360)%360));
   }
@@ -122,7 +127,7 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
         const label=value==='none'?'noSelection':value==='bun'?'original':value==='wave'?'chestnut':value;
         const b=element('button',t(label));b.type='button';b.dataset.group=key;b.dataset.item=value;b.disabled=disabled;
         b.setAttribute('aria-pressed',String(look[key]===value));
-        b.onclick=()=>{onStyle({...look,[key]:value},model);focus({ear:'ear',neck:'neck'}[key]||'face');};
+        b.onclick=()=>{onStyle({...look,[key]:value},model);focus(accessoryView[key]);};
         field.append(b);
       }
       return field;
@@ -136,7 +141,6 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
       return button;
     }));
   }
-  for(const [id,language] of Object.entries(languages))addOption($('language'),id,language);
   $('language').onchange=()=>{localize.explicit=$('language').value;setParameter('lang',localize.explicit);onLanguage();};
   for(const [id,market] of Object.entries(markets))addOption($('market'),id,market.label);
   $('market-control').hidden=!demo;$('market-chip').hidden=demo;$('preview-mode').hidden=!demo;
@@ -169,13 +173,13 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
       b.onclick=()=>selectFilter(key);return b;
     }));
     if(!catalog)return;
-    const front=['C004','C003','C002','C028','C036'];
+    const front=['C040','C039','C031','C003','C026'];
     const allItems=Object.values(catalog).flat();
     const saved=filter==='saved'?new Set(JSON.parse(localStorage.getItem('style-slot.saved-products')||'[]')):null;
     const all=filter==='all'?allItems.sort((a,b)=>(front.includes(a.item_id)?front.indexOf(a.item_id):99)-(front.includes(b.item_id)?front.indexOf(b.item_id):99)):
       saved?allItems.filter(item=>saved.has(item.item_id)):catalog[filter];
     const empty={en:'Save a product from its details to keep it here.',zh:'在商品详情收藏单品后，它会出现在这里。',fr:'Ajoutez un produit aux favoris depuis sa fiche.',ja:'商品詳細から保存したアイテムが表示されます。',es:'Guarda un producto desde su ficha para verlo aquí.',ar:'احفظ منتجًا من صفحة تفاصيله ليظهر هنا.'};
-    $('shop-grid').replaceChildren(...(all.length?all.slice(0,limit).map(item=>makeCard(item).button):[element('p',empty[localize.language],'product-meta')]));
+    $('shop-grid').replaceChildren(...(all.length?all.slice(0,limit).map(item=>makeCard(item).button):[element('p',empty[localize.language]||empty.en,'product-meta')]));
     $('more-products').hidden=all.length<=limit;
   }
   function selectFilter(key){filter=key;limit=5;renderShop();}
@@ -186,6 +190,9 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
   function openProduct(item){
     opened=item;
     const picture=$('product-image');picture.src=imageUrl(item);picture.alt=productName(item);
+    const large=new URL('./assets/products/detail/'+item.item_id+'.webp',import.meta.url).href;
+    picture.srcset=imageUrl(item)+' 560w, '+large+' 1568w';picture.sizes='(max-width:440px) 90vw, 400px';
+    zoomPhoto(large,productName(item));
     const title=element('h3',productName(item)),type=element('small',t(labels[item.slot_type]),'product-meta');
     const price=element('bdi',localize.amount(item.price_usd,item.currency),'piece-price');
     const row=(label,value)=>{const div=element('div',undefined,'product-body-row');div.append(element('span',label),element('bdi',value));return div;};
@@ -198,8 +205,8 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
   $('try-product').onclick=()=>{
     if(!opened||disabled)return;
     $('product-dialog').close();
-    if(assetType[opened.item_id]){
-      const [type,value]=assetType[opened.item_id];onStyle({...look,[type]:value},model);focus(type);
+    if(accessoryProducts[opened.item_id]){
+      const [type,value]=accessoryProducts[opened.item_id];onStyle({...look,[type]:value},model);focus(accessoryView[type]);
     }else{
       onTry(opened.item_id,opened.slot_type);focus({top:'fabric',bottom:'bottom',shoes:'feet'}[opened.slot_type]);
     }
@@ -217,7 +224,11 @@ export function connectStore({demo,onLanguage,onMarket,onStyle,onTry}){
   return {
     catalog(value){catalog=value;renderShop();},
     setLanguage(){
-      localize.apply();$('language').value=localize.language;$('market').value=localize.region;$('market-chip').textContent=localize.region;
+      localize.apply();
+      const selector=$('language');
+      selector.replaceChildren();
+      for(const [id,label] of localize.options)addOption(selector,id,label);
+      selector.value=localize.selection;$('market').value=localize.region;$('market-chip').textContent=localize.region;
       $('model').setAttribute('aria-label',t('fitting'));styleSettings();renderShop();
       if(currentItems.length)renderCards(currentItems);
       if(opened&&$('product-dialog').open)openProduct(opened);

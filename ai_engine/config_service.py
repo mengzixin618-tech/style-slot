@@ -24,6 +24,8 @@ from .reference_data import (
     SITE_NAME_ALIASES,
     STANDARD_GAMEPLAYS,
     format_rfc3339_in_tz,
+    get_market_events,
+    get_market_profile,
     get_site_info,
     normalize_region,
     resolve_timezone,
@@ -85,7 +87,102 @@ DEFAULT_LOCALE_COPY: Dict[str, Dict[str, str]] = {
         "rules": "Offre valable pendant la période de l'événement dans la limite des stocks.",
         "no_prize": "Pas de chance cette fois — réessayez !",
     },
+    "zh": {
+        "title": "大促穿搭互动挑战",
+        "subtitle": "立即参与抽取限定穿搭好礼！",
+        "cta": "立即参与",
+        "rules": "活动期间内参与互动即可获得限定库存抽奖机会。",
+        "no_prize": "差一点点，再来一局或分享给好友！",
+    },
+    "zh-hant": {
+        "title": "大促穿搭互動挑戰",
+        "subtitle": "立即參與抽取限定穿搭好禮！",
+        "cta": "立即參與",
+        "rules": "活動期間內參與互動即可獲得限定庫存抽獎機會。",
+        "no_prize": "差一點點，再來一局或分享給好友！",
+    },
+    "it": {
+        "title": "Sfida Stile Grande Promo",
+        "subtitle": "Partecipa ora e scopri il tuo look!",
+        "cta": "Gioca ora",
+        "rules": "Partecipa durante il periodo dell'evento fino a esaurimento premi.",
+        "no_prize": "Quasi! Riprova o condividi il tuo look.",
+    },
+    "nl": {
+        "title": "Mega Sale Stijl-Uitdaging",
+        "subtitle": "Doe mee en maak kans op prijzen!",
+        "cta": "Speel nu",
+        "rules": "Deelname tijdens de actieperiode zolang de voorraad strekt.",
+        "no_prize": "Helaas geen prijs — probeer het opnieuw!",
+    },
+    "pl": {
+        "title": "Wyzwanie Stylu Mega Promo",
+        "subtitle": "Weź udział i odkryj swoją stylizację!",
+        "cta": "Zagraj teraz",
+        "rules": "Udział w czasie trwania akcji do wyczerpania puli nagród.",
+        "no_prize": "Tym razem bez nagrody — spróbuj ponownie!",
+    },
+    "sv": {
+        "title": "Stilutmaning Stor Kampanj",
+        "subtitle": "Delta nu och upptäck din look!",
+        "cta": "Spela nu",
+        "rules": "Delta under kampanjperioden så långt lagret räcker.",
+        "no_prize": "Ingen vinst denna gång — försök igen!",
+    },
+    "ko": {
+        "title": "빅세일 스타일 챌린지",
+        "subtitle": "지금 참여하고 한정 혜택을 만나보세요!",
+        "cta": "지금 참여",
+        "rules": "이벤트 기간 동안 참여 시 한정 수량 추첨 기회가 제공됩니다.",
+        "no_prize": "아쉽네요! 다시 도전하거나 코디 카드를 공유해 보세요.",
+    },
+    "th": {
+        "title": "ชาเลนจ์มิกซ์แอนด์แมตช์เมกะเซล",
+        "subtitle": "ร่วมสนุกเลยเพื่อลุ้นรับสิทธิพิเศษ!",
+        "cta": "เริ่มเล่นเลย",
+        "rules": "ร่วมกิจกรรมภายในระยะเวลาที่กำหนด ของรางวัลมีจำนวนจำกัด",
+        "no_prize": "เกือบแล้ว! ลองใหม่อีกครั้งหรือแชร์ลุคของคุณ",
+    },
+    "id": {
+        "title": "Tantangan Gaya Promo Besar",
+        "subtitle": "Ikutan sekarang dan menangkan hadiah menarik!",
+        "cta": "Main Sekarang",
+        "rules": "Ikut serta selama periode promo selama persediaan hadiah masih ada.",
+        "no_prize": "Belum beruntung kali ini — coba lagi!",
+    },
+    "ms": {
+        "title": "Cabaran Gaya Jualan Mega",
+        "subtitle": "Sertai sekarang dan rebut peluang ganjaran!",
+        "cta": "Main Sekarang",
+        "rules": "Sertai dalam tempoh kempen sementara stok ganjaran masih ada.",
+        "no_prize": "Cuba lagi pusingan seterusnya atau kongsi gaya anda!",
+    },
+    "vi": {
+        "title": "Thử Thách Phối Đồ Siêu Sale",
+        "subtitle": "Tham gia ngay để nhận ưu đãi giới hạn!",
+        "cta": "Chơi ngay",
+        "rules": "Tham gia trong thời gian diễn ra sự kiện khi phần thưởng còn số lượng.",
+        "no_prize": "Chưa trúng lần này — thử lại hoặc chia sẻ bộ đồ của bạn!",
+    },
+    "he": {
+        "title": "אתגר הסטייל של המבצע הגדול",
+        "subtitle": "הצטרפו עכשיו וגלו את הלוק שלכם!",
+        "cta": "שחקו עכשיו",
+        "rules": "ההשתתפות בתוקף במהלך תקופת המבצע ועד גמר המלאי.",
+        "no_prize": "לא זכיתם הפעם — כרטיס הלוק נשמר, נסו שוב!",
+    },
 }
+
+
+def _locale_bucket(locale: str) -> str:
+    low = (locale or "en").strip().lower().replace("_", "-")
+    if low in ("zh-tw", "zh-hk", "zh-mo", "zh-hant"):
+        return "zh-hant"
+    return low.split("-")[0] or "en"
+
+
+def _is_rtl_locale(locale: str) -> bool:
+    return _locale_bucket(locale) in ("ar", "he")
 
 
 def _normalize_locale_tag(tag: str, site_locales: List[str]) -> str:
@@ -130,37 +227,94 @@ def _make_prize_id(idx: int, rtype: str, rval: Any) -> str:
 
 
 def _format_i18n_prize_name(rtype: str, rval: Any, currency: Optional[str], locale: str) -> str:
-    primary = locale.split("-")[0].lower()
+    bucket = _locale_bucket(locale)
     val_disp = int(rval) if isinstance(rval, (int, float)) and float(rval).is_integer() else rval
     if rtype == "coupon":
-        if primary == "ar":
-            return f"قسيمة بقيمة {val_disp} {currency}"
-        if primary == "ja":
-            return f"{val_disp} {currency} クーポン"
-        if primary == "pt":
-            return f"Cupom de {currency} {val_disp}"
-        if primary == "es":
-            return f"Cupón de {val_disp} {currency}"
-        return f"{currency} {val_disp} coupon"
+        table = {
+            "ar": f"قسيمة بقيمة {val_disp} {currency}",
+            "he": f"קופון {val_disp} {currency}",
+            "ja": f"{val_disp} {currency} クーポン",
+            "ko": f"{val_disp} {currency} 쿠폰",
+            "th": f"คูปอง {val_disp} {currency}",
+            "pt": f"Cupom de {currency} {val_disp}",
+            "es": f"Cupón de {val_disp} {currency}",
+            "fr": f"Bon d'achat de {val_disp} {currency}",
+            "de": f"{val_disp} {currency} Gutschein",
+            "it": f"Buono da {val_disp} {currency}",
+            "nl": f"{val_disp} {currency} kortingsbon",
+            "pl": f"Kupon {val_disp} {currency}",
+            "sv": f"Kupong {val_disp} {currency}",
+            "id": f"Kupon {val_disp} {currency}",
+            "ms": f"Baucar {val_disp} {currency}",
+            "vi": f"Phiếu giảm {val_disp} {currency}",
+            "zh": f"{val_disp} {currency} 优惠券",
+            "zh-hant": f"{val_disp} {currency} 優惠券",
+        }
+        return table.get(bucket, f"{currency} {val_disp} coupon")
     if rtype == "product":
-        if primary == "ja":
-            return f"{val_disp} {currency} 指定商品購入権"
-        return f"{currency} {val_disp} special item deal"
+        table = {
+            "ja": f"{val_disp} {currency} 指定商品購入権",
+            "ko": f"{val_disp} {currency} 특가 상품권",
+            "fr": f"Offre article spécial {val_disp} {currency}",
+            "de": f"Sonderangebot {val_disp} {currency}",
+            "it": f"Offerta speciale {val_disp} {currency}",
+            "he": f"הטבת מוצר {val_disp} {currency}",
+            "zh": f"{val_disp} {currency} 特价商品券",
+            "zh-hant": f"{val_disp} {currency} 特價商品券",
+        }
+        return table.get(bucket, f"{currency} {val_disp} special item deal")
     if rtype == "points":
-        if primary == "ar":
-            return f"{val_disp} نقطة"
-        if primary == "ja":
-            return f"{val_disp} ポイント"
-        if primary == "es":
-            return f"{val_disp} puntos"
-        return f"{val_disp} points"
+        table = {
+            "ar": f"{val_disp} نقطة",
+            "he": f"{val_disp} נקודות",
+            "ja": f"{val_disp} ポイント",
+            "ko": f"{val_disp} 포인트",
+            "th": f"{val_disp} คะแนน",
+            "es": f"{val_disp} puntos",
+            "pt": f"{val_disp} pontos",
+            "de": f"{val_disp} Punkte",
+            "it": f"{val_disp} punti",
+            "nl": f"{val_disp} punten",
+            "pl": f"{val_disp} pkt",
+            "sv": f"{val_disp} poäng",
+            "id": f"{val_disp} poin",
+            "ms": f"{val_disp} mata",
+            "vi": f"{val_disp} điểm",
+            "zh": f"{val_disp} 积分",
+            "zh-hant": f"{val_disp} 積分",
+        }
+        return table.get(bucket, f"{val_disp} points")
     if rtype == "free_shipping":
-        if primary == "ar":
-            return "شحن مجاني"
-        if primary == "ja":
-            return "送料無料クーポン"
-        return "Free shipping"
-    return "Special gift"
+        table = {
+            "ar": "شحن مجاني",
+            "he": "משלוח חינם",
+            "ja": "送料無料クーポン",
+            "ko": "무료 배송 쿠폰",
+            "th": "คูปองส่งฟรี",
+            "fr": "Livraison offerte",
+            "de": "Kostenloser Versand",
+            "it": "Spedizione gratuita",
+            "nl": "Gratis verzending",
+            "pl": "Darmowa dostawa",
+            "sv": "Fri frakt",
+            "es": "Envío gratis",
+            "pt": "Frete grátis",
+            "id": "Gratis ongkir",
+            "ms": "Penghantaran percuma",
+            "vi": "Miễn phí vận chuyển",
+            "zh": "免邮券",
+            "zh-hant": "免運券",
+        }
+        return table.get(bucket, "Free shipping")
+    gift_table = {
+        "fr": "Cadeau spécial", "de": "Sondergeschenk", "it": "Regalo speciale",
+        "nl": "Speciaal cadeau", "pl": "Prezent specjalny", "sv": "Specialgåva",
+        "ja": "限定ギフト", "ko": "한정 기프트", "th": "ของขวัญพิเศษ",
+        "ar": "هدية خاصة", "he": "מתנה מיוחדת", "es": "Regalo especial",
+        "pt": "Brinde especial", "id": "Hadiah spesial", "ms": "Hadiah istimewa",
+        "vi": "Quà tặng đặc biệt", "zh": "限定好礼", "zh-hant": "限定好禮",
+    }
+    return gift_table.get(bucket, "Special gift")
 
 
 def _detect_explicit_from_text(input_text: str, llm_explicit: Dict[str, Any]) -> Dict[str, Any]:
@@ -192,9 +346,10 @@ def _detect_explicit_from_text(input_text: str, llm_explicit: Dict[str, Any]) ->
     exp["dates"] = date_hit
 
     # 校准 locales：原文是否点名了语言
-    lang_keywords = ("英语", "英文", "阿拉伯语", "阿语", "日语", "日文", "葡萄牙语", "葡语",
+    lang_keywords = ("英语", "英文", "阿拉伯语", "阿语", "希伯来语", "日语", "日文", "葡萄牙语", "葡语",
                      "西班牙语", "西语", "德语", "德文", "法语", "法文", "印尼语", "印地语",
-                     "韩语", "泰语", "意大利语", "荷兰语", "波兰语", "瑞典语", "双语")
+                     "马来语", "越南语", "越语", "韩语", "泰语", "意大利语", "荷兰语", "波兰语",
+                     "瑞典语", "繁体中文", "香港繁体", "台湾繁体", "粤语", "双语", "三语")
     exp["locales"] = any(k in input_text for k in lang_keywords)
     if not re.search(r"默认语言|默认用.*语|主语言为", input_text):
         exp["default_locale"] = False
@@ -211,9 +366,12 @@ def _scan_distinct_regions_in_text(input_text: str) -> List[str]:
     cleaned = input_text.replace("中东与北非站", "MENA站").replace("中东与北非", "MENA")
     # 剥离常见语言名称与货币名称，防止“西班牙语”“巴西雷亚尔”“墨西哥比索”被当作额外站点
     noise_terms = (
-        "印度尼西亚语", "西班牙语", "葡萄牙语", "阿拉伯语", "意大利语", "印尼语", "印地语",
-        "荷兰语", "波兰语", "瑞典语", "英语", "英文", "法语", "法文", "德语", "德文", "日语", "日文", "韩语", "泰语",
-        "沙特里亚尔", "巴西雷亚尔", "墨西哥比索", "新加坡元", "印尼盾", "美元", "澳元", "英镑", "欧元", "日元", "加元", "泰铢", "卢比",
+        "印度尼西亚语", "西班牙语", "葡萄牙语", "阿拉伯语", "希伯来语", "意大利语", "印尼语", "印地语",
+        "荷兰语", "波兰语", "瑞典语", "马来语", "越南语", "菲律宾语", "台湾繁体", "香港繁体", "繁体中文",
+        "英语", "英文", "法语", "法文", "德语", "德文", "日语", "日文", "韩语", "泰语", "粤语",
+        "以色列新谢克尔", "马来西亚林吉特", "沙特里亚尔", "摩洛哥迪拉姆", "巴西雷亚尔", "墨西哥比索",
+        "菲律宾比索", "智利比索", "波兰兹罗提", "新加坡元", "新西兰元", "瑞士法郎", "瑞典克朗", "南非兰特",
+        "新台币", "印尼盾", "越南盾", "美元", "澳元", "英镑", "欧元", "日元", "韩元", "加元", "泰铢", "卢比", "港币", "港元", "台币", "纽元",
     )
     for nt in noise_terms:
         cleaned = cleaned.replace(nt, " ")
@@ -577,9 +735,9 @@ class AIConfigService:
         copy_obj: Dict[str, Dict[str, str]] = {}
         no_prize_i18n: Dict[str, Dict[str, str]] = {}
         for loc in locales:
-            primary = loc.split("-")[0].lower()
-            fb = DEFAULT_LOCALE_COPY.get(primary, DEFAULT_LOCALE_COPY["en"])
-            lc_in = copy_in.get(loc) or copy_in.get(primary) or {}
+            bucket = _locale_bucket(loc)
+            fb = DEFAULT_LOCALE_COPY.get(bucket, DEFAULT_LOCALE_COPY["en"])
+            lc_in = copy_in.get(loc) or copy_in.get(bucket) or copy_in.get(loc.split("-")[0]) or {}
             copy_obj[loc] = {
                 "title": str(lc_in.get("title") or fb["title"]),
                 "subtitle": str(lc_in.get("subtitle") or fb["subtitle"]),
@@ -591,7 +749,7 @@ class AIConfigService:
             }
 
         theme_in = parsed.get("theme") if isinstance(parsed.get("theme"), dict) else {}
-        is_rtl = def_loc.split("-")[0].lower() == "ar"
+        is_rtl = _is_rtl_locale(def_loc)
         theme_obj = {
             "style": str(theme_in.get("style") or "festive-modern"),
             "primary": str(theme_in.get("primary") or "#1F4E78"),
@@ -669,6 +827,8 @@ class AIConfigService:
             "validation": validation,
             "summary": generate_rule_summary(cfg),
             "minimal_config": export_minimal_config(cfg),
+            "market_profile": get_market_profile(cfg["region"]),
+            "recommended_events": get_market_events(cfg["region"]),
             "calls": call_logs,
         }
 
@@ -738,7 +898,55 @@ class AIConfigService:
         is_reuse = (mode == "reused") or (target_region is not None and target_region != base_config.get("region"))
         status_val = "reused" if is_reuse else "modified"
 
-        # 1. 跨站点属性切换（region、currency、activity_id、locales、timezone）
+        # 1. 跨站点属性切换（region、currency、activity_id、locales、timezone）与原地语言变更
+        base_locales = list(base_config.get("locales") or [])
+        explicit_lang_check = _detect_explicit_from_text(input_text, {})
+        locs_patch = patch.get("locales_patch")
+
+        def _sync_locale_containers(cfg_obj: Dict[str, Any], new_currency_override: Optional[str] = None) -> None:
+            for t in cfg_obj.get("tiers", []):
+                rw = t.get("reward") or {}
+                old_i18n = t.get("i18n") or {}
+                new_i18n: Dict[str, Dict[str, str]] = {}
+                currency_changed = (
+                    new_currency_override is not None
+                    and rw.get("type") in ("coupon", "product")
+                    and rw.get("currency") != new_currency_override
+                )
+                if new_currency_override is not None and rw.get("type") in ("coupon", "product"):
+                    rw["currency"] = new_currency_override
+                for loc in cfg_obj["locales"]:
+                    if not currency_changed and loc in old_i18n:
+                        new_i18n[loc] = old_i18n[loc]
+                    else:
+                        new_i18n[loc] = {
+                            "name": _format_i18n_prize_name(rw.get("type", ""), rw.get("value", 1), rw.get("currency"), loc)
+                        }
+                t["i18n"] = new_i18n
+
+            old_copy = cfg_obj.get("copy") or {}
+            new_copy: Dict[str, Dict[str, str]] = {}
+            new_no_prize: Dict[str, Dict[str, str]] = {}
+            old_np = (cfg_obj.get("no_prize") or {}).get("i18n") or {}
+            for loc in cfg_obj["locales"]:
+                bucket = _locale_bucket(loc)
+                fb = DEFAULT_LOCALE_COPY.get(bucket, DEFAULT_LOCALE_COPY["en"])
+                if loc in old_copy:
+                    new_copy[loc] = old_copy[loc]
+                    new_no_prize[loc] = old_np.get(loc, {"text": fb["no_prize"]})
+                else:
+                    new_copy[loc] = {
+                        "title": fb["title"],
+                        "subtitle": fb["subtitle"],
+                        "cta": fb["cta"],
+                        "rules": fb["rules"],
+                    }
+                    new_no_prize[loc] = {"text": fb["no_prize"]}
+            cfg_obj["copy"] = new_copy
+            cfg_obj["no_prize"] = {"i18n": new_no_prize}
+            if isinstance(cfg_obj.get("theme"), dict):
+                cfg_obj["theme"]["rtl"] = _is_rtl_locale(cfg_obj["default_locale"])
+
         if is_reuse and target_region:
             new_cfg["region"] = target_region
             site = get_site_info(target_region)
@@ -755,8 +963,6 @@ class AIConfigService:
                 new_cfg["activity_id"] = f"{prefix}{target_region.lower()}_{gp}_2026"
 
             # 语言：若指令指定了语言则用指令语言；否则若原语言不兼容新站点主语言，切换到新站点语言
-            locs_patch = patch.get("locales_patch")
-            explicit_lang_check = _detect_explicit_from_text(input_text, {})
             if explicit_lang_check.get("locales") and isinstance(locs_patch, list) and locs_patch:
                 new_locs = []
                 for l_item in locs_patch:
@@ -773,45 +979,25 @@ class AIConfigService:
                     new_cfg["locales"] = [main_locale]
                     new_cfg["default_locale"] = main_locale
 
-            # 更新 coupon / product 档位的币种与对应名称，无关档位保持原样不产生多余改动
-            for t in new_cfg.get("tiers", []):
-                rw = t.get("reward") or {}
-                old_i18n = t.get("i18n") or {}
-                new_i18n: Dict[str, Dict[str, str]] = {}
-                currency_changed = rw.get("type") in ("coupon", "product") and rw.get("currency") != new_currency
-                if rw.get("type") in ("coupon", "product"):
-                    rw["currency"] = new_currency
-                for loc in new_cfg["locales"]:
-                    if not currency_changed and loc in old_i18n:
-                        new_i18n[loc] = old_i18n[loc]
-                    else:
-                        new_i18n[loc] = {
-                            "name": _format_i18n_prize_name(rw.get("type", ""), rw.get("value", 1), rw.get("currency"), loc)
-                        }
-                t["i18n"] = new_i18n
+            _sync_locale_containers(new_cfg, new_currency_override=new_currency)
+        elif explicit_lang_check.get("locales") and isinstance(locs_patch, list) and locs_patch:
+            # 非跨站复用但指令明确要求增删/切换语言
+            site = get_site_info(str(new_cfg.get("region") or "US"))
+            site_locales = site["locales"] if site else ["en"]
+            main_locale = site["main_locale"] if site else "en"
+            new_locs = []
+            for l_item in locs_patch:
+                nl = _normalize_locale_tag(str(l_item), site_locales)
+                if nl not in new_locs:
+                    new_locs.append(nl)
+            if new_locs:
+                new_cfg["locales"] = new_locs
+                if new_cfg.get("default_locale") not in new_locs:
+                    new_cfg["default_locale"] = main_locale if main_locale in new_locs else new_locs[0]
+                newly_explicit.add("locales")
+                _sync_locale_containers(new_cfg, new_currency_override=None)
 
-            # 同步补齐新 locales 所需的 copy 与 no_prize，并清理已移除语言的键
-            old_copy = new_cfg.get("copy") or {}
-            new_copy: Dict[str, Dict[str, str]] = {}
-            new_no_prize: Dict[str, Dict[str, str]] = {}
-            old_np = (new_cfg.get("no_prize") or {}).get("i18n") or {}
-            for loc in new_cfg["locales"]:
-                if loc in old_copy:
-                    new_copy[loc] = old_copy[loc]
-                    new_no_prize[loc] = old_np.get(loc, {"text": DEFAULT_LOCALE_COPY.get(loc.split("-")[0], DEFAULT_LOCALE_COPY["en"])["no_prize"]})
-                else:
-                    fb = DEFAULT_LOCALE_COPY.get(loc.split("-")[0].lower(), DEFAULT_LOCALE_COPY["en"])
-                    new_copy[loc] = {
-                        "title": fb["title"],
-                        "subtitle": fb["subtitle"],
-                        "cta": fb["cta"],
-                        "rules": fb["rules"],
-                    }
-                    new_no_prize[loc] = {"text": fb["no_prize"]}
-            new_cfg["copy"] = new_copy
-            new_cfg["no_prize"] = {"i18n": new_no_prize}
-            if isinstance(new_cfg.get("theme"), dict):
-                new_cfg["theme"]["rtl"] = new_cfg["default_locale"].split("-")[0].lower() == "ar"
+        added_locales = [loc for loc in new_cfg.get("locales", []) if loc not in base_locales]
 
         # 2. 时间窗口与时区 Patch
         t_patch = patch.get("time_patch") if isinstance(patch.get("time_patch"), dict) else {}
@@ -898,16 +1084,23 @@ class AIConfigService:
             if tp.get("reward_type_set") in REWARD_TYPES:
                 target_tier["reward"]["type"] = tp["reward_type_set"]
 
-        # 6. 文案与主题 Patch（仅当指令明确要求改文案/主题时应用）
+        # 6. 文案与主题 Patch（指令要求改文案/翻译时全语种应用；跨站复用新增语种时仅对新增语种应用译文）
         c_patch = patch.get("copy_patch") if isinstance(patch.get("copy_patch"), dict) else {}
-        if c_patch and re.search(r"文案|语气|口吻|标题|按钮", input_text):
+        explicit_copy_edit = bool(re.search(r"文案|语气|口吻|标题|按钮|语言|翻译", input_text))
+        if c_patch and (explicit_copy_edit or added_locales):
+            allowed_copy_locs = set(new_cfg["locales"]) if explicit_copy_edit else set(added_locales)
             new_cfg.setdefault("copy", {})
+            new_cfg.setdefault("no_prize", {"i18n": {}})
+            new_cfg["no_prize"].setdefault("i18n", {})
             for loc_k, loc_dict in c_patch.items():
-                if loc_k in new_cfg["locales"] and isinstance(loc_dict, dict):
+                if loc_k in allowed_copy_locs and isinstance(loc_dict, dict):
                     new_cfg["copy"].setdefault(loc_k, {})
                     for ck, cv in loc_dict.items():
                         if isinstance(cv, str) and cv.strip() and ck in ("title", "subtitle", "cta", "rules"):
                             new_cfg["copy"][loc_k][ck] = cv.strip()
+                    np_txt = loc_dict.get("no_prize_text")
+                    if isinstance(np_txt, str) and np_txt.strip():
+                        new_cfg["no_prize"]["i18n"][loc_k] = {"text": np_txt.strip()}
 
         th_patch = patch.get("theme_patch") if isinstance(patch.get("theme_patch"), dict) else {}
         if th_patch and re.search(r"色调|配色|主题色|颜色|风格", input_text):
@@ -993,6 +1186,8 @@ class AIConfigService:
             "validation": validation,
             "summary": generate_rule_summary(new_cfg),
             "minimal_config": export_minimal_config(new_cfg),
+            "market_profile": get_market_profile(new_cfg["region"]),
+            "recommended_events": get_market_events(new_cfg["region"]),
             "calls": call_logs,
         }
 

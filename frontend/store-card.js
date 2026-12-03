@@ -22,7 +22,7 @@ async function renderLookCard({items,look,model,title,comment,number=0,date}){
   c.drawImage(render,0,240);
   c.fillStyle='#191817';c.font='bold 72px sans-serif';c.textAlign='center';c.fillText('STYLE SLOT',720,139,1290);
   c.font='24px sans-serif';c.fillText('LOOK '+String(number).padStart(3,'0')+(date?'  ·  '+date:''),720,193);
-  const rtl=localize.language==='ar';
+  const rtl=document.documentElement.dir==='rtl';
   c.direction=rtl?'rtl':'ltr';c.textAlign=rtl?'right':'left';
   const x=rtl?1340:100;
   c.font='bold 55px sans-serif';c.fillText(title||t('localizedLook'),x,1810,1240);

@@ -15,6 +15,7 @@ async function main() {
     await page.goto(new URL('index.html?demo=1&lang=zh', url).href);
     await page.waitForSelector('#model[data-rendered="true"]', {timeout: 90000});
     const assets = path.resolve(__dirname, '../frontend/assets');
+    await fs.mkdir(path.join(assets,'products/detail'),{recursive:true});
     await page.exposeFunction('saveStill', async (file, data) => {
       await fs.writeFile(path.join(assets, file + '.webp'), Buffer.from(data.split(',')[1], 'base64'));
     });
@@ -22,17 +23,26 @@ async function main() {
       const {createFashionStudio, createProductStudio} = await import('/fashion-3d.js');
       const {loadCatalog, featured} = await import('/storefront.js');
       const {itemAt} = await import('/wardrobe.js');
-      const {fitAccessories} = await import('/accessories.js');
+      const {fitAccessories,accessoryProducts} = await import('/accessories.js');
       const catalog = await loadCatalog();
       const outfit = featured.map((id, i) => itemAt(i, id));
       const studio = createProductStudio(document.createElement('canvas'));
+      const thumb = document.createElement('canvas');
+      thumb.width=560; thumb.height=660;
+      const painter=thumb.getContext('2d');
+      painter.imageSmoothingQuality='high';
       for (const [slot, name] of ['top', 'bottom', 'shoes', 'accessories'].entries()) {
         for (const product of catalog[name]) {
           const items = [...outfit];
           if (slot < 3) items[slot] = itemAt(slot, product.item_id);
-          const look = fitAccessories(product.item_id === 'C033' ? {neck: 'silk'} : {ear: 'pearl'});
-          const angle = slot === 2 ? .56 : slot === 3 ? .10 : .19;
-          await window.saveStill('products/' + product.item_id, await studio.draw(items, slot, look, 560, 660, angle));
+          const accessory=accessoryProducts[product.item_id];
+          const angle = ({C031:1.03,C035:.83})[product.item_id] ?? (slot === 2 ? .56 : slot === 3 ? .10 : .19);
+          const photo=await studio.draw(items,slot,fitAccessories(),1568,1848,angle,accessory);
+          await window.saveStill('products/detail/'+product.item_id,photo);
+          const bitmap=await createImageBitmap(await (await fetch(photo)).blob());
+          painter.drawImage(bitmap,0,0,thumb.width,thumb.height);
+          bitmap.close();
+          await window.saveStill('products/'+product.item_id,thumb.toDataURL('image/webp',.93));
         }
       }
       const figure = createFashionStudio(document.createElement('canvas'));

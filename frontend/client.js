@@ -1,8 +1,13 @@
+import {errorMessage,formatReward,formatRules,formatWindow,pickLocalized,t} from './i18n.js';
+
 // 本地分端口开发与生产同源部署共用此客户端。
 const local = ['localhost','127.0.0.1'].includes(location.hostname);
 const base = local ? location.protocol+'//'+location.hostname+':8000' : '';
 let adminToken='';
+let uiLocale='zh';
 export function authorize(token){adminToken=token.trim();}
+export function setUiLocale(loc){uiLocale=loc||'zh';}
+export function getUiLocale(){return uiLocale;}
 export const $ = id => document.getElementById(id);
 export function element(tag,text,cls){
   const node=document.createElement(tag);
@@ -19,6 +24,7 @@ export async function request(path,body){
   const admin=path.startsWith('/api/admin/');
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),path.includes('/ai/')?120000:12000);
+  const errLocale=admin?'zh':uiLocale;
   try{
     const headers={};
     if(body!==undefined)headers['Content-Type']='application/json';
@@ -27,52 +33,47 @@ export async function request(path,body){
       body:JSON.stringify(body),signal:controller.signal,cache:'no-store'});
     const result=await response.json();
     if(!response.ok){
-      const hints={unauthorized:'管理令牌无效，请重新连接。',version_conflict:'活动已被更新，请重新载入当前版本。',unsafe_inventory_update:'该修改会影响已发奖品，请核对库存与奖励。',no_chances_left:'本期参与机会已用完。',activity_not_open:'当前不在活动时间内。',play_not_in_current_period:'这张作品卡已超过分享加次周期。',activity_not_found:'活动编号不存在。'};
-      throw Object.assign(new Error(hints[result.error]||result.message||result.error),{status:response.status,code:result.error});
+      throw Object.assign(new Error(errorMessage(result.error,result.message,errLocale)),{status:response.status,code:result.error});
     }
     return result;
   }catch(error){
     if(error.status)throw error;
-    throw new Error(error.name==='AbortError'?'请求超时，请重新确认服务状态。':'连接服务失败，请检查后端是否启动及浏览器的网络连接。');
+    throw new Error(t(errLocale,error.name==='AbortError'?'err_timeout':'err_network'));
   }finally{clearTimeout(timer);}
 }
 export const activityParam=new URLSearchParams(location.search).get('activity_id')||'';
-export function activityUrl(id){
-  const url=new URL('./index.html',location.href);url.searchParams.set('activity_id',id);return url.href;
+export const langParam=new URLSearchParams(location.search).get('lang')||'';
+export function activityUrl(id,lang){
+  const url=new URL('./index.html',location.href);
+  url.searchParams.set('activity_id',id);
+  if(lang)url.searchParams.set('lang',lang);
+  return url.href;
 }
-export function title(config){
-  return config.copy?.[config.default_locale]?.title||config.gameplay_rules?.theme||config.activity_id;
+export function title(config,locale){
+  const loc=locale||config.default_locale||'zh';
+  const entry=pickLocalized(config.copy,loc,config.default_locale);
+  return entry?.title||config.gameplay_rules?.theme||config.activity_id;
 }
-export function rewardName(r){
-  if(!r)return '本轮未中奖';
-  const price=[r.value,r.currency].filter(v=>v!=null).join(' ');
-  switch(r.type){
-    case 'coupon':return price+' 优惠券'+(r.min_spend!=null?'（满 '+r.min_spend+' '+r.currency+' 可用）':'');
-    case 'product':return '指定商品 · 到手价 '+price;
-    case 'points':return r.value+' 积分';
-    case 'free_shipping':return '免邮券';
-    case 'gift':return '活动礼品';
-    default:return r.type;
-  }
+export function rewardName(r,locale='zh',tierI18n){
+  return formatReward(r,locale,tierI18n);
 }
 export const percent = n => Number((n*100).toFixed(6))+'%';
-export function rules(cfg){
-  const {per_user_draws,per_user_wins,reset_period}=cfg.limits;
-  const period=reset_period==='daily'?'每日':'整场';
-  const bonus=cfg.gameplay_rules?.share_bonus_draws||0;
-  return [period+'基础机会 '+per_user_draws+' 次',bonus?period+'首次分享可加 '+bonus+' 次':'',
-    per_user_wins==null?'不限中奖次数':'整场最多中奖 '+per_user_wins+' 次',
-    reset_period==='daily'?'按 '+cfg.time_window.timezone+' 当地零点更新次数':''].filter(Boolean).join(' · ');
+export function rules(cfg,locale='zh'){
+  return formatRules(cfg,locale);
 }
-export function tierRows(container,tiers){
+export function tierRows(container,tiers,locale='zh'){
   container.replaceChildren();
-  for(const t of tiers){
+  for(const item of tiers){
     const row=element('div',undefined,'prize');
-    const stock=t.stock_remaining===undefined?'共 '+t.stock_total+' 份':t.stock_remaining===0?'已抢光':'剩 '+t.stock_remaining+' / '+t.stock_total;
-    row.append(element('b',rewardName(t.reward)),element('span',percent(t.probability)+' · '+stock));container.append(row);
+    const stock=item.stock_remaining===undefined
+      ? t(locale,'stockTotal',{total:item.stock_total})
+      : item.stock_remaining===0
+        ? t(locale,'stockSoldOut')
+        : t(locale,'stockLeft',{left:item.stock_remaining,total:item.stock_total});
+    row.append(element('b',rewardName(item.reward,locale,item.i18n)),element('span',percent(item.probability)+' · '+stock));
+    container.append(row);
   }
 }
-export function windowLabel(cfg){
-  const tw=cfg.time_window;
-  return tw.start.replace('T',' ')+' 至 '+tw.end.replace('T',' ')+' · '+tw.timezone;
+export function windowLabel(cfg,locale='zh'){
+  return formatWindow(cfg,locale);
 }

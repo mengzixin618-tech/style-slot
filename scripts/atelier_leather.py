@@ -72,6 +72,7 @@ def emboss(obj, material, kind):
 
 
 def shape_boot_upper(obj, model, foot_type, sewing, thread):
+    from atelier_feet import calf_ring
     # Horizontal sections of a boot last. At toe height the front turns over
     # rapidly; the vamp becomes progressively steeper as it meets the shaft.
     sections = np.array([
@@ -106,7 +107,17 @@ def shape_boot_upper(obj, model, foot_type, sewing, thread):
                 spring = .008 * max(0, (y - .14) / .075) ** 2 * max(0, 1 - (z - .022) / .04)
                 flex = .0007 * math.sin(yy * 210 + abs(xx) * 32) * math.exp(-((yy - .091) / .031) ** 2)
                 lip = .006 * math.cos(2 * a) * max(0, (z - .142) / .029)
-                row.append(foot.at(xx, yy, z + spring + lip + flex))
+                p=foot.at(xx, yy, z + spring + lip + flex)
+                # The calf leans differently on each posed leg. Size the shaft
+                # around its actual elliptical section, including the side gore.
+                if z>.078:
+                    px,py=calf_ring(model,side,p.z,[0,math.pi/2])
+                    dx,dy=p.x-py.x,p.y-px.y
+                    radius=math.hypot(dx/(px.x-py.x+.0035),dy/(py.y-px.y+.0035))
+                    gain=max(0,1/max(.20,radius)-1)*min(1,(z-.078)/.030)
+                    p.x+=dx*gain
+                    p.y+=dy*gain
+                row.append(p)
             rows.append(row)
         start = len(verts)
         verts.extend(tuple(p) for row in rows for p in row)

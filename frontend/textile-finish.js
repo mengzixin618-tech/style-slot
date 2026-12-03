@@ -29,7 +29,7 @@ export function finishTextile(material) {
         float visibleDisc = 1.0 - smoothstep(.20, .54, max(fwidth(vMapUv.x), fwidth(vMapUv.y)) * 8.0);
         float metalFace = visibleDisc * (1.0 - smoothstep(.43, .53, length(disc)))
                            * smoothstep(.04, .12, length(disc));
-        roughnessFactor = mix(roughnessFactor, .22 + .12 * facing, metalFace);
+        roughnessFactor = mix(roughnessFactor, .36 + .13 * facing, metalFace);
       `).replace('#include <normal_fragment_maps>', `
         #include <normal_fragment_maps>
         float direction = facing * 6.283185;

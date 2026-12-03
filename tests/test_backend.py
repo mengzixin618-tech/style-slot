@@ -212,5 +212,61 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.e.stats(),before)
         self.assertEqual(self.e.versions()['version'],2)
 
+    def test_localized_replay_keeps_saved_ai_note_and_draw_count(self):
+        original = self.e.draw('reader', 'look', spin=True, locale='fr')
+        aid = original['activity_id']
+        def french_note(items, **kwargs):
+            return dict(original['commentary_data'], source='ai', locale=kwargs['locale'])
+        saved = self.e.enrich_play('reader', 'look', aid, french_note, locale='fr-FR')
+        self.assertEqual(self.e.play('reader', 'look', aid, locale='fr'), saved)
+        def unexpected_call(*args, **kwargs):
+            self.fail('Repeated model request for the same language')
+        self.assertEqual(self.e.enrich_play('reader', 'look', aid, unexpected_call, locale='fr'), saved)
+        translated = self.e.play('reader', 'look', aid, locale='de-DE')
+        self.assertEqual(translated['play_id'], saved['play_id'])
+        self.assertEqual(translated['commentary_data']['locale'], 'de')
+        self.assertEqual(self.e.play('reader', 'look', aid), saved)
+        self.assertEqual(self.e.stats(aid)['total_draws'], 1)
+
+    def test_multilocale_commentary_and_markets_http_endpoint(self):
+        play_fr = self.e.draw('u-fr', 'req-fr', spin=True, locale='fr')
+        self.assertEqual(play_fr['commentary_data']['locale'], 'fr')
+        self.assertEqual(play_fr['commentary_data']['source'], 'preset')
+        # Re-requesting commentary in another locale without AI returns localized preset commentary cleanly
+        ar_view = self.e.enrich_play('u-fr', 'req-fr', play_fr['activity_id'], None, locale='ar')
+        self.assertEqual(ar_view['commentary_data']['locale'], 'ar')
+        # AI writer receives the requested locale kwarg
+        seen = {}
+        def ai_writer(items, event_theme='', timeout_s=3.0, locale='zh'):
+            seen['locale'] = locale
+            return dict(play_fr['commentary_data'], source='ai', locale=locale, outfit_title='Look FR')
+        ai_fr = self.e.enrich_play('u-fr', 'req-fr', play_fr['activity_id'], ai_writer, locale='fr')
+        self.assertEqual(seen['locale'], 'fr')
+        self.assertEqual(ai_fr['commentary_data']['source'], 'ai')
+        self.assertEqual(ai_fr['commentary_data']['outfit_title'], 'Look FR')
+
+        srv = make_server(self.e, port=0, reset_token='test-reset', admin_token='test-admin', origins=['http://localhost:5173'])
+        thread = threading.Thread(target=srv.serve_forever, daemon=True); thread.start()
+        base = f'http://127.0.0.1:{srv.server_port}'
+        try:
+            with urlopen(Request(base + '/api/markets')) as resp:
+                self.assertEqual(resp.status, 200)
+                markets_body = json.load(resp)
+            codes = {m['region'] for m in markets_body['markets']}
+            self.assertEqual(len(codes), 35)
+            self.assertTrue({'FR', 'US', 'CH', 'HK', 'TW', 'IL', 'VN', 'CL'}.issubset(codes))
+            with urlopen(Request(base + '/api/markets/FR/events')) as resp:
+                self.assertEqual(resp.status, 200)
+                fr_body = json.load(resp)
+            self.assertEqual(fr_body['market']['currency'], 'EUR')
+            self.assertTrue(len(fr_body['events']) >= 1)
+            with urlopen(Request(base + '/api/markets/IL/events')) as resp:
+                self.assertEqual(resp.status, 200)
+                il_body = json.load(resp)
+            self.assertEqual(il_body['market']['currency'], 'ILS')
+            self.assertTrue(il_body['market']['rtl'])
+        finally:
+            srv.shutdown(); srv.server_close(); thread.join()
+
 
 if __name__ == '__main__': unittest.main()
