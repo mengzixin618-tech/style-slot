@@ -5,12 +5,13 @@ let products=[], looks={}, selected={}, metadata={}, visible=[];
 
 function changed(){
   render();
-  $('edit').dispatchEvent(new Event('input',{bubbles:true}));
+  $('edit').dispatchEvent(new CustomEvent('input',{bubbles:true,detail:{group:'products'}}));
 }
 function option(value,text){const node=element('option',text);node.value=value;return node;}
 export function initPool(catalog){
   products=catalog.products;looks=catalog.looks;
   $('pool-look').replaceChildren(...Object.keys(looks).map(k=>option(k,k+' · '+looks[k].map(id=>products.find(p=>p.id===id)?.name).join(' / '))));
+  $('pool-filter-look').replaceChildren(option('','全部'),...Object.keys(looks).map(k=>option(k,k)));
 }
 export function fillPool(cfg){
   const pool=cfg.gameplay_rules?.product_pool;
@@ -33,13 +34,19 @@ export function getPool(){
 function render(){
   const enabled=$('pool-enabled').checked;
   $('pool-editor').hidden=!enabled;
-  if(!enabled){$('pool-summary').textContent='当前使用默认商品池';return;}
+  if(!enabled){
+    $('pool-summary').textContent=`默认写实商品池 · ${products.length} 件 · ${Object.keys(looks).length} 套造型`;
+    return;
+  }
   const slotSelect=$('pool-slot'), lastSlot=slotSelect.value;
   const items=products;
   slotSelect.replaceChildren(option('','全部'),...[...new Set(items.map(p=>p.slot))].map(s=>option(s,slots[s]||s)));
   if([...slotSelect.options].some(o=>o.value===lastSlot))slotSelect.value=lastSlot;
   const term=$('pool-search').value.trim().toLowerCase(),market=$('pool-market').value.trim().toUpperCase(),season=$('pool-season').value.trim();
+  const look=looks[$('pool-filter-look').value],tag=$('pool-tags').value.trim().toLowerCase();
   visible=items.map(p=>({...p,...metadata[p.id]})).filter(p=>{
+    if(look&&!look.includes(p.id))return false;
+    if(tag&&!(p.tags||[]).join(' ').toLowerCase().includes(tag))return false;
     if(slotSelect.value && p.slot!==slotSelect.value)return false;
     if(term && ![p.id,p.sku,p.name].join(' ').toLowerCase().includes(term))return false;
     if(market && !p.markets?.includes(market))return false;
@@ -64,14 +71,14 @@ function render(){
 function updateSummary(){
   const candidates=Object.entries(looks).map(([id,items])=>({id,missing:items.filter(k=>!selected.has(k))}));
   const matches=candidates.filter(l=>!l.missing.length).length;
-  let caption='写实已选 '+selected.size+' 件 · 可用整套造型 '+matches+' 套';
+  let caption='筛选匹配 '+visible.length+' 件 · 写实已选 '+selected.size+' 件 · 可用整套造型 '+matches+' 套';
   if(!matches && candidates.length){
     const nearest=candidates.reduce((a,b)=>a.missing.length<=b.missing.length?a:b);
     caption+='。最接近的 '+nearest.id+' 还缺 '+nearest.missing.map(id=>products.find(p=>p.id===id).name).join('、')+'。';
   }
   $('pool-summary').textContent=caption;
 }
-$('pool-panel').addEventListener('input',ev=>{ev.stopPropagation();if(['pool-slot','pool-search','pool-market','pool-season','pool-stock','pool-min','pool-max'].includes(ev.target.id))render();});
+$('pool-panel').addEventListener('input',ev=>{ev.stopPropagation();if(['pool-slot','pool-search','pool-market','pool-season','pool-stock','pool-min','pool-max','pool-tags','pool-filter-look'].includes(ev.target.id))render();});
 $('pool-enabled').onchange=changed;
 for(const [id,add] of [['pool-all',true],['pool-none',false]]){
   $(id).onclick=()=>{const set=selected;for(const p of visible){if(add)set.add(p.id);else set.delete(p.id);}changed();};

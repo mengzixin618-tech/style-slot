@@ -545,7 +545,7 @@ class AIConfigService:
 
         # 1. 玩法
         gameplay = str(parsed.get("gameplay") or "wheel").strip()
-        if "style slot" in input_text.lower() or "穿搭拉霸" in input_text or "奇葩穿搭" in input_text:
+        if any(name in input_text.lower() for name in ("shein style", "style slot")) or "穿搭拉霸" in input_text or "奇葩穿搭" in input_text:
             gameplay = "style_slot"
         elif gameplay not in STANDARD_GAMEPLAYS and gameplay != "style_slot":
             gameplay = "wheel"

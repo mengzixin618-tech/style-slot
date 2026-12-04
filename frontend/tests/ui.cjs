@@ -1,40 +1,39 @@
+const {inspectTags} = require('./inspect-tags.cjs');
 // Additional browser checks run with the isolated campaign server from merchandising.cjs.
 const assert=require('node:assert/strict');
-module.exports=async function checkUI({base,ctx,ops,player,api,adminHeaders,text}){
-  const has=text;
-  const admin=async query=>(await ctx.request.get(api+'/api/admin/activities'+query,{headers:adminHeaders})).json();
-    async function aiReply(body,intent){
-      await ops.selectOption('#intent',intent);
-      await ops.route('**/api/admin/ai/*',r=>r.fulfill({json:body}),{times:1});
-      await ops.fill('#prompt','运营测试需求');await ops.click('#ai-form button');
-    }
-    await aiReply({status:'clarification_required',questions:['请选择一个站点'],config:null},'generate');
-    await has(ops,'#ai-output','请选择一个站点');assert(await ops.locator('#publish').isDisabled());
-    await aiReply({status:'blocked',issues:[{path:'tiers',message:'概率超限'}],config:null},'generate');
-    await has(ops,'#ai-output','概率超限');assert(await ops.locator('#publish').isDisabled());
-    for(const [kind,status] of [['modify','modified'],['generate','generated'],['reuse','reused']]){
-      const active=await admin('?activity_id='+await ops.inputValue('#activity-id'));
-      const candidate=structuredClone(active.config);candidate.limits.per_user_draws+=1;
-      if(kind!=='modify')candidate.activity_id='test_'+kind;
-      if(kind==='reuse')candidate.region='GB';
-      candidate.assumptions=[{path:'limits.per_user_draws',value:3,reason:'示例补全说明'}];
-      await aiReply({status,config:candidate,summary:'示例活动摘要'},kind);await has(ops,'#preview','示例补全说明');
-      await ops.click('#publish');await has(ops,'#ops-status','已发布');
-      assert.equal(await ops.inputValue('#activity-id'),candidate.activity_id);
-    }
-
+module.exports=async function checkUI({base,ctx,player,text}){
   await player.goto(base+'/demo.html?market=MX#game');
   await text(player,'#chance','2');
-  await player.locator('#studio-entry').click();
-  await player.waitForURL('**/demo.html?market=MX#studio');
+  await player.goto(base+'/demo.html?market=MX&practice=1#studio');
   await player.fill('#limit','4');await player.click('#editor button[type=submit]');await player.click('#publish');
   await text(player,'#live-version','V2');
   await player.locator('.test-panel summary').click();
   await player.selectOption('#scenario','timeout');
   await text(player,'#studio-note','已设置');
   await player.click('#to-game');await text(player,'#chance','4');
+  const offers=player.locator('#campaign-offers');
+  assert(await offers.isVisible());
+  assert.equal(await offers.locator('.coupon-demo').count(),1);
+  assert.equal(await offers.locator('.coupon-row').count(),1);
+  assert.match(await offers.locator('.coupon-stock').innerText(),/20/);
   await player.click('#draw');await text(player,'#draw','重试');
-  await player.click('#draw');await text(player,'#chance','3');
+  await player.click('#draw');
+  await player.locator('#reveal-tags').waitFor();
+  assert(await offers.isVisible());
+  const cards=player.locator('#pack-tags .pack-tag');
+  assert.equal(await cards.count(),4);
+  await player.click('#dexBtn');
+  await player.locator('#dex-dialog').waitFor();
+  await player.locator('#dex-items button.dex-tile').first().click();
+  assert(await player.locator('#try').isDisabled());
+  await player.locator('#detail .close').click();
+  await player.locator('#dex-dialog .close').click();
+  await player.click('#trophy-btn');
+  assert.equal(await player.locator('#trophy-list [data-trophy-id=first]').getAttribute('data-unlocked'),'true');
+  await player.locator('#trophy-dialog .close').click();
+  assert.equal(await player.locator('#pack-tags .pack-tag[data-flipped]').count(),0);
+  await inspectTags(player);await text(player,'#chance','3');
+  await player.locator('#roast-dialog .close').click();
   await player.click('#angles button:nth-child(5)');
   await player.waitForFunction(()=>document.querySelector('#model').src.endsWith('-4.webp')&&document.querySelector('#model').naturalWidth>0);
   assert.equal(await player.locator('#angles button').count(),8);
@@ -43,7 +42,8 @@ module.exports=async function checkUI({base,ctx,ops,player,api,adminHeaders,text
     const network=[];
     offline.on('request',req=>{if(/^https?:/.test(req.url()))network.push(req.url());});
     await offline.goto(require('node:url').pathToFileURL(process.env.STYLE_SLOT_OFFLINE_HTML).href);
-    await text(offline,'#intro','40');await offline.click('#next');await offline.click('#save');
+    await text(offline,'#intro','40');await offline.click('#characters [data-character="0"]');await offline.click('#confirm-character');
+    await offline.click('#next');await offline.click('#save');
     await offline.waitForFunction(()=>document.querySelector('#model').naturalWidth>0);
     assert(await offline.locator('#campaign').isHidden());assert.deepEqual(network,[]);
   }

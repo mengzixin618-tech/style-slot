@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from .merchandise import Merchandise
 from .config import validate, diff
 from .catalog import commentary, locale_bucket
+from .coupons import normalize_schedule, validate_details, expired, award_for
 
 
 class APIError(Exception):
@@ -41,6 +42,7 @@ class Engine:
         CREATE TABLE IF NOT EXISTS counters(activity TEXT, uid TEXT, period TEXT, draws INTEGER DEFAULT 0, wins INTEGER DEFAULT 0,
             bonus INTEGER DEFAULT 0, shared INTEGER DEFAULT 0, PRIMARY KEY(activity,uid,period));
         CREATE TABLE IF NOT EXISTS versions(activity TEXT, version INTEGER, config TEXT, created TEXT, PRIMARY KEY(activity,version));
+        CREATE TABLE IF NOT EXISTS campaign_details(activity TEXT, version INTEGER, details TEXT, PRIMARY KEY(activity,version));
         CREATE TABLE IF NOT EXISTS plays(activity TEXT, uid TEXT, request TEXT, play_id TEXT UNIQUE, result TEXT,
             PRIMARY KEY(activity,uid,request));
         ''')
@@ -84,12 +86,24 @@ class Engine:
         self.merchandise.validate(cfg)
         return cfg
 
-    def publish(self, raw, expected_version=None, in_progress=False, reset=False):
+    def details(self, activity_id, version):
+        record=self.db.execute('SELECT details FROM campaign_details WHERE activity=? AND version=?',
+                               (activity_id,version)).fetchone()
+        return json.loads(record[0]) if record else {}
+
+    def validate_campaign(self, raw, details):
+        cfg=self.validate_draft(normalize_schedule(raw))
+        return cfg, validate_details(details,cfg)
+
+    def publish(self, raw, expected_version=None, in_progress=False, reset=False, details=None):
         if expected_version is not None and (type(expected_version) is not int or expected_version < 0):
             raise APIError(400, 'invalid_expected_version')
         if type(in_progress) is not bool:
             raise APIError(400, 'invalid_in_progress')
-        c = validate(raw) if reset else self.validate_draft(raw)
+        if details:
+            c,details=self.validate_campaign(raw,details)
+        else:
+            c = validate(raw) if reset else self.validate_draft(raw)
         if reset:
             c['limits']['reset_period'] = 'none'
             c['gameplay_rules'] = {}  # minimum checker config never grants extra chances
@@ -97,7 +111,7 @@ class Engine:
         with self.transaction():
             old = self.db.execute('SELECT * FROM activities WHERE id=?', (aid,)).fetchone()
             if reset:
-                for table in ('stock', 'users', 'counters', 'versions', 'plays', 'product_events'):
+                for table in ('stock', 'users', 'counters', 'versions', 'plays', 'product_events', 'campaign_details'):
                     self.db.execute(f'DELETE FROM {table} WHERE activity=?', (aid,))
                 self.db.execute('DELETE FROM activities WHERE id=?', (aid,))
                 old = None
@@ -108,6 +122,9 @@ class Engine:
             if in_progress and old is None:
                 raise APIError(409, 'activity_not_found_for_update')
             previous = json.loads(old['config']) if old else {}
+            previous_details=self.details(aid,old['version']) if old else {}
+            if old and details is None and previous_details:
+                details=validate_details(previous_details,c)
             if old:
                 # These changes could reset caps or reinterpret already issued rewards.
                 for path, a, b in [('reset_period', previous['limits']['reset_period'], c['limits']['reset_period']),
@@ -127,6 +144,9 @@ class Engine:
             for t in c['tiers']:
                 self.db.execute('INSERT OR IGNORE INTO stock(activity,prize) VALUES(?,?)', (aid, t['prize_id']))
             self.db.execute('INSERT INTO versions VALUES(?,?,?,?)', (aid, version, raw_json, self.clock().isoformat()))
+            if details:
+                self.db.execute('INSERT INTO campaign_details VALUES(?,?,?)',
+                                (aid,version,json.dumps(details,ensure_ascii=False)))
             self.db.execute("INSERT OR REPLACE INTO meta VALUES('active',?)", (aid,))
             return {'ok': True, 'activity_id': aid, 'version': version, 'changes': diff(previous, c)}
 
@@ -136,7 +156,8 @@ class Engine:
             if not row:
                 raise APIError(404, 'version_not_found')
             # Rollback restores config only; issued prizes and user history cannot be undone.
-            return self.publish(self.merchandise.read_config(json.loads(row[0])), expected_version=expected_version)
+            return self.publish(self.merchandise.read_config(json.loads(row[0])), expected_version=expected_version,
+                                details=self.details(aid,version))
 
     def stats(self, aid=None):
         with self.lock:
@@ -205,7 +226,8 @@ class Engine:
         r = self.db.execute('SELECT * FROM counters WHERE activity=? AND uid=? AND period=?', (aid, uid, period)).fetchone()
         return dict(r) if r else dict(draws=0, wins=0, bonus=0, shared=0)
 
-    def draw(self, uid, request_id=None, spin=False, aid=None, locale=None, presentation=None):
+    def draw(self, uid, request_id=None, spin=False, aid=None, locale=None, presentation=None,
+             character_id=None, held_item_id=None):
         user_id(uid)
         if spin and (not isinstance(request_id, str) or not 1 <= len(request_id) <= 128):
             raise APIError(400, 'request_id_required')
@@ -213,29 +235,38 @@ class Engine:
             row, c = self.active(aid)
             aid = row['id']
             if spin:
-                if c.get('gameplay') != 'style_slot':
-                    raise APIError(409, 'not_style_slot')
                 saved = self.db.execute('SELECT result FROM plays WHERE activity=? AND uid=? AND request=?', (aid, uid, request_id)).fetchone()
                 if saved:
                     return json.loads(saved[0])
-                photo_look = None
-                pool = c.get('gameplay_rules', {}).get('product_pool')
-                photo_look, items = self.catalog.pick_photo(self.merchandise.photo_looks(pool))
+                if c.get('gameplay') != 'style_slot':
+                    raise APIError(409, 'not_style_slot')
             now = self.clock()
+            details=self.details(aid,row['version'])
             start, end = [datetime.fromisoformat(c['time_window'][k].replace('Z', '+00:00')) for k in ('start', 'end')]
-            if not start <= now <= end:
+            if not start <= now < end:
                 raise APIError(403, 'activity_not_open')
             period = self.period(c, now)
             u = self._counter(aid, uid, period)
             cap = c['limits']['per_user_draws'] + u['bonus']
             if u['draws'] >= cap:
                 raise APIError(429, 'no_chances_left', remaining_chances=0)
+            if spin:
+                pool = c.get('gameplay_rules', {}).get('product_pool')
+                try:
+                    eligible = self.catalog.matching_photo_ids(self.merchandise.photo_looks(pool),
+                                                               character_id, held_item_id)
+                except ValueError as exc:
+                    raise APIError(400, str(exc)) from exc
+                if not eligible:
+                    raise APIError(409, 'no_matching_photo')
+                photo_look, items = self.catalog.pick_photo(eligible)
             # ATOMIC DRAW: RNG, cap check, inventory and all counters share one transaction.
             r, acc, selected = self.rng.random(), 0.0, None
             for t in c['tiers']:
                 acc += t['probability']
                 if r < acc:
-                    selected = t
+                    if not expired(details.get('coupons',{}).get(t['prize_id']),now):
+                        selected = t
                     break
             wins_limit = c['limits']['per_user_wins']
             wins = u['wins']
@@ -276,6 +307,9 @@ class Engine:
                               collection={'unlocked_badge_ids': sorted(badges), 'play_count': play_count}, created_at=now.isoformat())
                 if photo_look:
                     result['photo_look'] = photo_look
+                    result['character_id'] = self.catalog.photo_character(photo_look)
+                if selected and (award:=award_for(selected,details,now,c['time_window'].get('timezone'))):
+                    result['coupon_award']=award
                 self.db.execute('INSERT INTO plays VALUES(?,?,?,?,?)', (aid, uid, request_id, result['play_id'], json.dumps(result, ensure_ascii=False)))
             return result
 
@@ -283,17 +317,34 @@ class Engine:
         user_id(uid)
         with self.lock:
             row, c = self.active(aid)
-            u = self._counter(row['id'], uid, self.period(c))
+            now=self.clock()
+            u = self._counter(row['id'], uid, self.period(c,now))
             p = self.db.execute('SELECT badges FROM users WHERE activity=? AND uid=?', (row['id'], uid)).fetchone()
             start, end = [datetime.fromisoformat(c['time_window'][k].replace('Z', '+00:00')) for k in ('start', 'end')]
             stats = self.stats(row['id'])
+            details=self.details(row['id'],row['version'])
+            tiers=[]
+            for t,s in zip(c['tiers'],stats['tiers']):
+                terms=details.get('coupons',{}).get(t['prize_id'])
+                remaining=t['stock_total']-s['issued']
+                tiers.append(dict(t,issued=s['issued'],stock_remaining=remaining,terms=terms,
+                                  availability='expired' if expired(terms,now) else
+                                  'exhausted' if remaining==0 else 'unavailable' if not t['probability'] else 'available'))
+            coupons=[]
+            if details:
+                for record in self.db.execute('SELECT result FROM plays WHERE activity=? AND uid=? ORDER BY rowid DESC',
+                                              (row['id'],uid)):
+                    award=json.loads(record[0]).get('coupon_award')
+                    if award:
+                        coupons.append(award)
             return {'activity_id': row['id'], 'config_version': row['version'], 'config': c,
-                    'status': 'not_started' if self.clock() < start else 'ended' if self.clock() > end else 'active',
+                    'status': 'not_started' if now < start else 'ended' if now >= end else 'active',
+                    'server_now':now.isoformat(),'campaign_details':details,'coupon_awards':coupons,
                     'remaining_chances': max(0, c['limits']['per_user_draws']+u['bonus']-u['draws']),
                     'base_chances': c['limits']['per_user_draws'], 'bonus_chances': u['bonus'], 'used_chances': u['draws'],
                     'collection': {'unlocked_badge_ids': json.loads(p[0]) if p else [],
                                    'play_count': self.db.execute('SELECT COUNT(*) FROM plays WHERE activity=? AND uid=?', (row['id'], uid)).fetchone()[0]},
-                    'tiers': [dict(t, issued=s['issued'], stock_remaining=t['stock_total']-s['issued']) for t,s in zip(c['tiers'],stats['tiers'])]}
+                    'tiers': tiers}
 
     def share(self, uid, play_id, aid=None):
         user_id(uid)
@@ -308,7 +359,7 @@ class Engine:
             u = self._counter(row['id'], uid, period)
             bonus = c.get('gameplay_rules', {}).get('share_bonus_draws', 0)
             start,end = [datetime.fromisoformat(c['time_window'][k].replace('Z','+00:00')) for k in ('start','end')]
-            if not start <= self.clock() <= end:
+            if not start <= self.clock() < end:
                 raise APIError(403, 'activity_not_open')
             if c['limits']['reset_period'] == 'daily':
                 created = datetime.fromisoformat(json.loads(record[0])['created_at'])
@@ -378,8 +429,15 @@ class Engine:
                                 (json.dumps(current, ensure_ascii=False), current['play_id']))
             return current
 
+    def list_activities(self):
+        with self.lock:
+            rows=self.db.execute('SELECT id,config,version FROM activities ORDER BY rowid DESC').fetchall()
+            return [{'id':row['id'],'version':row['version'],'region':json.loads(row['config'])['region']}
+                    for row in rows]
+
     def versions(self, aid=None):
         with self.lock:
             row,c = self.active(aid)
             return {'activity_id': row['id'], 'version': row['version'], 'config': c,
+                    'details': self.details(row['id'],row['version']),
                     'versions': [dict(r) for r in self.db.execute('SELECT version,created FROM versions WHERE activity=? ORDER BY version DESC', (row['id'],))]}

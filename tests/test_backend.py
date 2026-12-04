@@ -31,6 +31,25 @@ class EngineTest(unittest.TestCase):
     def update(self, c):
         return self.e.publish(c, self.e.versions()['version'], in_progress=True)
 
+    def test_fixed_character_respects_pool_and_reuses_committed_result(self):
+        photo = self.e.merchandise.looks['look33']
+        self.c['gameplay_rules']['product_pool'] = {'photo': photo, 'metadata': {}}
+        self.update(self.c)
+        for character, held in [(1, None), (0, self.e.merchandise.looks['look02'][0])]:
+            with self.assertRaises(APIError) as error:
+                self.e.draw('fixed-player', 'request', spin=True, character_id=character, held_item_id=held)
+            self.assertEqual(error.exception.body['error'], 'no_matching_photo')
+        self.assertEqual(self.e.state('fixed-player')['used_chances'], 0)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results = list(pool.map(lambda _: self.e.draw('fixed-player', 'request', spin=True,
+                                                           character_id=0, held_item_id=photo[0]), range(16)))
+        self.assertTrue(all(result == results[0] for result in results))
+        self.assertEqual(results[0]['photo_look'], 'look33')
+        self.assertEqual(results[0]['character_id'], 0)
+        self.assertEqual([item['item_id'] for item in results[0]['outfit_items']], photo)
+        self.assertEqual(self.e.draw('fixed-player', 'request', spin=True, character_id=3), results[0])
+        self.assertEqual(self.e.state('fixed-player')['used_chances'], 1)
+
     def test_photo_draw_matches_published_images_and_shares_activity_limit(self):
         from backend.catalog import photo_catalog
 

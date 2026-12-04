@@ -17,9 +17,10 @@ export interface Collection { unlocked_badge_ids: number[]; play_count: number }
 export interface Play {
   activity_id: string; play_id: string; request_id: string; config_version: number;
   prize_id: string|null; remaining_chances: number; reward: Reward|null;
-  photo_look: string; outfit_items: Item[]; collection: Collection; created_at: string;
+  photo_look: string; character_id?: number; outfit_items: Item[]; collection: Collection; created_at: string;
   commentary_data: { outfit_title: string; style_tag: string; rarity_label: "R"|"SR"|"SSR";
-    commentary: string; share_caption: string; source: "preset"|"ai"; label: string; rarity_affects_rewards: false };
+    commentary: string; roast?: string; styling_tip?: string; share_caption: string;
+    source: "preset"|"ai"; label: string; rarity_affects_rewards: false };
 }
 export type PhotoItem = Item;
 export type PhotoPlay = Play;
@@ -47,8 +48,9 @@ export function createClient(baseURL = "", adminToken?: string) {
   return {
     state: (user_id:string, activity_id?:string) => request<GameState>("/api/game/state?"+query({user_id,...(activity_id?{activity_id}:{})})),
     spin: (user_id:string, request_id:string, activity_id:string) => request<Play>("/api/game/spin",{user_id,request_id,activity_id}),
-    spinPhoto: (user_id:string, request_id:string, activity_id:string, locale?:string) =>
-      request<PhotoPlay>("/api/game/spin",{user_id,request_id,activity_id,locale,presentation:"ai-photo"}),
+    spinPhoto: (user_id:string, request_id:string, activity_id:string, locale?:string,
+      options?: {character_id: number; held_item_id?: string}) =>
+      request<PhotoPlay>("/api/game/spin",{user_id,request_id,activity_id,locale,presentation:"ai-photo",...options}),
     recoverPhoto: (user_id:string, request_id:string, activity_id:string, locale?:string) =>
       request<PhotoPlay>("/api/game/play?"+query({user_id,request_id,activity_id,...(locale?{locale}:{})})),
     photoCommentary: (user_id:string, request_id:string, activity_id:string, locale?:string) =>

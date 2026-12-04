@@ -1,4 +1,10 @@
 {
+  "characters": [
+    {"id": 0, "name": {"zh": "林", "en": "Lin"}, "gender": "female", "shape": "slim", "tone": "light", "preview": "look09"},
+    {"id": 1, "name": {"zh": "玛雅", "en": "Maya"}, "gender": "female", "shape": "curvy", "tone": "deep", "preview": "look30"},
+    {"id": 2, "name": {"zh": "诺尔", "en": "Noor"}, "gender": "female", "shape": "slim", "tone": "medium", "preview": "look31"},
+    {"id": 3, "name": {"zh": "阿尔芭", "en": "Alba"}, "gender": "female", "shape": "regular", "tone": "light", "preview": "look08"}
+  ],
   "products": {
     "top1": {
       "id": "578908755",

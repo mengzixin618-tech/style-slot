@@ -12,6 +12,8 @@
 
 ## 前端入口与回归
 
-玩家入口为 `ai-fitting.html`，正式运营入口为 `studio.html`。模拟工作台和服务器共用同一套玩家页面。八个视角对应同一造型的八张预生成图片。
+玩家入口为 `ai-fitting.html`，运营入口为 `studio.html`。旧链接 `demo.html#studio` 会进入服务版。离线导出的玩家页提供同一个服务入口。八个视角对应同一造型的八张预生成图片。
+
+运营助手通过服务端环境变量 `DEEPSEEK_API_KEY` 接入 DeepSeek。未配置时，聊天框会显示市场资料与模板模式。模型调用结果用于文案建议，库存、概率、日期等活动字段由结构化配置控制。
 
 安装 Playwright 并准备 Chromium 后，在项目根目录运行 `node frontend/tests/merchandising.cjs`。可通过 `PYTHON`、`PLAYWRIGHT_BROWSER_EXECUTABLE` 指定解释器和浏览器，`STYLE_SLOT_OFFLINE_HTML` 可指向离线版以一并验证。测试使用自己的临时端口和内存数据库。

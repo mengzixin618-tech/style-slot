@@ -14,6 +14,29 @@ class Catalog:
     def __init__(self):
         self.rng = random.SystemRandom()  # independent of the reward RNG
 
+    def matching_photo_ids(self, look_ids, character_id=None, held_item_id=None):
+        catalog = photo_catalog()
+        if character_id is not None and (
+            type(character_id) is not int
+            or not any(character['id'] == character_id for character in catalog['characters'])
+        ):
+            raise ValueError('invalid_character')
+        if held_item_id is not None and (
+            not isinstance(held_item_id, str)
+            or not any(item['id'] == held_item_id for item in catalog['products'].values())
+        ):
+            raise ValueError('invalid_held_item')
+        allowed = set(look_ids)
+        return [
+            look['id'] for look in catalog['looks']
+            if look['id'] in allowed
+            and (character_id is None or look['model'] == character_id)
+            and (held_item_id is None or any(catalog['products'][key]['id'] == held_item_id for key in look['items']))
+        ]
+
+    def photo_character(self, look_id):
+        return next(look['model'] for look in photo_catalog()['looks'] if look['id'] == look_id)
+
     def pick_photo(self, look_ids=None):
         catalog = photo_catalog()
         looks = catalog['looks']

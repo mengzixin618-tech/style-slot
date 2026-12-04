@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict');
+
+async function inspectTags(page) {
+  const action = page.locator('#reveal-tags');
+  await action.waitFor();
+  const cards = page.locator('#pack-tags .pack-tag');
+  assert.equal(await cards.count(), 4);
+  assert.deepEqual(await cards.locator('.tag-cover').allTextContents(), Array(4).fill('SHEIN'));
+  assert.equal(await page.locator('.pack-tag[data-flipped]').count(), 0);
+  const first=cards.first();
+  const rect=await first.boundingBox();
+  const midX=rect.x+rect.width/2, midY=rect.y+rect.height/2;
+  await page.mouse.move(midX,midY);
+  await page.mouse.down();
+  const hint=page.locator('#sweep-hint');
+  assert(await hint.isVisible());
+  for(let i=0;i<4;i++){
+    const box=await cards.nth(i).boundingBox();
+    await page.mouse.move(box.x+box.width*.72,midY,{steps:3});
+    assert.equal(await page.locator('.pack-tag[data-flipped]').count(),i+1);
+  }
+  await page.mouse.up();
+  assert(await hint.isHidden());
+  await action.click();
+}
+module.exports = {inspectTags};

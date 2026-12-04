@@ -1,10 +1,11 @@
+const {inspectTags} = require('./inspect-tags.cjs');
 // Run from the repository with Playwright.
 const assert = require('node:assert/strict');
 const {spawn} = require('node:child_process');
 const {randomUUID} = require('node:crypto');
 const {once} = require('node:events');
 const path = require('node:path');
-const {chromium} = require('playwright');
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const serve = `
 import json, os, threading
@@ -54,17 +55,35 @@ async function main(){
     assert(items.products.every(p=>p.edition==='photo'));
     const pool={photo,metadata:{[photo[0]]:{markets:['US'],season:'春夏',available:true,price_usd:18}}};
     await ops.goto(base+'/studio.html');await ops.fill('#token',token);await ops.click('#auth button');await text(ops,'#version','V1');
-    await ops.click('#pool-panel > summary');await ops.check('#pool-enabled');await ops.locator('#pool-editor details summary').click();
-    async function apply(value){await ops.fill('#pool-json',JSON.stringify(value));await ops.click('#pool-import');await ops.click('#edit button.primary');}
+    await ops.click('#group-products > summary');await ops.check('#pool-enabled');await ops.locator('#pool-editor details summary').click();
+    await ops.click('#group-publish > summary');
+    async function apply(value){await ops.fill('#pool-json',JSON.stringify(value));await ops.click('#pool-import');await ops.click('#validate-draft');}
     await apply({...pool,photo:[]});await text(ops,'#ops-status','完整造型');assert(await ops.locator('#publish').isDisabled());
-    await apply(pool);await ops.waitForFunction(()=>!document.querySelector('#workspace').inert);assert((await ops.locator('#preview').textContent()).includes('可抽整套'),await ops.locator('#ops-status').innerText());await ops.fill('#pool-market','US');assert.equal(await ops.locator('#pool-list input').count(),1);
+    await apply(pool);await ops.waitForFunction(()=>!document.querySelector('#workspace').inert);assert((await ops.locator('#preview').textContent()).includes('可抽整套'),await ops.locator('#ops-status').innerText());
+    await ops.click('#close-preview');await ops.fill('#pool-market','US');assert.equal(await ops.locator('#pool-list input').count(),1);
+    await ops.click('#open-preview');
     await ops.click('#publish');await text(ops,'#version','V2');
     const aid=await ops.inputValue('#activity-id');
     await player.goto(base+'/ai-fitting.html?live=1&lang=zh&activity_id='+aid);
-    await text(player,'#intro','1 套');
+    await text(player,'#intro','1 套').catch(async error=>{
+      throw new Error('商品池未反映到玩家页 · '+await player.locator('#intro').textContent()+' · '+await player.locator('#status').textContent()+' · '+errors.join(', '),{cause:error});
+    });
+    await player.click('#characters [data-character="0"]');await player.click('#confirm-character');
     assert.equal(await player.locator('#catalog [data-product-id]').count(),photo.length);
-    await player.click('#shuffle');await player.waitForFunction(()=>!document.querySelector('#shuffle').disabled);
-    await player.click('#draw');await text(player,'#chance','1');await player.locator('#note').waitFor();
+    await player.click('#shuffle');await inspectTags(player);await player.locator('#roast-dialog .close').click();
+    const commentaryRoute = '**/api/game/commentary';
+    await player.route(commentaryRoute, async route => {
+      const response = await route.fetch({url:api+'/api/game/commentary'});
+      const played = await response.json();
+      const [top, bottom] = played.outfit_items.map(item=>item.name_zh);
+      played.commentary_data = {
+        source:'ai',outfit_title:'午后碰面',roast:`${top}开会，${bottom}来旁听。`,
+        styling_tip:`让${top}的针织质感搭配${bottom}的深色，适合周末散步。`,
+      };
+      await route.fulfill({response,json:played});
+    }, {times:1});
+    await player.click('#draw');await inspectTags(player);await text(player,'#chance','1');await text(player,'#roast-title','午后碰面');
+    await player.locator('#roast-dialog .close').click();
     const card=player.locator('#items [data-product-id]').first();
     const id=await card.getAttribute('data-product-id');await card.scrollIntoViewIfNeeded();
     await player.waitForTimeout(320);await card.click();await player.click('#source');await player.locator('#detail .close').click();
@@ -78,12 +97,15 @@ async function main(){
       await new Promise(resolve=>setTimeout(resolve,150));
     }
     assert(metric?.outbound&&metric.details&&metric.impressions,'Photo exposure, detail and outbound should be visible');
+    await ops.locator('#history-section > summary').click();
     await ops.click('#refresh-metrics');await text(ops,'#metrics-summary','收藏 1 次');
     await player.goto(base+'/index.html?lang=zh&activity_id='+aid);await text(player,'#chance','1');
     assert(player.url().includes('/ai-fitting.html'));
     assert.deepEqual(new Set(await player.locator('#catalog [data-product-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.productId))),new Set(photo));
     await player.locator('#catalog [data-product-id="'+id+'"]').click();await player.click('#save-product');await player.locator('#detail .close').click();
-    await player.click('#draw');await text(player,'#chance','0');
+    await player.route(commentaryRoute, route=>route.abort('timedout'), {times:1});
+    await player.click('#draw');await inspectTags(player);await text(player,'#chance','0');await text(player,'#roast-line',items.products.find(item=>item.id===photo[0]).name);
+    await player.locator('#roast-dialog .close').click();
     await ops.click('#refresh-metrics');await text(ops,'#ops-status','已刷新');
     const row=ops.locator('#metrics-table tr').filter({hasText:id});
     assert.equal(await row.locator('td').last().innerText(),'1');

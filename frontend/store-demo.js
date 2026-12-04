@@ -1,4 +1,4 @@
-import {markets,readState,stateKey,day as localDay} from './game-api.js';
+import {markets,readState,stateKey,photoCandidates,day as localDay} from './game-api.js';
 export {markets};
 const demoError=(code,status)=>Object.assign(new Error(code),{code,status});
 const credits={coupon:5};
@@ -18,7 +18,8 @@ export function createPreviewService(market, photoCatalog){
     const config={...cfg,limits:{...cfg.limits,per_user_draws:settings.dailyLimit},gameplay_rules:{...cfg.gameplay_rules,theme:settings.title}};
     return {activity_id:cfg.activity_id,config_version:settings.version,config,used_chances:plays.length,bonus_chances:bonus,
       remaining_chances:Math.max(0,settings.dailyLimit+bonus-plays.length),status:'active',collection,
-      tiers:[{reward,stock_total:settings.stock,stock_remaining:Math.max(0,settings.stock-data.plays.filter(p=>p.prize_id).length),probability:settings.probability/100}]};
+      tiers:[{prize_id:'DEMO',reward,simulated:true,stock_total:settings.stock,
+        stock_remaining:Math.max(0,settings.stock-data.plays.filter(p=>p.prize_id).length),probability:settings.probability/100}]};
   }
   async function route(path,body,data){
     const url=new URL(path,location.href),action=url.pathname.split('/').at(-1),status=current(data);
@@ -29,7 +30,12 @@ export function createPreviewService(market, photoCatalog){
     if(action==='spin'){
       if(played)return played;
       if(!status.remaining_chances)throw demoError('no_chances_left',409);
-      const photoLook=photoCatalog.looks[Math.floor(Math.random()*photoCatalog.looks.length)];
+      const {character_id,held_item_id}=body||{};
+      if(character_id!=null&&!photoCatalog.characters.some(character=>character.id===character_id))throw demoError('invalid_character',400);
+      if(held_item_id!=null&&!Object.values(photoCatalog.products).some(item=>item.id===held_item_id))throw demoError('invalid_held_item',400);
+      const candidates=photoCandidates(photoCatalog,character_id,held_item_id);
+      if(!candidates.length)throw demoError('no_matching_photo',409);
+      const photoLook=candidates[Math.floor(Math.random()*candidates.length)];
       const outfit_items=photoLook.items.map(key=>{
         const item=photoCatalog.products[key];
         return {item_id:item.id,slot_type:item.slot,name_zh:item.name,name_en:item.short_en,sku:item.sku,color:item.color,tags:item.tags,photo_key:key};
@@ -42,6 +48,7 @@ export function createPreviewService(market, photoCatalog){
         remaining_chances:status.remaining_chances-1,
         commentary_data:{source:'preset',rarity_label:'',label:'',outfit_title:'',style_tag:'',commentary:'',share_caption:''}};
       play.photo_look=photoLook.id;
+      play.character_id=photoLook.model;
       data.scenario='normal';
       data.plays.push(play);localStorage.setItem(key,JSON.stringify(data));
       if(scenario==='timeout')throw demoError('request_timeout',503);

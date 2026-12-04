@@ -7,14 +7,19 @@ export const markets={
   AE:{label:'الإمارات',lang:'ar',locale:'ar-AE',currency:'AED',timezone:'Asia/Dubai'}
 };
 export const market=Object.hasOwn(markets,new URL(location.href).searchParams.get('market'))?new URL(location.href).searchParams.get('market'):'US';
-const defaults={title:'Style Slot',dailyLimit:2,probability:20,stock:30,version:1};
+const defaults={title:'SHEIN STYLE',dailyLimit:2,probability:20,stock:30,version:1};
 export const stateKey=region=>'style-slot.store-demo.'+region;
+export function photoCandidates(catalog, characterId, heldItemId){
+  return catalog.looks.filter(look=>(characterId==null||look.model===characterId)
+    &&(heldItemId==null||look.items.some(key=>catalog.products[key].id===heldItemId)));
+}
 export function readState(region){
   const data=JSON.parse(localStorage.getItem(stateKey(region))||'{}');
   if(!data.versions?.length){
     const legacy=region==='US'?JSON.parse(localStorage.getItem('style-slot.mock.v1')||'{}'):{};
     data.versions=legacy.versions?.length?legacy.versions:[defaults];
   }
+  data.versions=data.versions.map(version=>/^style slot$/i.test(version.title)?{...version,title:defaults.title}:version);
   return {plays:[],shared:[],scenario:'normal',...data};
 }
 export const day=(time,zone)=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,dateStyle:'short'}).format(new Date(time));

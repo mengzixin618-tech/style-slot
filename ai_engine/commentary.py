@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Style Slot multi-locale outfit commentary and 6-slot badge evaluator.
+SHEIN STYLE multi-locale outfit commentary and 6-slot badge evaluator.
 Enforces a 3.0s timeout fallback to localized preset commentary and CX-E12 anti-promise guardrails.
 """
+import re
 from typing import Any, Dict, List, Optional, Sequence, Union
 
 from .llm_client import DeepSeekClient, LLMConfigurationError, LLMProviderError
@@ -10,26 +11,31 @@ from .prompts import COMMENTARY_SYSTEM_PROMPT
 from .reference_data import find_catalog_item
 from .validator import contains_prize_promise
 
+PERSONAL_TRAITS = re.compile(
+    r"肤色|膚色|身材|身形|体型|體型|性别|性別|skin tone|body (?:shape|type)|gender",
+    re.IGNORECASE,
+)
+
 LOCALE_LABELS: Dict[str, Dict[str, str]] = {
     "zh": {"ai": "AI 实时趣味评语", "preset": "预设趣味评语", "style": "街头混搭", "title": "今日混搭主理人", "join": "、", "body": "{names}，单品碰出今天的出街灵感。", "share": "我的今日混搭已出炉，来试试你的穿搭灵感！"},
     "zh-hant": {"ai": "AI 即時趣味評語", "preset": "預設趣味評語", "style": "街頭混搭", "title": "今日混搭主理人", "join": "、", "body": "{names}，單品碰出今天的出街靈感。", "share": "我的今日混搭已出爐，來試試你的穿搭靈感！"},
-    "en": {"ai": "AI Live Style Note", "preset": "Preset Style Note", "style": "Street Mix", "title": "Daily Style Remix", "join": ", ", "body": "{names} come together for an unexpected street-ready silhouette.", "share": "Just spun my Style Slot look—try your own outfit remix!"},
-    "fr": {"ai": "Note Style IA", "preset": "Note Style Prédéfinie", "style": "Mix Urbain", "title": "Silhouette du Jour", "join": ", ", "body": "{names} s'associent pour créer une allure urbaine pleine de contraste.", "share": "Mon look Style Slot est prêt—à vous de tenter votre mix !"},
+    "en": {"ai": "AI Live Style Note", "preset": "Preset Style Note", "style": "Street Mix", "title": "Daily Style Remix", "join": ", ", "body": "{names} come together for an unexpected street-ready silhouette.", "share": "Just spun my SHEIN STYLE look—try your own outfit remix!"},
+    "fr": {"ai": "Note Style IA", "preset": "Note Style Prédéfinie", "style": "Mix Urbain", "title": "Silhouette du Jour", "join": ", ", "body": "{names} s'associent pour créer une allure urbaine pleine de contraste.", "share": "Mon look SHEIN STYLE est prêt—à vous de tenter votre mix !"},
     "de": {"ai": "KI-Styling-Notiz", "preset": "Voreingestellte Notiz", "style": "Street-Mix", "title": "Tages-Styling", "join": ", ", "body": "{names} bilden zusammen einen überraschenden Street-Style-Kontrast.", "share": "Mein Style-Slot-Look steht—probier deinen eigenen Mix!"},
-    "it": {"ai": "Nota di Stile IA", "preset": "Nota Predefinita", "style": "Mix Urbano", "title": "Look del Giorno", "join": ", ", "body": "{names} si incontrano per creare una silhouette urbana ricca di carattere.", "share": "Il mio look Style Slot è pronto—prova anche tu!"},
-    "nl": {"ai": "AI Stijlnotitie", "preset": "Standaard Stijlnotitie", "style": "Street Mix", "title": "Look van de Dag", "join": ", ", "body": "{names} vormen samen een verrassende en draagbare streetstyle.", "share": "Mijn Style Slot-look is klaar—probeer jouw eigen mix!"},
-    "pl": {"ai": "Notatka Stylu AI", "preset": "Domyślna Notatka", "style": "Miejski Mix", "title": "Stylizacja Dnia", "join": ", ", "body": "{names} tworzą razem wyrazisty miejski zestaw pełen kontrastu.", "share": "Moja stylizacja Style Slot gotowa—sprawdź swój mix!"},
-    "sv": {"ai": "AI-stilkommentar", "preset": "Förvald stilkommentar", "style": "Street Mix", "title": "Dagens Look", "join": ", ", "body": "{names} möts i en oväntad och stilsäker stadssiluett.", "share": "Min Style Slot-look är klar—testa din egen kombination!"},
-    "ja": {"ai": "AI リアルタイム講評", "preset": "プリセット講評", "style": "ストリートミックス", "title": "本日のミックスコーデ", "join": "・", "body": "{names}が意外なバランスで街映えコーデに仕上がりました。", "share": "今日のStyle Slotコーデが完成！あなたも試してみて。"},
-    "ko": {"ai": "AI 실시간 스타일 노트", "preset": "기본 스타일 노트", "style": "스트릿 믹스", "title": "오늘의 믹스 코디", "join": ", ", "body": "{names} 아이템이 감각적인 대비로 데일리 룩을 완성합니다.", "share": "오늘의 Style Slot 코디 완성! 나만의 조합도 뽑아보세요."},
-    "th": {"ai": "คำแนะนำสไตล์ AI", "preset": "คำแนะนำสไตล์พื้นฐาน", "style": "สตรีทมิกซ์", "title": "ลุคประจำวัน", "join": ", ", "body": "{names} มิกซ์เข้ากันอย่างลงตัวในสไตล์สตรีทพร้อมออกนอกบ้าน", "share": "ลุค Style Slot ของฉันพร้อมแล้ว ลองสุ่มสไตล์ของคุณเลย!"},
-    "id": {"ai": "Catatan Gaya AI", "preset": "Catatan Gaya Bawaan", "style": "Mix Jalanan", "title": "Gaya Hari Ini", "join": ", ", "body": "{names} berpadu menciptakan siluet kasual yang kontras dan segar.", "share": "Look Style Slot milikku sudah jadi—coba kombinasi gayamu!"},
-    "ms": {"ai": "Nota Gaya AI", "preset": "Nota Gaya Pratetap", "style": "Gaya Jalanan", "title": "Gaya Harian", "join": ", ", "body": "{names} digabungkan untuk mencipta siluet santai yang menyerlah.", "share": "Gaya Style Slot saya sudah siap—cuba padanan anda pula!"},
-    "vi": {"ai": "Nhận Xét Phong Cách AI", "preset": "Nhận Xét Mặc Định", "style": "Phối Đồ Phố", "title": "Bộ Đồ Hôm Nay", "join": ", ", "body": "{names} kết hợp tạo nên tổng thể năng động và đầy điểm nhấn.", "share": "Bộ đồ Style Slot của mình đã xong—thử ngay cách phối của bạn!"},
-    "es": {"ai": "Nota de Estilo IA", "preset": "Nota Preestablecida", "style": "Mezcla Urbana", "title": "Look del Día", "join": ", ", "body": "{names} se combinan en un contraste urbano listo para salir.", "share": "¡Mi look de Style Slot ya está listo—prueba tu combinación!"},
-    "pt": {"ai": "Nota de Estilo IA", "preset": "Nota Padrão", "style": "Mix Urbano", "title": "Look do Dia", "join": ", ", "body": "{names} se unem em um contraste criativo pronto para as ruas.", "share": "Meu look no Style Slot saiu—tente sua combinação também!"},
-    "ar": {"ai": "تعليق الأناقة بالذكاء الاصطناعي", "preset": "تعليق أزياء افتراضي", "style": "مزيج عصري", "title": "إطلالة اليوم المبتكرة", "join": " و", "body": "تجمع هذه الإطلالة بين {names} لتصنع تنسيقًا عصريًا لافتًا.", "share": "اكتملت إطلالتي في Style Slot—جرّب تنسيقك الآن!"},
-    "he": {"ai": "הערת סטייל AI", "preset": "הערת סטייל מובנית", "style": "מיקס עירוני", "title": "הלוק של היום", "join": ", ", "body": "{names} מתחברים יחד ללוק עירוני מפתיע ומאוזן.", "share": "הלוק שלי ב-Style Slot מוכן—נסו להרכיב את שלכם!"},
+    "it": {"ai": "Nota di Stile IA", "preset": "Nota Predefinita", "style": "Mix Urbano", "title": "Look del Giorno", "join": ", ", "body": "{names} si incontrano per creare una silhouette urbana ricca di carattere.", "share": "Il mio look SHEIN STYLE è pronto—prova anche tu!"},
+    "nl": {"ai": "AI Stijlnotitie", "preset": "Standaard Stijlnotitie", "style": "Street Mix", "title": "Look van de Dag", "join": ", ", "body": "{names} vormen samen een verrassende en draagbare streetstyle.", "share": "Mijn SHEIN STYLE-look is klaar—probeer jouw eigen mix!"},
+    "pl": {"ai": "Notatka Stylu AI", "preset": "Domyślna Notatka", "style": "Miejski Mix", "title": "Stylizacja Dnia", "join": ", ", "body": "{names} tworzą razem wyrazisty miejski zestaw pełen kontrastu.", "share": "Moja stylizacja SHEIN STYLE gotowa—sprawdź swój mix!"},
+    "sv": {"ai": "AI-stilkommentar", "preset": "Förvald stilkommentar", "style": "Street Mix", "title": "Dagens Look", "join": ", ", "body": "{names} möts i en oväntad och stilsäker stadssiluett.", "share": "Min SHEIN STYLE-look är klar—testa din egen kombination!"},
+    "ja": {"ai": "AI リアルタイム講評", "preset": "プリセット講評", "style": "ストリートミックス", "title": "本日のミックスコーデ", "join": "・", "body": "{names}が意外なバランスで街映えコーデに仕上がりました。", "share": "今日のSHEIN STYLEコーデが完成！あなたも試してみて。"},
+    "ko": {"ai": "AI 실시간 스타일 노트", "preset": "기본 스타일 노트", "style": "스트릿 믹스", "title": "오늘의 믹스 코디", "join": ", ", "body": "{names} 아이템이 감각적인 대비로 데일리 룩을 완성합니다.", "share": "오늘의 SHEIN STYLE 코디 완성! 나만의 조합도 뽑아보세요."},
+    "th": {"ai": "คำแนะนำสไตล์ AI", "preset": "คำแนะนำสไตล์พื้นฐาน", "style": "สตรีทมิกซ์", "title": "ลุคประจำวัน", "join": ", ", "body": "{names} มิกซ์เข้ากันอย่างลงตัวในสไตล์สตรีทพร้อมออกนอกบ้าน", "share": "ลุค SHEIN STYLE ของฉันพร้อมแล้ว ลองสุ่มสไตล์ของคุณเลย!"},
+    "id": {"ai": "Catatan Gaya AI", "preset": "Catatan Gaya Bawaan", "style": "Mix Jalanan", "title": "Gaya Hari Ini", "join": ", ", "body": "{names} berpadu menciptakan siluet kasual yang kontras dan segar.", "share": "Look SHEIN STYLE milikku sudah jadi—coba kombinasi gayamu!"},
+    "ms": {"ai": "Nota Gaya AI", "preset": "Nota Gaya Pratetap", "style": "Gaya Jalanan", "title": "Gaya Harian", "join": ", ", "body": "{names} digabungkan untuk mencipta siluet santai yang menyerlah.", "share": "Gaya SHEIN STYLE saya sudah siap—cuba padanan anda pula!"},
+    "vi": {"ai": "Nhận Xét Phong Cách AI", "preset": "Nhận Xét Mặc Định", "style": "Phối Đồ Phố", "title": "Bộ Đồ Hôm Nay", "join": ", ", "body": "{names} kết hợp tạo nên tổng thể năng động và đầy điểm nhấn.", "share": "Bộ đồ SHEIN STYLE của mình đã xong—thử ngay cách phối của bạn!"},
+    "es": {"ai": "Nota de Estilo IA", "preset": "Nota Preestablecida", "style": "Mezcla Urbana", "title": "Look del Día", "join": ", ", "body": "{names} se combinan en un contraste urbano listo para salir.", "share": "¡Mi look de SHEIN STYLE ya está listo—prueba tu combinación!"},
+    "pt": {"ai": "Nota de Estilo IA", "preset": "Nota Padrão", "style": "Mix Urbano", "title": "Look do Dia", "join": ", ", "body": "{names} se unem em um contraste criativo pronto para as ruas.", "share": "Meu look no SHEIN STYLE saiu—tente sua combinação também!"},
+    "ar": {"ai": "تعليق الأناقة بالذكاء الاصطناعي", "preset": "تعليق أزياء افتراضي", "style": "مزيج عصري", "title": "إطلالة اليوم المبتكرة", "join": " و", "body": "تجمع هذه الإطلالة بين {names} لتصنع تنسيقًا عصريًا لافتًا.", "share": "اكتملت إطلالتي في SHEIN STYLE—جرّب تنسيقك الآن!"},
+    "he": {"ai": "הערת סטייל AI", "preset": "הערת סטייל מובנית", "style": "מיקס עירוני", "title": "הלוק של היום", "join": ", ", "body": "{names} מתחברים יחד ללוק עירוני מפתיע ומאוזן.", "share": "הלוק שלי ב-SHEIN STYLE מוכן—נסו להרכיב את שלכם!"},
 }
 
 
@@ -189,13 +195,16 @@ class OutfitCommentaryService:
             if rarity not in ("SSR", "SR", "R"):
                 rarity = _compute_rarity(items)
             commentary = str(res.get("commentary") or "").strip()[:220]
+            roast = str(res.get("roast") or "").strip()[:160]
+            styling_tip = str(res.get("styling_tip") or "").strip()[:160]
             share_caption = str(res.get("share_caption") or "").strip()[:140]
 
             if not title or not commentary:
                 return preset_commentary(items, event_theme, locale=locale)
 
-            violated, _ = contains_prize_promise(f"{title} {commentary} {share_caption}")
-            if violated:
+            violated, _ = contains_prize_promise(f"{title} {commentary} {share_caption} {roast} {styling_tip}")
+            card_text = f"{title} {roast} {styling_tip}"
+            if violated or PERSONAL_TRAITS.search(card_text):
                 return preset_commentary(items, event_theme, locale=locale)
 
             return {
@@ -203,6 +212,8 @@ class OutfitCommentaryService:
                 "style_tag": style_tag,
                 "rarity_label": rarity,
                 "commentary": commentary,
+                "roast": roast,
+                "styling_tip": styling_tip,
                 "share_caption": share_caption or pack["share"],
                 "source": "ai",
                 "label": pack["ai"],

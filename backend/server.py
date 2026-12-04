@@ -131,6 +131,24 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'GET' and path == '/api/markets':
                 list_all, _, _ = _load_markets_helper()
                 result = {'markets': list_all() if list_all else []}
+            elif method == 'GET' and path == '/api/admin/market-research':
+                from ai_engine.market_knowledge import overview
+                result=overview()
+            elif method == 'GET' and path == '/api/admin/market-knowledge':
+                from ai_engine.market_knowledge import search
+                result={'entries':search(query.get('market'),query.get('language'),query.get('node'),
+                                         query.get('year'),query.get('type'),query.get('q',''))}
+            elif method == 'POST' and path == '/api/admin/studio/compose':
+                from ai_engine.operations import compose
+                from ai_engine.studio_assistant import assist
+                if not isinstance(b.get('input_text',''),str):
+                    raise ValueError('运营需求须为文字。')
+                result=assist(compose(b,e.clock()),b)
+            elif method == 'GET' and path == '/api/admin/studio/status':
+                from ai_engine.studio_assistant import model_state
+                result=model_state()
+            elif method == 'GET' and path == '/api/admin/activities/list':
+                result={'activities':e.list_activities()}
             elif method == 'GET' and path.startswith('/api/markets/') and path.endswith('/events'):
                 parts = [p for p in path.split('/') if p]
                 region_id = parts[2] if len(parts) == 4 else ''
@@ -148,7 +166,9 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'POST' and path == '/api/game/product-events':
                 result = e.record_product_events(b)
             elif method == 'POST' and path == '/api/game/spin':
-                result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'), locale=b.get('locale'), presentation=b.get('presentation'))
+                result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'),
+                                locale=b.get('locale'), presentation=b.get('presentation'),
+                                character_id=b.get('character_id'), held_item_id=b.get('held_item_id'))
             elif method == 'POST' and path == '/api/game/share':
                 result = e.share(b.get('user_id'), b.get('play_id'), b.get('activity_id'))
             elif method == 'POST' and path == '/api/game/commentary':
@@ -161,9 +181,14 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'GET' and path == '/api/admin/activities/stats':
                 result = e.stats(query.get('activity_id'))
             elif method == 'POST' and path == '/api/admin/activities/validate':
-                result = {'valid': True, 'config': e.validate_draft(b.get('config'))}
+                if b.get('details'):
+                    config,details=e.validate_campaign(b.get('config'),b['details'])
+                    result={'valid':True,'config':config,'details':details}
+                else:
+                    result = {'valid': True, 'config': e.validate_draft(b.get('config'))}
             elif method == 'POST' and path == '/api/admin/activities/publish':
-                result = e.publish(b.get('config'), b.get('expected_version'), b.get('in_progress', False))
+                result = e.publish(b.get('config'), b.get('expected_version'), b.get('in_progress', False),
+                                   details=b.get('details'))
             elif method == 'POST' and path == '/api/admin/activities/rollback':
                 if type(b.get('version')) is not int or type(b.get('expected_version')) is not int:
                     raise APIError(400, 'version_required')

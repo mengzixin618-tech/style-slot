@@ -20,17 +20,18 @@ export function query(path,params){
   for(const [key,value] of Object.entries(params))if(value!==null && value!==undefined && value!=='')search.set(key,value);
   return path+'?'+search;
 }
-export async function request(path,body,{keepalive=false}={}){
+export async function request(path,body,{keepalive=false,signal}={}){
   const admin=path.startsWith('/api/admin/');
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),path.includes('/ai/')?120000:12000);
+  const requestSignal=signal?AbortSignal.any([controller.signal,signal]):controller.signal;
   const errLocale=admin?'zh':uiLocale;
   try{
     const headers={};
     if(body!==undefined)headers['Content-Type']='application/json';
     if(admin && adminToken)headers['X-Admin-Token']=adminToken;
     const response=await fetch(base+path,{method:body===undefined?'GET':'POST',headers,
-      body:JSON.stringify(body),signal:controller.signal,cache:'no-store',keepalive});
+      body:JSON.stringify(body),signal:requestSignal,cache:'no-store',keepalive});
     const result=await response.json();
     if(!response.ok){
       throw Object.assign(new Error(errorMessage(result.error,result.message,errLocale)),{status:response.status,code:result.error});

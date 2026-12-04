@@ -1,0 +1,201 @@
+const packs={
+  fr:{
+    fitting:'Cabine',wardrobe:'Garde-robe',saved:'Favoris',collection:'Looks sauvegardés',
+    dex:'Collection de tenues',trophyRoom:'Trophées',history:'Historique',spin:'Tirer le ruban',
+    packTitle:'Sac de tenues',packContents:'Contenu du sac',packTop:'Haut',packBottom:'Bas',packAccessory:'Accessoire surprise',
+    packDress:'Une robe occupe les deux emplacements',packHelp:'Faites pivoter le sac ou tirez le ruban vers la droite',
+    skip:'Passer l’ouverture',flipAll:'Tout retourner',flipOne:'Retourner',sweepHint:'Maintenez et glissez de gauche à droite pour révéler les étiquettes',
+    viewResult:'Voir la carte du look',turnLeft:'Tourner le sac à gauche',turnRight:'Tourner le sac à droite',
+    chooseCharacter:'Choisir un mannequin',changeCharacter:'Changer de mannequin',confirmCharacter:'Confirmer',
+    pickerHelp:'Chaque ouverture conserve le mannequin choisi.',gender:'Genre',shape:'Silhouette',tone:'Teint',
+    female:'Femme',slim:'Fine',curvy:'Pulpeuse',regular:'Moyenne',light:'Clair',medium:'Moyen',deep:'Foncé',
+    all:'Tout',top:'Hauts',bottom:'Bas',shoes:'Chaussures',socks:'Chaussettes',acc:'Accessoires',dress:'Robes',
+    full:'Plein pied',torso:'Haut',legs:'Bas',feet:'Chaussures',photo:'Essayage IA',drag:'Glissez pour pivoter',
+    intro:'articles',sets:'tenues',copy:'Découvrez les articles ou gardez une pièce pour le prochain look.',
+    save:'Sauvegarder le look',savedLook:'Sauvegardé ✓',card:'Télécharger le PNG',roastCard:'Carte du look',
+    dexCount:'Collectés',newPiece:'Nouveau',uncollected:'À trouver',viewNew:'Voir les nouveautés',allCollected:'Tous déjà collectés',
+    firstLook:'Premier look',shoeBadge:'Collection de chaussures',tenBadge:'Dix articles',badgeLocked:'Verrouillé',
+    badgeWon:'Trophée débloqué',badgeUnlocked:'Débloqué',firstGoal:'Ouvrir le premier sac',shoeGoal:'Trouver 3 chaussures différentes',tenGoal:'Trouver 10 articles différents',
+    locked:'Confirmé',oldLook:'Historique',backToCharacter:'Revenir au mannequin choisi',previous:'Dernier look du tirage',
+    note:'Avis styliste',share:'Partager ce look',bonus:'Essais bonus',release:'Libérer la pièce',kept:'Pièce gardée',
+    sku:'Référence',source:'Voir sur SHEIN ↗',try:'Garder cette pièce',zoom:'Agrandir',reset:'Taille initiale',
+    empty:'Vos looks sauvegardés apparaîtront ici.',noHistory:'Vos cartes apparaîtront ici.',
+    failed:'Chargement impossible. Réessayez.',retryFree:'Réessayer',needCharacter:'Choisissez un mannequin.',
+    noMatch:'Aucun look compatible. Libérez la pièce ou changez de mannequin.',
+    opening:'Préparation de votre tenue…',pairedDress:'Même robe que dans le haut',noAccessory:'Sans accessoire',
+    savedCard:'Carte créée.',offline:'Reconnecter le tirage',close:'Fermer',packMute:'Couper le son',
+    views:['Face','Avant gauche','Profil gauche','Arrière gauche','Dos','Arrière droit','Profil droit','Avant droit'],
+  },
+  es:{
+    fitting:'Probador',wardrobe:'Armario',saved:'Favoritos',collection:'Looks guardados',
+    dex:'Colección de looks',trophyRoom:'Trofeos',history:'Historial',spin:'Tirar del lazo',
+    packTitle:'Bolsa de looks',packContents:'Contenido de la bolsa',packTop:'Parte superior',packBottom:'Parte inferior',
+    packAccessory:'Accesorio sorpresa',packDress:'Un vestido ocupa ambos espacios',
+    packHelp:'Gira la bolsa o tira del lazo hacia la derecha',skip:'Saltar apertura',flipAll:'Voltear todo',flipOne:'Voltear',
+    sweepHint:'Mantén presionado y desliza de izquierda a derecha para revelar las etiquetas',viewResult:'Ver tarjeta del look',
+    turnLeft:'Girar a la izquierda',turnRight:'Girar a la derecha',chooseCharacter:'Elige un modelo',
+    changeCharacter:'Cambiar modelo',confirmCharacter:'Confirmar',pickerHelp:'La bolsa conserva el modelo elegido.',
+    gender:'Género',shape:'Complexión',tone:'Tono de piel',female:'Mujer',slim:'Delgada',curvy:'Curvilínea',regular:'Media',
+    light:'Claro',medium:'Medio',deep:'Oscuro',all:'Todos',top:'Partes superiores',bottom:'Partes inferiores',
+    shoes:'Calzado',socks:'Calcetines',acc:'Accesorios',dress:'Vestidos',full:'Completo',torso:'Torso',legs:'Piernas',feet:'Calzado',
+    photo:'Prueba con IA',drag:'Desliza para girar',intro:'artículos',sets:'looks',copy:'Consulta los artículos o conserva una prenda para otro look.',
+    save:'Guardar look',savedLook:'Guardado ✓',card:'Descargar PNG',roastCard:'Tarjeta del look',dexCount:'Coleccionados',
+    newPiece:'Nuevo',uncollected:'Por descubrir',viewNew:'Ver artículos nuevos',allCollected:'Ya están en tu colección',
+    locked:'Confirmado',oldLook:'Historial',backToCharacter:'Volver al modelo actual',previous:'Último look del sorteo',note:'Nota de estilo',
+    share:'Compartir look',bonus:'Intentos adicionales',release:'Soltar prenda',kept:'Prenda conservada',sku:'Referencia',
+    source:'Ver en SHEIN ↗',try:'Conservar esta prenda',zoom:'Ampliar',reset:'Tamaño original',empty:'Aquí aparecen tus looks guardados.',
+    noHistory:'Aquí aparecen tus tarjetas.',failed:'No se pudo cargar. Inténtalo de nuevo.',retryFree:'Volver a intentar',
+    needCharacter:'Elige un modelo.',noMatch:'No hay un look compatible para este modelo.',opening:'Preparando tu look…',
+    pairedDress:'El mismo vestido de arriba',noAccessory:'Sin accesorio',savedCard:'Tarjeta creada.',offline:'Volver a conectar',close:'Cerrar',packMute:'Silenciar',
+    views:['Frente','Frente izquierdo','Perfil izquierdo','Trasera izquierda','Espalda','Trasera derecha','Perfil derecho','Frente derecho'],
+  },
+  ja:{
+    fitting:'試着室',wardrobe:'ワードローブ',saved:'お気に入り',collection:'保存したコーデ',
+    dex:'コーデ図鑑',trophyRoom:'トロフィー',history:'履歴',spin:'リボンを引く',packTitle:'コーデバッグ',
+    packContents:'バッグの中身',packTop:'トップス',packBottom:'ボトムス',packAccessory:'ランダム小物',packDress:'ワンピースは上下2枠',
+    packHelp:'バッグをドラッグして回転、リボンを右に引いて開ける',skip:'開封をスキップ',flipAll:'すべてめくる',flipOne:'めくる',
+    sweepHint:'押したまま左から右へスライドしてタグをめくる',viewResult:'コーデカードを見る',turnLeft:'左へ回す',turnRight:'右へ回す',
+    chooseCharacter:'モデルを選択',changeCharacter:'モデルを変更',confirmCharacter:'決定',pickerHelp:'選んだモデルで毎回試着できます。',
+    gender:'性別',shape:'体型',tone:'肌の色',female:'女性',slim:'細身',curvy:'曲線的',regular:'標準',light:'明るめ',medium:'中間',deep:'濃いめ',
+    all:'すべて',top:'トップス',bottom:'ボトムス',shoes:'シューズ',socks:'靴下',acc:'小物',dress:'ワンピース',
+    full:'全身',torso:'上半身',legs:'下半身',feet:'足元',photo:'AI 試着',drag:'ドラッグで回転',intro:'点',sets:'コーデ',
+    copy:'アイテム詳細を見たり、一点を残して別のコーデを試したりできます。',save:'コーデを保存',savedLook:'保存済み ✓',
+    card:'PNG を保存',roastCard:'コーデカード',dexCount:'収集済み',newPiece:'新着',uncollected:'未収集',viewNew:'今回の収集品',
+    allCollected:'すべて収集済み',locked:'確定',oldLook:'履歴',backToCharacter:'現在のモデルへ',previous:'前回の抽選コーデ',
+    note:'スタイルコメント',share:'コーデを共有',bonus:'追加回数',release:'アイテムを解除',kept:'キープ中',sku:'商品番号',
+    source:'SHEIN で見る ↗',try:'この商品を残す',zoom:'拡大',reset:'元の大きさ',empty:'保存したコーデがここに表示されます。',
+    noHistory:'開封したカードがここに表示されます。',failed:'読み込みに失敗しました。',retryFree:'もう一度試す',
+    needCharacter:'モデルを選択してください。',noMatch:'このモデルに対応するコーデがありません。',opening:'コーデを準備中…',
+    pairedDress:'上の枠と同じワンピース',noAccessory:'小物なし',savedCard:'カードができました。',offline:'抽選に再接続',close:'閉じる',packMute:'ミュート',
+    views:['正面','左前','左側','左後','背面','右後','右側','右前'],
+  },
+  ar:{
+    fitting:'غرفة القياس',wardrobe:'خزانة الملابس',saved:'المفضلة',collection:'الإطلالات المحفوظة',
+    dex:'مجموعة الإطلالات',trophyRoom:'الجوائز',history:'السجل',spin:'اسحب الشريط',packTitle:'حقيبة الأزياء',
+    packContents:'محتويات الحقيبة',packTop:'القطعة العلوية',packBottom:'القطعة السفلية',packAccessory:'إكسسوار مفاجئ',packDress:'يشغل الفستان خانتين',
+    packHelp:'حرّك الحقيبة لتدويرها واسحب الشريط إلى اليمين',skip:'تخطّي الفتح',flipAll:'اكشف الكل',flipOne:'اكشف',
+    sweepHint:'اضغط واسحب من اليسار إلى اليمين لكشف البطاقات',viewResult:'اعرض بطاقة الإطلالة',turnLeft:'تدوير لليسار',turnRight:'تدوير لليمين',
+    chooseCharacter:'اختر العارضة',changeCharacter:'تغيير العارضة',confirmCharacter:'تأكيد',pickerHelp:'تُستخدم العارضة المختارة في كل مرة.',
+    all:'الكل',top:'قطع علوية',bottom:'قطع سفلية',shoes:'أحذية',socks:'جوارب',acc:'إكسسوارات',dress:'فساتين',
+    full:'كامل',torso:'الأعلى',legs:'الأسفل',feet:'الأحذية',photo:'قياس افتراضي',drag:'اسحب للتدوير',intro:'قطعة',sets:'إطلالة',
+    copy:'اطّلع على تفاصيل القطع أو احتفظ بقطعة للإطلالة التالية.',save:'حفظ الإطلالة',savedLook:'تم الحفظ ✓',card:'تنزيل PNG',
+    roastCard:'بطاقة الإطلالة',newPiece:'جديد',uncollected:'غير مكتشف',viewNew:'اعرض القطع الجديدة',allCollected:'جميع القطع في مجموعتك',
+    locked:'تم التأكيد',previous:'آخر إطلالة',note:'ملاحظة تنسيق',share:'مشاركة الإطلالة',bonus:'محاولات إضافية',release:'إلغاء الاحتفاظ',
+    sku:'رمز المنتج',source:'عرض على SHEIN ↗',try:'احتفظ بهذه القطعة',failed:'تعذّر التحميل. حاول مجدداً.',
+    retryFree:'حاول مجدداً',needCharacter:'اختر العارضة أولاً.',noMatch:'لا توجد إطلالة متوافقة مع العارضة.',opening:'جارٍ تجهيز الإطلالة…',
+    pairedDress:'الفستان نفسه في الخانة العلوية',noAccessory:'بلا إكسسوار',offline:'إعادة الاتصال بالسحب',close:'إغلاق',packMute:'كتم الصوت',
+    views:['الأمام','أمام يسار','يسار','خلف يسار','الخلف','خلف يمين','يمين','أمام يمين'],
+  },
+};
+const names={
+  top1:['Sweat à motif tournesol','Sudadera con girasol','ひまわり柄スウェット','سترة بطبعة دوار الشمس'],
+  top4:['Sweat rouge zippé à motif','Sudadera roja estampada con cierre','赤いプリントジップパーカー','هودي أحمر مطبوع بسحّاب'],
+  top5:['T-shirt blanc à motif papillon','Camiseta blanca con mariposa','白い蝶柄Tシャツ','قميص أبيض بطبعة فراشة'],
+  top6:['Pull bordeaux à manches longues','Suéter borgoña de manga larga','ボルドーの長袖ニット','كنزة عنابية بأكمام طويلة'],
+  top8:['Chemise cintrée vichy noir et blanc','Camisa entallada de cuadros blancos y negros','白黒ギンガムのウエストシェイプシャツ','قميص ضيق الخصر بمربعات سوداء وبيضاء'],
+  top9:['Cardigan rayé vert olive','Cárdigan verde oliva a rayas','オリーブ色のボーダーカーディガン','كارديغان زيتوني مخطط'],
+  top10:['Veste universitaire bicolore','Chamarra universitaria bicolor','バイカラーのスタジャン','سترة جامعية بلونين'],
+  top15:['Cardigan beige à losanges','Cárdigan beige de rombos','ベージュのアーガイルカーディガン','كارديغان بيج بنقشة المعينات'],
+  bottom1:['Short à volants vichy','Short de cuadros con volantes','ギンガムのフリルショーツ','شورت مربعات بكشكش'],
+  bottom2:['Jean évasé ivoire','Jeans acampanados marfil','アイボリーのフレアデニム','جينز عاجي بأرجل واسعة'],
+  bottom6:['Jean à broderies florales','Jeans con bordado floral','花刺繍デニム','جينز بتطريز زهور'],
+  bottom7:['Jupe de sport noire','Falda deportiva negra','黒いスポーツスカート','تنورة رياضية سوداء'],
+  bottom11:['Jupe-short plissée blanche','Falda-short blanca plisada','白いプリーツスコート','تنورة شورت بيضاء بطيات'],
+  bottom12:['Mini-jupe noire à fleurs en relief','Minifalda negra con flores en relieve','立体花飾りの黒いミニスカート','تنورة سوداء قصيرة بزهور بارزة'],
+  bottom14:['Jean slim bleu marine','Jeans entallados azul marino','ネイビーのスキニーデニム','جينز ضيق كحلي'],
+  bottom15:['Jupe-short blanche à bandes vertes','Falda-short blanca con franjas verdes','緑ラインの白いスコート','تنورة شورت بيضاء بخطوط خضراء'],
+  shoes0:['Mules noires froncées','Mules negros fruncidos','黒いギャザーミュール','حذاء مفتوح أسود بكشكش'],
+  shoes1:['Mocassins noirs à boucle','Mocasines negros con hebilla','黒い金具付きローファー','لوفر أسود بإبزيم'],
+  shoes3:['Baskets noires à bride','Tenis negros con tira','黒いストラップシューズ','حذاء أسود بحزام'],
+  shoes6:['Mules crème en résille','Mules color crema de malla','クリーム色のメッシュミュール','حذاء كريمي مفتوح بشبك'],
+  shoes7:['Mocassins souples marron','Mocasines cafés suaves','茶色のソフトローファー','لوفر بني ناعم'],
+  shoes9:['Ballerines marron à brides croisées','Balerinas café de tiras cruzadas','茶色のクロスストラップバレエ靴','حذاء باليه بني بأحزمة متقاطعة'],
+  shoes13:['Sabots jaune moutarde à boucle','Zuecos mostaza con hebilla','マスタード色のバックルサボ','حذاء خردلي مفتوح بإبزيم'],
+  shoes15:['Babies bleu clair tressées','Zapatos azul claro de tejido trenzado','水色のメッシュメリージェーン','حذاء أزرق فاتح منسوج بحزام'],
+  socks0:['Chaussettes mi-hautes roses','Calcetines rosas de media caña','ピンクのクルーソックス','جوارب وردية متوسطة الطول'],
+  socks3:['Chaussettes damier à oursons','Calcetines de cuadros con osos','くま柄チェッカーソックス','جوارب مربعة برسوم دببة'],
+  socks6:['Chaussettes grises à nœuds','Calcetines grises con lazos','グレーのリボン柄ソックス','جوارب رمادية بربطات'],
+  socks7:['Chaussettes bleues à motifs géométriques','Calcetines azules geométricos','青い幾何柄ソックス','جوارب زرقاء بنقشة هندسية'],
+  socks10:['Chaussettes à oursons et bord rouge','Calcetines con osos y borde rojo','赤い縁のくま柄ソックス','جوارب برسوم دببة وحافة حمراء'],
+  socks12:['Chaussettes noires à motifs','Calcetines negros estampados','黒い柄入りソックス','جوارب سوداء مطبوعة'],
+  socks14:['Chaussettes blanches à bandes vertes','Calcetines blancos con rayas verdes','緑ボーダーの白ソックス','جوارب بيضاء بخطوط خضراء'],
+  socks15:['Chaussettes à cœurs rouges et verts','Calcetines de corazones rojos y verdes','赤と緑のハート柄ソックス','جوارب بقلوب حمراء وخضراء'],
+  acc0:['Casquette noire délavée','Gorra negra lavada','黒いウォッシュ加工キャップ','قبعة سوداء مغسولة'],
+  acc1:['Béret vert délavé','Boina verde lavada','緑のウォッシュ加工ベレー帽','بيريه أخضر مغسول'],
+  acc3:['Cabas rose mauve','Bolsa tote rosa malva','モーヴピンクのトートバッグ','حقيبة توت وردية بنفسجية'],
+  acc4:['Sac rose à anse ronde','Bolsa rosa con asa redonda','ピンクの丸ハンドルバッグ','حقيبة وردية بمقبض دائري'],
+  acc8:['Bob bleu marine à cordon','Sombrero azul marino con cordón','ネイビーのあご紐付きハット','قبعة كحلية برباط'],
+  acc9:['Sac blanc à rabat','Bolsa blanca con solapa','白いフラップショルダーバッグ','حقيبة كتف بيضاء بغطاء'],
+  acc13:['Casquette gavroche noire','Gorra boina negra','黒いキャスケット','قبعة صحف سوداء'],
+  acc15:['Sac bandoulière sombre zippé','Bolsa oscura de hombro con cierre','ダークカラーのジップショルダーバッグ','حقيبة كتف داكنة بسحّاب'],
+  dress2:['Robe en maille vert forêt','Vestido tejido verde bosque','深緑のニットワンピース','فستان محبوك أخضر داكن'],
+  dress4:['Robe courte en maille à rayures rouges','Vestido corto tejido de rayas rojas','赤白ボーダーのニットミニワンピース','فستان قصير محبوك بخطوط حمراء'],
+  dress11:['Robe lilas en maille à épaules dénudées','Vestido tejido lila con hombros descubiertos','ライラック色の肩出しニットワンピース','فستان محبوك بنفسجي فاتح مكشوف الكتفين'],
+  dress13:['Robe bordeaux à manches longues','Vestido borgoña de manga larga','ボルドーの長袖ワンピース','فستان عنابي بأكمام طويلة'],
+};
+const applications={
+  fr:['Pour une tenue décontractée','Pour une tenue de bureau','Une touche streetwear','Pour un look sportif','Pour une tenue de soirée','Détail rétro','Pour les sorties en plein air'],
+  es:['Para un look casual','Para un look de oficina','Un toque urbano','Para un look deportivo','Para una salida nocturna','Detalle retro','Para salidas al aire libre'],
+  ja:['カジュアルコーデ向け','通勤コーデ向け','ストリート風','スポーティーな装いに','パーティーコーデ向け','レトロなアクセント','屋外のお出かけに'],
+  ar:['لإطلالة يومية','لإطلالة العمل','لمسة بأسلوب الشارع','لإطلالة رياضية','لإطلالة مسائية','تفصيل كلاسيكي','للخروج في الهواء الطلق'],
+  en:['Casual styling','Workwear styling','Streetwear accent','Sporty styling','Evening styling','Retro detail','Outdoor styling'],
+};
+const uses=['休闲','通勤','街头','运动','派对','复古','户外'];
+const key=locale=>(locale||'').toLowerCase().split('-')[0];
+export function fittingText(locale,id){return packs[key(locale)]?.[id];}
+const lookTitles={
+  'Argyle afternoon':['Après-midi à losanges','Tarde de rombos','アーガイルの午後','ظهيرة بنقشة المعينات'],
+  'The burgundy edit':['En bordeaux','En burdeos','ボルドーの着こなし','إطلالة باللون العنابي'],
+  'Butterfly study':['Étude de papillons','Estudio de mariposas','蝶のスケッチ','دراسة الفراشات'],
+  'Gingham on the corner':['Vichy au coin de la rue','Cuadros en la esquina','街角のギンガム','نقشة المربعات عند الزاوية'],
+  'An olive weekend':['Week-end en vert olive','Fin de semana en verde oliva','オリーブ色の週末','عطلة نهاية أسبوع بلون الزيتون'],
+  'The tiger print edit':['Imprimé tigre','Estampado de tigre','タイガープリント','نقشة النمر'],
+  'Sunflower season':['La saison des tournesols','Temporada de girasoles','ひまわりの季節','موسم دوار الشمس'],
+  'Varsity club':['Club universitaire','Club universitario','バーシティクラブ','النادي الجامعي'],
+  'Soft lilac':['Lilas tout doux','Lila suave','やわらかなライラック','ليلكي ناعم'],
+  'Red stripe rhythm':['Au rythme des rayures rouges','Ritmo de rayas rojas','赤いボーダーのリズム','إيقاع الخطوط الحمراء'],
+  'Forest walk':['Balade en forêt','Paseo por el bosque','森の散歩','نزهة في الغابة'],
+  'Burgundy overture':['Ouverture en bordeaux','Obertura en burdeos','ボルドーの序曲','افتتاحية باللون العنابي'],
+};
+export function localizedLookTitle(locale,titles){
+  const language=key(locale);
+  const index=['fr','es','ja','ar'].indexOf(language);
+  return titles[language]||lookTitles[titles.en]?.[index]||titles.en;
+}
+const englishSlots={top:'Top',bottom:'Bottom',dress:'Dress',shoes:'Shoes',socks:'Socks',acc:'Accessory'};
+export function localizedProduct(locale,productKey,item){
+  if(!item)return {name:'',description:''};
+  const lang=key(locale);
+  if(lang==='zh')return {name:item.name,description:item.tags.join(' · ')};
+  const index=['fr','es','ja','ar'].indexOf(lang);
+  const name=names[productKey]?.[index]||item.short_en||item.en;
+  const use=uses.findIndex(tag=>item.tags.includes(tag));
+  const pack=packs[lang];
+  return {name,description:[pack?.[item.slot]||englishSlots[item.slot],(applications[lang]||applications.en)[use]].filter(Boolean).join(' · ')};
+}
+
+export function localizedReview(locale,top,shoes){
+  switch(key(locale)){
+    case 'fr': return {
+      title:'Les chaussures ont le dernier mot',
+      roast:`« ${top} » propose une sortie tranquille. « ${shoes} » a déjà réservé la terrasse.`,
+      tip:`Laissez « ${top} » et « ${shoes} » mener le look. Pour une sortie en journée, ajoutez un seul accessoire mat et neutre.`,
+    };
+    case 'es': return {
+      title:'El calzado tiene la última palabra',
+      roast:`«${top}» propone un paseo tranquilo. «${shoes}» ya reservó mesa en la terraza.`,
+      tip:`Deja que «${top}» y «${shoes}» destaquen. Para el día, añade un solo accesorio mate en un tono neutro.`,
+    };
+    case 'ja': return {
+      title:'最後に決めるのは足元',
+      roast:`「${top}」は散歩のつもり。でも「${shoes}」はテラス席まで予約済み。`,
+      tip:`「${top}」と「${shoes}」を主役に。昼のお出かけなら、マットな質感のニュートラルカラーの小物を一点だけ足しましょう。`,
+    };
+    case 'ar': return {
+      title:'الكلمة الأخيرة للحذاء',
+      roast:`اقترح «${top}» نزهة هادئة، لكن «${shoes}» حجز طاولة في الشرفة بالفعل.`,
+      tip:`أبرز «${top}» و«${shoes}» بإضافة قطعة واحدة غير لامعة بلون محايد لإطلالة نهارية.`,
+    };
+    default: return null;
+  }
+}

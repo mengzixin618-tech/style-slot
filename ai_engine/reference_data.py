@@ -33,7 +33,7 @@ GAMEPLAY_NAMES_ZH: Dict[str, str] = {
     "mystery_box": "惊喜盲盒",
     "calendar": "倒数日历",
     "assist": "好友助力",
-    "style_slot": "Style Slot 奇葩穿搭拉霸机",
+    "style_slot": "SHEIN STYLE 奇葩穿搭拉霸机",
 }
 
 REWARD_TYPES = ("coupon", "free_shipping", "points", "gift", "product")
@@ -210,12 +210,12 @@ EVENT_DEFAULT_WINDOWS_2026: Dict[str, Tuple[str, str]] = {
 # Verified 2026 commercial retail calendar (strictly neutral commercial nodes, no religious holidays)
 VERIFIED_MARKET_EVENTS: Dict[str, List[Dict[str, Any]]] = {
     "US": [
-        {"event_id": "US_BLACK_FRIDAY_2026", "market_id": "US", "event_name": "Black Friday", "event_name_zh": "黑五狂欢", "event_type": "commercial", "start_date": "2026-11-27", "end_date": "2026-11-30", "suggested_themes": ["Black Friday Style Slot", "Winter Streetwear Mix"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
+        {"event_id": "US_BLACK_FRIDAY_2026", "market_id": "US", "event_name": "Black Friday", "event_name_zh": "黑五狂欢", "event_type": "commercial", "start_date": "2026-11-27", "end_date": "2026-11-30", "suggested_themes": ["Black Friday Outfit Edit", "Winter Streetwear Mix"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
         {"event_id": "US_CYBER_MONDAY_2026", "market_id": "US", "event_name": "Cyber Monday", "event_name_zh": "网一大促", "event_type": "commercial", "start_date": "2026-11-30", "end_date": "2026-12-01", "suggested_themes": ["Cyber Style Drop"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
         {"event_id": "US_NEW_YEAR_2026", "market_id": "US", "event_name": "New Year Countdown", "event_name_zh": "新年倒计时", "event_type": "commercial", "start_date": "2026-12-26", "end_date": "2026-12-31", "suggested_themes": ["Countdown Party Lookbook"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
     ],
     "FR": [
-        {"event_id": "FR_YEAR_END_2026", "market_id": "FR", "event_name": "Ventes de Fin d'Année", "event_name_zh": "法国站年末大促", "event_type": "commercial", "start_date": "2026-12-15", "end_date": "2026-12-31", "suggested_themes": ["Atelier Chic Fin d'Année", "Style Slot Parisien"], "recommended_categories": ["top", "bottom", "shoes"], "source": "commercial_calendar_2026", "verified_at": "2026-12-02"},
+        {"event_id": "FR_YEAR_END_2026", "market_id": "FR", "event_name": "Ventes de Fin d'Année", "event_name_zh": "法国站年末大促", "event_type": "commercial", "start_date": "2026-12-15", "end_date": "2026-12-31", "suggested_themes": ["Atelier Chic Fin d'Année", "Atelier Parisien"], "recommended_categories": ["top", "bottom", "shoes"], "source": "commercial_calendar_2026", "verified_at": "2026-12-02"},
         {"event_id": "FR_BLACK_FRIDAY_2026", "market_id": "FR", "event_name": "Black Friday", "event_name_zh": "黑五狂欢", "event_type": "commercial", "start_date": "2026-11-27", "end_date": "2026-11-30", "suggested_themes": ["Black Friday Mode"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
         {"event_id": "FR_SUMMER_SALE_2026", "market_id": "FR", "event_name": "Soldes d'Été", "event_name_zh": "夏季促销季", "event_type": "commercial", "start_date": "2026-06-24", "end_date": "2026-07-21", "suggested_themes": ["Escapade d'Été"], "recommended_categories": ["top", "bottom", "shoes"], "source": "commercial_calendar_2026", "verified_at": "2026-12-02"},
     ],
@@ -231,7 +231,7 @@ VERIFIED_MARKET_EVENTS: Dict[str, List[Dict[str, Any]]] = {
     ],
     "GB": [
         {"event_id": "GB_NEW_YEAR_2026", "market_id": "GB", "event_name": "New Year Countdown", "event_name_zh": "新年倒计时", "event_type": "commercial", "start_date": "2026-12-26", "end_date": "2026-12-31", "suggested_themes": ["London Countdown Edit"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
-        {"event_id": "GB_BLACK_FRIDAY_2026", "market_id": "GB", "event_name": "Black Friday", "event_name_zh": "黑五狂欢", "event_type": "commercial", "start_date": "2026-11-27", "end_date": "2026-11-30", "suggested_themes": ["Black Friday Style Slot"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
+        {"event_id": "GB_BLACK_FRIDAY_2026", "market_id": "GB", "event_name": "Black Friday", "event_name_zh": "黑五狂欢", "event_type": "commercial", "start_date": "2026-11-27", "end_date": "2026-11-30", "suggested_themes": ["Black Friday Outfit Edit"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
     ],
     "MENA": [
         {"event_id": "MENA_YEAR_END_2026", "market_id": "MENA", "event_name": "تخفيضات نهاية العام", "event_name_zh": "年末大促", "event_type": "commercial", "start_date": "2026-11-20", "end_date": "2026-12-05", "suggested_themes": ["Year-End Luxe Look"], "recommended_categories": ["top", "bottom", "shoes"], "source": "commercial_calendar_2026", "verified_at": "2026-12-02"},
@@ -317,7 +317,7 @@ def get_market_events(region: str) -> List[Dict[str, Any]]:
     if norm in VERIFIED_MARKET_EVENTS:
         return VERIFIED_MARKET_EVENTS[norm][:3]
     return [
-        {"event_id": f"{norm}_BLACK_FRIDAY_2026", "market_id": norm, "event_name": "Black Friday", "event_name_zh": "黑五狂欢", "event_type": "commercial", "start_date": "2026-11-27", "end_date": "2026-11-30", "suggested_themes": ["Black Friday Style Slot"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
+        {"event_id": f"{norm}_BLACK_FRIDAY_2026", "market_id": norm, "event_name": "Black Friday", "event_name_zh": "黑五狂欢", "event_type": "commercial", "start_date": "2026-11-27", "end_date": "2026-11-30", "suggested_themes": ["Black Friday Outfit Edit"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
         {"event_id": f"{norm}_NEW_YEAR_2026", "market_id": norm, "event_name": "New Year Countdown", "event_name_zh": "新年倒计时", "event_type": "commercial", "start_date": "2026-12-26", "end_date": "2026-12-31", "suggested_themes": ["New Year Countdown Lookbook"], "recommended_categories": ["top", "bottom", "shoes"], "source": "config_schema 1.5.5", "verified_at": "2026-12-02"},
     ]
 

@@ -10,7 +10,7 @@ class Merchandise:
     def products(self):
         items = {}
         for p in photo_catalog()['products'].values():
-            items[p['id']] = dict(id=p['id'], sku=p['sku'], name=p['name'], edition='photo', slot=p['slot'])
+            items[p['id']] = dict(id=p['id'], sku=p['sku'], name=p['name'], edition='photo', slot=p['slot'],tags=p.get('tags',[]))
         return items
 
     @cached_property

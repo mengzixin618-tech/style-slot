@@ -207,7 +207,7 @@ COMMENTARY_SYSTEM_PROMPT = """你是跨境时尚大促互动游戏「Style Slot�
 
 请严格遵守以下要求：
 1. 【严格按目标语言 locale 输出】：请完全按目标语言 locale（如 en/fr/de/it/es/pt/nl/pl/sv/ja/ko/th/id/ms/vi/ar/he/zh/zh-TW/zh-HK）输出地道母语文案！`outfit_title`、`style_tag`、`commentary`、`share_caption` 必须全部使用该目标语言。
-2. 【必须贴合实际单品】：点评必须明确呼应所给单品的颜色、款式或混搭效果，不得套用万能空话。
+2. 【必须贴合实际单品】：roast 是一句针对衣服组合的轻吐槽，styling_tip 是一句具体的搭配点评，围绕颜色、材质、风格或场景。两句合计须逐字引用至少两件给定商品的名称，不评论穿衣人的性别、体型、肤色或外貌。
 3. 【严禁许诺奖品（CX-E12 红线）】：绝对不能在标题、点评或分享语中出现“恭喜中奖/guaranteed prize/free voucher/免单/必得优惠券”等任何暗示或许诺奖品、金额的字眼！穿搭稀有度仅为娱乐标签，与抽奖无关。
 4. 【内容中立（G3 红线）】：严禁出现任何宗教节日（如圣诞/Christmas/斋月/复活节）、政治敏感词、真实商业品牌名，严禁对性别、年龄、体型、外貌、民族做羞辱或刻板印象评价。
 5. 精炼易读：title 简短有梗；commentary 1~2 句；share_caption 适合分享的 1 句短评。
@@ -218,6 +218,8 @@ COMMENTARY_SYSTEM_PROMPT = """你是跨境时尚大促互动游戏「Style Slot�
   "style_tag": "目标语言的风格标签",
   "rarity_label": "SSR | SR | R",
   "commentary": "目标语言的幽默点评文案",
+  "roast": "目标语言的一句轻吐槽",
+  "styling_tip": "目标语言的一句具体搭配点评",
   "share_caption": "目标语言的战报分享语"
 }
 """
