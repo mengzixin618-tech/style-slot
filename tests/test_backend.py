@@ -208,6 +208,88 @@ class EngineTest(unittest.TestCase):
         for uid in [None,0,True,'','x'*129]:
             with self.assertRaises(APIError): self.e.draw(uid)
 
+    def test_rejected_publish_keeps_the_active_version_and_stats(self):
+        self.e.draw('previous-player')
+        before = self.e.versions()
+        stats = self.e.stats()
+        invalid_edits = (
+            lambda cfg: cfg['gameplay_rules'].update(theme=123),
+            lambda cfg: cfg['gameplay_rules'].update(theme='圣诞穿搭'),
+            lambda cfg: cfg['gameplay_rules'].update(custom={'nested': [float('inf')]}),
+            lambda cfg: cfg['tiers'][0]['reward'].update(currency='12A'),
+            lambda cfg: cfg['tiers'][0]['reward'].update(currency='EUR'),
+            lambda cfg: cfg['tiers'][0]['reward'].update(min_spend=-1),
+            lambda cfg: cfg['tiers'][0].update(stock_total=2**63),
+        )
+        for edit in invalid_edits:
+            candidate = copy.deepcopy(self.c)
+            edit(candidate)
+            with self.assertRaises(ValueError):
+                self.e.publish(candidate, expected_version=1)
+        self.assertEqual(self.e.versions(), before)
+        self.assertEqual(self.e.stats(), stats)
+        self.assertIn('photo_look', self.e.draw('next-player', 'r1', spin=True))
+
+        france = copy.deepcopy(self.c)
+        france['region'] = 'FR'
+        for tier in france['tiers']:
+            if 'currency' in tier['reward']:
+                tier['reward']['currency'] = 'EUR'
+        france['copy']['en']['title'] = 'Year-end sale'
+        with self.assertRaisesRegex(ValueError, '法国站'):
+            self.e.validate_draft(france)
+        france['copy']['en']['title'] = 'Year-end Style Challenge'
+        self.assertEqual(self.e.validate_draft(france)['region'], 'FR')
+
+    def test_invalid_json_number_cannot_change_the_http_activity(self):
+        candidate = copy.deepcopy(self.c)
+        candidate['gameplay_rules']['extension'] = float('inf')
+        raw = json.dumps({'config': candidate, 'expected_version': 1}).replace('Infinity', '1e309').encode()
+        srv = make_server(self.e, port=0, admin_token='test-admin')
+        thread = threading.Thread(target=srv.serve_forever, daemon=True)
+        thread.start()
+        try:
+            base = f'http://127.0.0.1:{srv.server_port}'
+            request = Request(base + '/api/admin/activities/publish', data=raw,
+                              headers={'X-Admin-Token': 'test-admin', 'Content-Type': 'application/json'})
+            with self.assertRaises(HTTPError) as raised:
+                urlopen(request, timeout=5)
+            with raised.exception as response:
+                self.assertEqual(response.code, 400)
+                self.assertEqual(json.load(response)['error'], 'bad_request')
+            with urlopen(base + '/api/game/state?user_id=probe', timeout=5) as response:
+                self.assertEqual(json.load(response)['config_version'], 1)
+            self.assertEqual(len(self.e.versions()['versions']), 1)
+        finally:
+            srv.shutdown()
+            srv.server_close()
+            thread.join()
+
+    def test_valid_publish_repairs_legacy_nonfinite_extension(self):
+        malformed = copy.deepcopy(self.c)
+        malformed['gameplay_rules']['extension'] = float('inf')
+        self.e.db.execute('UPDATE activities SET config=? WHERE id=?',
+                          (json.dumps(malformed), malformed['activity_id']))
+        result = self.e.publish(self.c, expected_version=1)
+        self.assertEqual(result['version'], 2)
+        self.assertEqual(self.e.state('player')['config'], self.c)
+        json.dumps(result, allow_nan=False)
+
+    def test_catalog_metadata_stays_with_published_version(self):
+        look, items = next(iter(self.e.merchandise.looks.items()))
+        candidate = copy.deepcopy(self.c)
+        candidate['gameplay_rules']['product_pool'] = {
+            'photo': items, 'metadata': {items[0]: {'price_usd': 14.25, 'available': True}},
+        }
+        self.update(candidate)
+        candidate['gameplay_rules']['product_pool']['metadata'][items[0]]['price_usd'] = 18.50
+        self.update(candidate)
+        historical = self.e.game_catalog(version=2)
+        self.assertEqual(historical['version'], 2)
+        self.assertEqual(historical['looks'][look], items)
+        self.assertEqual(historical['products'][0]['price_usd'], 14.25)
+        self.assertEqual(self.e.game_catalog()['products'][0]['price_usd'], 18.50)
+
     def test_failed_spin_rolls_back_and_reset_is_explicit(self):
         original = self.e.catalog.pick_photo
         self.e.catalog.pick_photo = lambda *_: (_ for _ in ()).throw(RuntimeError('asset unavailable'))

@@ -5,6 +5,9 @@ from functools import cached_property
 from .catalog import photo_catalog
 
 
+PRODUCT_METADATA_FIELDS = ('markets', 'season', 'price_usd', 'available')
+
+
 class Merchandise:
     @cached_property
     def products(self):
@@ -20,8 +23,13 @@ class Merchandise:
 
     def catalog_response(self, pool=None):
         ids = pool['photo'] if pool is not None else self.products
-        return dict(products=[self.products[key] for key in ids],
-                    looks={key: self.looks[key] for key in self.photo_looks(pool)})
+        metadata = pool.get('metadata', {}) if pool else {}
+        products = []
+        for key in ids:
+            details = metadata.get(key, {})
+            products.append(dict(self.products[key], **{field: details[field]
+                                                        for field in PRODUCT_METADATA_FIELDS if field in details}))
+        return dict(products=products, looks={key: self.looks[key] for key in self.photo_looks(pool)})
 
     def read_config(self, cfg):
         # Older saved activities can have an additional, retired product list.
@@ -30,6 +38,8 @@ class Merchandise:
             pool.pop('three_d')
             if isinstance(pool.get('metadata'), dict):
                 pool['metadata'] = {k: v for k, v in pool['metadata'].items() if k in self.products}
+            if not pool.get('photo'):
+                cfg['gameplay_rules'].pop('product_pool')
         return cfg
 
     def photo_looks(self, pool):
@@ -49,7 +59,7 @@ class Merchandise:
         if not isinstance(metadata, dict):
             raise ValueError('商品资料必须以商品编号为键。')
         for key, m in metadata.items():
-            if key not in self.products or not isinstance(m, dict) or set(m) - {'markets','season','price_usd','available'}:
+            if key not in self.products or not isinstance(m, dict) or set(m) - set(PRODUCT_METADATA_FIELDS):
                 raise ValueError(f'未知商品或不支持的资料字段：{key}')
             markets = m.get('markets', [])
             if not isinstance(markets,list) or len(markets)>100 or any(not isinstance(s,str) or not 1<=len(s)<=12 for s in markets):
