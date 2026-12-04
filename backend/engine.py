@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 from .merchandise import Merchandise
-from .config import validate, diff
+from .config import validate, diff, json_text, integer
 from .catalog import commentary, locale_bucket
 
 
@@ -94,6 +94,7 @@ class Engine:
             c['limits']['reset_period'] = 'none'
             c['gameplay_rules'] = {}  # minimum checker config never grants extra chances
         aid = c['activity_id']
+        raw_json = json_text(c)
         with self.transaction():
             old = self.db.execute('SELECT * FROM activities WHERE id=?', (aid,)).fetchone()
             if reset:
@@ -122,21 +123,22 @@ class Engine:
                     if n is None or n['stock_total'] < issued or t.get('reward') != n.get('reward'):
                         raise APIError(409, 'unsafe_inventory_update', prize_id=t['prize_id'])
             version = old['version'] + 1 if old else 1
-            raw_json = json.dumps(c, ensure_ascii=False)
+            # Older releases could persist non-finite constants. Keep them printable in
+            # the change history so a valid replacement can repair that activity.
+            before = json.loads(old['config'], parse_constant=str) if old else {}
+            result = {'ok': True, 'activity_id': aid, 'version': version, 'changes': diff(before, c)}
+            json_text(result)
             self.db.execute('INSERT INTO activities(id,config,version) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET config=excluded.config,version=excluded.version', (aid, raw_json, version))
             for t in c['tiers']:
                 self.db.execute('INSERT OR IGNORE INTO stock(activity,prize) VALUES(?,?)', (aid, t['prize_id']))
             self.db.execute('INSERT INTO versions VALUES(?,?,?,?)', (aid, version, raw_json, self.clock().isoformat()))
             self.db.execute("INSERT OR REPLACE INTO meta VALUES('active',?)", (aid,))
-            return {'ok': True, 'activity_id': aid, 'version': version, 'changes': diff(previous, c)}
+            return result
 
     def rollback(self, aid, version, expected_version):
         with self.lock:
-            row = self.db.execute('SELECT config FROM versions WHERE activity=? AND version=?', (aid, version)).fetchone()
-            if not row:
-                raise APIError(404, 'version_not_found')
             # Rollback restores config only; issued prizes and user history cannot be undone.
-            return self.publish(self.merchandise.read_config(json.loads(row[0])), expected_version=expected_version)
+            return self.publish(self.version_config(aid, version), expected_version=expected_version)
 
     def stats(self, aid=None):
         with self.lock:
@@ -144,6 +146,24 @@ class Engine:
             issued = dict(self.db.execute('SELECT prize,issued FROM stock WHERE activity=?', (row['id'],)))
             return {'activity_id': row['id'], 'tiers': [dict(prize_id=t['prize_id'], stock_total=t['stock_total'], issued=issued[t['prize_id']]) for t in c['tiers']],
                     'total_draws': row['total'], 'unique_users': self.db.execute('SELECT COUNT(*) FROM users WHERE activity=?', (row['id'],)).fetchone()[0]}
+
+    def version_config(self, aid, version):
+        if not integer(version, 1):
+            raise APIError(400, 'invalid_version')
+        row = self.db.execute('SELECT config FROM versions WHERE activity=? AND version=?', (aid, version)).fetchone()
+        if row is None:
+            raise APIError(404, 'version_not_found')
+        return self.merchandise.read_config(json.loads(row['config']))
+
+    def game_catalog(self, aid=None, version=None):
+        with self.lock:
+            activity, cfg = self.active(aid)
+            if version is not None:
+                cfg = self.version_config(activity['id'], version)
+            else:
+                version = activity['version']
+            pool = cfg.get('gameplay_rules', {}).get('product_pool')
+            return dict(self.merchandise.catalog_response(pool), activity_id=activity['id'], version=version)
 
     def record_product_events(self, body):
         aid = body.get('activity_id')
@@ -153,10 +173,8 @@ class Engine:
         if not isinstance(aid,str) or type(version) is not int or not isinstance(events,list) or not 1 <= len(events) <= 50:
             raise ValueError('无效的商品事件批次。')
         with self.transaction():
-            row = self.db.execute('SELECT config FROM versions WHERE activity=? AND version=?',(aid,version)).fetchone()
-            if not row:
-                raise APIError(404,'version_not_found')
-            pool = json.loads(row[0]).get('gameplay_rules',{}).get('product_pool')
+            cfg = self.version_config(aid, version)
+            pool = cfg.get('gameplay_rules', {}).get('product_pool')
             products = self.merchandise.products
             eligible = set(pool['photo']) if pool else products.keys()
             looks = set(self.merchandise.photo_looks(pool))
@@ -263,7 +281,7 @@ class Engine:
                     if any(word in tags for word in words):
                         badges.add(badge)
                 theme = c.get('gameplay_rules', {}).get('theme', '')
-                if any(word in theme for word in ('黑五', '年末大促', '新年倒计时', 'Black Friday', 'Mega Sale')):
+                if isinstance(theme, str) and any(word in theme for word in ('黑五', '年末大促', '新年倒计时', 'Black Friday', 'Mega Sale')):
                     badges.add(5)
                 play_count = self.db.execute('SELECT COUNT(*) FROM plays WHERE activity=? AND uid=?', (aid, uid)).fetchone()[0] + 1
                 if len(badges & {1, 2, 3, 4, 5}) == 5 or play_count >= 5:
@@ -276,7 +294,7 @@ class Engine:
                               collection={'unlocked_badge_ids': sorted(badges), 'play_count': play_count}, created_at=now.isoformat())
                 if photo_look:
                     result['photo_look'] = photo_look
-                self.db.execute('INSERT INTO plays VALUES(?,?,?,?,?)', (aid, uid, request_id, result['play_id'], json.dumps(result, ensure_ascii=False)))
+                self.db.execute('INSERT INTO plays VALUES(?,?,?,?,?)', (aid, uid, request_id, result['play_id'], json_text(result)))
             return result
 
     def state(self, uid, aid=None):
@@ -353,6 +371,8 @@ class Engine:
                 return dict(play, commentary_data=commentary(play['outfit_items'], locale=target_locale))
             return play
         theme = ver_cfg.get('gameplay_rules', {}).get('theme', '穿搭挑战')
+        if not isinstance(theme, str):
+            theme = '穿搭挑战'
         # Model calls run outside the draw lock. Save only text for this exact saved play.
         sig = inspect.signature(generate)
         accepts_locale = 'locale' in sig.parameters or any(
@@ -375,7 +395,7 @@ class Engine:
             if (not cur_ai) or (req_primary is not None and locale_bucket(cur_loc) != locale_bucket(result.get('locale'))):
                 current['commentary_data'] = result
                 self.db.execute('UPDATE plays SET result=? WHERE play_id=?',
-                                (json.dumps(current, ensure_ascii=False), current['play_id']))
+                                (json_text(current), current['play_id']))
             return current
 
     def versions(self, aid=None):

@@ -2,6 +2,7 @@
 import argparse
 import importlib
 import json
+import math
 import os
 import secrets
 import socket
@@ -11,11 +12,18 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 from .catalog import Catalog
-from .config import validate
+from .config import json_text
 from .engine import Engine, APIError
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BODY = 256 * 1024
+
+
+def parse_number(text):
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError('JSON 数值必须有限')
+    return value
 
 
 def _load_markets_helper():
@@ -46,7 +54,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def send_json(self, status, obj):
-        body = json.dumps(obj, ensure_ascii=False, allow_nan=False).encode('utf-8')
+        body = json_text(obj).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(body)))
@@ -74,11 +82,11 @@ class Handler(BaseHTTPRequestHandler):
             size = int(lengths[0])
             if not 0 < size <= MAX_BODY:
                 raise ValueError('请求体大小无效')
-            obj = json.loads(self.rfile.read(size).decode('utf-8'), parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))
+            obj = json.loads(self.rfile.read(size).decode('utf-8'), parse_float=parse_number, parse_constant=parse_number)
             if not isinstance(obj, dict):
                 raise ValueError('JSON 必须是对象')
             return obj
-        except (ValueError, UnicodeError) as exc:
+        except (ValueError, UnicodeError, RecursionError) as exc:
             self.close_connection = True
             raise APIError(400, 'bad_request', message=str(exc)) from exc
 
@@ -120,14 +128,8 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'GET' and path == '/api/game/state':
                 result = e.state(query.get('user_id'), query.get('activity_id'))
             elif method == 'GET' and path == '/api/game/catalog':
-                with e.lock:
-                    _, cfg = e.active(query.get('activity_id'))
-                    if 'version' in query:
-                        version = e.db.execute('SELECT config FROM versions WHERE activity=? AND version=?',(cfg['activity_id'],int(query['version']))).fetchone()
-                        if not version:
-                            raise APIError(404,'version_not_found')
-                        cfg = json.loads(version[0])
-                    result = e.merchandise.catalog_response(cfg.get('gameplay_rules',{}).get('product_pool'))
+                version = int(query['version']) if 'version' in query else None
+                result = e.game_catalog(query.get('activity_id'), version)
             elif method == 'GET' and path == '/api/markets':
                 list_all, _, _ = _load_markets_helper()
                 result = {'markets': list_all() if list_all else []}
@@ -176,7 +178,7 @@ class Handler(BaseHTTPRequestHandler):
                 fn = getattr(self.server.ai, path.rsplit('/',1)[-1])
                 result = fn(b)  # adapter must enforce its own network timeout
                 if result.get('config') is not None:
-                    validate(result['config'], full=True)  # never publish AI drafts automatically
+                    e.validate_draft(result['config'])  # same pool and publication rules as manual drafts
             else:
                 raise APIError(404, 'not_found')
             self.send_json(200, result)
