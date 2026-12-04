@@ -9,8 +9,8 @@
   const imageFile=file=>portable?window.photoPack.files[file]:base+file;
   const frameFile=(look,index)=>imageFile(look.id+'-'+index+'.webp');
   const strings={
-    zh:{previous:'回看活动造型',note:'搭配点评',share:'分享活动造型',copied:'造型文案已复制',bonus:'额外次数',edition:'AI 写实试衣间',fitting:'试衣间',wardrobe:'商品衣橱',saved:'收藏',collection:'我的造型',drag:'左右拖动查看',spin:'随机试搭 ↻',save:'收藏造型',savedLook:'已收藏 ✓',card:'下载造型卡 ↓',source:'SHEIN 商品页 ↗',try:'保留此件，随机搭配',all:'全部',top:'上衣与外套',bottom:'下装',shoes:'鞋履',socks:'袜子',acc:'包袋与帽饰',dress:'连衣裙',full:'全身',torso:'上身',legs:'下装',feet:'鞋袜',mix:'随机穿搭',dressMix:'连衣裙穿搭',intro:'件商品',sets:'套写实搭配',copy:'点单品查看 SHEIN 原图，或保留这件再搭一套。图中其他造型配件仅作示意。',zoom:'放大原图',reset:'还原大小',release:'取消保留',kept:'已保留',empty:'你收藏的造型会出现在这里。',savedCard:'造型卡已生成。',draw:'活动抽取',left:'剩余次数',win:'已获得活动奖励',miss:'本轮抽取完成',failed:'载入失败，请重试。',recover:'重试本轮抽取',offline:'活动连接失败，点击重连',remove:'移除收藏',unavailable:'图片载入失败，点击重试',again:'重试',sku:'商品编号',photo:'AI 试穿',views:['正面','左前','左侧','左后','背面','右后','右侧','右前']},
-    en:{previous:'Last campaign look',note:'Styling note',share:'Share campaign look',copied:'Look caption copied',bonus:'Bonus draws',edition:'The AI fitting room',fitting:'Fitting room',wardrobe:'Shop the wardrobe',saved:'Saved',collection:'Saved looks',drag:'Drag to rotate',spin:'Shuffle look ↻',save:'Save look',savedLook:'Saved ✓',card:'Download look card ↓',source:'View on SHEIN ↗',try:'Hold this piece & shuffle',all:'All',top:'Tops & layers',bottom:'Bottoms',shoes:'Shoes',socks:'Socks',acc:'Bags & hats',dress:'Dresses',full:'Full look',torso:'Top',legs:'Bottom',feet:'Footwear',mix:'The separates edit',dressMix:'The dress edit',intro:'pieces',sets:'photo looks',copy:'Select a piece to see its original photo or hold it for another look. Additional styling is illustrative.',zoom:'Zoom product photo',reset:'Reset zoom',release:'Release piece',kept:'Holding',empty:'Your saved looks will appear here.',savedCard:'Look card created.',draw:'Enter campaign draw',left:'Draws left',win:'Campaign reward awarded',miss:'Draw complete',failed:'Could not load. Try again.',recover:'Retry this draw',offline:'Reconnect to campaign',remove:'Remove saved look',unavailable:'Photo failed to load. Retry',again:'Retry',sku:'Product ID',photo:'AI try-on',views:['Front','Front left','Left','Back left','Back','Back right','Right','Front right']}
+    zh:{previous:'回看活动造型',note:'搭配点评',share:'分享活动造型',copied:'造型文案已复制',bonus:'额外次数',edition:'#SHEINtrend Room',fitting:'试衣间',wardrobe:'商品衣橱',saved:'收藏',collection:'我的造型',drag:'左右拖动查看',spin:'随机试搭 ↻',save:'收藏造型',savedLook:'已收藏 ✓',card:'下载造型卡 ↓',source:'SHEIN 商品页 ↗',try:'保留此件，随机搭配',all:'全部',top:'上衣与外套',bottom:'下装',shoes:'鞋履',socks:'袜子',acc:'包袋与帽饰',dress:'连衣裙',full:'全身',torso:'上身',legs:'下装',feet:'鞋袜',mix:'随机穿搭',dressMix:'连衣裙穿搭',intro:'件商品',sets:'套写实搭配',copy:'点单品查看 SHEIN 原图，或保留这件再搭一套。图中其他造型配件仅作示意。',zoom:'放大原图',reset:'还原大小',release:'取消保留',kept:'已保留',empty:'你收藏的造型会出现在这里。',savedCard:'造型卡已生成。',draw:'活动抽取',left:'剩余次数',win:'已获得活动奖励',miss:'本轮抽取完成',failed:'载入失败，请重试。',recover:'重试本轮抽取',offline:'活动连接失败，点击重连',remove:'移除收藏',unavailable:'图片载入失败，点击重试',again:'重试',sku:'商品编号',photo:'AI 试穿',views:['正面','左前','左侧','左后','背面','右后','右侧','右前']},
+    en:{previous:'Last campaign look',note:'Styling note',share:'Share campaign look',copied:'Look caption copied',bonus:'Bonus draws',edition:'#SHEINtrend Room',fitting:'Fitting room',wardrobe:'Shop the wardrobe',saved:'Saved',collection:'Saved looks',drag:'Drag to rotate',spin:'Shuffle look ↻',save:'Save look',savedLook:'Saved ✓',card:'Download look card ↓',source:'View on SHEIN ↗',try:'Hold this piece & shuffle',all:'All',top:'Tops & layers',bottom:'Bottoms',shoes:'Shoes',socks:'Socks',acc:'Bags & hats',dress:'Dresses',full:'Full look',torso:'Top',legs:'Bottom',feet:'Footwear',mix:'The separates edit',dressMix:'The dress edit',intro:'pieces',sets:'photo looks',copy:'Select a piece to see its original photo or hold it for another look. Additional styling is illustrative.',zoom:'Zoom product photo',reset:'Reset zoom',release:'Release piece',kept:'Holding',empty:'Your saved looks will appear here.',savedCard:'Look card created.',draw:'Enter campaign draw',left:'Draws left',win:'Campaign reward awarded',miss:'Draw complete',failed:'Could not load. Try again.',recover:'Retry this draw',offline:'Reconnect to campaign',remove:'Remove saved look',unavailable:'Photo failed to load. Retry',again:'Retry',sku:'Product ID',photo:'AI try-on',views:['Front','Front left','Left','Back left','Back','Back right','Right','Front right']}
   };
   const ram=new Map();
   function get(k){try{return localStorage.getItem(k)??ram.get(k);}catch{return ram.get(k);}}
@@ -146,7 +146,7 @@
     const note=currentNote();
     await im.decode();const c=document.createElement('canvas');c.width=780;c.height=note?.share_caption?1260:1200;const g=c.getContext('2d');
     g.fillStyle='#f3f2ed';g.fillRect(0,0,c.width,c.height);const scale=Math.min(780/im.width,930/im.height);
-    g.drawImage(im,(780-im.width*scale)/2,0,im.width*scale,im.height*scale);g.fillStyle='#202420';g.font='bold 30px Arial';g.fillText('STYLE SLOT   /   '+title.toUpperCase(),26,978);
+    g.drawImage(im,(780-im.width*scale)/2,0,im.width*scale,im.height*scale);g.fillStyle='#202420';g.font='bold 30px Arial';g.fillText('SHEIN STYLE   /   '+title.toUpperCase(),26,978);
     g.font='19px sans-serif';g.fillText(heading,26,1009);rows.forEach((s,i)=>g.fillText(s,26,1044+i*27,728));
     if(note?.share_caption)g.fillText(note.share_caption,26,1220,728);
     const a=document.createElement('a');a.download=title+'-'+angle*45+'.png';a.href=c.toDataURL('image/png');a.click();status(tr('savedCard'));
@@ -189,7 +189,7 @@
   async function loadCampaign(){
     campaignUI=await import('./client.js');
     const {request,query}=campaignUI;campaignUI.setUiLocale(campaignLocale);const demo=url.searchParams.get('demo')==='1';
-    if(demo){const {createPreviewService,markets}=await import('./store-demo.js');const m=Object.hasOwn(markets,market)?market:'US';api=createPreviewService(m,data);}
+    if(demo){const {createPreviewService,markets}=await import('./store-demo.js?v=shein-style');const m=Object.hasOwn(markets,market)?market:'US';api=createPreviewService(m,data);}
     else {api=request;if(!metrics)metrics=(await import('./product-metrics.js')).createMetrics();}
     uid=get('style-slot.player.v1')||crypto.randomUUID();set('style-slot.player.v1',uid);aid=demo?'demo-'+market:(aid||url.searchParams.get('activity_id'));
     campaignState=await api(query('/api/game/state',{user_id:uid,activity_id:aid}));
@@ -225,7 +225,7 @@
     }catch(e){status(e.message);}finally{byId('note').disabled=false;}
   };
   byId('share').onclick=async()=>{
-    const play=lastPlay;const caption=currentNote()?.share_caption||'STYLE SLOT / '+current.title[lang]+' — '+current.items.map(k=>itemName(data.products[k])).join(' · ');
+    const play=lastPlay;const caption=currentNote()?.share_caption||'SHEIN STYLE / '+current.title[lang]+' — '+current.items.map(k=>itemName(data.products[k])).join(' · ');
     byId('share').disabled=true;
     try{
       if(navigator.share)await navigator.share({text:caption});

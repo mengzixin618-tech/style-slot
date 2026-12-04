@@ -1,4 +1,4 @@
-import {markets,readState,stateKey,day as localDay} from './game-api.js';
+import {markets,readState,stateKey,day as localDay} from './game-api.js?v=shein-style';
 export {markets};
 const demoError=(code,status)=>Object.assign(new Error(code),{code,status});
 const credits={coupon:5};

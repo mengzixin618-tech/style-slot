@@ -1,4 +1,4 @@
-import * as api from './game-api.js';
+import * as api from './game-api.js?v=shein-style';
 const el=id=>document.getElementById(id);
 const game=new URL('./ai-fitting.html',location.href);
 game.search=location.search;game.searchParams.set('demo','1');
