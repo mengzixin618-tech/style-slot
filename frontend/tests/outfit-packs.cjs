@@ -43,7 +43,9 @@ async function mouseSwipe(page, locator, distance) {
 }
 
 async function touchSwipe(page, client, selector, distance, vertical = 0) {
-  const target = await page.locator(selector).boundingBox();
+  const element = page.locator(selector);
+  await element.scrollIntoViewIfNeeded();
+  const target = await element.boundingBox();
   const y = Math.round(target.y + target.height / 2);
   const x = Math.round(target.x + target.width / 2);
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
@@ -64,8 +66,7 @@ async function checkCard(page, model, heldId) {
   const look = catalog.looks.find(value => value.id === id);
   assert.equal(look.model, model);
   assert.equal(await stage.getAttribute('data-character-id'), String(model));
-  const src = await page.locator('#roast-photo').getAttribute('src');
-  assert(src.endsWith(look.id + '-0.webp'));
+  await page.waitForFunction(id=>document.querySelector('#roast-photo').dataset.lookId===id,look.id);
   await page.waitForFunction(() => document.querySelector('#roast-photo').naturalWidth > 0);
   const expectedIds = look.items.map(key => catalog.products[key].id);
   assert.deepEqual(await page.locator('#roast-items li').evaluateAll(items => items.map(item => item.dataset.productId)), expectedIds);
@@ -113,7 +114,7 @@ async function desktop(browser) {
   });
   const page = await context.newPage();
   try {
-    await page.goto(base + '/?lang=zh');
+    await page.goto(base + '/ai-fitting.html?practice=1&market=US&lang=zh');
     await choose(page, 0);
     await page.waitForFunction(() => document.querySelector('#chance').textContent.includes('2'));
     await waitForFace(page, 'front');
@@ -121,7 +122,7 @@ async function desktop(browser) {
     await waitForFace(page, 'edge');
     await page.locator('#pack-right').click();
     await waitForFace(page, 'back');
-    assert.equal(await page.locator('#bag-contents li').count(), 4);
+    assert.equal((await page.locator('#bag-contents').textContent()).trim(), 'SHARE YOUR ATTITUDE');
     await page.waitForTimeout(420);
     await page.locator('#pack-view').press('Home');
     await waitForFace(page, 'front');
@@ -151,10 +152,10 @@ async function gestures(browser, mobile) {
   page.setDefaultTimeout(10000);
   page.on('pageerror', error => errors.push(error.message));
   try {
-    await page.goto(base + '/?lang=zh');
+    await page.goto(base + '/ai-fitting.html?practice=1&market=US&lang=zh');
     await choose(page, 0);
     await page.waitForFunction(() => document.querySelector('#chance').textContent.includes('2'));
-    const selectedPhoto = await page.locator('#model').getAttribute('src');
+    const selectedPhoto = await page.locator('#stage').getAttribute('data-look-id');
     assert(await page.evaluate(() => document.querySelector('#shuffle').getBoundingClientRect().bottom <= innerHeight));
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await waitForFace(page, 'front');
@@ -207,7 +208,7 @@ async function gestures(browser, mobile) {
       assert(yaw > 1090, String(yaw));
     }
     assert.equal((await journal(page)).entries.length, 0);
-    assert.equal(await page.locator('#model').getAttribute('src'), selectedPhoto);
+    assert.equal(await page.locator('#stage').getAttribute('data-look-id'), selectedPhoto);
     assert.match(await page.locator('#chance').textContent(), /2/);
     await page.locator('#pack-view').press('Home');
     await waitForFace(page, 'front');
@@ -236,7 +237,7 @@ async function gestures(browser, mobile) {
     await page.locator('#skip-pack').click();
     await checkCard(page, 0);
     assert.equal((await journal(page)).entries.length, 1);
-    assert.match(await page.locator('#chance').textContent(), /2/);
+    assert.match(await page.locator('#chance').textContent(), /1/);
     await checkPng(page);
     await closeCard(page);
     await checkCollection(page, 1);
@@ -255,8 +256,12 @@ async function runTwenty(browser) {
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
   try {
+    await page.addInitScript(()=>{
+      const key='style-slot.store-demo.US';
+      if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({versions:[{version:1,title:'Test',dailyLimit:25,stock:30,probability:20}]}));
+    });
     await page.addInitScript(key => localStorage.setItem(key, '{"look02":4}'), scope + 'saved');
-    await page.goto(base + '/?lang=zh');
+    await page.goto(base + '/ai-fitting.html?practice=1&market=US&lang=zh');
     await choose(page, 0);
     await page.locator('#pack-right:enabled').waitFor();
     await page.locator('#pack-view').press('ArrowRight');
@@ -264,7 +269,15 @@ async function runTwenty(browser) {
     await page.locator('#albumBtn').click();
     await page.locator('#savedList [data-look-id=look02]').click();
     assert.equal(await page.locator('#stage').getAttribute('data-character-id'), '1');
-    assert.match(await page.locator('#model').getAttribute('src'), /look02-4\.webp$/);
+    const items=require('../../public/assets/items.json').items;
+    const savedLook=catalog.looks.find(look=>look.id==='look02');
+    const savedLayers=savedLook.items.flatMap(key=>[items[key].src,items[key].backSrc,items[key].groundSrc].filter(Boolean));
+    const doll=page.locator('#paper-doll');
+    const visibleLayers=await doll.locator('[data-slot][src]').evaluateAll(async layers=>{
+      await Promise.all(layers.map(layer=>layer.decode()));
+      return layers.map(layer=>layer.getAttribute('src')).sort();
+    });
+    assert.deepEqual(visibleLayers,savedLayers.sort());
     await page.locator('#back-to-character').click();
     assert.equal(await page.locator('#stage').getAttribute('data-character-id'), '0');
     let shoes = new Set();
@@ -277,23 +290,16 @@ async function runTwenty(browser) {
     assert.equal((await journal(page)).entries.length, 20);
     assert(shoes.size >= 3);
     await checkCollection(page, 3);
-    await page.locator('#catalog [data-product-id="' + catalog.products.dress4.id + '"]').click();
-    await page.locator('#try').click();
-    assert.match(await page.locator('#detail-status').textContent(), /没有匹配/);
-    assert.equal((await journal(page)).entries.length, 20);
-    await page.locator('#detail .close').click();
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.locator('#catalog [data-product-id="' + catalog.products.dress11.id + '"]').click();
-    await page.locator('#try').click();
-    await page.locator('.tag-content').first().waitFor({state: 'attached'});
-    assert.match(await page.locator('.tag-content strong').nth(0).textContent(), /灰紫色露肩针织裙/);
-    assert.match(await page.locator('.tag-content strong').nth(1).textContent(), /同一件/);
-    await page.locator('#skip-pack').click();
-    const dress = await checkCard(page, 0, catalog.products.dress11.id);
-    assert(dress.items.includes('dress11'));
-    await closeCard(page);
-    await page.locator('#angles button').nth(4).click();
-    assert.match(await page.locator('#model').getAttribute('src'), new RegExp(dress.id + '-4\\.webp$'));
+    for(const key of ['dress4','dress11']){
+      const tile=page.locator('#catalog [data-product-id="' + catalog.products[key].id + '"]');
+      if(await tile.getAttribute('aria-pressed')==='true')await tile.click();
+      await tile.click();
+      const dress=doll.locator('[data-slot="top"][src="'+items[key].src+'"]');
+      await dress.waitFor({state:'visible'});
+      await dress.evaluate(layer=>layer.decode());
+      assert.equal(await doll.locator('[data-slot="bottom"][src]').count(),0);
+      assert.equal((await journal(page)).entries.length,20);
+    }
     await page.locator('#change-character').click();
     await page.selectOption('#tone', 'deep');
     assert.equal(await page.locator('#characters button').count(), 1);
@@ -325,7 +331,7 @@ async function emptyAccessoryFinale(browser) {
       }
       await route.fulfill({ response, json: fixture });
     });
-    await page.goto(base + '/?lang=zh');
+    await page.goto(base + '/ai-fitting.html?practice=1&market=US&lang=zh');
     await choose(page, 0);
     const next = page.locator('#reveal-tags');
     const tags = page.locator('.pack-tag');
@@ -334,14 +340,14 @@ async function emptyAccessoryFinale(browser) {
       await next.waitFor();
       assert.equal(await tags.nth(3).getAttribute('data-has-product'), 'false');
       if (manual) {
-        for (const index of [3, 1, 2, 0]) await tags.nth(index).press('Enter');
+        await tags.nth(3).press('Enter');
+        assert.equal(await page.locator('.pack-tag[data-hero=true]').count(), 1);
+        assert.equal(await tags.nth(3).getAttribute('data-hero'), 'true');
+        assert.equal(await tags.first().getAttribute('data-hero'), null);
+        for (const index of [1, 2, 0]) await tags.nth(index).press('Enter');
       } else {
         await next.click();
       }
-      assert.equal(await page.locator('.pack-tag[data-hero=true]').count(), 1);
-      assert.equal(await tags.nth(manual ? 0 : 2).getAttribute('data-hero'), 'true');
-      assert.equal(await tags.nth(3).getAttribute('data-hero'), null);
-      await next.click();
       await page.locator('#roast-dialog[open]').waitFor();
       await closeCard(page);
     }
@@ -350,16 +356,139 @@ async function emptyAccessoryFinale(browser) {
   }
 }
 
+async function mayaFittingAcrossRounds(browser) {
+  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  try {
+    await page.route('**/ai-wardrobe/catalog.json', route => route.fulfill({json:{...catalog,
+      looks:catalog.looks.filter(look=>look.model!==1||['look06','look26'].includes(look.id)),
+    }}));
+    await page.addInitScript(()=>{
+      const plays=[1,2].map(i=>({request_id:'used-'+i,play_id:'used-'+i,created_at:new Date().toISOString()}));
+      localStorage.setItem('style-slot.store-demo.US',JSON.stringify({plays}));
+    });
+    await page.goto(base+'/ai-fitting.html?practice=1&market=US&lang=zh');
+    await choose(page,1);
+    await page.evaluate(()=>{Math.random=()=>0;});
+    const items=require('../../public/assets/items.json').items;
+    const worn=page.locator('#paper-doll [data-slot][src]');
+    async function assertLayers(keys){
+      const expected=keys.flatMap(key=>[items[key].src,items[key].backSrc,items[key].groundSrc].filter(Boolean)).sort();
+      const actual=await worn.evaluateAll(async layers=>{
+        await Promise.all(layers.map(layer=>layer.decode()));
+        return layers.map(layer=>layer.getAttribute('src')).sort();
+      });
+      assert.deepEqual(actual,expected);
+    }
+    async function openPack(){
+      await page.locator('#shuffle').click();
+      await page.locator('#reveal-tags').waitFor();
+      await assertLayers([]);
+    }
+    await openPack();
+    await page.locator('#reveal-tags').click();
+    await page.locator('#roast-dialog[open]').waitFor();
+    const first=catalog.looks.find(look=>look.id==='look06');
+    await assertLayers(first.items);
+    await closeCard(page);
+    await openPack();
+    const cards=page.locator('#pack-tags .pack-tag');
+    const revealed=[];
+    for(const [index,key] of ['top5','bottom11','shoes13'].entries()){
+      assert.equal(await cards.nth(index).locator('[data-product-key]').getAttribute('data-product-key'),key);
+      await cards.nth(index).click();
+      revealed.push(key);
+      await page.waitForFunction(n=>Number(document.querySelector('#stage').dataset.fitted)===n,revealed.length);
+      await assertLayers(revealed);
+    }
+    await cards.nth(3).click();
+    await page.locator('#roast-dialog[open]').waitFor();
+    await page.waitForFunction(()=>document.querySelector('#roast-photo').dataset.lookId==='look26');
+    const last=catalog.looks.find(look=>look.id==='look26');
+    await assertLayers(last.items);
+    assert.deepEqual((await journal(page)).entries.map(card=>card.lookId),['look26','look06']);
+  }finally{await context.close();}
+}
+
+async function practiceQuota(browser, market, staleQuota=false) {
+  const context=await browser.newContext({reducedMotion:'reduce',viewport:{width:1280,height:880}});
+  const page=await context.newPage();
+  const key='style-slot.store-demo.'+market;
+  try{
+    await page.addInitScript(({key,staleQuota})=>{
+      if(localStorage.getItem(key))return;
+      const plays=Array.from({length:staleQuota?1:2},(_,i)=>({
+        request_id:'used-'+i,play_id:'used-'+i,created_at:new Date().toISOString(),prize_id:i===0?'DEMO':null,
+      }));
+      localStorage.setItem(key,JSON.stringify({plays}));
+    },{key,staleQuota});
+    await page.goto(base+'/ai-fitting.html?practice=1&view=photo&lang=zh&market='+market);
+    await choose(page,0);
+    const chance=page.locator('#chance');
+    await chance.filter({hasText:staleQuota?'抽奖剩余次数 1':'可无限开袋试穿'}).waitFor();
+    if(staleQuota){
+      // The last reward draw completes in another tab just before the player opens the ribbon.
+      await page.evaluate(key=>{
+        const data=JSON.parse(localStorage.getItem(key));
+        data.plays.push({request_id:'other',play_id:'other',created_at:new Date().toISOString()});
+        localStorage.setItem(key,JSON.stringify(data));
+      },key);
+    }else assert(await page.locator('#draw').isDisabled());
+    const ledger=()=>page.evaluate(key=>localStorage.getItem(key),key);
+    const before=await ledger();
+    for(let round=1;round<=(staleQuota?1:2);round++){
+      if(round===1){
+        const grip=page.locator('#ribbon-grip');
+        await grip.scrollIntoViewIfNeeded();
+        await mouseSwipe(page,grip,async()=>Number(await page.locator('#pack-view').getAttribute('data-ribbon-threshold'))*1.3);
+      }else{
+        await page.reload();
+        await page.getByRole('button',{name:'拉开丝带 · 自由试穿'}).click();
+      }
+      await page.locator('#reveal-tags').click();
+      await page.locator('#roast-dialog[open]').waitFor();
+      assert.match(await page.locator('#roast-award').innerText(),/自由试穿/);
+      const {entries}=await journal(page);
+      assert.equal(entries.length,round);
+      assert.equal(entries[0].practiceOnly,true);
+      assert(!entries[0].play);
+      assert.equal(await ledger(),before);
+      assert.match(await chance.innerText(),/抽奖剩余次数 0/);
+      await closeCard(page);
+      await page.locator('#shuffle:enabled').waitFor();
+      assert(await page.locator('#draw').isDisabled());
+    }
+    // A published link always keeps its own limit, even when someone appends practice=1.
+    if(!staleQuota){
+      const fixture=await page.evaluate(async market=>{
+        const {createPreviewService}=await import('/store-demo.js');
+        return createPreviewService(market)('/api/game/state');
+      },market);
+      fixture.activity_id=fixture.config.activity_id='quota-check';
+      await page.route('**/api/game/state?**',route=>route.fulfill({json:fixture}));
+      await page.goto(base+'/ai-fitting.html?activity_id=quota-check&practice=1&view=photo&lang=zh');
+      await chance.filter({hasText:'0'}).waitFor();
+      assert(await page.locator('#shuffle').isDisabled());
+      assert(await page.locator('#draw').isDisabled());
+    }
+  }finally{await context.close();}
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_BROWSER_EXECUTABLE || undefined });
   try {
+    await practiceQuota(browser,'US');
+    await practiceQuota(browser,'FR',true);
+    console.log('PASS zero reward draws: practice drag, button, reload and stale quota, with unchanged reward ledger and published limits');
     if (process.env.STYLE_SLOT_RECORD_DIR) await desktop(browser);
+    await mayaFittingAcrossRounds(browser);
+    console.log('PASS second pack, Maya: shirt, skirt and shoes change only on their tag');
     await gestures(browser, false);
     console.log('PASS desktop: faces, three turns, half-pull return, keyboard opening, duplicate input, skip, collection, reload, PNG');
     await gestures(browser, true);
     console.log('PASS mobile 375×812: horizontal touch, faces, half-pull return, repeated rotation, full untie, skip, collection, reload, PNG');
     await runTwenty(browser);
-    console.log('PASS 20 fixed-character rolls, exact photo/items/copy, badges, no match, dress slots, history, legacy favorites');
+    console.log('PASS 20 fixed-character rolls, matching portraits/items/copy, badges, direct dress changes, history, legacy favorites');
     await emptyAccessoryFinale(browser);
     console.log('PASS empty accessory reel, out-of-order keyboard reveal, and reveal-all finale');
   } finally {
@@ -367,4 +496,5 @@ async function main() {
   }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = {mayaFittingAcrossRounds};

@@ -176,7 +176,6 @@ async function main(){
     assert((await tags.first().locator('.tag-description').allTextContents()).some(value=>/tenue|style|touche|Haut|Robes/i.test(value)));
     await player.locator('#reveal-tags').click();
     const resultCard=player.locator('#roast-dialog');
-    if(!await resultCard.isVisible())await player.locator('#reveal-tags').click();
     await resultCard.waitFor();
     assert.equal(await player.locator('#stage').getAttribute('data-character-id'),'0');
     await player.locator('#roast-dialog .close').click();

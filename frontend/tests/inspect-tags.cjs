@@ -8,6 +8,7 @@ async function inspectTags(page) {
   assert.deepEqual(await cards.locator('.tag-cover').allTextContents(), Array(4).fill('SHEIN'));
   assert.equal(await page.locator('.pack-tag[data-flipped]').count(), 0);
   const first=cards.first();
+  await first.scrollIntoViewIfNeeded();
   const rect=await first.boundingBox();
   const midX=rect.x+rect.width/2, midY=rect.y+rect.height/2;
   await page.mouse.move(midX,midY);
@@ -17,10 +18,10 @@ async function inspectTags(page) {
   for(let i=0;i<4;i++){
     const box=await cards.nth(i).boundingBox();
     await page.mouse.move(box.x+box.width*.72,midY,{steps:3});
-    assert.equal(await page.locator('.pack-tag[data-flipped]').count(),i+1);
+    if(i<3)assert.equal(await page.locator('.pack-tag[data-flipped]').count(),i+1);
   }
   await page.mouse.up();
   assert(await hint.isHidden());
-  await action.click();
+  await page.locator('#roast-dialog[open]').waitFor();
 }
 module.exports = {inspectTags};

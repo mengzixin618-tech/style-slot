@@ -40,6 +40,7 @@ async function main(){
     browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_BROWSER_EXECUTABLE||undefined,
       args:[]});
     const ctx=await browser.newContext({viewport:{width:375,height:812},reducedMotion:'reduce'});
+    await require('./wardrobe.cjs')(browser,base);
     const errors=[];
     ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
     await ctx.route('http://127.0.0.1:8000/**',async route=>{
@@ -70,7 +71,6 @@ async function main(){
     });
     await player.click('#characters [data-character="0"]');await player.click('#confirm-character');
     assert.equal(await player.locator('#catalog [data-product-id]').count(),photo.length);
-    await player.click('#shuffle');await inspectTags(player);await player.locator('#roast-dialog .close').click();
     const commentaryRoute = '**/api/game/commentary';
     await player.route(commentaryRoute, async route => {
       const response = await route.fetch({url:api+'/api/game/commentary'});
@@ -82,7 +82,7 @@ async function main(){
       };
       await route.fulfill({response,json:played});
     }, {times:1});
-    await player.click('#draw');await inspectTags(player);await text(player,'#chance','1');await text(player,'#roast-title','午后碰面');
+    await player.click('#shuffle');await inspectTags(player);await text(player,'#chance','1');await text(player,'#roast-title','午后碰面');
     await player.locator('#roast-dialog .close').click();
     const card=player.locator('#items [data-product-id]').first();
     const id=await card.getAttribute('data-product-id');await card.scrollIntoViewIfNeeded();
@@ -102,7 +102,7 @@ async function main(){
     await player.goto(base+'/index.html?lang=zh&activity_id='+aid);await text(player,'#chance','1');
     assert(player.url().includes('/ai-fitting.html'));
     assert.deepEqual(new Set(await player.locator('#catalog [data-product-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.productId))),new Set(photo));
-    await player.locator('#catalog [data-product-id="'+id+'"]').click();await player.click('#save-product');await player.locator('#detail .close').click();
+    await player.locator('#catalog .wardrobe-piece').filter({has:player.locator('[data-product-id="'+id+'"]')}).locator('.wardrobe-detail').click();await player.click('#save-product');await player.locator('#detail .close').click();
     await player.route(commentaryRoute, route=>route.abort('timedout'), {times:1});
     await player.click('#draw');await inspectTags(player);await text(player,'#chance','0');await text(player,'#roast-line',items.products.find(item=>item.id===photo[0]).name);
     await player.locator('#roast-dialog .close').click();
@@ -115,6 +115,64 @@ async function main(){
     await player.goto(base+'/ai-fitting.html?live=1&activity_id='+aid);await text(player,'#intro','40');await text(player,'#chance','0');
     const totals=await (await ctx.request.get(api+'/api/admin/activities/stats?activity_id='+aid,{headers:adminHeaders})).json();
     assert.equal(totals.total_draws,2);await require('./ui.cjs')({base,ctx,ops,player,api,adminHeaders,text});assert.deepEqual(errors,[]);
+    await ops.locator('#group-operation').evaluate(group=>{group.open=true;});
+    await ops.selectOption('#intent','modify');
+    const source=await ops.inputValue('#activity-id');
+    await ops.fill('#source-activity',source);
+    const originalStock=await ops.locator('#prize-inputs input[name=stock]').first().inputValue();
+    const say=async input=>{await ops.fill('#prompt',input);await ops.locator('#ai-form button[type=submit], #ai-form button:not([type])').last().click();};
+    await say('第一档库存改为18张，顺便给我一些视觉建议');
+    const review=ops.getByRole('dialog').filter({hasText:'核对本轮修改'});
+    await review.waitFor();assert.equal(await ops.locator('#prize-inputs input[name=stock]').first().inputValue(),originalStock);
+    await review.getByRole('button',{name:'保留原草稿'}).click();
+    await text(ops,'#ops-status','已保留原草稿');
+    assert.equal(await ops.locator('#prize-inputs input[name=stock]').first().inputValue(),originalStock);
+    await say('好的');
+    await text(ops,'#ai-output','没有可应用的字段变化');
+    assert.equal(await ops.locator('#prize-inputs input[name=stock]').first().inputValue(),originalStock);
+    const post=async(path,data)=>{
+      const res=await ctx.request.post(api+path,{headers:adminHeaders,data});
+      const result=await res.json();assert(res.ok(),JSON.stringify(result));return result;
+    };
+    const generated=await post('/api/admin/studio/compose',{market:'JP',input_text:'年末穿搭，模拟券满500减50，满800减100'});
+    const edit=await post('/api/admin/studio/compose',{...generated,intent:'modify',market:'JP',
+      input_text:'第一档库存改为5张，概率设为0%，领取后24小时有效，第二档库存改为2张，概率设为100%，领取后48小时有效'});
+    edit.config.time_window.start='2026-11-27T00:00';
+    edit.config.time_window.end='2026-12-01T00:00';
+    await post('/api/admin/activities/publish',{config:edit.config,details:edit.details,expected_version:0});
+    await player.goto(base+'/ai-fitting.html?demo=1&market=JP');
+    await player.waitForFunction(id=>new URL(location.href).searchParams.get('activity_id')===id,edit.config.activity_id);
+    assert.equal(await player.locator('#campaign-offers .coupon-row').count(),2);
+    const grip=player.locator('#ribbon-grip');await grip.scrollIntoViewIfNeeded();
+    const rect=await grip.boundingBox(), x=rect.x+rect.width/2,y=rect.y+rect.height/2;
+    await player.mouse.move(x,y);await player.mouse.down();
+    const threshold=Number(await player.locator('#pack-view').getAttribute('data-ribbon-threshold'));
+    assert(threshold>0);await player.mouse.move(x+threshold+7,y,{steps:10});await player.mouse.up();
+    await inspectTags(player);
+    assert.equal(await player.locator('#roast-award .coupon-row').getAttribute('data-prize'),'COUPON_2');
+    await player.reload();
+    await player.locator('#campaign-owned-title').click();
+    await player.locator('#campaign-awards [data-prize="COUPON_2"]').waitFor();
+    const stock=await (await ctx.request.get(api+'/api/admin/activities/stats?activity_id='+edit.config.activity_id,{headers:adminHeaders})).json();
+    assert.deepEqual(stock.tiers.map(t=>t.issued),[0,1]);assert.equal(stock.total_draws,1);
+    await player.evaluate(()=>localStorage.setItem('style-slot.player.v1',crypto.randomUUID()));
+    for(const tier of edit.config.tiers)tier.probability=0;
+    await post('/api/admin/activities/publish',{config:edit.config,details:edit.details,expected_version:1});
+    await player.goto(base+'/ai-fitting.html?lang=zh&activity_id='+edit.config.activity_id);
+    await player.locator('#shuffle:enabled').waitFor();
+    const user=await player.evaluate(()=>localStorage.getItem('style-slot.player.v1'));
+    const stateUrl=api+'/api/game/state?'+new URLSearchParams({user_id:user,activity_id:edit.config.activity_id});
+    const before=await (await ctx.request.get(stateUrl)).json();
+    await player.click('#shuffle');await inspectTags(player);
+    assert.equal(await player.locator('#roast-award .coupon-row').count(),0);
+    assert((await player.locator('#roast-award').innerText()).trim().length>0);
+    await player.reload();
+    const after=await (await ctx.request.get(stateUrl)).json();
+    assert.equal(after.remaining_chances,before.remaining_chances-1);
+    assert.deepEqual(after.tiers.map(t=>t.stock_remaining),before.tiers.map(t=>t.stock_remaining));
+    assert.deepEqual(after.coupon_awards.map(a=>a.play_id),before.coupon_awards.map(a=>a.play_id));
+    console.log('PASS zero-percent draw on card, one chance used, unchanged inventory after refresh');
+    console.log('PASS: published JP market link, two AI-edited prize tiers, ribbon draw, coupon owned after reload');
     console.log('PASS: pool import, filtering, invalid pool, preview, publish, photo player and studio, visible impressions, details, outbound, saves, session report, rollback, unchanged draw quotas and 375px layout');
   }finally{try{await browser?.close();}finally{svc.kill();}}
 }

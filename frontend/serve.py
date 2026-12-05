@@ -3,14 +3,16 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import sys
 import threading
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, urlencode, unquote, urlsplit
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 FRONT = Path(__file__).resolve().parent
+PUBLIC_ASSETS = FRONT.parent / "public" / "assets"
 PEERS = FRONT.parent.parent / "code"
 
 
@@ -29,12 +31,23 @@ class FrontServer(ThreadingHTTPServer):
 class FrontHandler(SimpleHTTPRequestHandler):
     home = None
 
+    def translate_path(self, url):
+        path = unquote(urlsplit(url).path)
+        if re.fullmatch(r"/assets/(?:base-model\.png|front-hair\.png|items\.json|items/[a-z0-9][a-z0-9-]*\.png)", path):
+            asset = (PUBLIC_ASSETS / path.removeprefix("/assets/")).resolve()
+            if asset.is_relative_to(PUBLIC_ASSETS.resolve()):
+                return str(asset)
+        return super().translate_path(url)
+
     def do_GET(self):
         # Only serve frontend assets, including when this file is copied into a merged repository.
         path = unquote(urlsplit(self.path).path)
         if path == "/" and self.home:
             self.send_response(302)
-            self.send_header("Location", self.home)
+            home = urlsplit(self.home)
+            params = dict(parse_qsl(home.query))
+            params.update(parse_qsl(urlsplit(self.path).query))
+            self.send_header("Location", home.path + "?" + urlencode(params))
             self.end_headers()
             return
         def allowed():
@@ -89,8 +102,7 @@ def main():
             except KeyboardInterrupt:
                 pass
         return
-    if args.open:
-        parser.error("--open requires --demo")
+
     backend = module_root("backend", "style-slot-feat-backend-core")
     ai_root = module_root("ai_engine", "style-slot-feat-ai-engine")
     sys.path[:0] = [str(backend), str(ai_root)]
@@ -124,6 +136,9 @@ def main():
                 print("Game: http://127.0.0.1:5173/   Studio: http://127.0.0.1:5173/studio.html", flush=True)
                 if not os.environ.get("STYLE_SLOT_ADMIN_TOKEN"):
                     print("Local studio token:", token, flush=True)
+                if args.open:
+                    import webbrowser
+                    webbrowser.open("http://127.0.0.1:5173/")
                 try:
                     front.serve_forever()
                 except KeyboardInterrupt:

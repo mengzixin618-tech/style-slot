@@ -118,7 +118,7 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'POST' and path == '/api/reset':
                 result = e.publish(b, reset=True)
             elif method == 'GET' and path == '/api/game/state':
-                result = e.state(query.get('user_id'), query.get('activity_id'))
+                result = e.state(query.get('user_id'), query.get('activity_id'), query.get('market'))
             elif method == 'GET' and path == '/api/game/catalog':
                 with e.lock:
                     _, cfg = e.active(query.get('activity_id'))
@@ -168,7 +168,8 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'POST' and path == '/api/game/spin':
                 result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'),
                                 locale=b.get('locale'), presentation=b.get('presentation'),
-                                character_id=b.get('character_id'), held_item_id=b.get('held_item_id'))
+                                character_id=b.get('character_id'), held_item_id=b.get('held_item_id'),
+                                expected_version=b.get('expected_version'))
             elif method == 'POST' and path == '/api/game/share':
                 result = e.share(b.get('user_id'), b.get('play_id'), b.get('activity_id'))
             elif method == 'POST' and path == '/api/game/commentary':

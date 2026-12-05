@@ -95,6 +95,11 @@ window.createPackAudio = function createPackAudio(toggle) {
       voice(true, 'bandpass', hero ? 3900 : 2700, .11, .075, 880);
       if (hero) voice(false, 'sine', 980, .04, .16, 720);
     },
+    fit() {
+      if (!ready()) return;
+      voice(false, 'sine', 1046, .075, .24);
+      voice(false, 'sine', 1568, .033, .14);
+    },
     impact() {
       if (!ready()) return;
       voice(false, 'sine', 110, .25, .26, 45);

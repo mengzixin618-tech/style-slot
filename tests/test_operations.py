@@ -73,6 +73,53 @@ class OperationsTest(unittest.TestCase):
         self.assertEqual(state['status'],'active')
         self.assertEqual(state['config']['copy']['zh-CN']['cta'],'参加抽奖')
 
+    def test_published_pool_and_targeted_edits_across_markets(self):
+        for region in overview()['configurable']:
+            with self.subTest(region=region):
+                draft=compose({'market':region,'input_text':'年末穿搭，使用模拟券：满50减5，满80减10'},self.now)
+                config,terms=draft['config'],draft['details']
+                config['time_window'].update(start='2026-12-01T00:00',end='2026-12-10T00:00')
+                for tier in config['tiers']:
+                    tier.update(probability=0,stock_total=2)
+                    terms['coupons'][tier['prize_id']]['validity']={'mode':'hours','hours':24}
+                aid=config['activity_id']
+                self.engine.publish(config,0,details=terms)
+                update=compose({**draft,'market':region,'intent':'modify',
+                    'input_text':'第一档库存改为5张，第二档概率改为100%，领取后48小时有效'},self.now)
+                expected=copy.deepcopy(config)
+                expected['tiers'][0]['stock_total']=5
+                expected['tiers'][1]['probability']=1
+                self.assertEqual(update['config'],expected)
+                expected_terms=copy.deepcopy(terms)
+                expected_terms['coupons'][expected['tiers'][1]['prize_id']]['validity']['hours']=48
+                self.assertEqual(update['details'],expected_terms)
+                self.engine.publish(update['config'],1,details=update['details'])
+                state=self.engine.state('player',market=region.lower())
+                self.assertEqual((state['activity_id'],state['config_version']),(aid,2))
+                with self.assertRaises(APIError):
+                    self.engine.draw('player','stale',True,aid,expected_version=1)
+                play=self.engine.draw('player','first',True,aid,character_id=0,expected_version=2)
+                self.assertEqual(play['prize_id'],expected['tiers'][1]['prize_id'])
+                self.assertEqual(play['coupon_award']['reward']['currency'],market(region)['currency'])
+                self.assertEqual(play,self.engine.draw('player','first',True,aid,expected_version=1))
+                final=self.engine.state('player',aid)
+                self.assertEqual([t['stock_remaining'] for t in final['tiers']],[5,1])
+                self.assertEqual(final['coupon_awards'],[play['coupon_award']])
+        with self.assertRaises(APIError):
+            self.engine.state('player',market='unknown')
+
+    def test_ambiguous_reward_edits_keep_entire_draft(self):
+        draft=compose({'market':'JP','input_text':'年末穿搭'},self.now)
+        original=copy.deepcopy(draft)
+        for command in ('库存改为500张','第0档库存改为5张','第一档库存改为10，第三档概率改为20%',
+                        '不要把第二档改为满50减5','第二档改成满50欧减5欧','你好'):
+            reply=compose({**draft,'market':'JP','intent':'modify','input_text':command},self.now)
+            self.assertNotIn('config',reply,command)
+            self.assertEqual(original,draft)
+        reply=compose({**draft,'intent':'modify','market':'JP',
+            'input_text':'第二档库存改为10张，并帮我设计新背景'},self.now)
+        self.assertTrue(reply['review_required'])
+
     def test_exact_awards_inventory_idempotency_midnight(self):
         cfg, details = self.french_draft()
         self.engine.publish(cfg, 0, details=details)

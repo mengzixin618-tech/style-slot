@@ -201,7 +201,8 @@ export function readPrizes(config,details){
         validity:mode==='fixed'?{mode,at}:{mode,hours:numeric(input(coupon,'hours'))}};
     }
     const probability=numeric(input(row,'probability'));
-    const tier={...old,reward,probability:probability===null?null:probability/100,stock_total:numeric(input(row,'stock'))};
+    const unchanged=old.probability!=null && Number((old.probability*100).toFixed(8))===probability;
+    const tier={...old,reward,probability:unchanged?old.probability:probability===null?null:probability/100,stock_total:numeric(input(row,'stock'))};
     if(type!=='coupon'&&value('prize-name').trim()&&value('prize-name').trim()!==old.i18n?.[config.default_locale]?.name){
       tier.i18n={...tier.i18n,[config.default_locale]:{name:value('prize-name').trim()}};
     }
@@ -233,8 +234,13 @@ export function readCopy(config){
   config.copy??={};
   for(const panel of box.querySelectorAll('[data-locale]')){
     const locale=panel.dataset.locale;
-    const copy=Object.fromEntries([...panel.querySelectorAll('input:not([data-prize])')].filter(node=>node.value.trim()).map(node=>[node.name,node.value.trim()]));
+    const copy={...config.copy[locale]};
+    for(const node of panel.querySelectorAll('input:not([data-prize])')){
+      if(node.value.trim())copy[node.name]=node.value.trim();
+      else delete copy[node.name];
+    }
     if(Object.keys(copy).length)config.copy[locale]=copy;
+    else delete config.copy[locale];
     for(const control of panel.querySelectorAll('input[data-prize]')){
       const tier=config.tiers.find(row=>row.prize_id===control.dataset.prize);
       if(!tier)continue;

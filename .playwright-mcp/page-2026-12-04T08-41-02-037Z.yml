@@ -1,0 +1,48 @@
+- generic [active] [ref=e1]:
+  - banner [ref=e2]:
+    - generic [ref=e3]:
+      - link "SHEIN STYLE" [ref=e4] [cursor=pointer]:
+        - /url: "#main"
+      - navigation "SHEIN STYLE" [ref=e5]:
+        - link "试衣间" [ref=e6] [cursor=pointer]:
+          - /url: "#main"
+        - link "商品衣橱" [ref=e7] [cursor=pointer]:
+          - /url: "#wardrobe"
+        - button "穿搭图鉴" [ref=e8] [cursor=pointer]
+        - button "奖杯柜" [ref=e11] [cursor=pointer]
+      - generic [ref=e12]:
+        - button "开包记录" [ref=e13] [cursor=pointer]
+        - button "收藏 0" [ref=e14] [cursor=pointer]
+        - button "中文 / English" [ref=e15] [cursor=pointer]: EN
+  - main [ref=e16]:
+    - generic [ref=e17]:
+      - heading "#SHEINtrend Room" [level=1] [ref=e18]
+      - paragraph
+    - generic [ref=e19]:
+      - generic [ref=e20]:
+        - generic [ref=e21]:
+          - strong
+          - button "更换角色" [ref=e22] [cursor=pointer]
+        - generic "Outfit viewer" [ref=e23]:
+          - button "Previous angle" [ref=e25] [cursor=pointer]: ‹
+          - button "Next angle" [ref=e26] [cursor=pointer]: ›
+        - generic [ref=e27]: 左右拖动查看
+        - generic "Views"
+      - region "穿搭卡包" [ref=e29]:
+        - generic [ref=e30]:
+          - heading "穿搭卡包" [level=2] [ref=e31]
+          - generic "穿搭卡包" [ref=e32]:
+            - group "穿搭吊牌"
+          - generic [ref=e35]:
+            - button "↶" [ref=e36] [cursor=pointer]
+            - generic [ref=e37]: 拖袋身旋转 · 向右拉带尾
+            - button "↷" [ref=e38] [cursor=pointer]
+          - button "拉开丝带" [disabled] [ref=e40]
+        - status [ref=e42]
+      - generic [ref=e43]:
+        - generic [ref=e44]: LOOKBOOK
+        - heading [level=2]
+        - paragraph
+        - button "收藏造型" [ref=e47] [cursor=pointer]
+        - button "下载造型卡 ↓" [ref=e49] [cursor=pointer]
+    - heading "商品衣橱" [level=2] [ref=e51]

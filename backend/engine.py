@@ -136,7 +136,7 @@ class Engine:
                 for t in previous['tiers']:
                     issued = self.db.execute('SELECT issued FROM stock WHERE activity=? AND prize=?', (aid, t['prize_id'])).fetchone()[0]
                     n = new.get(t['prize_id'])
-                    if n is None or n['stock_total'] < issued or t.get('reward') != n.get('reward'):
+                    if issued and (n is None or n['stock_total'] < issued or t.get('reward') != n.get('reward')):
                         raise APIError(409, 'unsafe_inventory_update', prize_id=t['prize_id'])
             version = old['version'] + 1 if old else 1
             raw_json = json.dumps(c, ensure_ascii=False)
@@ -227,7 +227,7 @@ class Engine:
         return dict(r) if r else dict(draws=0, wins=0, bonus=0, shared=0)
 
     def draw(self, uid, request_id=None, spin=False, aid=None, locale=None, presentation=None,
-             character_id=None, held_item_id=None):
+             character_id=None, held_item_id=None, expected_version=None):
         user_id(uid)
         if spin and (not isinstance(request_id, str) or not 1 <= len(request_id) <= 128):
             raise APIError(400, 'request_id_required')
@@ -238,6 +238,8 @@ class Engine:
                 saved = self.db.execute('SELECT result FROM plays WHERE activity=? AND uid=? AND request=?', (aid, uid, request_id)).fetchone()
                 if saved:
                     return json.loads(saved[0])
+                if expected_version is not None and expected_version != row['version']:
+                    raise APIError(409, 'version_conflict', current_version=row['version'])
                 if c.get('gameplay') != 'style_slot':
                     raise APIError(409, 'not_style_slot')
             now = self.clock()
@@ -309,13 +311,23 @@ class Engine:
                     result['photo_look'] = photo_look
                     result['character_id'] = self.catalog.photo_character(photo_look)
                 if selected and (award:=award_for(selected,details,now,c['time_window'].get('timezone'))):
+                    award['play_id']=result['play_id']
                     result['coupon_award']=award
                 self.db.execute('INSERT INTO plays VALUES(?,?,?,?,?)', (aid, uid, request_id, result['play_id'], json.dumps(result, ensure_ascii=False)))
             return result
 
-    def state(self, uid, aid=None):
+    def state(self, uid, aid=None, market=None):
         user_id(uid)
         with self.lock:
+            if not aid and market:
+                # Resolve legacy market links against the latest publication in that market.
+                match = self.db.execute(
+                    "SELECT a.id FROM activities a JOIN versions v ON v.activity=a.id AND v.version=a.version "
+                    "WHERE upper(json_extract(a.config,'$.region'))=? ORDER BY v.rowid DESC LIMIT 1",
+                    (market.upper(),)).fetchone()
+                if not match:
+                    raise APIError(404, 'activity_not_found')
+                aid = match[0]
             row, c = self.active(aid)
             now=self.clock()
             u = self._counter(row['id'], uid, self.period(c,now))
@@ -331,12 +343,11 @@ class Engine:
                                   availability='expired' if expired(terms,now) else
                                   'exhausted' if remaining==0 else 'unavailable' if not t['probability'] else 'available'))
             coupons=[]
-            if details:
-                for record in self.db.execute('SELECT result FROM plays WHERE activity=? AND uid=? ORDER BY rowid DESC',
+            for record in self.db.execute('SELECT result FROM plays WHERE activity=? AND uid=? ORDER BY rowid DESC',
                                               (row['id'],uid)):
-                    award=json.loads(record[0]).get('coupon_award')
-                    if award:
-                        coupons.append(award)
+                award=json.loads(record[0]).get('coupon_award')
+                if award:
+                    coupons.append(award)
             return {'activity_id': row['id'], 'config_version': row['version'], 'config': c,
                     'status': 'not_started' if now < start else 'ended' if now >= end else 'active',
                     'server_now':now.isoformat(),'campaign_details':details,'coupon_awards':coupons,

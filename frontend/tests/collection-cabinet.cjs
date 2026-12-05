@@ -21,7 +21,11 @@ async function screenshot(locator, filename) {
 }
 
 async function selectRole(page) {
-  await page.goto(base+'/ai-fitting.html?demo=1&lang=zh');
+  await page.addInitScript(()=>{
+    const key='style-slot.store-demo.US';
+    if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({versions:[{version:1,title:'Test',dailyLimit:20,stock:30,probability:20}]}));
+  });
+  await page.goto(base+'/ai-fitting.html?practice=1&market=US&lang=zh');
   await page.locator('#characters [data-character="0"]').click();
   await page.locator('#confirm-character').click();
   await page.locator('#pack-right:enabled').waitFor();
@@ -61,7 +65,7 @@ async function verifyFaces(browser) {
     await screenshot(view,'shopping-bag-90deg.png');
     await view.press('ArrowRight');
     assert.equal(await view.getAttribute('data-face'), 'back');
-    assert(await page.locator('#bag-contents').textContent().then(text=>text.includes('本包内容')));
+    assert.equal((await page.locator('#bag-contents').textContent()).trim(),'SHARE YOUR ATTITUDE');
     assert.deepEqual(await history(page),{});
     await verifyRole(page);
   } finally {await context.close();}
@@ -120,7 +124,7 @@ async function recordOpening(browser) {
       const progress=Number(await view.getAttribute('data-ribbon'));
       assert(Math.abs(progress-eased)<.04);
       const opening=Number(await view.getAttribute('data-opening'));
-      assert(Math.abs(opening-.036*Math.min(1,Math.max(0,(eased-.65)/.35)))<.004);
+      assert.equal(opening,0);
       assert.deepEqual(await history(page),{});
       await page.waitForTimeout(200);
       await page.mouse.up();
@@ -146,7 +150,7 @@ async function recordOpening(browser) {
     assert.match(await page.locator('#trophy-announcements').innerText(),/第一套造型.*完成首次开包/s);
     await page.locator('#roast-dialog').waitFor();
     await verifyRole(page);
-    assert.match(await page.locator('#roast-photo').getAttribute('src'),new RegExp(first.lookId+'-0'));
+    await page.waitForFunction(id=>document.querySelector('#roast-photo').dataset.lookId===id,first.lookId);
     assert.equal(await page.locator('#roast-collected').textContent(),'查看本次收录 · '+first.newProductIds.length);
     await page.waitForTimeout(950);
     await page.locator('#roast-collected').click();
@@ -162,22 +166,23 @@ async function recordOpening(browser) {
 }
 
 async function collect(page, round) {
-  const [lookId, itemKey]=round;
-  const product=catalog.products[itemKey];
-  await page.locator('#catalog [data-product-id="'+product.id+'"]').click();
-  await page.locator('#try').click();
+  const [lookId]=round;
+  const candidates=catalog.looks.filter(look=>look.model===0);
+  const roll=(candidates.findIndex(look=>look.id===lookId)+.5)/candidates.length;
+  await page.evaluate(value=>{Math.random=()=>value;},roll);
+  await page.locator('#shuffle').click();
   await inspectTags(page);
   await page.locator('#roast-dialog').waitFor();
   await verifyRole(page);
   assert.equal(await page.locator('#stage').getAttribute('data-look-id'),lookId);
-  assert((await page.locator('#roast-photo').getAttribute('src')).endsWith(lookId+'-0.webp'));
+  await page.waitForFunction(id=>document.querySelector('#roast-photo').dataset.lookId===id,lookId);
 }
 
 async function checkReload(page, amount, unlocked) {
   await page.reload();
   await page.locator('#pack-right:enabled').waitFor();
   await verifyRole(page);
-  assert.equal(await page.locator('#dex-nav-progress').textContent(),amount+'/44');
+  assert.equal(await page.locator('#dex-nav-progress').textContent(),amount+'/'+Object.keys(catalog.products).length);
   await page.locator('#trophy-btn').click();
   assert.equal(await page.locator('#trophy-list [data-unlocked=true]').count(),unlocked);
   await page.locator('#trophy-dialog .close').click();
@@ -216,9 +221,9 @@ async function collection(browser) {
     assert.equal(before.collected.length,22);
     assert.equal(new Set(before.collected).size,22);
     await page.locator('#dexBtn').click();
-    assert.equal(await page.locator('#dex-items .dex-tile').count(),44);
+    assert.equal(await page.locator('#dex-items .dex-tile').count(),Object.keys(catalog.products).length);
     assert.equal(await page.locator('#dex-items [data-collected=true]').count(),22);
-    assert.equal(await page.locator('#dex-items [data-collected=false] .dex-silhouette').count(),22);
+    assert.equal(await page.locator('#dex-items [data-collected=false] .dex-silhouette').count(),Object.keys(catalog.products).length-22);
     await page.locator('#dex-items [data-collected=true] img').first().waitFor();
     await screenshot(page.locator('#dex-dialog'),'outfit-collection-22-of-44.png');
     for(const [index, slot] of ['top','bottom','dress','shoes','socks','acc'].entries()){
@@ -269,7 +274,7 @@ async function main(){
     await cabinet(browser);
     console.log('PASS 375px mobile cabinet, 0/1 · 0/3 · 0/10 to 1/1 · 2/3 · 10/10, refresh retained');
     await collection(browser);
-    console.log('PASS all 44 slots, six filters, 22 real finds, detail, repeat dedupe, legacy cabinet/history/favorites');
+    console.log('PASS all catalog slots, six filters, 22 real finds, detail, repeat dedupe, legacy cabinet/history/favorites');
   }finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

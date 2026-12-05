@@ -1,11 +1,13 @@
-window.createOutfitPack = function createOutfitPack({untie, free, campaign, createRenderer}) {
+window.createOutfitPack = function createOutfitPack({untie, free, campaign, createRenderer, bagModel}) {
   const view = document.getElementById('pack-view');
   const scene = view.querySelector('.pack-scene');
   const glow = view.querySelector('.pack-glow');
-  const bag = createShoppingBag(document.getElementById('pack-rotation'), createRenderer);
+  const flashLayer = view.querySelector('.pack-flash');
+  const bag = createShoppingBag(document.getElementById('pack-rotation'), createRenderer, bagModel);
   const rotation = bag.canvas;
   const grip = document.getElementById('ribbon-grip');
   const tags = document.getElementById('pack-tags');
+  const floor = view.querySelector('.pack-floor');
   const skip = document.getElementById('skip-pack');
   const left = document.getElementById('pack-left');
   const right = document.getElementById('pack-right');
@@ -22,8 +24,8 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
   view.dataset.motionEngine = gsap ? 'gsap' : 'basic';
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const signedAngle = angle => ((angle % 360 + 540) % 360) - 180;
-  let yaw = -14;
-  let pitch = -8;
+  let yaw = -28;
+  let pitch = -5;
   let frame = 0;
   let drag;
   let locked = true;
@@ -31,7 +33,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
   const revealButton=document.getElementById('reveal-tags');
   let ribbonFrame = 0;
   let pose = bag.rest;
-  const pullPitch=1.5;
+  const pullPitch=9;
   const mix = (a,b,value)=>a+(b-a)*value;
 
   function syncIdle() {
@@ -68,11 +70,17 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
   function paintRibbon(next) {
     pose=next;
     bag.paint(next);
+    scene.style.opacity=String(1-(next.bagFade||0));
     view.dataset.ribbon=next.pull.toFixed(3);
     view.dataset.opening=next.opening.toFixed(3);
-    const leak = clamp((next.pull - .65) / .35, 0, 1);
-    view.style.setProperty('--seam-light', String(Math.max(leak * .72, next.opening * .4)));
-    view.style.setProperty('--tension', Math.min(1, Math.max(0, next.pull - .25) / .75) + 'px');
+    view.style.setProperty('--seam-light',String((next.light||0)*.68));
+  }
+
+  function chargeLighting(pull){
+    if(motion.matches)return {charge:0,gap:0,light:0};
+    const charge=clamp(pull,0,1), reveal=clamp((charge-.55)/.42,0,1);
+    const glow=reveal*reveal*(3-2*reveal);
+    return {charge,gap:.035*glow,light:.47*glow,focus:.52*glow};
   }
 
   function moveRibbon(duration,draw) {
@@ -143,7 +151,9 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       const left=Math.max(0, (1-progress)**2 * Math.cos(progress * 2.05));
       paintRibbon({
         pull:initial.pull*left,x:initial.x*left,y:initial.y*left,
-        drop:initial.drop*left,opening:initial.opening*left,
+        drop:initial.drop*left,opening:initial.opening*left,charge:(initial.charge||0)*left,
+        gap:(initial.gap||0)*left,light:(initial.light||0)*left,focus:(initial.focus||0)*left,
+        aimX:initial.aimX,aimY:initial.aimY,gripFollow:left,
       });
       pitch=mix(targetPitch,startPitch,left);
       paint();
@@ -160,7 +170,10 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       pull,
       x:clamp(gesture.pose.x+distance*gesture.threshold/bag.size.width,0,.58),
       y:clamp(gesture.pose.y+dy/bag.size.height,-.46,.26),
-      drop:0,opening:.036*clamp((pull-.65)/.35,0,1),
+      drop:0,opening:0,
+      ...chargeLighting(pull),
+      aimX:gesture.stageX+dx,
+      aimY:gesture.stageY+dy,
     });
     if(pull>.025)sound.pull(pull);
     else sound.release();
@@ -181,11 +194,13 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     };
     if(pulling){
       cancelAnimationFrame(ribbonFrame);
-      const right=view.getBoundingClientRect().right;
+      const stageBounds=view.getBoundingClientRect();
+      drag.stageX=event.clientX-stageBounds.left;
+      drag.stageY=event.clientY-stageBounds.top;
       drag.pose=pose;
       drag.raw=pose.pull<1?(1.32-Math.sqrt(1.32**2-1.28*pose.pull))/.64:pose.pull;
       drag.pitch=pitch+pose.pull*pullPitch;
-      drag.threshold=Math.max(23,Math.min(bag.size.width*.32,right-event.clientX-7));
+      drag.threshold=Math.max(23,Math.min(bag.size.width*.32,stageBounds.right-event.clientX-7));
       view.dataset.ribbonThreshold=drag.threshold.toFixed(1);
       view.dataset.ribbonMode='pulling';
     }
@@ -194,7 +209,13 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
   });
 
   view.addEventListener('pointermove', event => {
-    if (drag?.id !== event.pointerId) return;
+    if (drag?.id !== event.pointerId) {
+      if(!locked&&!motion.matches&&event.pointerType==='mouse'){
+        const rect=view.getBoundingClientRect();
+        bag.hover(2*(event.clientX-rect.left)/rect.width-1,2*(event.clientY-rect.top)/rect.height-1);
+      }
+      return;
+    }
     const dx = event.clientX - drag.x;
     const dy = event.clientY - drag.y;
     const now = performance.now();
@@ -209,6 +230,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     drag.lastX = event.clientX;
     drag.lastTime = now;
   });
+  view.addEventListener('pointerleave',()=>bag.hover(0,0));
 
   function release(event, cancelled) {
     if (drag?.id !== event.pointerId) return;
@@ -271,6 +293,34 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
   bindButton(document.getElementById('shuffle'), () => {sound.unlock();free();});
   bindButton(document.getElementById('draw'), () => {sound.unlock();campaign();});
 
+  function prepareStageSurfaces(){
+    const canvas=Object.assign(document.createElement('canvas'),{width:96,height:96});
+    const ctx=canvas.getContext('2d');
+    const grain=ctx.createImageData(canvas.width,canvas.height);
+    let seed=7807;
+    for(let i=0;i<grain.data.length;i+=4){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const fiber=seed>>>24;
+      grain.data.set([fiber,fiber,fiber,13],i);
+    }
+    ctx.putImageData(grain,0,0);
+    tags.style.setProperty('--card-grain',`url(${canvas.toDataURL()})`);
+    const scraps=document.createDocumentFragment();
+    for(let i=0;i<23;i++){
+      const piece=document.createElement('i');
+      piece.className='pack-floor-foil';
+      const depth=(i*.6180339)%1;
+      piece.style.setProperty('--foil-x',(10+(i*37)%80)+'%');
+      piece.style.setProperty('--foil-y',(26+depth*62)+'%');
+      piece.style.setProperty('--foil-size',(2.0+depth*5+(i%3)*.8)+'px');
+      piece.style.setProperty('--foil-turn',((-69+i*79)%180)+'deg');
+      piece.style.setProperty('--foil-light',String(.24+(i%6)*.106));
+      piece.dataset.metal=i%4?'gold':'silver';
+      scraps.append(piece);
+    }
+    floor.append(scraps);
+  }
+
   function tag({label, products}, index, labels) {
     const card = document.createElement('button');
     card.type='button';card.disabled=true;
@@ -279,27 +329,35 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     const cover = document.createElement('div');
     const content = document.createElement('div');
     card.className = 'pack-tag';
+    card.dataset.stock=index===3?'charcoal':'ivory';
     card.style.setProperty('--tag-index', index);
     card.dataset.hasProduct = String(products.some(item => Boolean(item.photo)));
-    cover.className = 'tag-cover';
+    cover.className = 'tag-face tag-cover';
     const brand = document.createElement('span');
     brand.className = 'tag-brand';
     brand.textContent = 'SHEIN';
     cover.append(brand);
     cover.setAttribute('aria-hidden','true');
     content.setAttribute('aria-hidden','true');
-    content.className = 'tag-content';
+    content.className = 'tag-face tag-content';
     content.classList.toggle('tag-pair', products.length > 1);
-    for (const {name, description, photo, stamp} of products) {
+    for (const {key, name, description, photo, stamp} of products) {
       const row = document.createElement('div');
       const title = document.createElement('strong');
       row.className = 'tag-product';
+      if(key)row.dataset.productKey=key;
       title.textContent = name;
       if (photo) {
         const image = new Image();
+        image.decoding = 'async';
         image.src = photo;
         image.alt = '';
         row.append(image);
+      }
+      if(photo&&products.length===1){
+        const imprint=document.createElement('small');
+        imprint.className='tag-editorial-mark';imprint.textContent='SHEIN STYLE';
+        imprint.setAttribute('aria-hidden','true');row.append(imprint);
       }
       row.append(title);
       if(description){
@@ -314,130 +372,161 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       }
       content.append(row);
     }
+    for(const face of [cover,content]){
+      const eyelet=document.createElement('span');
+      eyelet.className='tag-eyelet';eyelet.setAttribute('aria-hidden','true');
+      const foil=document.createElement('span');
+      foil.className='tag-foil';foil.setAttribute('aria-hidden','true');
+      face.append(eyelet,foil);
+    }
     const hang = document.createElement('div');
     const turntable = document.createElement('div');
     hang.className = 'tag-hang';
+    const cord = document.createElement('span');
+    cord.className = 'tag-cord';cord.setAttribute('aria-hidden','true');
+    cord.append(document.createElement('i'),document.createElement('i'));
     turntable.className = 'tag-turn';
+    const leaf=document.createElement('div');
+    leaf.className='tag-rear-leaf';leaf.setAttribute('aria-hidden','true');
+    hang.append(leaf);
     turntable.append(cover, content);
-    hang.append(turntable);
-    const sparks = document.createElement('span');
-    sparks.className = 'tag-sparks';
-    sparks.setAttribute('aria-hidden','true');
-    card.append(hang, sparks);
+    hang.append(cord,turntable);
+    card.append(hang);
     return card;
   }
 
-  async function animate(tiles, labels) {
+  async function animate(tiles, labels, onReveal) {
     view.dataset.interacted='true';
     const released=pose;
     view.dataset.state='turning';
     const cards=tiles.map((tile,i)=>tag(tile,i,labels));
     tags.replaceChildren(...cards);
-    let skipOpening=false, presentation, flash;
+    let presentation, flash;
     advanceOpening=()=>{
-      skipOpening=true;presentation?.stop();flash?.stop();
-      gsap?.set([scene,glow],{clearProps:'transform,opacity'});
+      presentation?.stop();flash?.stop();bag.clearBurst();
+      delete view.dataset.occlusion;
+      gsap?.set([glow,flashLayer],{clearProps:'transform,opacity'});
     };
     skip.textContent=labels.skip;skip.hidden=false;
-    const fullyOpen={pull:1.14,x:.31,y:-.17,drop:1,opening:1};
+    const hand={aimX:released.aimX,aimY:released.aimY};
+    const heldPull=Math.max(1,released.pull);
+    const endX=released.pull>=1 ? released.x : Math.max(.30,released.x);
+    const peak=chargeLighting(1);
+    const fullPose={...hand,pull:heldPull,x:endX,y:released.y,drop:1,opening:1,focus:1,gap:peak.gap};
     if(animated()){
-      const camera={yaw,pitch}, progress={value:0};
+      const facing=yaw-signedAngle(yaw)-7;
+      const aim={yaw,pitch,pull:released.pull,x:released.x,focus:released.focus||0};
+      const drawAim=()=>{
+        yaw=aim.yaw;pitch=aim.pitch;paint();
+        paintRibbon({...hand,pull:aim.pull,x:aim.x,y:released.y,
+          opening:0,drop:0,...chargeLighting(aim.pull),focus:aim.focus});
+      };
       const opening=gsap.timeline({paused:true});
-      opening.to(camera,{yaw:yaw-signedAngle(yaw),pitch:-14,duration:.16,ease:'power2.out',onUpdate(){
-        yaw=camera.yaw;pitch=camera.pitch;paint();
-      }});
-      opening.call(()=>{view.dataset.phase='hit-stop';view.dataset.ribbonMode='untying';});
-      opening.addLabel('release','+=0.065');
-      opening.to(progress,{value:1,duration:.49,ease,onUpdate(){
-        const t=progress.value;
-        const slip=clamp(t/.46,0,1),fall=clamp((t-.12)/.88,0,1);
-        paintRibbon({pull:mix(released.pull,fullyOpen.pull,slip),x:mix(released.x,Math.max(fullyOpen.x,released.x),slip),
-          y:mix(released.y,fullyOpen.y,slip),drop:fall,opening:mix(released.opening,1,clamp((t-.14)/.86,0,1))});
-      }},'release');
+      opening.to(aim,{yaw:facing,pitch:-22,pull:heldPull,x:endX,focus:1,duration:released.pull>=1 ? .15 : .54,ease:'sine.inOut',onUpdate:drawAim});
+      const release=opening.duration()+.065;
+      const clearEyelet=release+.24;
+      const launch=clearEyelet+.16;
+      const opened={drop:0,opening:0,light:peak.light,charge:1,bagFade:0,framing:0};
+      const updateOpening=()=>paintRibbon({...fullPose,...opened,
+        effectAge:opening.time()<launch?undefined:opening.time()-launch});
+      opening.call(()=>{view.dataset.phase='release';view.dataset.ribbonMode='untying';},[],release);
+      opening.to(opened,{drop:bag.eyeletExit,duration:clearEyelet-release,ease:'sine.inOut'},release);
+      opening.to(opened,{drop:1,duration:1.21,ease:'power1.in'},clearEyelet);
+      opening.to(opened,{framing:1,duration:launch-release,ease:'sine.inOut'},release);
+      opening.to(opened,{opening:1,charge:0,light:.86,duration:.32,ease:'power2.out'},clearEyelet);
       opening.call(()=>{
-        view.dataset.phase='burst';
-        const [x,y]=bag.mouth();
-        view.style.setProperty('--mouth-x',x+'px');
-        view.style.setProperty('--mouth-y',y+'px');
-        bag.burst();sound.pop();
-        flash=openingFlash();
-      },[],'release+=0.105');
+        // Project the lip in the actual release pose before laying out the four cards.
+        updateOpening();bag.flush();
+        view.dataset.state='emerging';view.dataset.occlusion='lip';view.dataset.phase='burst';
+        const flights=stageFlights(cards);
+        opening.add(flights.paused(false),launch);
+        bag.burst();sound.pop();flash=openingFlash();
+      },[],launch);
+      opening.to(opened,{light:0,duration:.76,ease:'sine.inOut'},launch+.58);
+      opening.call(()=>{delete view.dataset.occlusion;},[],launch+.79);
+      opening.call(()=>{view.dataset.floor='lit';},[],launch+1.15);
+      // All four cards clear the lip and approach their rail before the grounded bag dissolves.
+      opening.to(opened,{bagFade:1,duration:.58,ease:'sine.inOut'},launch+1.14);
+      opening.to(opened,{framing:0,duration:.64,ease:'sine.inOut'},launch+1.56);
+      opening.eventCallback('onUpdate',()=>{if(opening.time()>=release)updateOpening();});
       presentation=play(opening);
       await presentation.done;
+      for(const card of cards){
+        delete card.dataset.airborne;
+        card.querySelector('.tag-flight-reverse')?.remove();
+      }
+      gsap.set(cards,{clearProps:'transform,opacity,transformPerspective'});
+      gsap.set(cards.flatMap(card=>[card.querySelector('.tag-hang'),card.querySelector('.tag-cord')]),{clearProps:'transform'});
+    }else{
+      // Reduced motion: keep both subjects in the same shot during the handoff.
+      paintRibbon({...fullPose,focus:0,light:0});bag.flush();
+      view.dataset.state='emerging';
+      const animations=[];
+      if(tags.animate && scene.animate){
+        animations.push(tags.animate([{opacity:0},{opacity:1}],{duration:220,fill:'both'}));
+        animations.push(scene.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0}],{duration:310,fill:'both'}));
+        presentation={stop:()=>animations.forEach(a=>a.finish())};
+        await Promise.all(animations.map(a=>a.finished.catch(()=>{})));
+        paintRibbon({...fullPose,bagFade:1});bag.flush();
+        animations.forEach(a=>a.cancel());
+      }
     }
-    yaw-=signedAngle(yaw);pitch=-14;paintRibbon(fullyOpen);paint();
-    await new Promise(resolve=>requestAnimationFrame(resolve));
-    view.dataset.state='emerging';
-    if(animated()&&!skipOpening){
-      const [mouthX,mouthY]=bag.mouth();
-      const bounds=tags.getBoundingClientRect();
-      const flights=gsap.timeline({paused:true});
-      cards.forEach((card,i)=>{
-        const rect=card.getBoundingClientRect();
-        const dx=mouthX-rect.left+bounds.left-rect.width/2+(i-1.5)*bag.size.width*.095;
-        const centerY=rect.top-bounds.top+rect.height/2;
-        const dy=mouthY-centerY;
-        const scale=Math.min(.53,bag.size.width*.14/rect.width);
-        const half=rect.height*scale/2;
-        const peakScale=scale+.13;
-        const peakY=Math.max(dy-half-27,12+(rect.height*.76+rect.width*.2)*peakScale-centerY);
-        const start=i*.081, fan=(i-1.5)*15;
-        gsap.set(card,{x:dx,y:dy+half,scale,opacity:0,clipPath:'inset(0 0 100% 0)'});
-        flights.to(card,{opacity:1,x:dx*.65,y:peakY,rotation:fan,scale:peakScale,
-          clipPath:'inset(-35% -8% -8% -8%)',ease:'power2.out',duration:.22},start);
-        flights.to(card,{x:0,y:4,rotation:-fan*.18,scale:1,duration:.28,ease:'power2.in'},start+.22);
-        flights.to(card,{y:0,rotation:0,duration:.26,ease:'back.out(2.4)'},start+.50);
-      });
-      presentation=play(flights);
-      await presentation.done;
-      gsap.set(cards,{clearProps:'transform,opacity,clipPath'});
-    }
+    paintRibbon({...fullPose,bagFade:1});
     advanceOpening=null;skip.hidden=true;
     delete view.dataset.phase;
+    view.dataset.floor='lit';
     view.dataset.state='inspect';
     const visibleTags=tags.getBoundingClientRect();
-    if(visibleTags.top<0||visibleTags.bottom>window.innerHeight){
-      view.scrollIntoView({block:'center',behavior:'instant'});
-    }
+    if(visibleTags.bottom<0||visibleTags.top>window.innerHeight)view.scrollIntoView({block:'nearest'});
     cards.forEach(card=>card.disabled=false);
     revealButton.textContent=labels.all;revealButton.hidden=false;revealButton.disabled=false;
     const hint=document.getElementById('sweep-hint');
     hint.hidden=false;
     let count=0, pending=0;
-    const filled=cards.filter(card=>card.dataset.hasProduct==='true');
+    let complete;
     function updateReveal(){
       if(count===cards.length){
-        revealButton.textContent=labels.result;
         hint.hidden=true;
+        revealButton.disabled=true;
+        if(!pending)complete();
       }
-      revealButton.disabled=pending>0&&count===cards.length;
     }
     function flip(card,direction=-1,delay=0){
       if(card.dataset.flipped)return;
-      const hero=filled.includes(card)&&filled.every(tile=>tile===card||tile.dataset.flipped);
+      const hero=card===cards.at(-1);
       card.dataset.flipped='true';
       if(hero)card.dataset.hero='true';
+      const tile=tiles[cards.indexOf(card)];
       const showFace=()=>{
         card.setAttribute('aria-label',card.dataset.description);
         card.querySelector('.tag-content').removeAttribute('aria-hidden');
         card.dataset.faceUp='true';
         if(card.dataset.hasProduct==='true')sound.flick(hero);
       };
+      const sendProduct=()=>{
+        ++pending;
+        Promise.resolve().then(()=>onReveal?.(tile,card,sound.fit)).catch(()=>{}).finally(()=>{
+          --pending;updateReveal();
+        });
+      };
       ++count;
       if(animated()){
         const turntable=card.querySelector('.tag-turn');
-        const sparks=card.querySelector('.tag-sparks');
+        const foils=card.querySelectorAll('.tag-foil');
         const flipTrack=gsap.timeline({paused:true,delay});
         if(hero){
-          flipTrack.to(turntable,{rotationY:-direction*13,duration:.115,ease:'power2.out'});
-          flipTrack.fromTo(sparks,{scale:.56,opacity:0},{scale:1,opacity:.95,duration:.16},.13);
-          flipTrack.to(sparks,{scale:1.33,opacity:0,duration:.26},.29);
-        }
-        flipTrack.to(turntable,{rotationY:direction*180,duration:hero ? .27 : .22,ease},hero ? .115 : 0);
-        flipTrack.call(showFace,[],hero ? .23 : .11);
+          flipTrack.set(card,{zIndex:3},0);
+          flipTrack.to(card,{'--hero-rim':.67,z:28,rotation:-5,transformPerspective:690,duration:.17,ease:'power2.out'},0);
+          flipTrack.to(turntable,{rotationY:direction*180,duration:.52,ease:'power2.inOut'},.12);
+          flipTrack.to(card,{'--hero-rim':0,z:0,rotation:0,duration:.30,ease:'power2.out',clearProps:'transform,zIndex'},.58);
+        }else flipTrack.to(turntable,{rotationY:direction*180,duration:.28,ease},0);
+        flipTrack.fromTo(foils,{xPercent:-59,opacity:.46},{xPercent:59,opacity:.58,duration:hero ? .47 : .29,
+          ease:'power1.inOut',clearProps:'transform,opacity'},hero ? .30 : .099);
+        flipTrack.call(showFace,[],hero ? .39 : .145);
+        flipTrack.call(sendProduct,[],hero ? .66 : .32);
         ++pending;
         play(flipTrack).done.then(()=>{ --pending;updateReveal(); });
-      }else showFace();
+      }else{showFace();sendProduct();}
       updateReveal();
     }
 
@@ -503,9 +592,9 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       }
     },options);
     await new Promise(resolve=>{
+      complete=resolve;
       revealButton.onclick=()=>{
         sound.unlock();
-        if(count===cards.length){if(!pending)resolve();return;}
         const remaining=cards.filter(card=>!card.dataset.flipped);
         remaining.forEach((card,i)=>flip(card,-1,i*.08));
       };
@@ -523,26 +612,70 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     }
     revealButton.hidden=true;revealButton.disabled=false;
     if(gsap)gsap.killTweensOf(cards.map(card=>card.querySelector('.tag-hang')));
-    tags.replaceChildren();view.dataset.state='idle';
+    tags.replaceChildren();view.dataset.state='idle';delete view.dataset.floor;
+    bag.clearBurst();gsap?.set(scene,{clearProps:'transform,opacity'});
     resetRibbon();
+  }
+
+  function stageFlights(cards){
+    const [mouthX,mouthY]=bag.mouth();
+    const bounds=tags.getBoundingClientRect();
+    const track=gsap.timeline({paused:true});
+    cards.forEach((card,i)=>{
+      const rect=card.getBoundingClientRect();
+      const centerX=rect.left-bounds.left+rect.width/2, centerY=rect.top-bounds.top+rect.height/2;
+      const dx=mouthX-centerX, dy=mouthY-centerY;
+      const side=i<2?-1:1, outer=i===0||i===3;
+      const fan=side*(outer?34:15);
+      const scale=Math.min(bounds.height*(outer ? .335 : .36)/rect.height,bounds.width*.129/rect.width);
+      const rig=card.querySelector('.tag-hang'), cord=card.querySelector('.tag-cord');
+      const time=[.07,0,.035,.10][i], pocket=(i-1.5)*bag.size.width*.038;
+      const crestX=bounds.width*[.205,.398,.60,.796][i]-centerX;
+      const crestY=mouthY-bounds.height*(outer ? .27 : .40)-centerY;
+      const back=i===1?180:0;
+      card.dataset.airborne='true';
+      if(back){
+        const reverse=card.querySelector('.tag-cover').cloneNode(true);
+        reverse.classList.add('tag-flight-reverse');
+        card.querySelector('.tag-turn').append(reverse);
+      }
+      const seed=scale*.36;
+      gsap.set(card,{x:dx+pocket,y:dy+rect.height*seed*.64,z:0,scale:seed,opacity:0,transformPerspective:760});
+      gsap.set(rig,{rotationX:-17,rotationY:back+side*25});
+      gsap.set(cord,{scaleY:.21,rotation:-fan*.55,'--cord-loop':1});
+      track.to(card,{opacity:1,duration:.085},time);
+      track.to(card,{y:crestY,duration:.64,ease:'power2.out'},time);
+      track.to(card,{x:crestX,rotation:fan,duration:.57,ease:'sine.inOut'},time+.065);
+      track.to(card,{z:12,scale,duration:.44,ease:'sine.out'},time);
+      track.to(rig,{rotationX:3,rotationY:back-side*9,duration:.49,ease:'sine.out'},time);
+      track.to(cord,{scaleY:.70,rotation:fan*.19,duration:.51,ease:'power2.out'},time+.105);
+      // Let the outer pair drift at the apex while the inner pair hangs higher in the light.
+      track.to(card,{x:crestX+side*bounds.width*.012,y:crestY+3,rotation:fan+side*2,duration:.27,ease:'sine.inOut'},time+.64);
+      track.to(card,{x:0,y:5,z:0,scale:1,rotation:-fan*.09,duration:.54,ease:'sine.inOut'},time+.91);
+      track.to(rig,{rotationX:0,rotationY:0,rotation:side*4,duration:.50,ease:'sine.inOut'},time+.91);
+      track.to(cord,{scaleY:1,rotation:0,'--cord-loop':0,duration:.46,ease:'sine.inOut'},time+1.02);
+      track.to(card,{y:0,rotation:0,duration:.27,ease:'sine.out'},time+1.45);
+      track.to(rig,{rotation:0,duration:.37,ease:'elastic.out(1,.57)'},time+1.45);
+    });
+    return track;
   }
 
   function openingFlash(){
     const track=gsap.timeline({paused:true});
-    track.fromTo(glow,{opacity:.96,scale:.72},{opacity:0,scale:1.36,duration:.48,ease:'power2.out',clearProps:'opacity,transform'},0);
-    track.to(scene,{keyframes:[{x:5,y:-3,duration:.038},{x:-4,y:2,duration:.045},
-      {x:2,y:-1,duration:.065},{x:0,y:0,duration:.10}],clearProps:'transform'},0);
+    track.fromTo(glow,{opacity:.88,scale:.93},{opacity:0,scale:1.20,duration:.81,ease:'power2.out',clearProps:'opacity,transform'},0);
+    track.fromTo(flashLayer,{opacity:.075},{opacity:0,duration:.34,ease:'power3.out',clearProps:'opacity'},0);
     return play(track);
   }
 
   function presentCard(dialog){
     if(!animated())return;
     dialog.dataset.premiere='true';
+    const surface=dialog.querySelector('.roast-surface');
     const copy=dialog.querySelectorAll('.roast-copy > :not(ul), #roast-items');
     const gloss=dialog.querySelector('.roast-sheen');
     const track=gsap.timeline({paused:true});
-    track.fromTo(dialog,{opacity:.35,y:28,scale:.91,rotationX:9},
-      {opacity:1,y:0,scale:1,rotationX:0,transformPerspective:950,duration:.55,ease:'back.out(1.8)'},0);
+    track.fromTo(surface,{opacity:.4,y:14},
+      {opacity:1,y:0,duration:.36,ease:'power2.out',clearProps:'transform,opacity'},0);
     track.fromTo(copy,{opacity:0,y:8},{opacity:1,y:0,duration:.31,stagger:.063,ease:'power2.out'},.18);
     track.fromTo(gloss,{xPercent:-135,opacity:.66},{xPercent:140,opacity:.32,duration:.54,ease:'power2.inOut'},.30);
     track.call(()=>sound.impact(),[],.23);
@@ -550,7 +683,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     dialog.addEventListener('close',()=>{
       animation.stop();
       delete dialog.dataset.premiere;
-      gsap.set([dialog,gloss,...copy],{clearProps:'transform,opacity'});
+      gsap.set([surface,gloss,...copy],{clearProps:'transform,opacity'});
     },{once:true});
   }
 
@@ -569,6 +702,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     else if (unlock&&!advanceOpening&&pose.pull)resetRibbon(true);
     syncIdle();
   }
+  prepareStageSurfaces();
   paint();
   paintRibbon(bag.rest);
   return {animate, setLocked, resetRibbon, presentCard};

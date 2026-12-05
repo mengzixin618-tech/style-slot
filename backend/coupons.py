@@ -123,7 +123,10 @@ def expired(terms, now):
 def award_for(prize, details, now, zone):
     terms=details.get('coupons',{}).get(prize['prize_id'])
     if not terms:
-        return None
+        if prize['reward']['type']!='coupon':
+            return None
+        return dict(prize_id=prize['prize_id'],reward=prize['reward'],issued_at=now.isoformat(),
+                    timezone=zone,i18n=prize.get('i18n',{}))
     rule=terms['validity']
     expires=(now+timedelta(hours=rule['hours'])).isoformat() if rule['mode']=='hours' else rule['at']
     award=dict(terms,reward=prize['reward'],prize_id=prize['prize_id'],issued_at=now.isoformat(),

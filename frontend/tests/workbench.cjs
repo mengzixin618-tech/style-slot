@@ -111,8 +111,6 @@ async function main(){
     const tag=page.locator('.pack-tag').first();
     assert((await tag.locator('.tag-description').allTextContents()).some(desc=>/Haut|Robes|tenue|détail|style/i.test(desc)));
     await page.click('#reveal-tags');
-    await contains('#reveal-tags','Voir la carte');
-    await page.click('#reveal-tags');
     await page.locator('#roast-dialog').waitFor();
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({original,workbench,published,model:result.model,output}));

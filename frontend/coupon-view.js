@@ -67,7 +67,7 @@ function couponRow(tier,cfg,locale,now,award=false){
   if(custom && reward.type==='coupon' && valueReady)row.append(element('p',rewardName(reward,locale)));
   if(terms?.simulated||tier.simulated)row.append(element('small',campaignText(locale,'simulated'),'coupon-demo'));
   if(terms){
-    row.append(element('p',campaignText(locale,terms.scope)));
+    if(terms.scope)row.append(element('p',campaignText(locale,terms.scope)));
     const rule=terms.validity;
     if(rule?.mode==='hours'&&Number.isFinite(rule.hours)){
       row.append(element('p',campaignText(locale,'hours',{n:number(rule.hours,locale)})));
@@ -133,7 +133,7 @@ export function paintAward(container,award,locale,now,{heading=true}={}){
   if(heading)container.append(element('h4',campaignText(locale,'won')));
   const cfg={time_window:{timezone:award.timezone}};
   const row=couponRow({reward:award.reward,prize_id:award.prize_id,terms:award,i18n:award.i18n},cfg,locale,now,true);
-  row.append(element('p',campaignText(locale,'fixed',{at:formatDateTime(award.expires_at,award.timezone,locale)})),
+  if(award.expires_at)row.append(element('p',campaignText(locale,'fixed',{at:formatDateTime(award.expires_at,award.timezone,locale)})),
     timeLine(locale,'expires',award.expires_at));
   container.append(row);
   updateCountdowns(container,locale,now);

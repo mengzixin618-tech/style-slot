@@ -44,7 +44,7 @@ PALETTES = {'year_end':('极简银白','#313039','#d6d1d9','#f7f5f8','#201e23'),
             'summer':('夏日清透','#224a49','#bae2dc','#eaf8f5','#182c2b'),
             'valentine':('柔和暖色','#722d4b','#ecd1dc','#fff5f7','#3d2030')}
 NUM=r'(\d+(?:\.\d+)?)'
-MONEY=r'(?:欧元?|EUR|美元|USD|澳元|AUD|日元|JPY|墨西哥比索|MXN|新币|SGD|AED|迪拉姆|人民币|CNY|元|¥|￥|€|\$)?'
+MONEY=r'(?:[A-Z]{3}|欧元?|EUR|美元|USD|澳元|AUD|日元|JPY|墨西哥比索|MXN|新币|SGD|AED|迪拉姆|人民币|CNY|元|¥|￥|€|\$)?'
 COUPON=re.compile(fr'满\s*{NUM}\s*({MONEY})\s*减\s*{NUM}\s*({MONEY})',re.I)
 HOURS=re.compile(r'(?:领取后\s*)?(\d+)\s*小时')
 ORDINALS={'一':0,'二':1,'两':1,'三':2,'四':3,'五':4}
@@ -169,8 +169,10 @@ def suggested_schedule(profile,node,now):
     return {'start':start.isoformat()+'T09:00','end':(start+timedelta(days=6)).isoformat()+'T21:00'}
 
 
+TIER_NUMBER = re.compile(r'第\s*(\d+|[一二三四五两])\s*档')
+
 def ordinal(text):
-    match=re.search(r'第\s*([一二三四五两1-9])\s*档',text)
+    match=TIER_NUMBER.search(text)
     if not match:
         return None
     return int(match[1])-1 if match[1].isdigit() else ORDINALS[match[1]]
@@ -253,11 +255,67 @@ def source_flags(operation,node,explicit_market):
                 theme='suggested',products='default',publish='missing')
 
 
+def direct_edit(text):
+    remaining=TIER_NUMBER.sub('',text)
+    for pattern in (COUPON,HOURS,
+                    r'(?:每人每天|每天每人|每人每日|每人)\s*(?:\d+|[一二两三四五])\s*次',
+                    r'库存\s*(?:改为|改成|设为|为)?\s*\d+\s*(?:张|件|份)?',
+                    r'概率\s*(?:改为|改成|设为|为)?\s*\d+(?:\.\d+)?\s*[%％]'):
+        remaining=re.sub(pattern,'',remaining)
+    return not re.sub(r'只把|改成|改为|领取后|有效期|有效|过期|券|[，。、,\s]','',remaining)
+
+
+def clarify(message):
+    return {'status':'clarification_required','questions':[message]}
+
+
 def compose(body, now=None):
+    result=_compose(body,now)
+    if (body.get('intent')=='modify' and body.get('input_text','').strip() and result.get('config')==body.get('config') and
+            (result.get('details') or {})==(body.get('details') or {}) and result.get('config')):
+        return clarify('没有可应用的字段变化。请写明要修改的配置项和目标值。')
+    return result
+
+
+def _compose(body, now=None):
     now=now or datetime.now(timezone.utc)
     text=body.get('input_text','').strip()
     intent=body.get('intent','generate')
     before=body.get('config')
+    if text and intent in ('generate','reuse') and re.fullmatch(r'(?:嗯+|好(?:的|了)?|可以|收到|谢谢|继续|确认|OK)[！!。\s]*',text,re.I):
+        return clarify('请说明要创建或调整的活动内容。当前配置已保留。')
+    if intent=='generate' and isinstance(before,dict) and re.match(r'(?:只(?:改|把)|把第|修改第|调整第|第.{1,3}档.*改)',text):
+        return clarify('当前操作为新建活动，请切换到修改活动后指定要调整的字段。')
+    if intent=='modify':
+        if not isinstance(before,dict):
+            return clarify('请先选择要修改的活动。')
+        text=re.sub(r'[，,。\s]*(?:其余|其他)(?:字段|配置)?(?:都)?(?:保持)?不变[。！!\s]*$','',text)
+        if re.search(r'不要|别改|保持不变|不要动|是否|会不会|[?？]',text):
+            return clarify('请单独说明需要改动的字段和目标值；当前草稿已保留。')
+        references=list(TIER_NUMBER.finditer(text))
+        if len(references)>1:
+            # Apply all clauses to temporary copies. A bad target aborts the whole edit.
+            starts=[0,*[ref.start() for ref in references[1:]],len(text)]
+            draft=dict(body)
+            review=False
+            for start,end in zip(starts,starts[1:]):
+                clause=text[start:end].rstrip('，,、。和；; ')
+                reply=_compose({**draft,'input_text':clause},now)
+                if not reply.get('config'):
+                    return reply
+                if not any((COUPON.search(clause), HOURS.search(clause),
+                            re.search(r'库存|概率|截止|失效时间',clause))):
+                    return clarify('请分别写明每个奖档需要修改的字段和目标值。')
+                draft.update(config=reply['config'],details=reply['details'],provenance=reply['provenance'])
+                review |= reply.get('review_required',False)
+            reply['review_required']=review
+            return reply
+        idx=ordinal(text)
+        if idx is not None and not 0<=idx<len(before['tiers']):
+            return clarify('找不到指定奖档，请核对左侧奖池中的档位。')
+        if idx is None and (COUPON.search(text) or re.search(r'库存|概率|券面额|券有效期|领取后',text)):
+            return clarify('请指定要修改的奖档、字段和目标值。')
+
     prior=body.get('details') or {}
     flags=copy.deepcopy(body.get('provenance') or {})
     explicit=identify(text)
@@ -306,11 +364,11 @@ def compose(body, now=None):
         config=copy.deepcopy(before);details=copy.deepcopy(prior)
         if not details:
             details={'currency':profile['currency'],'audience':'all','target_note':'','coupons':{}}
-        if changing_node or canonical and selected!=prior.get('event_id') or unsupported:
+        if changing_node or (canonical and re.search(r'(?:改|换|切换|选择).{0,6}(?:节点|主题)|(?:节点|主题).{0,6}(?:改|换|设)',text)):
             details.update(event_id=selected,node_confirmed=True,culture_intent=None)
-            if flags.get('time')!='specified':
+            if flags.get('time') in ('default','suggested','missing'):
                 config['time_window'].update(start='',end='');flags['time']='suggested'
-            if flags.get('copy')!='specified':
+            if flags.get('copy') in ('default','suggested','missing'):
                 config['copy']=localized_copy(profile,selected,config['gameplay']);flags['copy']='suggested'
             flags['node']='specified'
             if flags.get('rewards') in ('suggested','default') and flags.get('coupons')!='specified':
@@ -366,7 +424,7 @@ def compose(body, now=None):
         if entered:
             config['time_window'][field]=entered;flags['time']='specified'
     new_game=inferred_gameplay(text,config['gameplay'])
-    if new_game!=config['gameplay']:
+    if new_game!=config['gameplay'] and (not editing or '玩法' in text):
         config['gameplay']=new_game;config['gameplay_rules']={
             key:value for key,value in config['gameplay_rules'].items() if key in ('product_pool','theme')}
         config['gameplay_rules'].update(RULES.get(new_game,{}));flags['gameplay']='specified'
@@ -374,6 +432,8 @@ def compose(body, now=None):
     indexes=ordinal(text)
     hours=list(HOURS.finditer(text))
     if specified:
+        if editing and len(specified)>1:
+            return clarify('请给每张券标明对应奖档。')
         if not editing:
             config['tiers']=[]
             details['coupons']={}
@@ -383,15 +443,19 @@ def compose(body, now=None):
                 issues.append({'path':f'tiers[{idx}]','message':'该奖档不存在。'});continue
             minimum,unit,amount,unit2=match.groups()
             codes={'€':'EUR','欧':'EUR','欧元':'EUR','美元':'USD','澳元':'AUD','日元':'JPY',
-                   '墨西哥比索':'MXN','新币':'SGD','迪拉姆':'AED','人民币':'CNY','元':'CNY','¥':'CNY','￥':'CNY',
+                   '墨西哥比索':'MXN','新币':'SGD','迪拉姆':'AED','人民币':'CNY','元':'CNY','¥':profile['currency'] if profile['currency'] in ('JPY','CNY') else 'CNY','￥':profile['currency'] if profile['currency'] in ('JPY','CNY') else 'CNY',
                    '$':profile['currency']}
             currencies={codes.get(u,u.upper()) for u in (unit,unit2) if u}
             currency=next(iter(currencies),profile['currency'])
+            if editing and currencies and currencies!={profile['currency']}:
+                return clarify('券币种与目标站点冲突，请确认金额和币种。')
             if currencies and currencies!={profile['currency']}:
                 issues.append({'path':f'tiers[{idx}].reward.currency','message':'运营原话的券币种与目标市场冲突。'})
             number=lambda value:float(value) if '.' in value else int(value)
             tier=config['tiers'][idx] if editing else {
                 'prize_id':f'COUPON_{idx+1}','probability':None,'stock_total':None}
+            if editing and tier['reward']['type']!='coupon':
+                return clarify('该奖档当前不是优惠券，请先明确是否更换奖励类型。')
             tier['reward']=dict(type='coupon',value=number(amount),min_spend=number(minimum),currency=currency)
             if not editing:config['tiers'].append(tier)
             terms=details['coupons'].setdefault(tier['prize_id'],dict(kind='fixed',name='',scope='all',
@@ -408,8 +472,8 @@ def compose(body, now=None):
             flags['coupons']='specified'
     if indexes is not None and editing and indexes<len(config['tiers']):
         tier=config['tiers'][indexes]
-        inventory=re.search(r'库存(?:改为|设为|为)?\s*(\d+)\s*(?:份|张|件)?',text)
-        rate=re.search(r'概率(?:改为|设为|为)?\s*(\d+(?:\.\d+)?)\s*[%％]',text)
+        inventory=re.search(r'库存(?:改为|改成|设为|为)?\s*(\d+)\s*(?:份|张|件)?',text)
+        rate=re.search(r'概率(?:改为|改成|设为|为)?\s*(\d+(?:\.\d+)?)\s*[%％]',text)
         expiry=extract_local_time(text,r'(?:固定截止(?:到|为)?|失效时间(?:改为|为)?)[：:]?')
         if inventory:
             tier['stock_total']=int(inventory[1]);flags['rewards']='specified'
@@ -430,10 +494,10 @@ def compose(body, now=None):
     if (not editing or changing_node) and flags.get('theme')!='specified':
         details['visual']=dict(style=palette,primary=primary,secondary=secondary,background=background,
                                text=text_color,decoration='细边框')
-    if unsupported:
+    if unsupported and (not editing or changing_node or flags.get('node')=='specified' and '节点' in text):
         details['node_confirmed']=False
         details['culture_intent']=canonical or body.get('node')
-    if selected=='valentine':
+    if selected=='valentine' and (not editing or changing_node):
         details['node_confirmed']=False if not changing_node else details['node_confirmed']
         details['culture_intent']='情人节'
     selected_sources=[item for item in hits if item['type'] in ('internal','competition','law','product') or
@@ -446,7 +510,14 @@ def compose(body, now=None):
     flags['special']=flags.get('special','default') if config['gameplay'] in RULES else 'na'
     flags['products']='na' if config['gameplay']!='style_slot' else flags.get('products','default')
     node_label=next((entry['event_name_zh'] for entry in profile['events'] if entry['event_id']==selected),selected or '待选节点')
-    return dict(status='draft',config=config,details=details,provenance=flags,sources=selected_sources[:12],
+    if editing and issues:
+        return clarify('；'.join(issue['message'] for issue in issues))
+    if intent=='modify' and not prior and details=={'currency':profile['currency'],'audience':'all','target_note':'','coupons':{}}:
+        # A legacy campaign without extended coupon terms remains valid as-is.
+        returned_details=body.get('details')
+    else:
+        returned_details=details
+    return dict(status='draft',review_required=intent=='modify' and not direct_edit(text),config=config,details=returned_details,provenance=flags,sources=selected_sources[:12],
                 recommendations=nodes,candidates=candidates(profile,selected),schedule=schedule,questions=questions,issues=issues,
                 summary=f'为{profile["site_name"]}准备了「{node_label}」草稿，默认 {config["default_locale"]}，采用{GAMEPLAY_NAMES_ZH[config["gameplay"]]}。',
                 suggestions=group_suggestions(config,details,flags,node_label),

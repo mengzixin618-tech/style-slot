@@ -1,36 +1,63 @@
-"""Bundle the AI fitting room and its photos in a single offline HTML file."""
+"""Bundle the fitting room and its paper-doll layers in a single offline HTML file."""
 import argparse
 import base64
 import json
+import re
 from pathlib import Path
 
 FRONT = Path(__file__).resolve().parents[1] / "frontend"
 ASSETS = FRONT / "assets" / "ai-wardrobe"
+PUBLIC_ASSETS = FRONT.parent / "public" / "assets"
+IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 
 
 def export(output):
     catalog = json.loads((ASSETS / "catalog.json").read_text(encoding="utf-8"))
-    names = {key + ".webp" for key in catalog["products"]}
-    for look in catalog["looks"]:
-        names.update(f"{look['id']}-{angle}.webp" for angle in range(8))
+    fitting_assets = json.loads((PUBLIC_ASSETS / "items.json").read_text(encoding="utf-8"))
     files = {}
-    for name in sorted(names):
-        encoded = base64.b64encode((ASSETS / name).read_bytes()).decode("ascii")
-        files[name] = "data:image/webp;base64," + encoded
-    paper_reference = (FRONT / "assets" / "shopping-bag" / "bag-portrait.jpg").read_bytes()
-    reference_uri = "data:image/jpeg;base64," + base64.b64encode(paper_reference).decode("ascii")
-    payload = json.dumps(dict(catalog=catalog, files=files, paperReference=reference_uri), ensure_ascii=False).replace("<", "\\u003c")
+
+    def embed(name, asset):
+        encoded = base64.b64encode(asset.read_bytes()).decode("ascii")
+        files[name] = f"data:{IMAGE_TYPES[asset.suffix]};base64,{encoded}"
+
+    for key in catalog["products"]:
+        name = key + ".webp"
+        embed(name, ASSETS / name)
+    fixed = ("/assets/base-model.png", "/assets/front-hair.png")
+    for url in fixed:
+        embed(url, PUBLIC_ASSETS / url.removeprefix("/assets/"))
+    for item in fitting_assets["items"].values():
+        for url in filter(None, (item.get("src"), item.get("backSrc"), item.get("groundSrc"))):
+            if not re.fullmatch(r"/assets/items/[a-z0-9][a-z0-9-]*\.png", url):
+                raise ValueError(f"Invalid item layer URL: {url}")
+            embed(url, PUBLIC_ASSETS / url.removeprefix("/assets/"))
+    turntable_dir = ASSETS / "turntable-pilot"
+    turntable = json.loads((turntable_dir / "index.json").read_text(encoding="utf-8"))
+    for layer in turntable["atlases"]:
+        name = layer["src"]
+        if not re.fullmatch(r"[a-z0-9-]+\.webp", name):
+            raise ValueError(f"Invalid turntable atlas: {name}")
+        embed(f"turntable-pilot/{name}", turntable_dir / name)
+    portable_files = {name: data for name, data in files.items() if name not in fixed}
+    bag_model = json.loads((FRONT / "assets/pack-models/atelier-bag.gltf.json").read_text(encoding="utf-8"))
+    payload = json.dumps(dict(catalog=catalog, fittingAssets=fitting_assets, files=portable_files,
+                              bagModel=bag_model, turntable=turntable), ensure_ascii=False).replace("<", "\\u003c")
     html = (FRONT / "ai-fitting.html").read_text(encoding="utf-8")
+    for url in fixed:
+        html = html.replace(f'src="{url}"', f'src="{files[url]}"', 1)
     style = (FRONT / "ai-fitting.css").read_text(encoding="utf-8")
     script = (FRONT / "ai-fitting.js").read_text(encoding="utf-8")
-    html = html.replace('<link rel="stylesheet" href="./ai-fitting.css">', f'<style>{style}</style>')
+    html = re.sub(r'<link rel="stylesheet" href="\./ai-fitting\.css(?:\?[^"]*)?">',
+                  lambda _: f'<style>{style}</style>', html, count=1)
     html = html.replace('<script type="importmap">{"imports":{"three":"./assets/pack-vendor/three.module.js"}}</script>', '')
     for name in ("assets/pack-vendor/gsap.min.js", "assets/pack-vendor/CustomEase.min.js",
-                 "shopping-bag.js", "pack-audio.js", "outfit-pack.js"):
+                 "pack-model.js", "shopping-bag.js", "pack-audio.js", "outfit-pack.js", "paper-doll.js", "avatar-turntable.js"):
         bundled = (FRONT / name).read_text(encoding="utf-8").replace("</script", r"<\/script")
-        html = html.replace(f'<script src="./{name}" defer></script>', f'<script>{bundled}</script>')
-    html = html.replace('<script src="./ai-fitting.js" defer></script>',
-                        f'<script>window.photoPack={payload};</script><script>{script}</script>')
+        pattern = rf'<script src="\./{re.escape(name)}(?:\?[^"\s]*)?" defer></script>'
+        html = re.sub(pattern, lambda _: f'<script>{bundled}</script>', html, count=1)
+    html = re.sub(r'<script src="\./ai-fitting\.js(?:\?[^"\s]*)?" defer></script>',
+                  lambda _: f'<script>window.photoPack={payload};</script><script>{script}</script>',
+                  html, count=1)
     output.write_text(html, encoding="utf-8")
 
 

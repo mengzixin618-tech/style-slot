@@ -1,55 +1,35 @@
-"""Open or restore a background instance of this checkout's standalone game."""
-import hashlib
+"""Open this checkout's published game, starting its local service when needed."""
 import http.client
+import json
 import os
 from pathlib import Path
-import socket
 import subprocess
 import sys
-import time
 
-front = Path(__file__).resolve().parents[1] / "frontend"
-token = hashlib.sha256(str(front).encode()).hexdigest().encode()
+root = Path(__file__).resolve().parents[1]
+url = "http://127.0.0.1:5173/"
 
-
-def probe(port):
-    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=.6)
-    try:
-        conn.request("GET", "/demo-instance")
-        response = conn.getresponse()
-        return response.status == 200 and response.read(65) == token
-    except (OSError, http.client.HTTPException):
-        return False
-    finally:
-        conn.close()
-
-
-def ensure_demo():
-    ports = range(5174, 5184)
-    for port in ports:
-        if probe(port):
-            return port
-        # Probe before spawning so a different local service keeps its port.
-        with socket.socket() as sock:
-            if sock.connect_ex(("127.0.0.1", port)) == 0:
-                continue
-        child = subprocess.Popen(
-            [sys.executable, "-B", str(front / "serve.py"), "--demo", "--port", str(port)],
-            creationflags=subprocess.CREATE_NO_WINDOW, stdin=subprocess.DEVNULL,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, close_fds=True)
-        for _ in range(50):
-            if probe(port):
-                return port
-            if child.poll() is not None:
-                break
-            time.sleep(.1)
-    raise SystemExit("Could not start Style Slot on localhost ports 5174-5183.")
-
+def service_ready():
+    for port, path in [(8000, "/health"), (5173, "/ai-fitting.html")]:
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
+        try:
+            conn.request("GET", path)
+            response = conn.getresponse()
+            if response.status != 200:
+                return False
+            if port == 8000 and json.load(response).get("service") != "style-slot":
+                return False
+        except (ValueError, OSError, http.client.HTTPException):
+            return False
+        finally:
+            conn.close()
+    return True
 
 if __name__ == "__main__":
-    port = ensure_demo()
-    page = "ai-fitting.html"
-    url = f"http://127.0.0.1:{port}/{page}?demo=1&market=MX&lang=zh"
     print(url, flush=True)
-    if "--check" not in sys.argv:
+    if "--check" in sys.argv:
+        sys.exit(0 if service_ready() else 1)
+    if service_ready():
         os.startfile(url)
+    else:
+        sys.exit(subprocess.call([sys.executable, str(root / "frontend/serve.py"), "--open"]))

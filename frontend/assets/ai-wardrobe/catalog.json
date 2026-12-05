@@ -6,6 +6,27 @@
     {"id": 3, "name": {"zh": "阿尔芭", "en": "Alba"}, "gender": "female", "shape": "regular", "tone": "light", "preview": "look08"}
   ],
   "products": {
+    "top16": {
+      "id": "2863245", "sku": "swtop30210608860", "name": "浅蓝罗纹针织背心",
+      "en": "DAZY Ribbed Crop Knit Cami Top", "short_en": "Blue ribbed knit tank", "slot": "top",
+      "color": "蓝", "tags": ["针织", "休闲"],
+      "url": "https://m.shein.com/jp/Ribbed-Crop-Knit-Cami-Top-p-2863245-cat-2217.html",
+      "source": "https://img.ltwebstatic.com/images3_pi/2021/09/02/16305517323867ac8472022275d44b6f375f4017af_thumbnail_720x.jpg"
+    },
+    "shoes16": {
+      "id": "434631892", "sku": "", "name": "红色蝴蝶结芭蕾平底鞋",
+      "en": "Bow Decor Ballet Flats", "short_en": "Red bow ballet flats", "slot": "shoes",
+      "color": "红", "tags": ["蝴蝶结", "通勤"],
+      "url": "https://us.shein.com/2026-Spring-Summer-New-Women-s-Shoes-Bow-Decor-Ballet-Flats-Mothers-Day-Gift-p-434631892.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/06/27/ac/17825741156968fe7414df7d77f9b53f175cca8ea0_thumbnail_405x552.jpg"
+    },
+    "acc16": {
+      "id": "17567670", "sku": "", "name": "芥末黄翻边针织帽",
+      "en": "Winter Warm Cuffed Knitted Beanie", "short_en": "Mustard cuffed beanie", "slot": "acc",
+      "color": "黄", "tags": ["针织", "休闲"],
+      "url": "https://nz.shein.com/Winter-Warm-Beanies-Casual-Short-Thread-Hip-Hop-Hat-Adult-Men-Female-Wool-Knitted-Skull-Cap-Elastic-Unisex-p-17567670.html",
+      "source": "https://img.ltwebstatic.com/images3_spmp/2023/06/08/1686239472d093ed5573a323383349e5af449c92bf_thumbnail_900x.jpg"
+    },
     "top1": {
       "id": "578908755",
       "sku": "sz261026182596779754228",
@@ -1192,6 +1213,12 @@
         "zh": "酒红序曲",
         "en": "Burgundy overture"
       }
+    },
+    {
+      "id": "look41",
+      "items": ["top16", "bottom2", "shoes16", "socks14", "acc16"],
+      "model": 0,
+      "title": {"zh": "午后撞色", "en": "Afternoon in colour"}
     },
     {
       "id": "look37",

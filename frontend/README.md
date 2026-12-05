@@ -4,7 +4,7 @@
 
 在项目根目录运行 `python frontend/serve.py`。浏览器访问 [玩家首页](http://127.0.0.1:5173/) 或 [正式运营台](http://127.0.0.1:5173/studio.html)。使用启动时的管理令牌连接运营台。运营发布后复制活动链接，可以让同一服务上的玩家打开指定活动。示例活动有固定起止时间，正式抽奖受活动时间、库存和每日次数限制。
 
-双击项目根目录的 `start-demo.cmd` 可试玩本机模拟抽取。通过玩家页底部进入模拟工作台，调整参数、预览差异并发布；返回试玩即可确认变更。不同市场的试玩记录分别存储。离线 HTML 适合展示写实衣橱，可使用项目的导出脚本生成。
+双击项目根目录的 `start-demo.cmd` 会打开本机服务上的已发布活动。运营发布链接按活动编号读取配置与库存；只有市场参数的链接打开该市场最近发布的活动。独立参数练习可从 `demo.html?practice=1#studio` 进入，数据只保存在该浏览器。离线 HTML 提供试衣及已发布抽奖入口。
 
 ## 活动选品
 
@@ -12,8 +12,32 @@
 
 ## 前端入口与回归
 
-玩家入口为 `ai-fitting.html`，运营入口为 `studio.html`。旧链接 `demo.html#studio` 会进入服务版。离线导出的玩家页提供同一个服务入口。八个视角对应同一造型的八张预生成图片。
+玩家入口为 `ai-fitting.html`，运营入口为 `studio.html`。旧链接 `demo.html#studio` 会进入服务版。左侧试衣间使用一张 1024 × 1536 的固定素体和同画布的透明单品，前发覆盖在衣服上方。角色选择决定开包搭配池。可运行 `python scripts/export_ai_fitting.py` 将商品图与已生成的试穿图层打包到离线玩家页。
 
 运营助手通过服务端环境变量 `DEEPSEEK_API_KEY` 接入 DeepSeek。未配置时，聊天框会显示市场资料与模板模式。模型调用结果用于文案建议，库存、概率、日期等活动字段由结构化配置控制。
 
 安装 Playwright 并准备 Chromium 后，在项目根目录运行 `node frontend/tests/merchandising.cjs`。可通过 `PYTHON`、`PLAYWRIGHT_BROWSER_EXECUTABLE` 指定解释器和浏览器，`STYLE_SLOT_OFFLINE_HTML` 可指向离线版以一并验证。测试使用自己的临时端口和内存数据库。
+
+## 生成试穿图层
+
+项目包含 47 件可试穿单品。素体穿白色运动背心和包臀运动平角底裤。四件外套各有自己的内搭裁切范围，页面和造型卡共用同一套领口、门襟与下摆边界。粉紫托特包、白色翻盖包和深色拉链包按袖口内侧的轮廓分成前后两层。登记时检查同一片连通像素是否从肩头延伸到包身。手提包的提柄按手指轮廓遮挡。米色开衫的左侧袖口可在 `cardigan-study.html#wrist` 放大对照。
+
+首批八款鞋各有一张经核对的 AI 上脚照，保存在 `assets/fit-sources/footwear/`。生成时使用商品原图和素体的脚部裁片，裁片左上角为 (256, 1232)，右下角为 (768, 1536)。参考照按两倍分辨率保存。`scripts/worn_footwear.py` 从照片提取鞋面、搭带和鞋底，把鞋口的皮肤处理成透明区。每件鞋的 `groundSrc` 随鞋一起切换，用于显示接地阴影和遮住原先伸出鞋底的脚趾。
+
+新增单品先在商品目录登记来源链接和原图。将商品图与固定素体一起送入生图工具，保存上身照，逐件对照商品款式、朝向、支点及遮挡。通过后才提取单品，并在固定素体上测试单穿、叠穿和脱下。本批 11 件的参考照在 `assets/fit-sources/`，轮廓和对位参数在 `scripts/reviewed_tryons.py`。核对帽子时看帽檐与眉眼的距离。肩包使用酒红色长袖上身参考图 `accessories/<商品键>-sleeved.webp`。在试衣间分别搭配贴身针织衫、开衫和夹克，观察肩带到扣环是否连续、袖子是否压住包的边缘，再核对脱下后前后两层是否清空。
+
+本轮固定姿势的离线校准使用 `scripts/register_fitting_layers.py`，依赖 Pillow、NumPy 和 opencv-python-headless。将对应的透明草稿命名为 `<商品键>-generated.png`，米色开衫参考图命名为 `top15-reference.png`。酒红色插肩针织衫使用 `assets/fit-sources/tops/top6-worn.webp` 的固定模特试穿照，生成时检查两侧肩头与袖口的位置。运行 `python scripts/register_fitting_layers.py 草稿目录 输出目录` 可检查校准衣片，加 `--only top6` 可只处理这件针织衫。核对成品后加 `--publish` 会在整批接缝检查通过后更新清单。下面是独立的在线 API 生成流程。
+
+在项目根目录的 `raw_items/` 中放入 JPG、PNG 或 WebP 原图。文件名使用 `public/assets/items.json` 中的商品键，例如 `top5.jpg` 或 `shoes1.png`，也支持商品 ID 和 SKU。全量运行要求清单内的原图齐全，单件重跑可使用 `--only <商品键>`。
+
+```sh
+python -m pip install Pillow
+python scripts/generate_assets.py --dry-run
+python scripts/generate_assets.py --concurrency 3
+# 核对终端列出的上身照后，指定通过审查的单品
+python scripts/generate_assets.py --extract-reviewed --only top16
+```
+
+全量生成前，在根目录 `.env` 中配置 `FASHN_API_KEY` 和 `FAL_KEY`。脚本将素体和商品图传给 FASHN Try-On Max，并将上身照保存到 `output/try-on-review/`。第二条处理指令使用经过核对的同一张本地图片调用 Fal SAM 3 分割。如果某件商品的分割不准确，可在对应的 `items.json` 条目添加英文 `prompt`，然后用 `--only` 重跑该商品。 [Try-On Max](https://docs.fashn.ai/api-reference/tryon-max) [Fal SAM 3](https://fal.ai/models/fal-ai/sam-3/image/api)
+
+通过画布、透明度和区域检查的 PNG 会保存到 `public/assets/items/`，并逐件更新 `items.json`。生成失败时保留该商品已有的素材，重跑会跳过输入未变且输出仍存在的商品。使用 `--force` 可重新生成。生成后可在试衣间检查服装边缘、头发遮挡与鞋袜贴合。

@@ -525,6 +525,16 @@ function applyComposer(result,before,prior){
   }
   saveDraft(result.config);
 }
+async function reviewChanges(before,prior,result){
+  const dialog=document.createElement('dialog'), changes=element('div');
+  differences([...diff(before,result.config),...diff(prior||{},result.details||{},'details')],changes);
+  const fields=changes.querySelector('details');if(fields)fields.open=true;
+  const keep=element('button','保留原草稿'),apply=element('button','应用这些修改');
+  dialog.append(element('h2','核对本轮修改'),changes,keep,apply);document.body.append(dialog);
+  keep.onclick=()=>dialog.close('cancel');apply.onclick=()=>dialog.close('apply');
+  const closed=new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
+  dialog.showModal();await closed;const accepted=dialog.returnValue==='apply';dialog.remove();return accepted;
+}
 function changeNode(node){
   if(!node)return;
   if(!details){$('target-market').value=working.region;previewTargetMarket(working.region);return;}
@@ -553,7 +563,7 @@ $('ai-form').onsubmit=e=>{e.preventDefault();action(async()=>{
   userMessage(input);chat.push({role:'user',content:input});
   $('prompt').value='';
   const target=$('target-market').value;
-  let config=readFormSafely(),prior=details&&structuredClone(details);
+  let config=readForm(),prior=details&&structuredClone(details);
   const source=$('source-activity').value.trim();
   if(['reuse','modify'].includes(intent)&&source&&source!==config.activity_id){
     const previous=await request(query(adminPath,{activity_id:source}));config=previous.config;prior=previous.details;
@@ -561,8 +571,12 @@ $('ai-form').onsubmit=e=>{e.preventDefault();action(async()=>{
   }
   const result=await request('/api/admin/studio/compose',{input_text:input,intent,market:(intent==='modify'&&source?config.region:target)||config.region,
     config,details:prior,provenance,manual_fields:[...manual],baseline:targetBaseline,history:conversation()});
+  if(result.config && result.review_required && !await reviewChanges(config,prior,result)){
+    const kept={status:'answered',summary:'已保留原草稿。'};
+    aiMessage(kept);chat.push({role:'assistant',result:kept,changes:[]});return kept.summary;
+  }
   applyComposer(result,config,prior);
-  if(details&&intent!=='ask'){$('intent').value='modify';$('intent').onchange();$('source-activity').value='';}
+  if(result.config&&details&&intent!=='ask'){$('intent').value='modify';$('intent').onchange();$('source-activity').value='';}
   $('ai-output').scrollTop=$('ai-output').scrollHeight;
   return intent==='ask'?'检索结果已更新。':'请核对识别结果、来源与待确认字段。';
 });};
