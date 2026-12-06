@@ -104,16 +104,11 @@ summary { cursor: pointer; font-weight: 600; }
 #pool-panel .pool-check { display:flex; align-items:center; gap:9px; margin:0; padding:8px 2px; font-weight:500; }
 #pool-panel .pool-check input { width:17px; height:17px; min-height:0; flex:none; margin:0; accent-color:var(--accent); }
 #pool-list { max-height:280px; overflow:auto; border-block:1px solid var(--line); padding:0 4px; }
-#pool-list small, #metrics-table small { display:block; color:var(--muted); font-size:11px; font-weight:400; margin:0; }
+#pool-list small { display:block; color:var(--muted); font-size:11px; font-weight:400; margin:0; }
 #pool-list label + label { border-top:1px solid var(--line); }
 .pool-tools { display:flex; flex-wrap:wrap; gap:6px; }
 #pool-panel button { min-height:34px; font-size:13px; }
-#pool-summary,#metrics-summary { color:var(--accent); font-size:14px; }
-.metrics-scroll { max-height:325px; overflow:auto; margin:12px 0 22px; }
-#metrics-table { width:100%; border-collapse:separate; border-spacing:0; font-size:13px; }
-#metrics-table th,#metrics-table td { text-align:right; padding:7px; border-bottom:1px solid var(--line); white-space:nowrap; font-variant-numeric:tabular-nums; }
-#metrics-table th:first-child { text-align:left; white-space:normal; min-width:90px; }
-#metrics-table thead th { position:sticky; top:0; background:var(--wash); }
+#pool-summary { color:var(--accent); font-size:14px; }
 .ops-history { margin-top: 32px; }
 .machine-header h2 { margin-bottom: 0; }
 #stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 16px 0; background: var(--wash); }

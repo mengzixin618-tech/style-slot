@@ -161,10 +161,6 @@ class Handler(BaseHTTPRequestHandler):
                 result = {'market': profile, 'events': get_events(region_id)}
             elif method == 'GET' and path == '/api/admin/products':
                 result = e.merchandise.catalog_response()
-            elif method == 'GET' and path == '/api/admin/activities/products/report':
-                result = e.product_report(query.get('activity_id'))
-            elif method == 'POST' and path == '/api/game/product-events':
-                result = e.record_product_events(b)
             elif method == 'POST' and path == '/api/game/spin':
                 result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'),
                                 locale=b.get('locale'), presentation=b.get('presentation'),

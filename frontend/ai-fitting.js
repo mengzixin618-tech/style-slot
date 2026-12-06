@@ -139,7 +139,7 @@
   if(legacyWardrobe&&selected===null)selected=read(scope+'character',null);
   if(!characters.has(selected))selected=null;
   let viewingHistory=false,activeCard=null,profileDraft=selected;
-  let lastPlay=null,metrics=null,poolVersion,detailLook=null,failedMode='';
+  let lastPlay=null,poolVersion,failedMode='';
   let viewLooks=pilot?[pilotLook]:data.looks,viewKeys=pilot?pilot.products:Object.keys(data.products);
   let dexKeys=pilot?pilot.products:[...productsById.values()],dexFilter='all',dexRound=null;
   let current=rolePreview(selected)||rolePreview(data.characters[0].id),filter='all',activeItem='',busy=false;
@@ -398,9 +398,9 @@
     }
   };
   byId('back-to-character').onclick=()=>restoreSelected();
-  function detail(key,lookId){
-    if(!data.products[key])return;activeItem=key;detailLook=lookId;const p=data.products[key],dialog=byId('detail');
-    metrics?.track('detail',p.id,lookId);byId('detail-status').textContent='';
+  function detail(key){
+    if(!data.products[key])return;activeItem=key;const p=data.products[key],dialog=byId('detail');
+    byId('detail-status').textContent='';
     byId('itemTitle').textContent=itemName(p);byId('product').src=imageFile(key+'.webp');byId('product').alt=itemName(p);
     byId('product-description').textContent=fittingLanguage?.localizedProduct(campaignLocale,key,p).description||'';
     byId('source').href=p.url;byId('sku').textContent=p.sku?tr('sku')+' '+p.sku:p.id;
@@ -417,10 +417,8 @@
   byId('save-product').onclick=()=>{
     const key=scope+'product.'+activeItem,adding=get(key)!=='1';
     set(key,adding?'1':'');
-    if(adding)metrics?.track('save_product',data.products[activeItem].id,detailLook);
     syncProductSave();
   };
-  byId('source').onclick=()=>{if(activeItem)metrics?.track('outbound',data.products[activeItem].id,detailLook);};
   function toggleWornItem(key,fromWornList=false){
     if(busy||!data.products[key])return;
     if(selected===null){byId('detail-status').textContent=tr('needCharacter');return;}
@@ -454,7 +452,7 @@
   function toggleSave(){
     const saved=readSaved();
     if(saved[current.id]!==undefined)delete saved[current.id];
-    else {saved[current.id]={model:current.model,items:current.items,cardId:activeCard?.id};metrics?.track('save_look',current.id,current.id);}
+    else saved[current.id]={model:current.model,items:current.items,cardId:activeCard?.id};
     set(fittingScope+'saved',JSON.stringify(saved));syncSave();
   }
   byId('save').onclick=byId('roast-save').onclick=toggleSave;
@@ -864,7 +862,6 @@
     viewLooks=allowed?data.looks.filter(l=>l.items.every(k=>allowed.has(data.products[k].id))):data.looks;
     const covered=new Set(viewLooks.flatMap(l=>l.items));
     viewKeys=Object.keys(data.products).filter(k=>!allowed||covered.has(k));
-    metrics?.context(state.activity_id,state.config_version,viewKeys.map(k=>data.products[k].id),viewLooks.map(l=>l.id));
     translate();
   }
   async function loadCampaign(){
@@ -878,7 +875,6 @@
     else {
       api=request;
       [localization,fittingLanguage]=await Promise.all([import('./i18n.js'),import('./fitting-language.js')]);
-      if(!metrics)metrics=(await import('./product-metrics.js')).createMetrics();
     }
     uid=get('style-slot.player.v1')||crypto.randomUUID();set('style-slot.player.v1',uid);aid=isDemo?'demo-'+market:(aid||url.searchParams.get('activity_id'));
     campaignState=await api(query('/api/game/state',{user_id:uid,activity_id:aid,market:aid?null:url.searchParams.get('market')}));

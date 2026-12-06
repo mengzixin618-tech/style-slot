@@ -1,12 +1,10 @@
 # 后端 API 契约 v1.0
 
-### 活动商品与营销统计
+### 活动商品
 
 - `GET /api/admin/products` 返回AI 写实衣橱的商品及写实造型到商品编号的映射，使用原管理令牌。
 - 可选配置 `gameplay_rules.product_pool` 随已发布活动版本保存。格式和导入方法见[前端联调说明](../frontend/README.md)。草稿校验、发布和回滚共用服务端检查。省略时使用原有商品池。
 - `GET /api/game/catalog?activity_id=…&version=…` 返回该版本的写实商品 products 和造型映射 looks。写实客户端根据同一版本的选品清单筛出完整造型。抽取结果仍以服务端 spin 为准。
-- `POST /api/game/product-events` 接受 `activity_id`、`version`、匿名 `session_id` 和最多 50 个 `events`。每条含唯一 `id`、`kind`、`subject`、可选 `look_id`。支持 `impression/detail/outbound/save_product/save_look`。批次按发布版本核对商品或造型，相同活动与事件编号重复提交只记一次。
-- `GET /api/admin/activities/products/report?activity_id=…` 返回单品会话数、既曝光又打开详情的会话数和造型收藏次数。已移出商品保留历史统计。原有发奖 `/api/stats` 响应不变。
 
 Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 JSON 对象及 Content-Length（fetch 自动处理）。请求体最多 256 KiB。所有路径固定；游戏结果字段可扩展，不改官方抽奖字段名。错误统一 `{"error":"机器可读代码","message":"可选说明"}`；次数耗尽额外返回 remaining_chances=0。
 

@@ -88,17 +88,7 @@ async function main(){
     const id=await card.getAttribute('data-product-id');await card.scrollIntoViewIfNeeded();
     await player.waitForTimeout(320);await card.click();await player.click('#source');await player.locator('#detail .close').click();
     await player.click('#save');
-    const statsUrl=api+'/api/admin/activities/products/report?activity_id='+aid;
-    let metric;
-    for(let attempt=0;attempt<25;attempt++){
-      const report=await (await ctx.request.get(statsUrl,{headers:adminHeaders})).json();
-      metric=report.products.find(p=>p.subject===id);
-      if(metric?.outbound && metric.details && metric.impressions && report.look_saves===1)break;
-      await new Promise(resolve=>setTimeout(resolve,150));
-    }
-    assert(metric?.outbound&&metric.details&&metric.impressions,'Photo exposure, detail and outbound should be visible');
     await ops.locator('#history-section > summary').click();
-    await ops.click('#refresh-metrics');await text(ops,'#metrics-summary','收藏 1 次');
     await player.goto(base+'/index.html?lang=zh&activity_id='+aid);await text(player,'#chance','1');
     assert(player.url().includes('/ai-fitting.html'));
     assert.deepEqual(new Set(await player.locator('#catalog [data-product-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.productId))),new Set(photo));
@@ -106,9 +96,6 @@ async function main(){
     await player.route(commentaryRoute, route=>route.abort('timedout'), {times:1});
     await player.click('#draw');await inspectTags(player);await text(player,'#chance','0');await text(player,'#roast-line',items.products.find(item=>item.id===photo[0]).name);
     await player.locator('#roast-dialog .close').click();
-    await ops.click('#refresh-metrics');await text(ops,'#ops-status','已刷新');
-    const row=ops.locator('#metrics-table tr').filter({hasText:id});
-    assert.equal(await row.locator('td').last().innerText(),'1');
     assert(await ops.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await ops.locator('.history-row button').last().click();await ops.click('#rollback');await text(ops,'#ops-status','回滚成功');
     assert.equal(await ops.locator('#pool-enabled').isChecked(),false);
@@ -173,7 +160,7 @@ async function main(){
     assert.deepEqual(after.coupon_awards.map(a=>a.play_id),before.coupon_awards.map(a=>a.play_id));
     console.log('PASS zero-percent draw on card, one chance used, unchanged inventory after refresh');
     console.log('PASS: published JP market link, two AI-edited prize tiers, ribbon draw, coupon owned after reload');
-    console.log('PASS: pool import, filtering, invalid pool, preview, publish, photo player and studio, visible impressions, details, outbound, saves, session report, rollback, unchanged draw quotas and 375px layout');
+    console.log('PASS: pool import, filtering, invalid pool, preview, publish, photo player and studio, rollback, unchanged draw quotas and 375px layout');
   }finally{try{await browser?.close();}finally{svc.kill();}}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

@@ -104,22 +104,6 @@ class EngineTest(unittest.TestCase):
         self.assertEqual(self.e.state('legacy-player')['remaining_chances'],1)
         self.assertEqual(self.e.versions(aid)['config']['gameplay_rules']['product_pool'],pool)
 
-    def test_marketing_events_are_scoped_deduplicated_and_separate_from_draws(self):
-        aid=self.c['activity_id'];look,photo=next(iter(self.e.merchandise.looks.items()));item=photo[0]
-        events=[{'id':kind,'kind':kind,'subject':item,'look_id':look} for kind in ('impression','detail','outbound')]
-        events.append({'id':'saved','kind':'save_look','subject':look,'look_id':look})
-        body=dict(activity_id=aid,version=1,session_id='anonymous-a',events=events)
-        self.e.record_product_events(body);self.e.record_product_events(body)
-        self.e.record_product_events(dict(body,session_id='anonymous-b',events=[dict(events[0],id='other')]))
-        self.update(copy.deepcopy(self.c))
-        self.e.record_product_events(dict(body,events=[dict(events[1],id='late')]))
-        report=self.e.product_report(aid);row=next(p for p in report['products'] if p['subject']==item)
-        self.assertEqual((row['impressions'],row['details'],row['seen_and_opened'],row['outbound'],report['look_saves']),(2,1,1,1,1))
-        with self.assertRaises(ValueError):self.e.record_product_events(dict(body,events=[dict(events[0],subject='missing')]))
-        other=copy.deepcopy(self.c);other['activity_id']='other_site';self.e.publish(other,0)
-        self.assertFalse(any(p['details'] for p in self.e.product_report('other_site')['products']))
-        self.assertEqual(self.e.stats(aid)['total_draws'],0)
-
     def test_same_user_concurrency_and_wins_cap(self):
         c = copy.deepcopy(self.c)
         c['tiers'][0]['probability'] = 1

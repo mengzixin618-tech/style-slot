@@ -101,12 +101,3 @@ $('pool-import').onclick=()=>{
     selected=new Set(p.photo);metadata=p.metadata||{};changed();$('pool-message').textContent='已应用到草稿，校验通过后可发布。';
   }catch(e){$('pool-message').textContent=e.message;}
 };
-export function showMetrics(report){
-  const body=$('metrics-table').tBodies[0];
-  const rows=report.products.sort((a,b)=>b.outbound-a.outbound||b.details-a.details||b.impressions-a.impressions||a.subject.localeCompare(b.subject));
-  body.replaceChildren(...rows.map(p=>{
-    const tr=element('tr'),name=element('th',p.name);name.scope='row';name.append(element('small',p.subject+(p.selected?'':' · 历史商品')));
-    tr.append(name,...[p.impressions,p.details,p.impressions?(100*p.seen_and_opened/p.impressions).toFixed(1)+'%':'—',p.outbound,p.saves].map(n=>element('td',String(n))));return tr;
-  }));
-  $('metrics-summary').textContent='有曝光的商品 '+rows.filter(p=>p.impressions).length+' 件 · 写实造型收藏 '+report.look_saves+' 次';
-}

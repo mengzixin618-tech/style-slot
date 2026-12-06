@@ -2,7 +2,7 @@ import {$,element,request,query,title,rules,activityUrl,authorize,activityParam}
 import {paintCampaign} from './campaign-view.js';
 import {isRtl,localeLabel,t} from './i18n.js';
 
-import {initPool,fillPool,getPool,showMetrics,previewSelection} from './studio-pool.js';
+import {initPool,fillPool,getPool,previewSelection} from './studio-pool.js';
 import {paintOffers} from './coupon-view.js';
 import {fittingText,localizedProduct} from './fitting-language.js';
 import {fillMarketOverview,marketDetail,nodeTime,sourceList} from './studio-market.js';
@@ -294,8 +294,8 @@ async function load(id){
   const params={activity_id:id};
   const activity=await request(query(adminPath,params));
   const scope={activity_id:activity.activity_id};
-  const [stats,catalogData,report]=await Promise.all([request(query(adminPath+'/stats',scope)),request('/api/admin/products'),request(query(adminPath+'/products/report',scope))]);
-  initPool(catalogData);showMetrics(report);
+  const [stats,catalogData]=await Promise.all([request(query(adminPath+'/stats',scope)),request('/api/admin/products')]);
+  initPool(catalogData);
   if(!marketsByCode.size){
     try{
       const m=await request('/api/markets');
@@ -381,7 +381,6 @@ $('workspace-activity').onchange=event=>action(async()=>{
   await load(event.target.value);$('intent').value='modify';$('intent').onchange();
   return '已打开所选活动。';
 });
-$('refresh-metrics').onclick=()=>action(async()=>{showMetrics(await request(query(adminPath+'/products/report',{activity_id:live.activity_id})));return '商品数据已刷新。';});
 $('reload').onclick=()=>action(async()=>{await load(live.activity_id);return '已重新载入线上配置。';});
 $('edit').oninput=e=>{
   if(e.target===$('config-preview-locale')){
@@ -596,7 +595,7 @@ $('rollback').onclick=()=>action(async()=>{
   const r=await request(adminPath+'/rollback',{activity_id:live.activity_id,version:rollbackVersion,expected_version:live.version});
   await load(live.activity_id);return '回滚成功，当前生效 V'+r.version+'。';
 });
-for(const id of ['reload','refresh-metrics','rollback','cancel'])$(id).type='button';
+for(const id of ['reload','rollback','cancel'])$(id).type='button';
 const savedToken=sessionStorage.getItem('style-slot.studio-token');
 if(savedToken){
   $('token').value=savedToken;
