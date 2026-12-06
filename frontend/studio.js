@@ -6,14 +6,14 @@ import {initPool,fillPool,getPool,previewSelection} from './studio-pool.js';
 import {paintOffers} from './coupon-view.js';
 import {fittingText,localizedProduct} from './fitting-language.js';
 import {fillMarketOverview,marketDetail,nodeTime,sourceList} from './studio-market.js';
-import {renderCampaignFields,readCampaignFields,renderPrizes,readPrizes,renderCopy,readCopy,patchGameplay,
+import {renderCampaignFields,readCampaignFields,renderPrizes,readPrizes,renderCopy,readCopy,
   draftSummary,renderCandidates,status} from './studio-fields.js';
 
 let live, working, checked, rollbackVersion, jsonDirty=false, busy=false;
 let details=null,draft=null,provenance={},marketResearch=new Map(),liveStats={};
 let previewCatalog, marketPreviewVersion=0, chat=[], previewLocale, targetBaseline=false;
 const draftKey='style-slot.operations-draft.v1';
-const groupNames={operation:'操作方式',audience:'市场与人群',node:'活动节点',time:'活动时间',language:'语言',gameplay:'玩法',
+const groupNames={operation:'操作方式',audience:'市场与人群',node:'活动节点',time:'活动时间',language:'语言',
   limits:'参与限制',special:'特殊玩法规则',rewards:'奖池与奖励',coupons:'券匹配与有效期',copy:'活动文案',
   theme:'视觉主题',products:'穿搭商品池',publish:'发布与版本'};
 const initialMarket=new URLSearchParams(location.search).get('market')?.toUpperCase();
@@ -108,7 +108,7 @@ function fill(cfg){
   $('supported-languages').replaceChildren(...[...choices].map(code=>new Option(localeLabel(code),code,false,locales.includes(code))));
   syncDefaultLocaleSelect(locales,defLoc);
   renderMarketInfo(cfg.region);
-  renderCampaignFields(cfg,details,marketResearch.get(cfg.region),draft,changeNode,changeGame);
+  renderCampaignFields(cfg,details,marketResearch.get(cfg.region),draft,changeNode);
   renderPrizes(cfg,details,index=>{
     const next=readForm();
     const [removed]=next.tiers.splice(index,1);
@@ -252,7 +252,7 @@ function aiMessage(result,changes=[]){
     }
     list.append(cards);box.append(list);
     const reasons=element('details');reasons.append(element('summary','建议理由、出处与待确认项'));
-    for(const item of result.suggestions||[])reasons.append(element('p',groupNames[item.group]+' · '+[item.value,item.reason,item.source,item.state].join(' · ')));
+    for(const item of (result.suggestions||[]).filter(item=>groupNames[item.group]))reasons.append(element('p',groupNames[item.group]+' · '+[item.value,item.reason,item.source,item.state].join(' · ')));
     box.append(reasons);
   }
   if(result.recommendations?.length){
@@ -324,8 +324,7 @@ async function load(id){
   if(details){
     const lookup=await request('/api/admin/studio/compose',{intent:'modify',market:live.config.region,
       input_text:'',config:live.config,details}).catch(()=>null);
-    if(lookup?.candidates)draft={candidates:lookup.candidates,recommendations:lookup.recommendations,
-      gameplay_recommendation:lookup.gameplay_recommendation};
+    if(lookup?.candidates)draft={candidates:lookup.candidates,recommendations:lookup.recommendations};
   }
   $('published-link').replaceChildren();
   $('connection').textContent=live.config.region+' · '+live.activity_id+' · '+(live.config.locales||[live.config.default_locale]).join('/');
@@ -500,11 +499,6 @@ $('apply-stock-template').onclick=()=>{
   });
   provenance.rewards='specified';fill(cfg);saveDraft();
 };
-function changeGame(name){
-  const previous=working.gameplay;
-  const cfg=readFormSafely();if(cfg.gameplay!==name)patchGameplay(cfg,name,previous);
-  provenance.gameplay='specified';manual.add('gameplay');fill(cfg);
-}
 function applyComposer(result,before,prior){
   marketPreviewVersion++;
   const changes=result.config&&before && result.config.activity_id===before.activity_id?

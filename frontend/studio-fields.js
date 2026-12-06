@@ -39,16 +39,7 @@ function localInput(value,zone){
   try{return date.toLocaleString('sv-SE',{timeZone:zone}).replace(' ','T').slice(0,16);}
   catch{return value.slice(0,16);}
 }
-export function patchGameplay(config,name,previous){
-  if(name!==previous){
-    const known=Object.values(special).flatMap(Object.keys);
-    for(const key of known)delete config.gameplay_rules[key];
-    for(const [key,[,initial]] of Object.entries(special[name]||{}))config.gameplay_rules[key]=initial;
-  }
-  config.gameplay=name;
-}
-
-export function renderCampaignFields(config,details,profile,draft,onNode,onGame){
+export function renderCampaignFields(config,details,profile,draft,onNode){
   const c=config, d=details||{currency:profile?.currency}, tw=c.time_window;
   const events=[...new Map([...(draft?.recommendations||[]),...(profile?.events||[])].map(e=>[e.event_id,e])).values()];
   const nodes=Object.fromEntries(events.map(event=>[event.event_id,event.event_name_zh]));
@@ -60,8 +51,6 @@ export function renderCampaignFields(config,details,profile,draft,onNode,onGame)
   const confirmation=element('label',' 已确认节点与比赛适用性');
   const check=element('input');check.type='checkbox';check.name='node-confirmed';check.checked=Boolean(d.node_confirmed);
   confirmation.prepend(check);
-  const gameField=field('玩法','gameplay',c.gameplay,'',gameplay);
-  gameField.querySelector('select').onchange=event=>onGame(event.target.value);
   const audience=field('投放范围','audience',d.audience||'all','',{all:'本站全部用户',segment:'指定人群（未接入 CRM）'});
   const target=field('目标用户与使用场景','target-note',d.target_note);
   const visuals=d.visual||{};
@@ -99,7 +88,6 @@ export function renderCampaignFields(config,details,profile,draft,onNode,onGame)
   $('fields-audience').replaceChildren(element('p',[c.region,d.currency,'CRM 人群包未接入'].filter(Boolean).join(' · '),'market-meta'),group(audience,target));
   $('fields-node').replaceChildren(group(nodeField,field('节点日期（与排期分开）','node-date',d.node_date,'date')),confirmation,meta,eventDetails);
   $('fields-time').replaceChildren(group(timeField,endField,field('活动时区','timezone',tw.timezone)),schedule);
-  $('fields-gameplay').replaceChildren(gameField,element('p',draft?.gameplay_recommendation||'只有穿搭开袋已接入玩家页。','muted'));
   $('fields-limits').replaceChildren(field('每人最多中奖次数（留空不限）','win-limit',c.limits.per_user_wins,'number'));
   $('fields-special').replaceChildren(rules);
   const styles={'极简银白':'极简银白','夏日清透':'夏日清透','柔和暖色':'柔和暖色','高对比黑白':'高对比黑白'};
@@ -118,7 +106,6 @@ export function readCampaignFields(config,details){
   config.time_window={start:time('start'),end:time('end'),timezone:zone};
   config.limits.per_user_wins=numeric(input(box,'win-limit'));
   config.gameplay_rules??={};
-  patchGameplay(config,value('gameplay'),config.gameplay);
   for(const [key] of Object.entries(special[config.gameplay]||{})){
     const control=input(box,key);
     if(!control)continue;
