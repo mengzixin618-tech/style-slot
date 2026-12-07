@@ -22,9 +22,9 @@ async function checkLanguage(page,locale){
     throw Error('Expected '+locale+' at '+page.url()+'; rendered '+JSON.stringify(state),{cause:error});
   }
   const result=await page.evaluate(()=>({
-    nav:document.querySelector('nav [data-i=fitting]').textContent,
+    nav:document.querySelector('nav').getAttribute('aria-label'),
     picker:document.querySelector('[data-i=chooseCharacter]').textContent,
-    wardrobe:document.querySelector('#free-styling [data-i]').textContent,
+    wardrobe:document.querySelector('#wardrobe-tab [data-i]').textContent,
     wardrobeHeading:document.querySelector('#wardrobe-heading').textContent,
     dir:document.documentElement.dir,
   }));
@@ -36,7 +36,7 @@ async function checkLanguage(page,locale){
     assert.equal(result.picker,'選擇試衣角色');
   }else if(!['en','zh'].includes(language)){
     assert(!['Choose a fitting character','选择试衣角色'].includes(result.picker),locale+' character picker');
-    assert(!['Style freely','Free styling','自由穿搭'].includes(result.wardrobe),locale+' wardrobe');
+    assert.equal(result.wardrobe,result.wardrobeHeading,locale+' wardrobe');
   }
 }
 
@@ -167,6 +167,7 @@ async function run(){
           fs.mkdirSync(path.dirname(process.env.MARKET_SCREENSHOT),{recursive:true});
           await player.screenshot({path:process.env.MARKET_SCREENSHOT});
         }
+        await player.click('#wardrobe-tab');
         const firstItem=player.locator('#catalog .wardrobe-piece').first();
         const itemName=await firstItem.locator('strong').textContent();
         await firstItem.locator('.wardrobe-detail').click();
@@ -211,12 +212,14 @@ async function run(){
         if(prizeMarkets.has(region)){
           await player.emulateMedia({reducedMotion:'no-preference'});
           await player.goto(href);await checkLanguage(player,locale);
+          await player.click('#prize-drawer summary');
           await player.click('#draw');await player.click('#reveal-tags');
           const modal=player.locator('#prize-dialog[open]');
           const impression=modal.locator('.printing-sheet.ticket-2');
           assert.equal(await impression.textContent(),'II');
           await impression.waitFor({state:'detached'});
           const receipt=modal.locator('#prize-reveal .ticket-2');
+          await player.locator('#prize-dialog[open]:not([data-engraving])').waitFor();
           await receipt.waitFor();
           const gold=await player.locator('#campaign-offers [data-prize=T2_GOLD] .coupon-value').innerText();
           const amount=await receipt.locator('.ticket-amount').innerText();
@@ -247,7 +250,8 @@ async function run(){
         },region);
         await player.click('#draw');await player.click('#reveal-tags');
         const modal=player.locator('#prize-dialog[open]');
-        await modal.waitFor();assert((await modal.locator('#prize-reveal > p').innerText()).trim());
+        await modal.locator('#prize-reveal > p').waitFor();
+        assert((await modal.locator('#prize-reveal > p').innerText()).trim());
         assert.equal(await modal.locator('#prize-reveal').getAttribute('lang'),locale);
         await modal.locator('#prize-continue').click();await player.locator('#roast-dialog[open]').waitFor();
       }

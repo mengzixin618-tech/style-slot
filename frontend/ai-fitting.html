@@ -1,11 +1,23 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=wardrobe-preview"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"></head>
-<body><script>if(location.protocol!=='file:')document.documentElement.setAttribute('data-loading-language','');</script><header><div class="bar"><a class="brand" href="#main">SHEIN STYLE</a><nav class="main-nav" aria-label="SHEIN STYLE">
-  <a href="#main" data-i="fitting">试衣间</a><a href="#wardrobe" data-i="freeStyling">自由穿搭</a>
-  <button id="dexBtn" aria-haspopup="dialog"><span data-i="dex">穿搭图鉴</span> <b id="dex-nav-progress"></b></button>
-  <button id="trophy-btn" aria-haspopup="dialog" data-i="trophyRoom">奖杯柜</button>
-</nav><div class="util"><button id="historyBtn" disabled data-i="history">开包记录</button><button id="albumBtn"><span data-i="saved">收藏</span> <b id="count">0</b></button><button id="lang" aria-label="中文 / English">EN</button></div></div></header>
-<main id="main"><div class="title"><h1 lang="en" dir="ltr">#SHEINtrend Room</h1><p id="intro" hidden></p><a id="studio-return" href="./studio.html" hidden><span aria-hidden="true">←</span> <span data-i="campaignStudio"></span></a></div>
+<html lang="zh-CN" data-loading-language><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=visible-entry"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"></head>
+<body><header><div class="bar">
+  <div class="masthead"><a class="brand" href="#main">SHEIN STYLE</a><h1 lang="en" dir="ltr">#SHEINtrend Room</h1></div>
+  <a id="studio-return" href="./studio.html" hidden>← <span data-i="campaignStudio"></span></a>
+  <nav class="main-nav" data-label="fitting" aria-label="试衣间">
+    <button id="dexBtn" aria-haspopup="dialog"><span data-i="dex">穿搭图鉴</span><b id="dex-nav-progress"></b></button>
+    <button id="trophy-btn" aria-haspopup="dialog" data-i="trophyRoom">奖杯柜</button>
+    <button id="albumBtn" aria-haspopup="dialog"><span data-i="collection">我的造型</span><b id="count">0</b></button>
+    <button id="lang" aria-label="中文 / English">EN</button>
+  </nav>
+</div></header>
+<aside id="entry-notice" aria-live="polite"><span id="entry-message">正在载入试衣间…</span> <a id="entry-retry" href="">重新加载</a></aside>
+<script>
+  if (/^en/i.test(new URLSearchParams(location.search).get('lang') || '')) {
+    document.getElementById('entry-message').textContent = 'Loading the fitting room…';
+    document.getElementById('entry-retry').textContent = 'Reload';
+  }
+</script>
+<main id="main"><p id="intro" hidden></p>
 <div id="preview-tier-field" hidden>
   <fieldset id="preview-tier">
     <legend id="preview-tier-label"></legend>
@@ -14,10 +26,7 @@
 </div>
 <div class="layout">
 <section class="visual" id="fitting-panel">
-  <div class="styling-entry">
-    <a id="free-styling" class="primary" href="#wardrobe"><span data-i="freeStyling">自由穿搭</span> <span aria-hidden="true">↓</span></a>
-    <span data-i="stylingGuide">去衣橱挑单品试穿，在模特下方点「脱下」。</span>
-  </div>
+  <div class="stage-toolbar">
   <div class="character-bar"><strong id="character-name"></strong><button id="change-character" data-i="changeCharacter">更换角色</button></div>
   <div id="avatar-body-size" hidden>
     <span id="avatar-body-size-label" data-i="avatarBodySize">体型</span>
@@ -27,7 +36,9 @@
       <label><input type="radio" name="avatar-body-size" value="large"><span data-i="avatarBodyLarge">大体型</span></label>
     </fieldset>
   </div>
-  <div id="stage">
+  <a id="turntable-entry" class="turntable-entry" data-i="turntableEntry" hidden></a>
+  </div>
+  <div class="stage-wrap"><div id="stage">
     <canvas id="avatar-turntable" role="img" aria-label="多角度试衣预览" hidden></canvas>
     <div id="paper-doll" role="img" aria-label="试衣预览">
       <img src="/assets/ai-wardrobe/base-model-cutout.webp" class="layer-base-model" alt="" draggable="false">
@@ -49,21 +60,28 @@
     <button id="avatar-right" type="button" data-label="avatarRight">→</button>
     <span id="avatar-drag-help" data-i="avatarDrag">左右拖动模特</span>
   </div>
-  <section id="worn-pieces" aria-labelledby="worn-heading" hidden>
-    <h3 id="worn-heading" data-i="currentlyWorn">身上单品</h3>
-    <div id="worn-list"></div>
-  </section>
-  <div class="outfit-tools">
-    <a id="turntable-entry" class="turntable-entry" data-i="turntableEntry" hidden>多角度试穿</a>
-    <button id="avatar-reset" type="button" data-i="avatarReset" hidden>重置试穿</button>
-    <button id="random-outfit" type="button" disabled data-i="randomOutfit">随机换装</button>
-    <button id="clear-outfit" type="button" disabled data-i="clearOutfit">清空穿搭</button>
-    <button id="worn-photo" type="button" aria-haspopup="dialog" hidden data-i="productPhoto">查看商品原图</button>
-    <output id="outfit-status" aria-live="polite"></output>
   </div>
-  <p id="fitting-notice" role="status" hidden></p>
+  <section class="outfit-dock" aria-labelledby="worn-heading">
+    <div class="dock-head">
+      <div><h2 id="worn-heading" tabindex="-1" data-i="currentlyWorn">当前穿搭</h2>
+        <strong id="lookTitle"></strong> <small id="lookId"></small> <small id="worn-count"></small>
+      </div>
+      <div class="dock-tools"><button id="clear-outfit" disabled data-i="clearOutfit">一键全脱</button><button id="random-outfit" disabled data-i="randomOutfit">随机换装</button></div>
+    </div>
+    <button id="back-to-character" hidden data-i="backToCharacter"></button>
+    <details id="worn-pieces" open><summary data-i="wornDetails">身上单品</summary><div id="worn-list"></div></details>
+    <div class="dock-actions"><button id="save" class="primary" data-i="save">收藏造型</button><button id="card" data-i="card">下载造型卡</button><button id="show-card" hidden data-i="roastCard"></button></div>
+    <div class="tools" id="play-tools" hidden><button id="previous-play"></button><button id="note"></button><button id="share"></button></div>
+    <div class="dock-tools"><button id="avatar-reset" data-i="avatarReset" hidden></button><button id="worn-photo" aria-haspopup="dialog" hidden data-i="productPhoto"></button></div>
+    <output id="outfit-status" aria-live="polite"></output><p id="fitting-notice" role="status" hidden></p>
+  </section>
 </section>
-<section class="pack-panel" aria-labelledby="pack-title">
+<div class="workbench">
+  <div class="mode-bar"><div class="tab-strip" role="tablist" data-label="workbench">
+    <button id="pack-tab" role="tab" aria-selected="true" aria-controls="pack-panel"><span aria-hidden="true">🎁</span> <span data-i="packTitle">穿搭卡包</span> <b id="pack-badge"></b></button>
+    <button id="wardrobe-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="wardrobe"><span aria-hidden="true">👗</span> <span data-i="wardrobe">商品衣橱</span> <b id="wardrobe-count"></b></button>
+  </div><a class="preview-shortcut" href="#fitting-panel" data-i="livePreview"></a></div>
+<section class="pack-panel" id="pack-panel" role="tabpanel" aria-labelledby="pack-tab">
   <div class="bag-interaction">
   <h2 id="pack-title" data-i="packTitle">穿搭卡包</h2>
   <div id="pack-view" tabindex="0" aria-labelledby="pack-title" aria-describedby="pack-help">
@@ -80,6 +98,7 @@
     <div id="sweep-hint" hidden><span data-i="sweepHint">按住，从左向右滑动翻开吊牌</span><i aria-hidden="true"></i></div>
     <div id="pack-tags" aria-describedby="sweep-hint" role="group" aria-label="穿搭吊牌"></div>
   </div>
+  <p id="bag-loading" role="status" data-i="bagLoading">正在载入购物袋…</p>
   <div class="pack-controls"><button id="pack-left" type="button" disabled data-label="turnLeft">↶</button><small id="pack-help" data-i="packHelp">拖袋身旋转 · 向右拉带尾</small><button id="pack-right" type="button" disabled data-label="turnRight">↷</button></div>
   <div class="pack-actions"><button class="primary" id="shuffle" disabled data-i="spin">拉开丝带</button><button id="reveal-tags" type="button" class="primary" hidden></button><button id="skip-pack" type="button" hidden data-i="skip">跳过动画</button><button id="pack-mute" type="button" hidden data-i="packMute" aria-pressed="false">静音</button></div>
   </div>
@@ -94,43 +113,23 @@
     <button id="share-ootd" type="button" disabled></button> <button id="invite-friends" type="button"></button><input id="invite-link" readonly hidden aria-label="Invitation link">
   </section>
   <details id="campaign-owned" hidden><summary id="campaign-owned-title"></summary><div id="campaign-awards"></div></details>
-  <section id="campaign-offers" hidden aria-label="Campaign rewards"></section>
-  <p id="campaign-rules" dir="auto" hidden></p><p id="status" role="status"></p>
-  </div>
+  <p id="status" role="status"></p></div>
+  <article id="review-summary" hidden><strong id="review-title"></strong><p id="review-line"></p><button id="review-open" data-i="roastCard"></button></article>
+  <details id="prize-drawer" class="prize-drawer"><summary data-i="prizeDrawer"></summary>
+    <section id="campaign-offers" hidden aria-label="Campaign rewards"></section>
+    <p id="campaign-rules" dir="auto" hidden></p>
+  </details>
 </section>
-<section class="panel">
-  <div class="kicker"><span data-i="lookbook">造型手册</span><span id="lookId"></span></div>
-  <h2 id="lookTitle"></h2><p id="lookCopy"></p><div id="items"></div>
-  <div class="buttons"><button id="show-card" hidden data-i="roastCard">吐槽穿搭卡</button><button id="save" data-i="save">收藏造型</button></div>
-  <div class="tools"><button id="card" data-i="card">下载造型卡 ↓</button><button id="back-to-character" hidden data-i="backToCharacter">返回当前角色</button></div>
-  <div class="tools" id="play-tools" hidden><button id="previous-play"></button><button id="note"></button><button id="share"></button></div>
-</section></div>
-<section id="wardrobe" aria-labelledby="wardrobe-heading" tabindex="-1">
-  <h2 id="wardrobe-heading" data-i="wardrobe">商品衣橱</h2>
-  <p data-i="wardrobeGuide">点商品图试穿，再点同一件就能脱下。</p>
-  <div class="wardrobe-layout">
-    <aside id="wardrobe-preview" aria-labelledby="wardrobe-preview-heading">
-      <h3 id="wardrobe-preview-heading" tabindex="-1" data-i="livePreview">实时试穿预览</h3>
-      <div class="wardrobe-preview-stage">
-        <div id="wardrobe-paper-doll" role="img" data-label="previewLabel" aria-label="试衣预览"></div>
-      </div>
-      <div class="wardrobe-preview-controls">
-        <section id="wardrobe-worn-pieces" aria-labelledby="wardrobe-worn-heading" hidden>
-          <h4 id="wardrobe-worn-heading" data-i="currentlyWorn">身上单品</h4>
-          <div id="wardrobe-worn-list"></div>
-        </section>
-        <button id="wardrobe-clear-outfit" type="button" disabled data-i="clearOutfit">清空穿搭</button>
-        <p id="wardrobe-preview-notice" role="status"></p>
-      </div>
-    </aside>
-    <div class="wardrobe-products">
-      <div id="filters"></div>
-      <div id="catalog"></div>
-    </div>
-  </div>
-</section></main>
+<section id="wardrobe" role="tabpanel" aria-labelledby="wardrobe-tab" hidden>
+  <h2 id="wardrobe-heading" data-i="wardrobe">商品衣橱</h2><p data-i="wardrobeGuide">点商品图试穿，再点同一件就能脱下。</p>
+  <div id="filters"></div><div id="catalog"></div>
+</section></div></div></main>
 <dialog id="detail"><div class="heading"><h2 id="itemTitle"></h2><button class="close" aria-label="Close">×</button></div><div class="photo"><img id="product" alt=""></div><div class="tools"><button id="zoom"></button><button id="save-product"></button><a id="source" target="_blank" rel="noopener noreferrer" data-i="source">SHEIN 商品页 ↗</a></div><p id="sku"></p><p id="product-description"></p><button id="try" class="primary" data-i="try">保留此件，随机搭配</button><p id="detail-status" role="status"></p></dialog>
-<dialog id="album"><div class="heading"><h2 data-i="collection">我的造型</h2><button class="close" aria-label="Close">×</button></div><div id="savedList"></div></dialog>
+<dialog id="album" aria-labelledby="album-heading"><div class="heading"><h2 id="album-heading" data-i="collection">我的造型</h2><button class="close" aria-label="Close">×</button></div><div class="tab-strip" role="tablist" data-label="collection">
+  <button id="saved-tab" role="tab" aria-controls="savedList" aria-selected="true" data-i="mySaved"></button>
+  <button id="historyBtn" role="tab" aria-controls="history-dialog" aria-selected="false" tabindex="-1" data-i="history"></button>
+</div><div id="savedList" role="tabpanel" aria-labelledby="saved-tab"></div>
+<section id="history-dialog" role="tabpanel" aria-labelledby="historyBtn" hidden><div id="history-list"></div></section></dialog>
 <dialog id="character-picker" aria-labelledby="pickerTitle">
   <div class="heading"><h2 id="pickerTitle" data-i="chooseCharacter">选择试衣角色</h2><button id="cancel-character" class="close" aria-label="Close" hidden>×</button></div>
   <div id="character-preview-tiers"></div>
@@ -150,9 +149,6 @@
 <dialog id="trophy-dialog" aria-labelledby="trophy-title">
   <div class="heading"><h2 id="trophy-title" data-i="trophyRoom">奖杯柜</h2><button class="close" aria-label="Close">×</button></div>
   <div id="trophy-list"></div>
-</dialog>
-<dialog id="history-dialog" aria-labelledby="history-title">
-  <div class="heading"><h2 id="history-title" data-i="history">开包记录</h2><button class="close" aria-label="Close">×</button></div><div id="history-list"></div>
 </dialog>
 <dialog id="roast-dialog" aria-labelledby="roast-heading">
   <div class="roast-surface">
@@ -189,4 +185,4 @@
 <script src="./avatar-body.js?v=coverage-1" defer></script>
 <script src="./paper-doll.js?v=shoe-cutout-1" defer></script>
 <script src="./avatar-turntable.js?v=flat-collar-1" defer></script>
-<script src="./ai-fitting.js?v=wardrobe-preview" defer></script></body></html>
+<script src="./ai-fitting.js?v=visible-entry" defer></script></body></html>

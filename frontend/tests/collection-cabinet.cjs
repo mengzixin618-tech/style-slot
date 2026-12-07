@@ -257,6 +257,7 @@ async function collection(browser) {
     await page.locator('#albumBtn').click();
     assert.equal(await page.locator('#savedList [data-look-id=look09]').count(),1);
     await page.locator('#album .close').click();
+    await page.click('#albumBtn');
     await page.locator('#historyBtn').click();
     await page.locator('#history-list [data-look-id=look05]').click();
     assert.match(await page.locator('#roast-collected').textContent(),/查看本次收录/);

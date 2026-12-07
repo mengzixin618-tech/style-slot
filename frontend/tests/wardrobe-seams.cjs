@@ -10,6 +10,7 @@ const base=process.env.STYLE_SLOT_DEMO_URL || 'http://127.0.0.1:5173';
     await page.goto(base+'/ai-fitting.html?practice=1&market=US&lang=zh');
     await page.click('#characters [data-character="2"]');
     await page.click('#confirm-character');
+    await page.click('#wardrobe-tab');
     const previous=catalog.looks.find(look=>look.id==='look19');
     for(const key of previous.items)await page.click('#catalog [data-product-id="'+catalog.products[key].id+'"]');
     await page.waitForFunction(()=>JSON.parse(document.querySelector('#fitting-progress').dataset.items).length===5);
@@ -40,6 +41,7 @@ const base=process.env.STYLE_SLOT_DEMO_URL || 'http://127.0.0.1:5173';
     const candidate=catalog.looks.filter(look=>look.model===2);
     const roll=(candidate.findIndex(look=>look.id==='look23')+.5)/candidate.length;
     await page.evaluate(value=>{Math.random=()=>value;},roll);
+    await page.click('#pack-tab');
     await page.click('#shuffle');await page.locator('#reveal-tags').waitFor();
     for(const i of [0,1]){
       await page.locator('.pack-tag').nth(i).click();

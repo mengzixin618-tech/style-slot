@@ -198,6 +198,7 @@ async function main(){
       await page.locator('#confirm-character').click();
     };
     await choose(player);
+    await player.click('#prize-drawer summary');
     await player.locator('.pack-panel').screenshot({path:path.join(output,'fr-player-coupons.png')});
     await player.locator('#draw').click();
     await waitText(player,'#reveal-tags','Tout retourner');
@@ -221,6 +222,7 @@ async function main(){
     await mobile.goto(playerUrl);
     await waitText(mobile,'#campaign-offers','48');
     await choose(mobile);
+    await mobile.click('#prize-drawer summary');
     await mobile.locator('#campaign-offers').screenshot({path:path.join(output,'fr-player-mobile.png')});
     await mobiles.close();
 

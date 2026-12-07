@@ -138,13 +138,14 @@ async function main(){
     const player=await context.newPage();
     await player.addInitScript(()=>Object.defineProperty(navigator,'share',{value:undefined}));
     await player.goto(await ops.locator('#look-link').getAttribute('href'));
+    await player.locator('#characters [data-character="0"]').click();
+    await player.click('#confirm-character');
+    await player.click('#prize-drawer summary');
     const offer=player.locator('#campaign-offers [data-prize="'+winningTier.prize_id+'"]');
     await offer.waitFor();
     assert.equal(await player.locator('html').getAttribute('lang'),'fr-FR');
     assert.equal(await player.locator('#campaign-offers .coupon-row').count(),4);
     assert.match(await offer.innerText(),/10\s*€.*100\s*€.*48/s);
-    await player.locator('#characters [data-character="0"]').click();
-    await player.click('#confirm-character');
     const spin=player.waitForResponse(response=>response.url().endsWith('/api/game/spin'));
     await player.click('#draw');
     const result=await (await spin).json();
@@ -252,6 +253,9 @@ async function main(){
       await routeStudioApi(mobile,base,api);
       const page=await mobile.newPage();
       await page.goto(await ops.locator('#look-link').getAttribute('href'));
+      await page.locator('#characters [data-character="0"]').click();
+      await page.click('#confirm-character');
+      await page.click('#prize-drawer summary');
       const offers=page.locator('#campaign-offers');
       await offers.locator('.coupon-row').last().waitFor();
       assert.equal(await page.locator('html').getAttribute('lang'),'en-GB');
@@ -268,8 +272,6 @@ async function main(){
       }));
       assert.equal(mobileLayout.width,375);
       assert(mobileLayout.navFits,'All localized navigation items must fit within the phone viewport.');
-      await page.locator('#characters [data-character="0"]').click();
-      await page.click('#confirm-character');
       await page.locator('#draw:enabled').waitFor();
       const output=process.env.STYLE_SLOT_TEST_OUTPUT;
       if(output){

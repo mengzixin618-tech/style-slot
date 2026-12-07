@@ -265,6 +265,7 @@ async function test(browser, mobile) {
       await next.click();
       await expectAngle(turntable.angles[index]);
     }
+    await page.click('#wardrobe-tab');
     const tag = page.locator('#catalog [data-product-id="' + catalog.products[guarded.key].id + '"]');
     await tag.click();
     await expectAngle(0);
@@ -354,6 +355,7 @@ async function testOffline(browser, exportPath) {
     await page.goto(offline.href);
     const angle = deg => page.waitForFunction(value => Number(document.querySelector('#stage').dataset.angle) === value, deg);
     await angle(0);
+    await page.click('#wardrobe-tab');
     for (const key of pilotItems) {
       await page.locator('#catalog [data-product-id="' + catalog.products[key].id + '"]').click();
     }

@@ -86,7 +86,7 @@ async function main(){
     }, {times:1});
     await player.click('#shuffle');await inspectTags(player);await text(player,'#chance','1');await text(player,'#roast-title','午后碰面');
     await player.locator('#roast-dialog .close').click();
-    const card=player.locator('#items [data-product-id]').first();
+    const card=player.locator('#worn-list [data-product-id]').first();
     const id=await card.getAttribute('data-product-id');await card.scrollIntoViewIfNeeded();
     await card.click();await player.click('#source');await player.locator('#detail .close').click();
     await player.click('#save');
@@ -100,7 +100,9 @@ async function main(){
     await player.goto(base+'/index.html?lang=zh&activity_id='+aid);await text(player,'#chance','1');
     assert(player.url().includes('/ai-fitting.html'));
     assert.deepEqual(new Set(await player.locator('#catalog [data-product-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.productId))),new Set(photo));
+    await player.click('#wardrobe-tab');
     await player.locator('#catalog .wardrobe-piece').filter({has:player.locator('[data-product-id="'+id+'"]')}).locator('.wardrobe-detail').click();await player.click('#save-product');await player.locator('#detail .close').click();
+    await player.click('#pack-tab');
     await player.route(commentaryRoute, route=>route.abort('timedout'), {times:1});
     await player.click('#draw');await inspectTags(player);await text(player,'#chance','0');await text(player,'#roast-line',items.products.find(item=>item.id===photo[0]).name);
     await player.locator('#roast-dialog .close').click();

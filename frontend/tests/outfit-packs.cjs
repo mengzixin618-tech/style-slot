@@ -290,6 +290,7 @@ async function runTwenty(browser) {
     assert.equal((await journal(page)).entries.length, 20);
     assert(shoes.size >= 3);
     await checkCollection(page, 3);
+    await page.click('#wardrobe-tab');
     for(const key of ['dress4','dress11']){
       const tile=page.locator('#catalog [data-product-id="' + catalog.products[key].id + '"]');
       if(await tile.getAttribute('aria-pressed')==='true')await tile.click();
@@ -304,6 +305,7 @@ async function runTwenty(browser) {
     await page.selectOption('#tone', 'deep');
     assert.equal(await page.locator('#characters button').count(), 1);
     await choose(page, 1);
+    await page.click('#albumBtn');
     await page.locator('#historyBtn').click();
     await page.locator('#history-list button').first().click();
     assert.equal(await page.locator('#stage').getAttribute('data-character-id'), '0');

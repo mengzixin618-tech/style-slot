@@ -121,6 +121,7 @@ async function inspectSize(browser, size) {
 
   try {
     await page.goto(url);
+    await page.click('#wardrobe-tab');
     await reset.waitFor();
     await page.locator('#avatar-body-size label').filter({ has: page.locator('input[value="' + size + '"]') }).click();
     await page.waitForFunction(value => document.querySelector('#stage').dataset.bodySize === value, size);

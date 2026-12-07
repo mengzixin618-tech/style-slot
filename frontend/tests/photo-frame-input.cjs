@@ -14,6 +14,7 @@ async function selectCharacter(page, role) {
 }
 
 async function wear(page, keys) {
+  await page.click('#wardrobe-tab');
   for (const key of keys) {
     await page.locator('#catalog [data-product-id="' + catalog.products[key].id + '"]').click();
   }

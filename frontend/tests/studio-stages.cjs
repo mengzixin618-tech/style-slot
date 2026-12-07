@@ -80,6 +80,7 @@ const output=process.env.STYLE_SLOT_RECORD_DIR||path.resolve('studio-shots');
       assert.equal(await stage.locator('#fitting-progress').getAttribute('data-source'),'front-photo');
       await shot(stage,'base-'+role.name.en);
       const look=catalog.looks.find(l=>l.model===role.id && (role.id===1 ? l.id==='look30' : role.id!==2 || l.id==='look19'));
+      await page.click('#wardrobe-tab');
       for(const key of look.items)await page.locator('#catalog [data-product-id="'+catalog.products[key].id+'"]').click();
       await page.waitForFunction(items=>items.every(k=>JSON.parse(document.querySelector('#fitting-progress').dataset.items).includes(k)),look.items);
       await stage.scrollIntoViewIfNeeded();
@@ -124,6 +125,7 @@ const output=process.env.STYLE_SLOT_RECORD_DIR||path.resolve('studio-shots');
         await page.locator('#angles button').nth(7).click();await angle(315);
         const rolls=catalog.looks.filter(l=>l.model===role.id);
         await page.evaluate(n=>{Math.random=()=>n;},(rolls.findIndex(l=>l.id==='look30')+.5)/rolls.length);
+        await page.click('#pack-tab');
         await page.click('#shuffle');await page.locator('#reveal-tags').waitFor();
         const cards=page.locator('.pack-tag');
         for(const [i,k] of ['top10','bottom12','shoes15'].entries()){

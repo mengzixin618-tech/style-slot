@@ -12,6 +12,7 @@ module.exports=async function checkUI({base,ctx,player,text}){
   await text(player,'#studio-note','已设置');
   await player.click('#to-game');await text(player,'#chance','4');
   const offers=player.locator('#campaign-offers');
+  await player.click('#prize-drawer summary');
   assert(await offers.isVisible());
   assert.equal(await offers.locator('.coupon-demo').count(),1);
   assert.equal(await offers.locator('.coupon-row').count(),1);

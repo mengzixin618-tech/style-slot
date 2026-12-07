@@ -69,6 +69,7 @@ async function main(){
     chinesePlayerUrl.searchParams.set('lang','zh');
     await player.goto(chinesePlayerUrl.href);
     await player.locator('#characters [data-character="0"]').click();await player.click('#confirm-character');
+    await player.click('#prize-drawer summary');
     const pool=player.locator('#campaign-offers');
     await pool.locator('[data-prize]').first().waitFor();
     assert.equal(await pool.locator('[data-prize]').count(),5);
@@ -414,7 +415,7 @@ async function main(){
     if(output)await roast.screenshot({path:path.join(output,'silver-outfit-card.png')});
     assert.match(await player.locator('#preview-count').innerText(),/1\D+1/);
     await roast.locator('.close').click();
-    await player.reload();await player.click('#historyBtn');
+    await player.reload();await player.click('#albumBtn');await player.click('#historyBtn');
     await player.locator('#history-list button').first().click();
     assert.deepEqual(await cardContents(),winningCard);
     assert.equal(await roast.locator('[data-prize], .reward-ticket').count(),0);

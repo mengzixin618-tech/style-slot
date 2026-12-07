@@ -56,18 +56,18 @@ header{position:sticky;top:0;z-index:3;background:#fff}
 #avatar-angle{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .turntable-entry:not([hidden]){display:inline-flex;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
 #turntable-picker-entry{margin-inline-start:8px}
-:is(#paper-doll,#wardrobe-paper-doll){position:relative;width:min(100cqw,100cqh * 2 / 3);aspect-ratio:2 / 3;isolation:isolate;transform:scale(var(--avatar-neutral-scale,1))}
-:is(#paper-doll,#wardrobe-paper-doll)[data-body-size]:not([data-body-size="medium"]){transform:none}
-:is(#paper-doll,#wardrobe-paper-doll)[data-body-size]:not([data-body-size="medium"]) > img{visibility:hidden}
-:is(#paper-doll,#wardrobe-paper-doll) > canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-:is(#paper-doll,#wardrobe-paper-doll) > [data-slot="shoe-ground"]{visibility:hidden}
-:is(#paper-doll,#wardrobe-paper-doll)[data-shoe-mask] > :is(.layer-base-model,[data-slot="socks"]){
+#paper-doll{position:relative;width:min(100cqw,100cqh * 2 / 3);aspect-ratio:2 / 3;isolation:isolate;transform:scale(var(--avatar-neutral-scale,1))}
+#paper-doll[data-body-size]:not([data-body-size="medium"]){transform:none}
+#paper-doll[data-body-size]:not([data-body-size="medium"]) > img{visibility:hidden}
+#paper-doll > canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#paper-doll > [data-slot="shoe-ground"]{visibility:hidden}
+#paper-doll[data-shoe-mask] > :is(.layer-base-model,[data-slot="socks"]){
   mask-image:linear-gradient(#000,#000),var(--shoe-ground-mask);
   mask-size:100% 100%;
   mask-repeat:no-repeat;
   mask-composite:subtract;
 }
-:is(#paper-doll, #wardrobe-paper-doll, .sample-board) img{
+:is(#paper-doll, .sample-board) img{
   position:absolute;
   top:0;
   left:0;
@@ -76,7 +76,7 @@ header{position:sticky;top:0;z-index:3;background:#fff}
   object-fit:cover;
   pointer-events:none;
 }
-:is(#paper-doll,#wardrobe-paper-doll) img:not([src]){visibility:hidden}
+#paper-doll img:not([src]){visibility:hidden}
 .layer-base-model{z-index:10}
 .layer-bag-back{z-index:15}
 .layer-shoes{z-index:20}
@@ -489,7 +489,6 @@ header{position:sticky;top:0;z-index:3;background:#fff}
 .coupon-stock{margin-top:6px;padding-top:5px;border-top:1px dashed #dcd9df;font-variant-numeric:tabular-nums}
 .coupon-status,.coupon-empty{font-weight:650}
 .coupon-row:not([data-availability="available"]){border-inline-start-color:#8c878d;background:#f6f5f6}
-#campaign-offers:not([hidden]) ~ #campaign-rules{display:none}
 #campaign-owned{margin-top:8px;font-size:12px;text-align:start}
 #campaign-owned summary{cursor:pointer;font-weight:650}
 #campaign-awards{display:grid;gap:6px;margin-top:6px}
@@ -534,45 +533,6 @@ header{position:sticky;top:0;z-index:3;background:#fff}
 #outfit-status { color:var(--muted); font-size:12px; }
 
 #fitting-panel { scroll-margin-top:86px; }
-.styling-entry {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  margin-bottom:12px;
-}
-#free-styling {
-  flex:none;
-  display:inline-flex;
-  gap:10px;
-  align-items:center;
-  min-height:44px;
-  padding:7px 14px;
-}
-.styling-entry > span, #wardrobe > p {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.45;
-}
-#wardrobe > p { margin:6px 0 12px; }
-#worn-pieces { margin-top:12px; }
-:is(#worn-heading,#wardrobe-worn-heading) { margin:0 0 6px; font-size:13px; }
-:is(#worn-list,#wardrobe-worn-list) { display:flex; flex-wrap:wrap; gap:6px; }
-:is(#worn-list,#wardrobe-worn-list) button {
-  display:inline-flex;
-  align-items:center;
-  gap:10px;
-  max-width:100%;
-  min-height:36px;
-  padding:4px 9px;
-  font-size:13px;
-  text-align:start;
-}
-:is(#worn-list,#wardrobe-worn-list) button span {
-  flex:none;
-  border-inline-start:1px solid var(--line);
-  padding-inline-start:8px;
-  font-weight:600;
-}
 .wardrobe-piece .product { position:relative; }
 .wardrobe-piece .product .take-off-badge {
   display:none;
@@ -586,7 +546,13 @@ header{position:sticky;top:0;z-index:3;background:#fff}
   font-size:12px;
 }
 .wardrobe-piece .product[aria-pressed=true] .take-off-badge { display:block; }
-html[data-loading-language] :is(#main,header nav,header .util,#studio-footer){visibility:hidden}
+#entry-notice { display:none; }
+html:is([data-loading-language],[data-entry-error]) #entry-notice {
+  display:flex; justify-content:center; gap:12px; padding:8px; background:#f5f3ef; font-size:13px;
+}
+#entry-retry { text-decoration:underline; }
+#bag-loading { margin:6px 0; color:var(--muted); font-size:12px; }
+.masthead .brand { grid-area:auto; }
 html[dir=rtl] :is(.layout,.bar,.pack-controls,#avatar-controls){direction:ltr}
 html[dir=rtl] :is(.layout,.bar)>*{direction:rtl}
 html[dir=rtl] :is(#pack-help,#avatar-drag-help){direction:rtl}
@@ -599,88 +565,6 @@ html[dir=rtl] :is(#pack-help,#avatar-drag-help){direction:rtl}
 #language-dialog p{font-size:14px;margin:12px 0 0}
 #campaign:has(#draw[disabled]) #chance{max-width:100%}
 #campaign-offers .coupon-row>button{display:block;margin-block-start:8px}
-@media(max-width:760px){
-  .styling-entry { gap:10px; margin-bottom:9px; }
-  #worn-list button { min-height:44px; }
-}
-
-.wardrobe-layout {
-  display:grid;
-  grid-template-areas:"products preview";
-  grid-template-columns:minmax(0,1fr) clamp(260px,25vw,300px);
-  align-items:start;
-  gap:16px;
-}
-.wardrobe-products { grid-area:products; min-inline-size:0; }
-.wardrobe-products .product { text-align:start; }
-.wardrobe-products :is(.product,.wardrobe-detail,#filters button) { overflow-wrap:anywhere; }
-#catalog { grid-template-columns:repeat(5,minmax(0,1fr)); }
-#wardrobe-preview {
-  grid-area:preview;
-  position:sticky;
-  top:86px;
-  z-index:2;
-  min-inline-size:0;
-  max-block-size:calc(100svh - 94px);
-  overflow:auto;
-  padding:12px;
-  border:1px solid var(--line);
-  background:#fff;
-}
-#wardrobe-preview-heading { margin:0 0 8px; font-size:15px; }
-.wardrobe-preview-stage {
-  display:grid;
-  place-items:center;
-  container-type:size;
-  block-size:clamp(136px,34svh,320px);
-  overflow:hidden;
-  background:#ded9d3;
-}
-.wardrobe-preview-controls { min-inline-size:0; margin-block-start:8px; }
-#wardrobe-worn-list button { display:flex; inline-size:100%; justify-content:space-between; overflow-wrap:anywhere; }
-#wardrobe-clear-outfit { margin-block-start:6px; }
-#wardrobe-clear-outfit:disabled,#clear-outfit:disabled { opacity:.55; }
-#wardrobe-preview-notice { margin:6px 0 0; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
-#wardrobe-preview-notice:empty { margin:0; }
-@media (760px < width <= 1080px) {
-  #catalog { grid-template-columns:repeat(4,minmax(0,1fr)); }
-}
-@media (760px < width <= 920px) {
-  #catalog { grid-template-columns:repeat(3,minmax(0,1fr)); }
-}
-@media (max-width:760px) {
-  #wardrobe { scroll-margin-block-start:var(--wardrobe-preview-top,86px); }
-  .wardrobe-layout {
-    grid-template-areas:"preview" "products";
-    grid-template-columns:minmax(0,1fr);
-    gap:4px;
-  }
-  #wardrobe-preview {
-    display:grid;
-    grid-template-columns:clamp(68px,20vw,100px) minmax(0,1fr);
-    grid-template-rows:auto 1fr;
-    column-gap:8px;
-    top:var(--wardrobe-preview-top,86px);
-    max-block-size:36svh;
-    padding:7px;
-  }
-  #wardrobe-preview-heading { grid-column:2; margin:0; font-size:13px; }
-  .wardrobe-preview-stage {
-    grid-column:1;
-    grid-row:1 / span 2;
-    block-size:clamp(96px,18svh,142px);
-  }
-  .wardrobe-preview-controls { grid-column:2; margin-block-start:3px; }
-  #wardrobe-worn-heading { font-size:12px; margin-block-end:2px; }
-  #wardrobe-worn-list { max-block-size:76px; padding:2px; overflow:auto; gap:4px; }
-  #wardrobe-worn-list button { min-block-size:36px; font-size:12px; }
-  #wardrobe-clear-outfit { min-block-size:36px; padding-block:4px; font-size:12px; }
-  #catalog { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .wardrobe-products :is(.product,.wardrobe-detail,#filters button) {
-    scroll-margin-block-start:calc(var(--wardrobe-preview-top,86px) + min(36svh,210px));
-  }
-}
-
 /* Studio-matched winning tag anticipation, luxury aurora-diamond rim & canvas layers. */
 .pack-tag:is([data-hero],[data-winning-ready]) .tag-face{
   --rim-opacity:max(var(--hero-rim,0),var(--hero-hover,0),var(--ready-rim,0));
@@ -843,4 +727,103 @@ html[dir=rtl] :is(#pack-help,#avatar-drag-help){direction:rtl}
   .pack-tag[data-win-dim]{transition:none}
   .launched-prismatic-sheen{animation:none}
   #pack-view:has(.prize-emission[data-studio-vfx]) .pack-tag[data-winning-edge] .tag-content::after{animation:none}
+}
+
+/* Fitting room workbench */
+:root { --ink:#181818; --wash:#f3f3f3; --stage:#ded9d3; --bar-height:73px; }
+header { z-index:6; }
+.bar { display:flex; gap:14px; flex-wrap:wrap; padding-block:7px; }
+.masthead { display:grid; gap:2px; }
+.bar .brand { padding:0; line-height:1; letter-spacing:.02em; }
+.masthead h1 { margin:0; font:italic 14px/1.2 Georgia,serif; }
+.bar .main-nav { display:flex; flex-wrap:wrap; gap:6px; margin-inline-start:auto; border:0; }
+.main-nav button, .dock-tools button, .dock-actions button, .preview-shortcut {
+  border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-size:12px;
+}
+#dex-nav-progress,#count { background:var(--wash); padding:2px 6px; border-radius:12px; font-size:11px; }
+.layout { grid-template-columns:clamp(390px,36vw,470px) minmax(0,1fr); grid-template-areas:"visual desk"; gap:clamp(18px,3vw,42px); padding-block:14px 48px; }
+#fitting-panel { position:sticky; top:max(76px,var(--bar-height)); max-height:calc(100dvh - max(76px,var(--bar-height)) - 5px); overflow:auto; scrollbar-width:thin; }
+.workbench { grid-area:desk; min-inline-size:0; }
+.stage-toolbar,.dock-head,.dock-tools,.dock-actions,.campaign-panel { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.stage-toolbar { padding-block:0 8px; justify-content:space-between; }
+.stage-toolbar .character-bar,.stage-toolbar #avatar-body-size { margin:0; font-size:11px; }
+.stage-toolbar button,.stage-toolbar .turntable-entry { font-size:11px; }
+#avatar-body-size-label { position:absolute; clip-path:inset(50%); }
+#avatar-body-size fieldset { gap:0; border-radius:999px; padding:2px; background:var(--wash); }
+#avatar-body-size label span { min-inline-size:0; min-block-size:28px; padding:5px 7px; border:0; border-radius:999px; font-size:11px; }
+.stage-wrap { position:relative; }
+#stage { height:clamp(320px,48vh,470px); background:var(--stage); }
+#avatar-controls:not([hidden]) { position:absolute; bottom:8px; left:50%; transform:translateX(-50%); width:max-content; max-width:95%; margin:0; padding:3px 9px; gap:4px; border-radius:999px; background:#ffffffe8; box-shadow:0 1px 8px #0001; }
+#avatar-controls button { border:0; border-radius:50%; background:transparent; min-width:27px; min-height:26px; }
+.outfit-dock { border-block:2px solid var(--ink); padding:10px 2px; }
+.dock-head { justify-content:space-between; }
+.dock-head h2 { margin:0; font:600 18px/1.2 Georgia,"Songti SC",serif; }
+#lookTitle,#lookId,#worn-count { font-size:12px; }
+#worn-count,#lookId { color:var(--muted); }
+#worn-pieces { margin-block:8px; }
+#worn-pieces summary { display:none; }
+#worn-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; min-height:42px; color:var(--muted); font-size:12px; align-content:center; }
+#worn-list:not(:has(.worn-chip)) { display:flex; align-items:center; padding:8px; background:#f7f6f3; }
+.worn-chip { display:flex; align-items:center; min-width:0; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.worn-chip .product { flex:1; display:grid; grid-template-columns:36px minmax(0,1fr); gap:0 6px; align-content:center; text-align:start; }
+.worn-chip .product img { grid-row:span 2; width:36px; height:40px; }
+.worn-chip .product span { align-self:end; margin:0; }
+.worn-chip .product strong { display:block; font-size:11px; white-space:nowrap; text-overflow:ellipsis; }
+.remove-piece { border:0; padding:6px; font-size:16px; }
+.dock-actions { padding-block:5px; }
+#outfit-status:empty,#status:empty { display:none; }
+.mode-bar { position:sticky; top:var(--bar-height); z-index:3; display:flex; gap:6px; align-items:center; background:white; padding:4px 0 10px; }
+.tab-strip { display:flex; flex:1; gap:4px; background:var(--wash); padding:4px; border-radius:999px; }
+.tab-strip button { flex:1; min-width:0; padding:8px 4px; border:0; background:transparent; border-radius:999px; font-size:14px; }
+.tab-strip [aria-selected=true] { color:white; background:var(--ink); }
+.tab-strip b { display:inline-block; padding:1px 6px; border-radius:999px; background:#8882; font-size:10px; }
+.tab-strip [aria-selected=true] b { background:#fff3; }
+.preview-shortcut { display:none; }
+.pack-panel { display:block; border:0; padding:0; }
+.bag-interaction { border:0; padding:0; }
+#pack-title,#wardrobe-heading { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+.campaign-panel { padding-block:8px; border-block:1px solid var(--line); font-size:12px; }
+.campaign-panel #campaign,.campaign-panel #pack-progress { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin:0; padding:0; border:0; }
+.campaign-panel #pack-progress :is(p,button),.campaign-panel #status { margin:0; }
+#review-summary { margin-block:12px; padding:16px; border-inline-start:3px solid var(--ink); background:#f4f1eb; }
+#review-title { font:600 20px/1.25 Georgia,serif; }
+#review-line { margin:5px 0 10px; }
+.prize-drawer summary,#worn-pieces summary { cursor:pointer; padding-block:8px; font-weight:600; }
+.prize-drawer:not([open]) { border-bottom:1px solid var(--line); }
+.prize-drawer:has(#campaign-offers[hidden]):has(#campaign-rules[hidden]) { display:none; }
+#wardrobe { margin:0; padding:0; border:0; }
+#wardrobe > p { margin:4px 0; color:var(--muted); font-size:13px; }
+#catalog { grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px 8px; }
+.wardrobe-piece .product { text-align:start; }
+.wardrobe-piece .product[aria-pressed=true] { outline:2px solid var(--ink); outline-offset:-2px; }
+.wardrobe-piece .product .take-off-badge { max-width:95%; inset-inline-end:3px; padding:2px 5px; font-size:10px; }
+#album .tab-strip { margin-bottom:12px; }
+#history-dialog { width:auto; }
+@media(min-width:861px){
+  #fitting-panel,.outfit-dock { display:flex; flex-direction:column; }
+  .outfit-dock { min-height:0; }
+  #fitting-panel > :not(.outfit-dock),.outfit-dock > :not(#worn-pieces) { flex:none; }
+  #worn-pieces { min-height:44px; overflow-y:auto; }
+  @media(max-height:800px){
+    #worn-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .worn-chip .product { grid-template-columns:30px minmax(0,1fr); gap:0 4px; }
+    .worn-chip .product img { width:30px; height:34px; }
+  }
+}
+@media(max-width:860px){
+  .bar { min-height:0; gap:6px 12px; }
+  .bar .main-nav { padding:0; gap:4px; }
+  .main-nav button { min-height:32px; padding:4px 8px; }
+  .layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"visual" "desk"; gap:10px; }
+  #fitting-panel { position:static; max-height:none; overflow:visible; scroll-margin-top:var(--bar-height); }
+  #stage { height:clamp(225px,36svh,340px); }
+  #worn-pieces summary { display:list-item; }
+  .preview-shortcut { display:block; font-size:11px; padding:5px; max-width:6em; text-align:center; }
+  .tab-strip button { font-size:12px; }
+  #catalog { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:480px){
+  .bar .main-nav { flex:1 0 100%; }
+  .main-nav button { flex:auto; justify-content:center; }
+  #catalog { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }

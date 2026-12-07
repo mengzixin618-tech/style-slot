@@ -14,10 +14,6 @@ module.exports = async function checkWardrobe(browser, base) {
   page.on('pageerror', error => errors.push(error.message));
 
   const board = page.locator('#paper-doll');
-  const preview = page.locator('#wardrobe-preview');
-  const previewBoard = preview.locator('#wardrobe-paper-doll');
-  const previewNotice = preview.locator('#wardrobe-preview-notice');
-  const previewClear = preview.locator('#wardrobe-clear-outfit');
   const mainClear = page.locator('#clear-outfit');
   const stage = page.locator('#stage');
   const tile = key => page.locator('#catalog [data-product-id="' + catalog.products[key].id + '"]');
@@ -40,13 +36,9 @@ module.exports = async function checkWardrobe(browser, base) {
   const wornButton = (key, list = '#worn-list') =>
     page.getByRole('button', {name:'脱下 · ' + catalog.products[key].name, exact:true}).and(page.locator(list + ' button'));
   const openWardrobe = async () => {
-    const entry = page.locator('#free-styling');
-    assert(await entry.evaluate(el => {
-      const rect = el.getBoundingClientRect();
-      return rect.top >= document.querySelector('header').getBoundingClientRect().bottom && rect.bottom <= innerHeight;
-    }));
-    await entry.click();
-    assert(await page.locator('#wardrobe').evaluate(el => el === document.activeElement));
+    await page.click('#wardrobe-tab');
+    assert.equal(await page.locator('#wardrobe-tab').getAttribute('aria-selected'),'true');
+    assert(await page.locator('#pack-panel').isHidden());
   };
   const choose = async role => {
     await page.click('#characters [data-character="' + role + '"]');
@@ -62,9 +54,7 @@ module.exports = async function checkWardrobe(browser, base) {
     if (keys.includes('acc3')) expected['bag-back'] = itemPath('acc3-back');
     if (keys.includes('shoes1')) expected['shoe-ground'] = itemPath('shoes1-ground');
     assert.deepEqual(await layerSources(), expected);
-    assert.deepEqual(await layerSources(previewBoard), expected);
-    assert.deepEqual(await page.locator('#wardrobe-worn-list button').allTextContents(),
-      await page.locator('#worn-list button').allTextContents());
+    assert.equal(await page.locator('.worn-chip').count(),keys.length);
   };
   const assertGeometry = (doll = board) => doll.evaluate(element => {
     const area = element.getBoundingClientRect();
@@ -112,13 +102,12 @@ module.exports = async function checkWardrobe(browser, base) {
     }));
     await page.goto(base + '/ai-fitting.html?practice=1&market=US&lang=zh');
     await page.locator('#characters [data-character]').first().waitFor();
-    assert(await mainClear.isDisabled() && await previewClear.isDisabled());
+    assert(await mainClear.isDisabled());
     assert.equal(await page.locator('#characters [data-character]').count(), 4);
     await choose(0);
     await openWardrobe();
     assert.equal(await page.locator('#catalog .product').count(), Object.keys(catalog.products).length);
     await assertGeometry();
-    await assertGeometry(previewBoard);
     assert.deepEqual(await board.evaluate(async element => {
       const fixed = [...element.querySelectorAll('img:not([data-slot])')];
       await Promise.all(fixed.map(image => image.decode()));
@@ -134,19 +123,37 @@ module.exports = async function checkWardrobe(browser, base) {
 
     for (const key of ['top1', 'top9', 'bottom1', 'shoes1', 'socks0', 'acc3', 'acc13']) await wear(key);
     await assertOutfit('top1', 'top9', 'bottom1', 'shoes1', 'socks0', 'acc3', 'acc13');
+    // A full outfit must leave the controls visible on shorter laptop screens.
+    for (const [width,height] of [[861,720],[1024,768],[1366,768],[1440,900],[1920,1080]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>window.scrollTo(0,560));
+      const metrics=await page.locator('#fitting-panel').evaluate(panel=>{
+        const box=panel.getBoundingClientRect();
+        const grid=document.querySelector('#catalog');
+        return {
+          top:box.top, bottom:box.bottom, width:box.width, right:box.right,
+          clipped:panel.scrollHeight-panel.clientHeight,
+          columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+          catalogLeft:grid.getBoundingClientRect().left,
+          pageWidth:document.documentElement.scrollWidth,
+        };
+      });
+      assert(metrics.width>=390 && metrics.width<=470 && metrics.right<metrics.catalogLeft);
+      assert(Math.abs(metrics.top-76)<=1 && metrics.bottom<=height && metrics.clipped<=1);
+      assert.equal(metrics.columns,4);
+      assert(metrics.pageWidth<=width);
+    }
+    await page.setViewportSize({width:1180,height:850});
     const bodyFrame = async size => {
       await page.locator('#avatar-body-size label').filter({has: page.locator('input[value="' + size + '"]')}).click();
-      await page.waitForFunction(value => ['#stage','#wardrobe-paper-doll'].every(selector =>
-        document.querySelector(selector).dataset.bodySize === value), size);
+      await page.waitForFunction(value => document.querySelector('#stage').dataset.bodySize === value,size);
       const frame = board.locator('canvas:visible');
-      const previewFrame = previewBoard.locator('canvas:visible');
       if (size === 'medium') {
-        assert(await frame.count() === 0 && await previewFrame.count() === 0);
+        assert.equal(await frame.count(),0);
         return null;
       }
       await frame.waitFor();
       const pixels = await frame.evaluate(el => el.toDataURL());
-      assert.equal(await previewFrame.evaluate(el => el.toDataURL()), pixels);
       return pixels;
     };
     const small = await bodyFrame('small');
@@ -159,10 +166,9 @@ module.exports = async function checkWardrobe(browser, base) {
     assert.deepEqual(await page.evaluate(() => window.sourceChanges), ['top']);
     await wear('bottom15');
     assert.match(await page.locator('#fitting-notice').innerText(), /试穿素材准备中/);
-    assert.match(await previewNotice.innerText(), /试穿素材准备中/);
     await assertOutfit('top5', 'top9', 'bottom1', 'shoes1', 'socks0', 'acc3', 'acc13');
-    assert.equal(await preview.evaluate(el => getComputedStyle(el).position), 'sticky');
-    assert(Math.abs((await preview.boundingBox()).y - 86) <= 1);
+    assert.equal(await page.locator('#fitting-panel').evaluate(el => getComputedStyle(el).position), 'sticky');
+    assert(Math.abs((await page.locator('#fitting-panel').boundingBox()).y - 76) <= 1);
     await details('bottom15').click();
     await inPlace(() => page.click('#try'));
     assert.match(await page.locator('#detail-status').innerText(), /试穿素材准备中/);
@@ -216,7 +222,6 @@ module.exports = async function checkWardrobe(browser, base) {
 
     await page.setViewportSize({width: 375, height: 812});
     await assertGeometry();
-    await assertGeometry(previewBoard);
     await openWardrobe();
     assert(await tile('top5').locator('.take-off-badge').isVisible());
     await wear('top5');
@@ -232,28 +237,22 @@ module.exports = async function checkWardrobe(browser, base) {
     assert(await focused(details('bottom1')));
     await wear('top5');
     await wear('bottom1');
-    await inPlace(() => wornButton('top5', '#wardrobe-worn-list').click());
+    await page.click('.preview-shortcut');
+    await page.click('#worn-pieces summary');
+    await wornButton('top5').click();
     await assertOutfit('bottom1');
-    assert(await focused(wornButton('bottom1', '#wardrobe-worn-list')));
-    await inPlace(() => wornButton('bottom1', '#wardrobe-worn-list').click());
+    assert(await focused(wornButton('bottom1')));
+    await wornButton('bottom1').click();
     await assertOutfit();
-    assert(await focused(preview.locator('h3')));
-    assert(await preview.locator('#wardrobe-worn-pieces').isHidden());
-    assert(await mainClear.isDisabled() && await previewClear.isDisabled());
-
-    await wear('top5');
-    await wear('bottom1');
-    await inPlace(() => previewClear.click());
-    await assertOutfit();
-    assert(await mainClear.isDisabled() && await previewClear.isDisabled());
-    assert(await focused(preview.locator('h3')));
-    assert.deepEqual(await page.evaluate(() => JSON.parse(
-      localStorage.getItem('style-slot.ai-photo.v1.dressing.0')
-    )), {lookId:'custom-0', items:[]});
+    assert(await focused(page.locator('#worn-heading')));
     await wear('top5');
     await mainClear.click();
     await assertOutfit();
-    assert(await focused(page.locator('#free-styling')));
+    assert(await mainClear.isDisabled());
+    assert(await focused(page.locator('#worn-heading')));
+    assert.deepEqual(await page.evaluate(() => JSON.parse(
+      localStorage.getItem('style-slot.ai-photo.v1.dressing.0')
+    )), {lookId:'custom-0', items:[]});
     await wear('socks0');
     await wear('shoes1');
     await wear('acc13');
@@ -265,9 +264,10 @@ module.exports = async function checkWardrobe(browser, base) {
     await wornButton('acc13').click();
     await wornButton('socks0').click();
     await assertOutfit();
-    assert(await page.locator('#free-styling').evaluate(el => el === document.activeElement));
-    assert(await page.locator('#worn-pieces').isHidden());
+    assert(await page.locator('#worn-heading').evaluate(el => el === document.activeElement));
+    assert.match(await page.locator('#worn-list').innerText(),/素体基础装/);
     await page.reload();
+    await openWardrobe();
     await tile('top5').waitFor();
     await assertOutfit();
     assert.equal(await stage.getAttribute('data-look-id'), 'custom-0');
@@ -276,28 +276,58 @@ module.exports = async function checkWardrobe(browser, base) {
     await assertOutfit('top5', 'bottom1');
     await page.click('#random-outfit');
     await page.waitForFunction(() => document.querySelector('#outfit-status').textContent.startsWith('已试穿'));
-    assert.deepEqual(await layerSources(previewBoard), await layerSources());
+    await page.click('#pack-tab');
     await page.click('#shuffle');
     await page.locator('#reveal-tags').waitFor();
-    assert(await mainClear.isDisabled() && await previewClear.isDisabled());
+    assert(await mainClear.isDisabled());
+    assert(await page.locator('#wardrobe-tab').isDisabled());
     await page.locator('#reveal-tags').click();
     await viewOutfitCard(page);
     assert.match(await stage.getAttribute('data-look-id'), /^look/);
-    assert.deepEqual(await layerSources(previewBoard), await layerSources());
+    const review=await page.locator('#roast-line').innerText();
+    await page.locator('#roast-dialog .close').click();
+    assert.equal(await page.locator('#review-line').innerText(),review);
+    await page.click('#review-open');
+    assert.equal(await page.locator('#roast-line').innerText(),review);
+    await page.locator('#roast-dialog .close').click();
+    await page.click('#albumBtn');
+    await page.click('#historyBtn');
+    await page.locator('#history-list button').first().click();
+    assert.equal(await page.locator('#roast-line').innerText(),review);
     await page.locator('#roast-dialog .close').click();
 
     await page.click('#lang');
     await page.locator('#language-dialog [data-locale="en"]').click();
-    assert.equal(await previewClear.innerText(), 'Clear outfit');
-    assert.equal(await preview.locator('h3').innerText(), 'Live fitting preview');
-    for (const dir of ['ltr', 'rtl']) {
-      await page.evaluate(value => { document.documentElement.dir = value; }, dir);
-      for (const width of [320, 375, 540, 760, 761, 920, 1180]) {
-        await page.setViewportSize({width, height: width <= 375 ? 568 : 760});
-        const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
-        assert(scrollWidth <= width, 'Horizontal overflow at ' + width + 'px (' + dir + '): ' + scrollWidth);
+    assert.equal(await mainClear.innerText(),'Clear all');
+    await page.goto(base+'/ai-fitting.html?practice=1&market=US&lang=en#wardrobe');
+    await tile('top5').waitFor();
+    await page.reload();
+    await tile('top5').waitFor();
+    assert(await page.locator('#pack-panel').isHidden());
+    await page.setViewportSize({width:1180,height:850});
+    await page.click('#pack-tab');
+    assert.equal(await page.locator('#prize-drawer').getAttribute('open'),null);
+    await page.waitForFunction(()=>{
+      const canvas=document.querySelector('#pack-rotation');
+      const stage=canvas.getBoundingClientRect();
+      const grip=document.querySelector('#ribbon-grip').getBoundingClientRect();
+      return canvas.width>=stage.width-1 && canvas.height>=stage.height-1 &&
+        grip.left>stage.left && grip.right<stage.right && grip.top>stage.top && grip.bottom<stage.bottom;
+    });
+    for (const tab of ['pack-tab','wardrobe-tab']) {
+      await page.click('#'+tab);
+      for (const dir of ['ltr', 'rtl']) {
+        await page.evaluate(value => { document.documentElement.dir = value; }, dir);
+        for (const width of [320, 375, 540, 760, 761, 920, 1180]) {
+          await page.setViewportSize({width, height: width <= 375 ? 568 : 760});
+          const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+          assert(scrollWidth <= width, 'Horizontal overflow at ' + width + 'px (' + dir + '): ' + scrollWidth);
+        }
       }
     }
+    await page.goto(base+'/ai-fitting.html?practice=1&market=US&prize_preview=1');
+    await page.locator('html:not([data-loading-language]) #pack-tab').waitFor();
+    assert(await page.locator('#prize-drawer').evaluate(drawer=>drawer.open));
     assert(!requests.some(path => /\/api\/game\/spin$/.test(path)));
     assert(!requests.some(path => /\/(?:look\d+-\d+\.webp|front-views\/|wearables\/)/.test(path)));
     assert.deepEqual(errors, []);

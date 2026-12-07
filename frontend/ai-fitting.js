@@ -24,10 +24,8 @@
   const imageFile=file=>portable?window.photoPack.files[file]:base+file;
   const assetSource=path=>portable?window.photoPack.files[path]:path;
   const fittingItems=fittingAssets.items;
-  const mainBoard=byId('paper-doll'), previewBoard=byId('wardrobe-paper-doll');
-  previewBoard.append(...[...mainBoard.querySelectorAll('img')].map(layer=>layer.cloneNode()));
+  const mainBoard=byId('paper-doll');
   const wardrobe=createPaperDoll(mainBoard,fittingItems,assetSource);
-  const previewDoll=createPaperDoll(previewBoard,fittingItems,assetSource);
   const turntableRoot='turntable-hd/';
   const turntableRevision='?v=footwear-fit-2';
   const pilotRequested=(practice||portable) && url.searchParams.get('turntable')==='1';
@@ -46,13 +44,21 @@
   const pilot=pilotRequested&&turntable?angleManifest:null;
   const strings={
     zh:{previous:'回看活动造型',note:'搭配点评',share:'分享活动造型',copied:'造型文案已复制',bonus:'额外次数',fitting:'试衣间',wardrobe:'商品衣橱',saved:'收藏',collection:'我的造型',spin:'随机试搭 ↻',save:'收藏造型',savedLook:'已收藏 ✓',card:'下载造型卡 ↓',source:'SHEIN 商品页 ↗',details:'商品详情',try:'穿上此件',all:'全部',top:'上衣与外套',bottom:'下装',shoes:'鞋履',socks:'袜子',acc:'包袋与帽饰',dress:'连衣裙',mix:'随机穿搭',dressMix:'连衣裙穿搭',intro:'件商品',sets:'套搭配',copy:'选择衣橱单品即可试穿。',zoom:'放大原图',reset:'还原大小',release:'取消保留',kept:'已保留',empty:'你收藏的造型会出现在这里。',savedCard:'造型卡已生成。',draw:'活动抽取',left:'剩余次数',win:'已获得活动奖励',miss:'本轮抽取完成',failed:'载入失败，请重试。',recover:'重试本轮抽取',offline:'活动连接失败，点击重连',remove:'移除收藏',unavailable:'试穿图片载入失败。',again:'重试',sku:'商品编号'},
-    en:{previous:'Last campaign look',note:'Styling note',share:'Share campaign look',copied:'Look caption copied',bonus:'Bonus draws',fitting:'Fitting room',wardrobe:'Shop the wardrobe',saved:'Saved',collection:'Saved looks',spin:'Shuffle look ↻',save:'Save look',savedLook:'Saved ✓',card:'Download look card ↓',source:'View on SHEIN ↗',details:'Item details',try:'Wear this piece',all:'All',top:'Tops & layers',bottom:'Bottoms',shoes:'Shoes',socks:'Socks',acc:'Bags & hats',dress:'Dresses',mix:'The separates edit',dressMix:'The dress edit',intro:'pieces',sets:'outfits',copy:'Choose a piece from the wardrobe to try it on.',zoom:'Zoom product photo',reset:'Reset zoom',release:'Release piece',kept:'Holding',empty:'Your saved looks will appear here.',savedCard:'Look card created.',draw:'Enter campaign draw',left:'Draws left',win:'Campaign reward awarded',miss:'Draw complete',failed:'Could not load. Try again.',recover:'Retry this draw',offline:'Reconnect to campaign',remove:'Remove saved look',unavailable:'A fitting image could not load.',again:'Retry',sku:'Product ID'}
+    en:{previous:'Last campaign look',note:'Styling note',share:'Share campaign look',copied:'Look caption copied',bonus:'Bonus draws',fitting:'Fitting room',wardrobe:'Wardrobe',saved:'Saved',collection:'My looks',spin:'Shuffle look ↻',save:'Save look',savedLook:'Saved ✓',card:'Download look card ↓',source:'View on SHEIN ↗',details:'Item details',try:'Wear this piece',all:'All',top:'Tops & layers',bottom:'Bottoms',shoes:'Shoes',socks:'Socks',acc:'Bags & hats',dress:'Dresses',mix:'The separates edit',dressMix:'The dress edit',intro:'pieces',sets:'outfits',copy:'Choose a piece from the wardrobe to try it on.',zoom:'Zoom product photo',reset:'Reset zoom',release:'Release piece',kept:'Holding',empty:'Your saved looks will appear here.',savedCard:'Look card created.',draw:'Enter campaign draw',left:'Draws left',win:'Campaign reward awarded',miss:'Draw complete',failed:'Could not load. Try again.',recover:'Retry this draw',offline:'Reconnect to campaign',remove:'Remove saved look',unavailable:'A fitting image could not load.',again:'Retry',sku:'Product ID'}
   };
+  Object.assign(strings.zh,{
+    bagLoading:'正在载入购物袋…',bagFailed:'购物袋载入失败，可重新加载页面，或先去衣橱试穿。',workbench:'试衣工作台',wornDetails:'身上单品',pieceCount:'{count} 件',baseHint:'当前为素体基础装，可在衣橱试穿单品或开启卡包。',
+    mySaved:'我的收藏',prizeDrawer:'查看活动奖池、中奖概率与规则',wornBadge:'已穿 · 点击脱下',packReady:'可抽',packWaiting:'待开启',
+  });
+  Object.assign(strings.en,{
+    bagLoading:'Loading the shopping bag…',bagFailed:'The shopping bag could not load. Reload or try pieces from the wardrobe.',workbench:'Fitting workbench',wornDetails:'Worn pieces',pieceCount:'{count} pcs',baseHint:'Base outfit. Try a piece from the wardrobe or open an outfit pack.',
+    mySaved:'Saved looks',prizeDrawer:'View prize pool, odds & rules',wornBadge:'Worn · Remove',packReady:'Ready',packWaiting:'Pending',
+  });
   const ram=new Map();
   Object.assign(strings.zh,{
     freeStyling:'自由穿搭',stylingGuide:'去衣橱挑单品试穿，在模特下方点「脱下」。',wardrobeGuide:'点商品图试穿，再点同一件就能脱下。',
-    currentlyWorn:'身上单品',takeOff:'脱下',removedItem:'已脱下{name}',
-    livePreview:'实时试穿预览',clearOutfit:'清空穿搭',clearedOutfit:'穿搭已清空。',
+    currentlyWorn:'当前穿搭',takeOff:'脱下',removedItem:'已脱下{name}',
+    livePreview:'实时试穿预览',clearOutfit:'一键全脱',clearedOutfit:'穿搭已清空。',
     previewLabel:'试衣预览',assetPending:'试穿素材准备中',outfitPending:'这套搭配包含尚未生成试穿素材的单品。',
     randomOutfit:'随机换装',outfitLoading:'正在准备搭配…',outfitResult:'已试穿 {count} 件',productPhoto:'查看商品原图',
     practiceRibbon:'拉开丝带 · 自由试穿',rewardDrawsLeft:'抽奖剩余次数',unlimitedPacks:'可无限开袋试穿',practiceResult:'自由试穿完成，本轮只记录穿搭。',
@@ -82,7 +88,7 @@
     freeStyling:'Style your look',stylingGuide:'Try on pieces from the wardrobe. Use “Take off” below the model to remove one.',
     wardrobeGuide:'Select a piece to try it on. Select it again to take it off.',
     currentlyWorn:'Currently wearing',takeOff:'Take off',removedItem:'Removed {name}',
-    livePreview:'Live fitting preview',clearOutfit:'Clear outfit',clearedOutfit:'Outfit cleared.',
+    livePreview:'Live fitting preview',clearOutfit:'Clear all',clearedOutfit:'Outfit cleared.',
     previewLabel:'Fitting preview',assetPending:'Try-on image pending',outfitPending:'Some pieces in this look are still awaiting try-on images.',
     randomOutfit:'Random outfit',outfitLoading:'Preparing outfit…',outfitResult:'Trying on {count} pieces',productPhoto:'View product photo',
     practiceRibbon:'Pull ribbon · free try-on',rewardDrawsLeft:'Reward draws left',unlimitedPacks:'Unlimited try-on packs',practiceResult:'Free try-on complete. Your outfit has been saved.',
@@ -190,12 +196,44 @@
   let current=rolePreview(selected)||rolePreview(data.characters[0].id),filter='all',activeItem='',busy=false;
   let wardrobeDetailTrigger=null;
   const stage=byId('stage');
-  const wardrobeSection=byId('wardrobe'), previewHeading=byId('wardrobe-preview-heading');
-  const previewNotice=byId('wardrobe-preview-notice');
-  const mainWornList=byId('worn-list'), previewWornList=byId('wardrobe-worn-list');
-  const clearOutfitButton=byId('clear-outfit'), previewClearButton=byId('wardrobe-clear-outfit');
-  new ResizeObserver(([{target}])=>{
-    wardrobeSection.style.setProperty('--wardrobe-preview-top',Math.ceil(target.getBoundingClientRect().height+4)+'px');
+  const wardrobeSection=byId('wardrobe'), mainWornList=byId('worn-list');
+  const clearOutfitButton=byId('clear-outfit');
+  function bindTabs(ids,onSelect){
+    const tabs=ids.map(byId);
+    function activate(tab){
+      for(const item of tabs){
+        const selected=item===tab;
+        item.setAttribute('aria-selected',String(selected));
+        item.tabIndex=selected?0:-1;
+        byId(item.getAttribute('aria-controls')).hidden=!selected;
+      }
+      onSelect(tab);
+    }
+    for(const tab of tabs){
+      tab.onclick=()=>activate(tab);
+      tab.onkeydown=event=>{
+        if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+        event.preventDefault();
+        const next=event.key==='Home'?tabs[0]:event.key==='End'?tabs.at(-1):tabs.find(other=>other!==tab);
+        if(!next.disabled){next.focus();activate(next);}
+      };
+    }
+    return activate;
+  }
+  const selectMode=bindTabs(['pack-tab','wardrobe-tab'],tab=>{
+    if(tab.id==='pack-tab')requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')));
+  });
+  selectMode(byId(location.hash==='#wardrobe'?'wardrobe-tab':'pack-tab'));
+  window.addEventListener('hashchange',()=>{
+    if(!busy&&location.hash==='#wardrobe')selectMode(byId('wardrobe-tab'));
+  });
+  byId('prize-drawer').open=url.searchParams.get('prize_preview')==='1'||url.searchParams.has('studio_preview');
+  const smallViewport=matchMedia('(max-width:860px)');
+  const sizeDock=()=>{byId('worn-pieces').open=!smallViewport.matches;};
+  sizeDock();
+  smallViewport.addEventListener('change',sizeDock);
+  new ResizeObserver(([entry])=>{
+    document.documentElement.style.setProperty('--bar-height',entry.target.offsetHeight+'px');
   }).observe(document.querySelector('header'));
   const avatarControls=byId('avatar-controls'), avatarReset=byId('avatar-reset');
   const turntableEntry=byId('turntable-entry');
@@ -208,8 +246,8 @@
     const request=++bodySizeRequest;
     const mainDoll=turntable||wardrobe;
     try{
-      const rendered=await Promise.all([mainDoll.setBodySize(option.value),previewDoll.setBodySize(option.value)]);
-      if(rendered.includes(false))throw Error('Could not render body size');
+      const rendered=await mainDoll.setBodySize(option.value);
+      if(rendered===false)throw Error('Could not render body size');
       if(request!==bodySizeRequest)return;
       option.checked=true;
       bodySize=option.value;
@@ -218,9 +256,7 @@
       if(request!==bodySizeRequest)return;
       bodySizeOptions.find(input=>input.value===bodySize).checked=true;
       void mainDoll.setBodySize(bodySize);
-      void previewDoll.setBodySize(bodySize);
       fittingNotice(tr('avatarBodyUnavailable'));
-      previewNotice.textContent=tr('avatarBodyUnavailable');
     }
   }
   bodySizeControl.addEventListener('change',event=>{void selectBodySize(event.target.value);});
@@ -264,18 +300,21 @@
   function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
   function pressed(b,value){b.setAttribute('aria-pressed',String(value));return b;}
   function status(text=''){byId('status').textContent=text;}
-  const [bagModel,renderer]=await Promise.all([loadPackModel(window.photoPack?.bagModel),
-    portable?null:import('./pack-renderer.js?v=fan-2').catch(error=>{
-    console.warn('Could not load the Three.js bag module',error);
-    return null;
-  })]);
-  const pack=createOutfitPack({
-    createRenderer:renderer?.createPackRenderer,
-    bagModel,
-    untie:openRibbon,
-    free:openRibbon,
-    campaign:()=>openRound(studioPreview||prizePreview?'preview':'campaign'),
-  });
+  let pack,bagFailed=false;
+  async function loadShoppingBag(){
+    const [bagModel,renderer]=await Promise.all([loadPackModel(window.photoPack?.bagModel),
+      portable?null:import('./pack-renderer.js?v=fan-2').catch(error=>{
+      console.warn('Could not load the Three.js bag module',error);
+      return null;
+    })]);
+    pack=createOutfitPack({
+      createRenderer:renderer?.createPackRenderer,
+      bagModel,
+      untie:openRibbon,
+      free:openRibbon,
+      campaign:()=>openRound(studioPreview||prizePreview?'preview':'campaign'),
+    });
+  }
   function fittingNotice(message=''){
     const notice=byId('fitting-notice');
     notice.textContent=message;notice.hidden=!message;
@@ -284,18 +323,15 @@
   for(const layer of mainBoard.querySelectorAll('img')){
     layer.addEventListener('error',()=>fittingNotice(tr('unavailable')));
   }
-  previewBoard.parentElement.addEventListener('turntableerror',()=>{previewNotice.textContent=tr('unavailable');});
-  for(const layer of previewBoard.querySelectorAll('img')){
-    layer.addEventListener('error',()=>{previewNotice.textContent=tr('unavailable');});
-  }
   function piece(key){
-    const item=data.products[key],b=button('',()=>detail(key)),im=new Image();
+    const item=data.products[key],b=button('',event=>detail(key,event.currentTarget)),im=new Image();
     b.dataset.productId=item.id;
     b.className='product';im.src=imageFile(key+'.webp');im.alt='';im.loading='lazy';
     const cat=document.createElement('span'),name=document.createElement('strong');
     cat.textContent=tr(item.slot);name.textContent=itemName(item);b.append(im,cat,name);return b;
   }
   function renderCatalog(){
+    byId('wardrobe-count').textContent=tr('pieceCount',{count:viewKeys.length});
     byId('catalog').replaceChildren(...viewKeys.filter(k=>filter==='all'||data.products[k].slot===filter).map(key=>{
       const tile=document.createElement('div');
       tile.className='wardrobe-piece';
@@ -304,7 +340,7 @@
       const badge=document.createElement('span');
       badge.className='take-off-badge';
       badge.setAttribute('aria-hidden','true');
-      badge.textContent=tr('takeOff');
+      badge.textContent=tr('wornBadge');
       wear.append(badge);
       const details=button(tr('details'),event=>detail(key,event.currentTarget));
       details.className='wardrobe-detail';
@@ -324,24 +360,24 @@
       tile.setAttribute('aria-label',tr(worn?'takeOff':'try')+' · '+itemName(data.products[key]));
       tile.disabled=locked;
     }
-    for(const btn of [...mainWornList.children,...previewWornList.children])btn.disabled=locked;
-    clearOutfitButton.disabled=previewClearButton.disabled=locked||!current.items.length;
+    for(const btn of mainWornList.querySelectorAll('button'))btn.disabled=locked;
+    clearOutfitButton.disabled=locked||!current.items.length;
     byId('try').disabled=locked;
     byId('try').textContent=tr(current.items.includes(activeItem)?'takeOff':'try');
   }
   function renderWornItems(){
-    for(const list of [mainWornList,previewWornList]){
-      list.parentElement.hidden=!current.items.length;
-      list.replaceChildren(...current.items.map(key=>{
-        const name=itemName(data.products[key]);
-        const chip=button(name,event=>toggleWornItem(key,event.currentTarget));
-        const action=document.createElement('span');
-        action.textContent=tr('takeOff');
-        chip.append(action);
-        chip.setAttribute('aria-label',tr('takeOff')+' · '+name);
-        return chip;
-      }));
-    }
+    byId('worn-count').textContent=tr('pieceCount',{count:current.items.length});
+    mainWornList.replaceChildren(...current.items.map(key=>{
+      const chip=document.createElement('div');
+      chip.className='worn-chip';
+      const inspect=piece(key);
+      const remove=button('×',event=>toggleWornItem(key,event.currentTarget));
+      remove.className='remove-piece';
+      remove.setAttribute('aria-label',tr('takeOff')+' · '+itemName(data.products[key]));
+      chip.append(inspect,remove);
+      return chip;
+    }));
+    if(!current.items.length)mainWornList.textContent=tr('baseHint');
   }
   function syncSave(){
     const saved=readSaved();
@@ -354,7 +390,6 @@
   function display(look,card=null,historical=false){
     current=look;activeCard=card;viewingHistory=historical;
     const rendering=turntable?turntable.render(look.items):wardrobe.render(look.items);
-    const previewRendering=previewDoll.render(look.items);
     const photoButton=byId('worn-photo');
     if(!look.items.includes(photoButton.dataset.item)){
       photoButton.dataset.item=look.items.length===1?look.items[0]:'';
@@ -365,17 +400,19 @@
     stage.dataset.lookId=look.id;
     const outfitNotice=look.items.some(key=>!wardrobe.hasAsset(key))?tr('outfitPending'):'';
     fittingNotice(turntableError?tr('avatarUnavailable'):outfitNotice);
-    previewNotice.textContent=outfitNotice;
     byId('character-name').textContent=historical
       ? tr('oldLook')+' · '+roleName(look.model)
       : selected===null?'':roleName(selected)+' · '+tr('locked');
     byId('back-to-character').hidden=!historical;
     byId('show-card').hidden=!card;
     byId('lookId').textContent=looks.has(look.id)?look.id.slice(4):'';
-    byId('lookTitle').textContent=reviewFor(look,card)?.title||lookName(look);
-    byId('items').replaceChildren(...look.items.map(piece));byId('lookCopy').textContent=tr('copy');
+    const review=reviewFor(look,card);
+    byId('lookTitle').textContent=review?.title||lookName(look);
+    byId('review-summary').hidden=!card;
+    byId('review-title').textContent=card?review.title:'';
+    byId('review-line').textContent=card?review.roast:'';
     renderWornItems();syncSave();markWorn();renderPlayTools();
-    return Promise.all([rendering,previewRendering]).then(([result])=>result);
+    return rendering;
   }
   function restoreSelected(){
     if(selected===null)return;
@@ -425,7 +462,6 @@
       await Promise.all(keys.map(wardrobe.preload));
       const look=customLook(selected,keys);
       remember(look,null);
-      stage.scrollIntoView({block:'nearest'});
       display(look);
       feedback.textContent=tr('outfitResult').replace('{count}',String(look.items.length));
     }catch{
@@ -438,18 +474,22 @@
   byId('random-outfit').onclick=handleRandomOutfit;
   byId('worn-photo').onclick=()=>detail(byId('worn-photo').dataset.item);
   function updatePackActions(){
+    byId('bag-loading').hidden=Boolean(pack);
+    byId('bag-loading').textContent=tr(bagFailed?'bagFailed':'bagLoading');
+    byId('pack-tab').disabled=byId('wardrobe-tab').disabled=busy;
     const disabled=busy||campaignLoading||selected===null;
     byId('lang').disabled=busy||campaignLoading;
     byId('change-character').disabled=busy||Boolean(pendingDraw());
     avatarReset.disabled=disabled;
     byId('random-outfit').disabled=disabled||!viewKeys.some(wardrobe.hasAsset);
     markWorn();
+    renderPackBadge();
     if(canCampaign)renderChance();
     else{
-      byId('shuffle').disabled=disabled;
-      if(previewState)byId('draw').disabled=disabled||!previewState.ready;
+      byId('shuffle').disabled=!pack||disabled;
+      if(previewState)byId('draw').disabled=!pack||disabled||!previewState.ready;
       byId('shuffle').textContent=tr(failedMode==='free'?'retryFree':previewState&&!previewState.ready?'practiceRibbon':'spin');
-      pack.setLocked(disabled);
+      pack?.setLocked(disabled);
     }
   }
   function profileOptions(reset=false){
@@ -534,7 +574,7 @@
     syncProductSave();
   };
   function restoreWardrobePosition(top){
-    // The worn lists and notices can change the height of content above the product grid.
+    // On mobile the outfit dock sits above the grid and can change height.
     const shift=catalogTop()-top;
     if(Math.abs(shift)>=1)window.scrollBy({top:shift,behavior:'instant'});
   }
@@ -542,7 +582,7 @@
   function toggleWornItem(key,trigger){
     if(busy||!data.products[key])return;
     if(selected===null){byId('detail-status').textContent=tr('needCharacter');return;}
-    const wornList=trigger?.closest('#worn-list,#wardrobe-worn-list');
+    const wornList=trigger?.closest('#worn-list');
     const inWardrobe=wardrobeSection.contains(trigger);
     const previousTop=inWardrobe?catalogTop():null;
     const index=current.items.indexOf(key);
@@ -552,7 +592,6 @@
       if(byId('detail').open)byId('detail-status').textContent=message;
       fittingNotice(message);
       if(inWardrobe){
-        previewNotice.textContent=message;
         restoreWardrobePosition(previousTop);
       }
       return;
@@ -567,35 +606,22 @@
     if(byId('dex-dialog').open)byId('dex-dialog').close();
     if(removing)byId('outfit-status').textContent=tr('removedItem').replace('{name}',itemName(data.products[key]));
     if(wornList){
-      const buttons=wornList.children;
-      const fallback=inWardrobe?previewHeading:byId('free-styling');
-      (buttons[Math.min(index,buttons.length-1)]||fallback).focus({preventScroll:inWardrobe});
+      const buttons=wornList.querySelectorAll('.remove-piece');
+      (buttons[Math.min(index,buttons.length-1)]||byId('worn-heading')).focus({preventScroll:true});
     }else if(inWardrobe){
       trigger.focus({preventScroll:true});
-    }else{
-      byId('free-styling').focus({preventScroll:true});
-      byId('fitting-panel').scrollIntoView({block:'start'});
     }
     if(inWardrobe)restoreWardrobePosition(previousTop);
   }
   byId('try').onclick=()=>toggleWornItem(activeItem,wardrobeDetailTrigger);
-  function clearOutfit(event){
+  clearOutfitButton.onclick=()=>{
     if(busy||selected===null||!current.items.length)return;
-    const inWardrobe=event.currentTarget===previewClearButton;
-    const previousTop=inWardrobe?catalogTop():null;
     const look=customLook(selected,[]);
     remember(look,null);
     display(look);
-    if(inWardrobe){
-      previewNotice.textContent=tr('clearedOutfit');
-      previewHeading.focus({preventScroll:true});
-      restoreWardrobePosition(previousTop);
-    }else{
-      byId('outfit-status').textContent=tr('clearedOutfit');
-      byId('free-styling').focus();
-    }
-  }
-  clearOutfitButton.onclick=previewClearButton.onclick=clearOutfit;
+    byId('outfit-status').textContent=tr('clearedOutfit');
+    byId('worn-heading').focus({preventScroll:true});
+  };
   function toggleSave(){
     const saved=readSaved();
     if(saved[current.id]!==undefined)delete saved[current.id];
@@ -609,7 +635,8 @@
     b.dataset.lookId=look.id;
     return b;
   }
-  byId('albumBtn').onclick=()=>{if(busy)return;const entries=Object.entries(readSaved());
+  function renderSaved(){
+    const entries=Object.entries(readSaved());
     byId('savedList').replaceChildren(...entries.flatMap(([id,value])=>{
       const l=looks.get(id)||(characters.has(value?.model)&&Array.isArray(value?.items)?customLook(value.model,value.items):null);
       if(!l)return [];
@@ -618,7 +645,16 @@
         display(l,card,true);byId('album').close();byId('main').scrollIntoView();
       });
     }));
-    if(!byId('savedList').childElementCount)byId('savedList').textContent=tr('empty');byId('album').showModal();
+    if(!byId('savedList').childElementCount)byId('savedList').textContent=tr('empty');
+  }
+  const selectCollection=bindTabs(['saved-tab','historyBtn'],tab=>{
+    if(tab.id==='historyBtn')renderHistory();
+    else renderSaved();
+  });
+  byId('albumBtn').onclick=()=>{
+    if(busy)return;
+    selectCollection(byId('saved-tab'));
+    byId('album').showModal();
   };
   document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
@@ -815,18 +851,16 @@
       await new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));
     }
   }
-  byId('historyBtn').onclick=()=>{
-    if(busy)return;
+  function renderHistory(){
     const entries=journal().entries.filter(entry=>looks.has(entry.lookId));
     byId('history-list').replaceChildren(...entries.map(entry=>{
       const look=looks.get(entry.lookId);
       return historyButton(look,reviewFor(look,entry).title,()=>{
-        byId('history-dialog').close();display(look,entry,true);showCard();
+        byId('album').close();display(look,entry,true);showCard();
       });
     }));
     if(!entries.length)byId('history-list').textContent=tr('noHistory');
-    byId('history-dialog').showModal();
-  };
+  }
   let shareImage,shareBusy=false;
   function showCard(premiere=false,portraitReady=false){
     if(!activeCard)return;
@@ -866,7 +900,7 @@
       if(premiere===true)pack.presentCard(dialog);
     }
   }
-  byId('show-card').onclick=showCard;
+  byId('review-open').onclick=byId('show-card').onclick=()=>showCard();
 
   async function renderCardPng(look,card){
       const copy=reviewFor(look,card);
@@ -1118,13 +1152,19 @@
     offers.style.borderColor=visual?.secondary||'';
     offers.setAttribute('aria-label',couponsUI.campaignText(campaignLocale,'offers'));
     couponsUI.paintOffers(offers,campaignState.config,campaignState.tiers,campaignLocale,Date.now()+serverOffset,
-      {header:true,demo:isDemo,illustrated:false,showRules:!prizePreview});
+      {header:true,demo:isDemo,illustrated:false,showRules:false});
+  }
+  function renderPackBadge(){
+    const remaining=campaignState?.remaining_chances;
+    byId('pack-badge').textContent=remaining!=null&&!prizePreview&&!unlimitedTryOn()?String(remaining):
+      tr(selected===null||busy||campaignLoading?'packWaiting':'packReady');
   }
   function renderChance(){
+    renderPackBadge();
     if(!canCampaign)return;
     byId('campaign').hidden=false;const pending=pendingDraw();
     byId('draw').textContent=tr(campaignState?(pending?'recover':'draw'):'offline');
-    byId('draw').disabled=busy||campaignLoading||selected===null||Boolean(campaignState&&!pending&&
+    byId('draw').disabled=!pack||busy||campaignLoading||selected===null||Boolean(campaignState&&!pending&&
       (campaignState.remaining_chances<1||campaignState.status!=='active'||campaignState.config.gameplay!=='style_slot'));
     if(campaignState){
       campaignUI.setUiLocale(campaignLocale);
@@ -1154,9 +1194,9 @@
       if(prizePreview){
         byId('draw').textContent=tr('testDraw');
         byId('chance').textContent='';
-        byId('draw').disabled=busy||campaignLoading||!modernPool()||selected===null;
+        byId('draw').disabled=!pack||busy||campaignLoading||!modernPool()||selected===null;
         byId('shuffle').disabled=byId('draw').disabled;
-        pack.setLocked(byId('shuffle').disabled);
+        pack?.setLocked(byId('shuffle').disabled);
         byId('campaign-rules').hidden=true;
         return;
       }
@@ -1201,9 +1241,9 @@
       }else if(!pending && copy?.cta)byId('draw').textContent=copy.cta;
     }
     const tryOn=unlimitedTryOn();
-    byId('shuffle').disabled=tryOn?(busy||campaignLoading||selected===null):byId('draw').disabled;
+    byId('shuffle').disabled=!pack||(tryOn?(busy||campaignLoading||selected===null):byId('draw').disabled);
     byId('shuffle').textContent=tryOn?tr('practiceRibbon'):tr('spin');
-    pack.setLocked(byId('shuffle').disabled);
+    pack?.setLocked(byId('shuffle').disabled);
     byId('campaign-rules').hidden=!campaignState;
     if(!campaignState||isDemo)byId('chance').textContent=campaignState
       ?tr('rewardDrawsLeft')+' '+campaignState.remaining_chances+(tryOn?' · '+tr('unlimitedPacks'):''):'';
@@ -1417,7 +1457,7 @@
   }
 
   async function openRound(mode,allowPractice=false){
-    if(busy||campaignLoading||selected===null)return;
+    if(!pack||busy||campaignLoading||selected===null)return;
     const pending=mode==='campaign'?pendingDraw():null;
     const candidates=eligible();
     if(!pending&&(!canCampaign||campaignState||mode==='free')&&!candidates.length){
@@ -1426,6 +1466,7 @@
     if(prizePreview&&mode==='preview'&&matchMedia('(max-width:760px)').matches){
       byId('pack-view').scrollIntoView({block:'center',behavior:'instant'});
     }
+    selectMode(byId('pack-tab'));
     busy=true;updatePackActions();status(tr('opening'));
     const selectedForRound=selected;
     let table,flight;
@@ -1519,7 +1560,8 @@
           if(entry){entry.copy=finishedCopy;persistJournal(state);}
         });
         saved.record.copy=finishedCopy;
-        byId('lookTitle').textContent=finishedCopy.title;
+        byId('lookTitle').textContent=byId('review-title').textContent=finishedCopy.title;
+        byId('review-line').textContent=finishedCopy.roast;
       }
       failedMode='';
       syncDexProgress();
@@ -1671,6 +1713,10 @@
     }
     languageDialog.showModal();
   };
+  loadShoppingBag().catch(error=>{
+    bagFailed=true;
+    console.warn('Could not load the shopping bag',error);
+  }).then(updatePackActions);
   if(studioPreview){
     previewState=read('style-slot.player-preview.'+market,null);
     if(previewState?.config?.activity_id!==studioPreview||previewState.config.region!==market)
@@ -1703,7 +1749,7 @@
   if(canCampaign){
     loadCampaign().catch(e=>status(e.message||tr('failed'))).finally(()=>{
       campaignLoading=false;byId('historyBtn').disabled=false;finishEntry();
-    });
+    }).catch(showEntryFailure);
     const refresh=async()=>{
       if(!campaignState||document.hidden||busy)return;
       const previous=campaignState;
@@ -1727,7 +1773,12 @@
       }
     },1000);
   }else finishEntry();
-})().catch(e=>{
+})().catch(showEntryFailure);
+
+function showEntryFailure(error){
+  document.documentElement.setAttribute('data-entry-error','');
   document.documentElement.removeAttribute('data-loading-language');
-  document.getElementById('status').textContent='试衣间载入失败，请重新打开页面。 '+e.message;
-});
+  const en=/^en/i.test(new URLSearchParams(location.search).get('lang')||'');
+  document.getElementById('entry-message').textContent=en?'The fitting room could not load.':'试衣间载入失败，请重新加载。';
+  console.error(error);
+}
