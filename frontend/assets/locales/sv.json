@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Så spelar du",
+    "back": "Tillbaka",
+    "next": "Nästa",
+    "done": "Börja spela",
+    "play": "Spela upp",
+    "pause": "Pausa",
+    "replay": "Spela igen",
+    "steps": [
+      "Välj en figur och tryck på ”{confirm}”.",
+      "Tryck på ”{ribbon}” för att öppna paketet.",
+      "Tryck på ”{reveal}” för att prova klädseln.",
+      "Tryck på ”{save}”. Du hittar klädseln under ”{collection}”."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Ångra",
     "singleLanguage": "Den här kampanjen finns bara på detta språk.",
     "draftPoolPending": "Fyll i belopp, lager och vinstchanser för att testa dragningen. Du kan redan förhandsvisa varje pris.",
     "previous": "Senaste kampanjoutfit",

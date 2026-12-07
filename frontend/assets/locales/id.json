@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Cara bermain",
+    "back": "Kembali",
+    "next": "Lanjut",
+    "done": "Mulai bermain",
+    "play": "Putar",
+    "pause": "Jeda",
+    "replay": "Putar ulang",
+    "steps": [
+      "Pilih karakter, lalu ketuk “{confirm}”.",
+      "Ketuk “{ribbon}” untuk membuka paket.",
+      "Ketuk “{reveal}” untuk mencoba setelan.",
+      "Ketuk “{save}”. Lihat lagi setelanmu di “{collection}”."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Urungkan",
     "singleLanguage": "Kegiatan ini hanya tersedia dalam bahasa ini.",
     "draftPoolPending": "Lengkapi nilai hadiah, stok, dan peluang menang untuk mencoba undian. Pratinjau setiap hadiah sudah tersedia.",
     "previous": "Gaya terakhir dalam kampanye",

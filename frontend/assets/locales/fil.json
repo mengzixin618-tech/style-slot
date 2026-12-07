@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Paano maglaro",
+    "back": "Bumalik",
+    "next": "Susunod",
+    "done": "Maglaro",
+    "play": "I-play",
+    "pause": "I-pause",
+    "replay": "Ulitin",
+    "steps": [
+      "Pumili ng karakter, pagkatapos ay i-tap ang “{confirm}”.",
+      "I-tap ang “{ribbon}” para buksan ang pack.",
+      "I-tap ang “{reveal}” para subukan ang outfit.",
+      "I-tap ang “{save}”. Makikita mo ang outfit sa “{collection}”."
+    ]
+  },
   "ui": {
+    "undoRemoval": "I-undo",
     "singleLanguage": "Sa wikang ito lamang available ang aktibidad.",
     "draftPoolPending": "Ilagay ang halaga, stock at tsansang manalo upang masubukan ang bunutan. Maaari mo nang tingnan ang bawat premyo.",
     "previous": "Huling porma sa kampanya",

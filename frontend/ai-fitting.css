@@ -771,6 +771,20 @@ header { z-index:6; }
 .worn-chip .product strong { display:block; font-size:11px; white-space:nowrap; text-overflow:ellipsis; }
 .remove-piece { border:0; padding:6px; font-size:16px; }
 .dock-actions { padding-block:5px; }
+#removal-notice {
+  position:fixed; z-index:8; inset-block-end:max(12px,env(safe-area-inset-bottom));
+  left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 24px);
+  display:flex; align-items:center; gap:14px; padding-block:4px; padding-inline:14px 6px;
+  border-radius:10px; color:white; background:var(--ink); box-shadow:0 2px 12px #0003;
+}
+#removal-message { font-size:13px; overflow-wrap:anywhere; }
+#undo-removal { flex:none; min-height:40px; padding:5px 12px; border:0; border-radius:6px; color:var(--ink); background:white; }
+body:has(#removal-notice:not([hidden])) #outfit-status { display:none; }
+@media(max-width:860px){
+  #removal-notice { position:static; transform:none; width:auto; max-width:none; justify-content:center;
+    border-radius:0; box-shadow:none; padding-block:2px; }
+  #undo-removal { min-height:36px; }
+}
 #outfit-status:empty,#status:empty { display:none; }
 .mode-bar { position:sticky; top:var(--bar-height); z-index:3; display:flex; gap:6px; align-items:center; background:white; padding:4px 0 10px; }
 .tab-strip { display:flex; flex:1; gap:4px; background:var(--wash); padding:4px; border-radius:999px; }
@@ -827,3 +841,4 @@ header { z-index:6; }
   .main-nav button { flex:auto; justify-content:center; }
   #catalog { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+.main-nav #guide-entry{width:32px;min-width:32px;padding:0;font-weight:750}

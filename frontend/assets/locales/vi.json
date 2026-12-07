@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Cách chơi",
+    "back": "Quay lại",
+    "next": "Tiếp theo",
+    "done": "Bắt đầu chơi",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "replay": "Phát lại",
+    "steps": [
+      "Chọn nhân vật rồi nhấn “{confirm}”.",
+      "Nhấn “{ribbon}” để mở gói trang phục.",
+      "Nhấn “{reveal}” để thử cả bộ trang phục.",
+      "Nhấn “{save}”. Bạn có thể xem lại trong “{collection}”."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Hoàn tác",
     "singleLanguage": "Đây là ngôn ngữ duy nhất của sự kiện này.",
     "draftPoolPending": "Hãy điền giá trị giải thưởng, tồn kho và xác suất để thử rút thăm. Bạn có thể xem trước từng giải ngay bây giờ.",
     "previous": "Bộ đồ gần nhất của sự kiện",

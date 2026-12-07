@@ -1,6 +1,8 @@
 import {dictKey,playerLanguage} from './i18n.js';
 
 const packs={
+  en: {chooseCharacter:'Choose a fitting character', confirmCharacter:'Confirm character', packTitle:'Outfit pack', spin:'Pull the ribbon', flipAll:'Reveal all', save:'Save look', collection:'My looks', close:'Close', language:'Language'},
+  zh: {chooseCharacter:'选择试衣角色', confirmCharacter:'确认角色', packTitle:'穿搭卡包', spin:'拉开丝带', flipAll:'一键翻开', save:'收藏造型', collection:'我的造型', close:'关闭', language:'语言'},
   fr:{
     copyInvite:'Copier le lien d’invitation',inviteCopied:'Lien d’invitation copié',socialHint:'Envoyez le lien sur Instagram ou Facebook. Chaque ami compte à l’ouverture de son premier pack.',localLink:'Cette adresse est locale. Utilisez l’adresse publique de la campagne pour inviter des amis.',
     enterPreview:'Tirages de test illimités',
@@ -191,7 +193,7 @@ const applications={
 };
 const uses=['休闲','通勤','街头','运动','派对','复古','户外'];
 const key=locale=>(locale||'').toLowerCase().split('-')[0];
-export function fittingText(locale,id){return packs[key(locale)]?.[id]||playerLanguage(locale)?.ui?.[id];}
+export function fittingText(locale,id){return packs[dictKey(locale)]?.[id]||playerLanguage(locale)?.ui?.[id];}
 const modelNames={
   'zh-hant':['林','瑪雅','諾爾','阿爾芭'], ja:['リン','マヤ','ヌール','アルバ'],
   ar:['لين','مايا','نور','ألبا'], he:['לין','מאיה','נור','אלבה'],

@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Como jogar",
+    "back": "Voltar",
+    "next": "Avançar",
+    "done": "Jogar",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "replay": "Repetir",
+    "steps": [
+      "Escolha um personagem e toque em “{confirm}”.",
+      "Toque em “{ribbon}” para abrir o pacote.",
+      "Toque em “{reveal}” para experimentar o look.",
+      "Toque em “{save}”. Encontre o look em “{collection}”."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Desfazer",
     "singleLanguage": "Esta é a única língua disponível nesta campanha.",
     "draftPoolPending": "Preencha os valores, os estoques e as probabilidades para testar o sorteio. Você já pode visualizar cada prêmio.",
     "previous": "Último look da campanha",

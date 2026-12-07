@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Spielanleitung",
+    "back": "Zurück",
+    "next": "Weiter",
+    "done": "Spielen",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "replay": "Wiederholen",
+    "steps": [
+      "Wähle eine Figur und tippe auf „{confirm}“.",
+      "Tippe auf „{ribbon}“, um das Outfit-Paket zu öffnen.",
+      "Tippe auf „{reveal}“, um das Outfit anzuprobieren.",
+      "Tippe auf „{save}“. Unter „{collection}“ findest du den Look wieder."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Rückgängig",
     "singleLanguage": "Für diese Aktion ist nur diese Sprache freigeschaltet.",
     "draftPoolPending": "Für eine Testziehung bitte Beträge, Bestand und Gewinnchancen ergänzen. Die Vorschau der einzelnen Preise ist bereits verfügbar.",
     "previous": "Letzter Aktionslook",

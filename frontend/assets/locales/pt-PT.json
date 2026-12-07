@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Como jogar",
+    "back": "Voltar",
+    "next": "Seguinte",
+    "done": "Jogar",
+    "play": "Reproduzir",
+    "pause": "Pausar",
+    "replay": "Repetir",
+    "steps": [
+      "Escolhe uma personagem e toca em «{confirm}».",
+      "Toca em «{ribbon}» para abrir o pacote.",
+      "Toca em «{reveal}» para experimentar o conjunto.",
+      "Toca em «{save}». Encontras o conjunto em «{collection}»."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Anular",
     "singleLanguage": "Esta campanha está disponível apenas neste idioma.",
     "draftPoolPending": "Preencha os valores, o stock e as probabilidades para testar o sorteio. Já pode pré-visualizar cada prémio.",
     "previous": "Último visual da campanha",

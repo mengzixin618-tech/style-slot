@@ -298,7 +298,8 @@ export function draftSummary(config,details,flags,stats,check){
   const values={operation:config.activity_id,market:config.region+' / '+details.currency,
     audience:details.audience==='all'?'本站全部用户':'指定人群，当前无法执行',node:nodeLabel||'待选',
     time:(config.time_window.start&&config.time_window.end?'已录入活动起止':'排期待确认')+' · '+config.time_window.timezone,
-    language:config.default_locale+' 默认 · '+config.locales.join(' / '),limits:config.limits.per_user_draws+' 次 / '+(config.limits.reset_period==='daily'?'每天':'整场'),
+    language:config.default_locale+' 默认 · '+config.locales.join(' / ')+(config.gameplay_rules?.onboarding?' · 分页引导已开启':''),
+    limits:config.limits.per_user_draws+' 次 / '+(config.limits.reset_period==='daily'?'每天':'整场'),
     special:'分享加次 '+(config.gameplay_rules?.share_bonus_draws??0)+' 次',
     rewards:config.tiers.length+' 档'+(check.issues.length?' · '+check.issues.length+' 项待核对':''),coupons:Object.keys(details.coupons||{}).length+' 档',copy:config.locales.join(' / '),
     theme:details.visual?.style||'待补',products:$('pool-summary').textContent,publish:'预览校验后可发布'};

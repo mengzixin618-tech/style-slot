@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Cara bermain",
+    "back": "Kembali",
+    "next": "Seterusnya",
+    "done": "Mula bermain",
+    "play": "Mainkan",
+    "pause": "Jeda",
+    "replay": "Ulang",
+    "steps": [
+      "Pilih watak, kemudian ketik “{confirm}”.",
+      "Ketik “{ribbon}” untuk membuka pek pakaian.",
+      "Ketik “{reveal}” untuk mencuba pakaian.",
+      "Ketik “{save}”. Cari pakaian itu dalam “{collection}”."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Buat asal",
     "singleLanguage": "Kempen ini tersedia dalam bahasa ini sahaja.",
     "draftPoolPending": "Lengkapkan nilai hadiah, stok dan peluang menang untuk mencuba cabutan. Setiap hadiah sudah boleh dipratonton.",
     "previous": "Gaya kempen terakhir",

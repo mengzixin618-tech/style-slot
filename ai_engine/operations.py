@@ -244,7 +244,7 @@ def retain_manual(config, details, before, prior, fields):
                      ('audience','audience'),('audience','target_note')]:
         if flag in fields and key in prior:
             details[key]=copy.deepcopy(prior[key])
-    for flag,key in [('products','product_pool'),('special','share_bonus_draws')]:
+    for flag,key in [('products','product_pool'),('special','share_bonus_draws'),('language','onboarding')]:
         if flag in fields:
             config['gameplay_rules'].pop(key,None)
             if key in before.get('gameplay_rules',{}):
@@ -400,6 +400,8 @@ def _compose(body, now=None, market_template=None):
                     limits=copy.deepcopy((before or {}).get('limits',{})) if intent=='reuse' else {},
                     tiers=tiers,gameplay_rules={'share_bonus_draws':1},
                     copy=localized_copy(profile,selected),compliance={'show_probabilities':True},assumptions=[])
+        if intent=='reuse' and 'onboarding' in (before or {}).get('gameplay_rules',{}):
+            config['gameplay_rules']['onboarding']=before['gameplay_rules']['onboarding']
         config['limits']={'per_user_draws':1,'per_user_wins':1,'reset_period':'daily',**config['limits']}
         details=dict(currency=profile['currency'],coupons=terms,event_id=selected,node_confirmed=bool(node and not unsupported),
                      culture_intent='情人节' if selected=='valentine' else ','.join(sorted(unsupported)) or None,

@@ -262,3 +262,8 @@ main:has(#workspace:not([hidden])) .intro h1{font-size:32px}
   .workspace-toolbar{align-items:start}
   .workspace-toolbar button{min-height:36px;padding:4px 8px}
 }
+.studio-guide{margin:14px 0 0;padding:12px;border:1px solid var(--line,#d5d3cf);min-width:0}
+.studio-guide legend{padding:0 4px;font-weight:650}
+.studio-guide label{display:flex;flex-direction:row;gap:7px;align-items:center}
+.studio-guide input[type=checkbox]{width:18px;height:18px;flex:none}
+.studio-guide .muted{overflow-wrap:anywhere;margin:6px 0 10px}

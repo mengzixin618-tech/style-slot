@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Comment jouer",
+    "back": "Retour",
+    "next": "Suivant",
+    "done": "Jouer",
+    "play": "Lire",
+    "pause": "Pause",
+    "replay": "Revoir",
+    "steps": [
+      "Choisissez un personnage, puis touchez « {confirm} ».",
+      "Touchez « {ribbon} » pour ouvrir le pack.",
+      "Touchez « {reveal} » pour essayer la tenue.",
+      "Touchez « {save} ». Retrouvez la tenue dans « {collection} »."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Annuler",
     "practiceRewardNote": "Cette récompense sert à l’essai local et reste sur cet appareil.",
     "singleLanguage": "Cette activité est proposée dans cette langue uniquement.",
     "draftPoolPending": "Complétez les montants, les stocks et les probabilités dans l’espace de gestion pour tester le tirage. Vous pouvez déjà prévisualiser chaque prix.",

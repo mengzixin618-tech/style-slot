@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Zo speel je",
+    "back": "Vorige",
+    "next": "Volgende",
+    "done": "Spelen",
+    "play": "Afspelen",
+    "pause": "Pauzeren",
+    "replay": "Opnieuw",
+    "steps": [
+      "Kies een personage en tik op ‘{confirm}’.",
+      "Tik op ‘{ribbon}’ om het pakket te openen.",
+      "Tik op ‘{reveal}’ om de outfit te passen.",
+      "Tik op ‘{save}’. Je vindt de outfit terug onder ‘{collection}’."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Ongedaan maken",
     "singleLanguage": "Deze actie is alleen in deze taal beschikbaar.",
     "draftPoolPending": "Vul de bedragen, voorraad en winkansen in om de trekking te testen. Je kunt elke prijs al bekijken.",
     "previous": "Laatste campagneoutfit",

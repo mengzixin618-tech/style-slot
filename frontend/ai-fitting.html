@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-loading-language><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=visible-entry"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"></head>
+<html lang="zh-CN" data-loading-language><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=undo-removal"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"><link rel="stylesheet" href="./onboarding.css"></head>
 <body><header><div class="bar">
   <div class="masthead"><a class="brand" href="#main">SHEIN STYLE</a><h1 lang="en" dir="ltr">#SHEINtrend Room</h1></div>
   <a id="studio-return" href="./studio.html" hidden>← <span data-i="campaignStudio"></span></a>
@@ -7,9 +7,15 @@
     <button id="dexBtn" aria-haspopup="dialog"><span data-i="dex">穿搭图鉴</span><b id="dex-nav-progress"></b></button>
     <button id="trophy-btn" aria-haspopup="dialog" data-i="trophyRoom">奖杯柜</button>
     <button id="albumBtn" aria-haspopup="dialog"><span data-i="collection">我的造型</span><b id="count">0</b></button>
+    <button type="button" id="guide-entry" aria-haspopup="dialog" hidden>?</button>
     <button id="lang" aria-label="中文 / English">EN</button>
   </nav>
-</div></header>
+</div>
+<div id="removal-notice" hidden>
+  <span id="removal-message" role="status"></span>
+  <button id="undo-removal" type="button" data-i="undoRemoval" aria-describedby="removal-message">撤回</button>
+</div>
+</header>
 <aside id="entry-notice" aria-live="polite"><span id="entry-message">正在载入试衣间…</span> <a id="entry-retry" href="">重新加载</a></aside>
 <script>
   if (/^en/i.test(new URLSearchParams(location.search).get('lang') || '')) {
@@ -185,4 +191,4 @@
 <script src="./avatar-body.js?v=coverage-1" defer></script>
 <script src="./paper-doll.js?v=shoe-cutout-1" defer></script>
 <script src="./avatar-turntable.js?v=flat-collar-1" defer></script>
-<script src="./ai-fitting.js?v=visible-entry" defer></script></body></html>
+<script src="./ai-fitting.js?v=paged-guide" defer></script></body></html>

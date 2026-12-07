@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "新手指南",
+    "back": "上一步",
+    "next": "下一步",
+    "done": "開始遊玩",
+    "play": "播放",
+    "pause": "暫停",
+    "replay": "重播",
+    "steps": [
+      "選擇喜歡的角色，再點「{confirm}」。",
+      "點「{ribbon}」打開穿搭卡包。",
+      "點「{reveal}」，看看模特兒穿上這套搭配的效果。",
+      "點「{save}」，之後可以在「{collection}」找到它。"
+    ]
+  },
   "ui": {
+    "undoRemoval": "復原",
     "singleLanguage": "本活動僅提供此語言。",
     "draftPoolPending": "請在營運工作台補齊金額、庫存和中獎機率，再進行試抽。現在可先預覽各獎項。",
     "previous": "上次的活動造型",

@@ -18,6 +18,12 @@
 
 安装 Playwright 并准备 Chromium 后，在项目根目录运行 `node frontend/tests/merchandising.cjs`。可通过 `PYTHON`、`PLAYWRIGHT_BROWSER_EXECUTABLE` 指定解释器和浏览器，`STYLE_SLOT_OFFLINE_HTML` 可指向离线版以一并验证。测试使用自己的临时端口和内存数据库。
 
+## 分页新手引导
+
+在运营工作台的「活动配置 → 语言 → 分页新手引导」勾选首次展示，用「预览语言」检查演示。保存草稿、校验并发布后，玩家按活动语言看到对应的四段操作录屏。既有活动默认关闭。引导可随时关闭或从「？」重看。关闭或完成后，同一浏览器不会再自动弹出该活动的同版引导。
+
+录屏和静态图按引导版本、界面语言和步骤保存在 `assets/onboarding/`。活动配置中的 `gameplay_rules.onboarding` 保存引导版本；切换地区变体时复用相同界面语言的素材。播放器使用当前界面的按钮名称，遇到媒体无法加载时继续显示该步骤的图文。运行 `node frontend/tests/onboarding.cjs` 可在临时数据库上验证运营发布和手机、桌面游玩流程。
+
 ## 生成试穿图层
 
 已发布活动的 `ai-fitting.html?activity_id=<活动ID>` 默认支持旋转模特和三档体型。角色、商品池、次数和奖品由该活动决定，翻完第四张吊牌后整套换装。独立多角度练习仍从 `ai-fitting.html?practice=1&turntable=1` 进入。`turntable-hd/index.json` 的 `reviewed` 按体型登记单品通过复查的角度，前端只提供整套搭配共有的角度。缺少侧背素材时，所选搭配仍可在正面试穿。

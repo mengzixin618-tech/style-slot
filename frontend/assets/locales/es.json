@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Cómo jugar",
+    "back": "Atrás",
+    "next": "Siguiente",
+    "done": "Jugar",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "replay": "Repetir",
+    "steps": [
+      "Elige un personaje y toca «{confirm}».",
+      "Toca «{ribbon}» para abrir el paquete.",
+      "Toca «{reveal}» para probarte el conjunto.",
+      "Toca «{save}». Lo encontrarás en «{collection}»."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Deshacer",
     "practiceRewardNote": "Este premio es de prueba y solo se guarda en este dispositivo.",
     "singleLanguage": "Esta actividad está disponible en un solo idioma.",
     "draftPoolPending": "Completa los importes, las existencias y las probabilidades para probar el sorteo. Ya puedes ver la vista previa de cada premio.",

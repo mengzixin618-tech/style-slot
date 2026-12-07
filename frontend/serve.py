@@ -71,6 +71,8 @@ class FrontHandler(SimpleHTTPRequestHandler):
                 return path.endswith((".html", ".js", ".css"))
             if len(bits) == 2 and bits[0] in ("ribbon-atelier", "prize-atelier"):
                 return path.endswith((".html", ".js", ".css", ".json"))
+            if re.fullmatch(r"/assets/onboarding/v1/[a-zA-Z-]+/[1-4]\.mp4", path):
+                return True
             return bits[0] == "assets" and path.endswith((".js", ".json", ".jpg", ".webp", ".png", ".txt", ".md"))
         if path != "/" and not allowed():
             self.send_error(404)

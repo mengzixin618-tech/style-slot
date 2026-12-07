@@ -2,6 +2,7 @@ import {$,element,request,query,title,rules,activityUrl,authorize,activityParam}
 import {paintCampaign} from './campaign-view.js';
 import {isRtl,loadPlayerLanguage,localeLabel,t} from './i18n.js';
 
+import {createGuide, guideVersion, recordingLanguage} from './onboarding.js';
 import {initPool,fillPool,getPool,previewSelection} from './studio-pool.js';
 import {paintOffers} from './coupon-view.js';
 import {fittingText,localizedProduct} from './fitting-language.js';
@@ -201,6 +202,7 @@ function fill(cfg){
   const defLoc=cfg.default_locale||locales[0];
   $('title-field').value=title(cfg,defLoc);$('period').value=cfg.limits.reset_period;
   $('limit').value=cfg.limits.per_user_draws;
+  $('guide-enabled').checked=cfg.gameplay_rules?.onboarding===guideVersion;
   $('locales').value=locales.join(', ');
   const choices=new Set([...(marketResearch.get(cfg.region)?.locales||[]),...locales]);
   $('supported-languages').replaceChildren(...[...choices].map(code=>new Option(localeLabel(code),code,false,locales.includes(code))));
@@ -223,6 +225,10 @@ function fill(cfg){
 }
 function readForm(defaultLocale=$('default-locale').value){
   const cfg=structuredClone(working);
+  if($('guide-enabled').checked){
+    cfg.gameplay_rules??={};
+    cfg.gameplay_rules.onboarding=guideVersion;
+  }else if(cfg.gameplay_rules)delete cfg.gameplay_rules.onboarding;
   const pool=getPool();
   if(pool){cfg.gameplay_rules??={};cfg.gameplay_rules.product_pool=pool;}
   else if(cfg.gameplay_rules)delete cfg.gameplay_rules.product_pool;
@@ -265,11 +271,42 @@ function differences(changes,box=$('diff')){
   }
   box.append(details);
 }
-let previewRender=0;
+let previewRender=0, studioGuide;
+const missingGuideSteps=new Map();
+function showGuideCoverage(locales){
+  $('guide-coverage').textContent=locales.map(code=>{
+    const key=recordingLanguage(code), missing=missingGuideSteps.get(key);
+    const status=!key?'图文引导':missing?.size?'第 '+[...missing].sort().join('、')+' 步使用图文':'四步录屏';
+    return localeLabel(code)+' · '+status;
+  }).join(' ／ ');
+}
+$('guide-preview').onclick=()=>action(async()=>{
+  const cfg=readFormSafely(), locales=cfg.locales;
+  const locale=$('config-preview-locale').value || cfg.default_locale;
+  await loadPlayerLanguage(locale);
+  studioGuide??=createGuide({fallbackNotice:'本步录屏暂不可用，玩家将看到本地化图文。',onMediaStatus:(code,step,ready)=>{
+    const key=recordingLanguage(code);
+    const steps=missingGuideSteps.get(key)||new Set();
+    if(ready)steps.delete(step+1);else steps.add(step+1);
+    missingGuideSteps.set(key,steps);
+    showGuideCoverage(working.locales);
+  },onLocale:async code=>{
+    try{
+      await loadPlayerLanguage(code);
+      previewLocale=code;
+      $('config-preview-locale').value=code;
+      const current=readFormSafely();
+      showPreview(current,code,details);
+      studioGuide.update({locale:code,locales:current.locales});
+    }catch(error){note(error.message,true);}
+  }});
+  studioGuide.open({locale,locales});
+});
 function showPreview(cfg,selectedLocale,terms=details){
   const render=++previewRender;
   const locales=Array.isArray(cfg.locales)&&cfg.locales.length?cfg.locales:[cfg.default_locale||'en'];
   const loc=selectedLocale && locales.includes(selectedLocale)?selectedLocale:(cfg.default_locale||locales[0]);
+  showGuideCoverage(locales);
   const draftHref=draftPlayerUrl(cfg,loc,terms);
   $('full-preview').href=draftHref;
   if(live && cfg.activity_id!==live.activity_id){

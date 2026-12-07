@@ -1,0 +1,35 @@
+dialog.onboarding,.onboarding *{box-sizing:border-box}
+dialog.onboarding{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #c9c1b5;border-radius:12px;background:#fbf9f5;color:#211f1c;overflow:auto;box-shadow:0 12px 56px #201b1440;font:15px/1.5 system-ui,sans-serif}
+.onboarding::backdrop{background:#211e1b99}
+.guide-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 20px}
+.guide-bar,.guide-actions{display:flex;align-items:center;gap:10px}
+.guide-bar{border-bottom:1px solid #dad4ca;padding-bottom:10px}
+.guide-name{min-width:0;overflow-wrap:anywhere;margin-inline-end:auto;font-weight:700}
+.onboarding select{max-width:48%;min-width:0;padding:6px;color:inherit;border:1px solid #c9c1b5;border-radius:4px;background:#fff;font:inherit}
+.onboarding button{font:inherit;cursor:pointer;color:inherit;background:#fff;border:1px solid #c9c1b5;padding:6px 12px;border-radius:6px;min-height:42px;touch-action:manipulation}
+.onboarding button:focus-visible,.onboarding select:focus-visible{outline:2px solid #a35a2a;outline-offset:2px}
+.onboarding button:disabled{opacity:.45;cursor:default}
+.onboarding .guide-close{font-size:23px;line-height:1;width:42px;padding:0;border:0;background:transparent}
+.guide-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center}
+.guide-steps{display:flex;gap:5px}
+.guide-steps button{min-width:34px;padding:0 6px;background:transparent;border-color:transparent;border-bottom:3px solid #cdc6bb;border-radius:0;font-variant-numeric:tabular-nums}
+.guide-steps [aria-current=step]{border-bottom-color:#8b4828;color:#794022;font-weight:750}
+.onboarding h2{font:700 clamp(21px,3vw,32px)/1.18 system-ui,sans-serif;margin:18px 0 8px;overflow-wrap:anywhere}
+.guide-instruction{margin:0;line-height:1.55}
+.guide-media{position:relative;width:min(100%,calc(max(210px,100dvh - 200px)*4/7));aspect-ratio:4/7;justify-self:center;touch-action:pan-y;background:#f4f0e9;border-radius:6px;overflow:hidden;border:1px solid #d9d3c9}
+.guide-media video,.guide-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.guide-poster{z-index:1;pointer-events:none}
+.onboarding [hidden]{display:none!important}
+.guide-actions{justify-content:flex-end;flex-wrap:wrap}
+.guide-actions .guide-back{margin-inline-end:auto}
+.guide-actions .guide-next{background:#25221e;border-color:#25221e;color:white}
+@media(max-width:620px){
+ dialog.onboarding{width:min(440px,calc(100vw - 12px));max-height:calc(100dvh - 10px)}
+ .guide-shell{gap:8px;padding:8px 10px 10px}
+ .guide-bar{padding-bottom:4px;gap:5px}.guide-bar select{font-size:13px}
+ .guide-body{grid-template-columns:minmax(0,1fr);gap:8px}.guide-steps{gap:4px}
+ .guide-steps button{flex:1;min-height:32px}
+ .onboarding h2{font-size:21px;margin:7px 0 3px}.guide-instruction{font-size:14px}
+ .guide-media{width:min(100%,calc(max(166px,100dvh - 255px)*4/7))}.guide-actions{gap:5px}
+}
+.guide-fallback{color:#6a5138;font-size:13px;margin:0}

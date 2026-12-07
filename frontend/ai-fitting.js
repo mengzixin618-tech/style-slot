@@ -57,7 +57,7 @@
   const ram=new Map();
   Object.assign(strings.zh,{
     freeStyling:'自由穿搭',stylingGuide:'去衣橱挑单品试穿，在模特下方点「脱下」。',wardrobeGuide:'点商品图试穿，再点同一件就能脱下。',
-    currentlyWorn:'当前穿搭',takeOff:'脱下',removedItem:'已脱下{name}',
+    currentlyWorn:'当前穿搭',takeOff:'脱下',undoRemoval:'撤回',removedItem:'已脱下{name}',
     livePreview:'实时试穿预览',clearOutfit:'一键全脱',clearedOutfit:'穿搭已清空。',
     previewLabel:'试衣预览',assetPending:'试穿素材准备中',outfitPending:'这套搭配包含尚未生成试穿素材的单品。',
     randomOutfit:'随机换装',outfitLoading:'正在准备搭配…',outfitResult:'已试穿 {count} 件',productPhoto:'查看商品原图',
@@ -87,7 +87,7 @@
   Object.assign(strings.en,{
     freeStyling:'Style your look',stylingGuide:'Try on pieces from the wardrobe. Use “Take off” below the model to remove one.',
     wardrobeGuide:'Select a piece to try it on. Select it again to take it off.',
-    currentlyWorn:'Currently wearing',takeOff:'Take off',removedItem:'Removed {name}',
+    currentlyWorn:'Currently wearing',takeOff:'Take off',undoRemoval:'Undo',removedItem:'Removed {name}',
     livePreview:'Live fitting preview',clearOutfit:'Clear all',clearedOutfit:'Outfit cleared.',
     previewLabel:'Fitting preview',assetPending:'Try-on image pending',outfitPending:'Some pieces in this look are still awaiting try-on images.',
     randomOutfit:'Random outfit',outfitLoading:'Preparing outfit…',outfitResult:'Trying on {count} pieces',productPhoto:'View product photo',
@@ -194,6 +194,7 @@
   let viewLooks=pilot&&!fittingLooks.length?[pilotLook]:fittingLooks,viewKeys=pilot?pilot.products:Object.keys(data.products);
   let dexKeys=pilot?pilot.products:[...productsById.values()],dexFilter='all',dexRound=null;
   let current=rolePreview(selected)||rolePreview(data.characters[0].id),filter='all',activeItem='',busy=false;
+  const removals=[];
   let wardrobeDetailTrigger=null;
   const stage=byId('stage');
   const wardrobeSection=byId('wardrobe'), mainWornList=byId('worn-list');
@@ -293,9 +294,11 @@
   }
   avatarReset.onclick=()=>{
     if(busy||!pilot)return;
+    const removing=current.items.length>0;
+    if(removing)recordRemoval(null,avatarReset);
     const look=customLook(pilot.role);
     remember(look,null);
-    display(look);
+    display(look,null,false,removing);
   };
   function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
   function pressed(b,value){b.setAttribute('aria-pressed',String(value));return b;}
@@ -362,6 +365,7 @@
     }
     for(const btn of mainWornList.querySelectorAll('button'))btn.disabled=locked;
     clearOutfitButton.disabled=locked||!current.items.length;
+    byId('undo-removal').disabled=locked;
     byId('try').disabled=locked;
     byId('try').textContent=tr(current.items.includes(activeItem)?'takeOff':'try');
   }
@@ -387,7 +391,8 @@
       pressed(byId(id),saved[current.id]!==undefined);
     }
   }
-  function display(look,card=null,historical=false){
+  function display(look,card=null,historical=false,keepRemovals=false){
+    if(!keepRemovals)removals.length=0;
     current=look;activeCard=card;viewingHistory=historical;
     const rendering=turntable?turntable.render(look.items):wardrobe.render(look.items);
     const photoButton=byId('worn-photo');
@@ -395,7 +400,14 @@
       photoButton.dataset.item=look.items.length===1?look.items[0]:'';
     }
     photoButton.hidden=!photoButton.dataset.item;
-    byId('outfit-status').textContent='';
+    const lastRemoval=removals.at(-1);
+    let removalMessage='';
+    if(lastRemoval){
+      removalMessage=lastRemoval.key?tr('removedItem',{name:itemName(data.products[lastRemoval.key])}):tr('clearedOutfit');
+    }
+    byId('removal-notice').hidden=!lastRemoval;
+    byId('removal-message').textContent=removalMessage;
+    byId('outfit-status').textContent=removalMessage;
     stage.dataset.characterId=look.model;
     stage.dataset.lookId=look.id;
     const outfitNotice=look.items.some(key=>!wardrobe.hasAsset(key))?tr('outfitPending'):'';
@@ -579,6 +591,26 @@
     if(Math.abs(shift)>=1)window.scrollBy({top:shift,behavior:'instant'});
   }
   const catalogTop=()=>byId('catalog').getBoundingClientRect().top;
+  function recordRemoval(key,trigger){
+    // A saved look can belong to a different character than the one being dressed.
+    removals.push({key,trigger,look:current,card:activeCard,historical:viewingHistory,
+      dressing:get(outfitKey(selected)),photo:byId('worn-photo').dataset.item});
+  }
+  byId('undo-removal').onclick=()=>{
+    if(busy||selected===null||!removals.length)return;
+    const previous=removals.pop();
+    const top=catalogTop();
+    const browsingWardrobe=!wardrobeSection.hidden && (wardrobeSection.contains(previous.trigger)||top<0);
+    set(outfitKey(selected),previous.dressing??'');
+    byId('worn-photo').dataset.item=previous.photo||'';
+    display(previous.look,previous.card,previous.historical,true);
+    if(!removals.length){
+      const fallback=previous.trigger?.getClientRects().length?previous.trigger:byId('worn-heading');
+      fallback.focus({preventScroll:true});
+      byId('outfit-status').textContent=tr('outfitResult',{count:current.items.length});
+    }
+    if(browsingWardrobe)restoreWardrobePosition(top);
+  };
   function toggleWornItem(key,trigger){
     if(busy||!data.products[key])return;
     if(selected===null){byId('detail-status').textContent=tr('needCharacter');return;}
@@ -599,12 +631,12 @@
     if(viewingHistory&&!removing)restoreSelected();
     const items=removing?current.items.filter(item=>item!==key):wardrobe.equip(current.items,key);
     const look=customLook(selected,items);
-    if(!removing)byId('worn-photo').dataset.item=key;
+    if(removing)recordRemoval(key,trigger);
+    else byId('worn-photo').dataset.item=key;
     remember(look,null);
-    display(look);
+    display(look,null,false,removing);
     if(byId('detail').open)byId('detail').close();
     if(byId('dex-dialog').open)byId('dex-dialog').close();
-    if(removing)byId('outfit-status').textContent=tr('removedItem').replace('{name}',itemName(data.products[key]));
     if(wornList){
       const buttons=wornList.querySelectorAll('.remove-piece');
       (buttons[Math.min(index,buttons.length-1)]||byId('worn-heading')).focus({preventScroll:true});
@@ -616,10 +648,10 @@
   byId('try').onclick=()=>toggleWornItem(activeItem,wardrobeDetailTrigger);
   clearOutfitButton.onclick=()=>{
     if(busy||selected===null||!current.items.length)return;
+    recordRemoval(null,clearOutfitButton);
     const look=customLook(selected,[]);
     remember(look,null);
-    display(look);
-    byId('outfit-status').textContent=tr('clearedOutfit');
+    display(look,null,false,true);
     byId('worn-heading').focus({preventScroll:true});
   };
   function toggleSave(){
@@ -1271,6 +1303,10 @@
     if(poolVersion===state.config_version && poolVersion!==undefined)return;
     const locale=isDemo && requestedLocale ? requestedLocale : localization.resolveLocale(state.config,requestedLocale);
     await localization.loadPlayerLanguage(locale);
+    if(state.config.gameplay_rules?.onboarding && !guideTools){
+      try{guideTools=await import('./onboarding.js');}
+      catch(error){console.warn('Guide unavailable',error);}
+    }
     if(campaignState && campaignState!==state)return;
     poolVersion=state.config_version;
     campaignLocale=locale;
@@ -1638,6 +1674,32 @@
     byId('studio-entry').href=entry.href;
     byId('studio-footer').hidden=false;
   }
+  let guideTools,guide,guideSeenKey,waitingForGuide=false;
+  function guideConfig(){
+    const config=(previewState||campaignState)?.config;
+    return guideTools && config?.gameplay_rules?.onboarding===guideTools.guideVersion ? config : null;
+  }
+  function languageChoices(){
+    const cfg=(previewState||campaignState)?.config;
+    return isDemo?[...new Set([campaignLocale,...(cfg?.locales||[]),'zh','en'])]
+      :cfg?.locales?.length?cfg.locales:['zh','en'];
+  }
+  function seenGuideKey(cfg){
+    return scope+'guide.'+cfg.region+'.'+cfg.activity_id+'.'+guideTools.guideVersion;
+  }
+  function openGuide(firstVisit=false){
+    const cfg=guideConfig();
+    if(!cfg)return;
+    waitingForGuide=firstVisit;
+    guideSeenKey=seenGuideKey(cfg);
+    guide??=guideTools.createGuide({onLocale:changeLanguage,onClose:()=>{
+      if(!studioPreview)set(guideSeenKey,'seen');
+      if(waitingForGuide&&selected===null)chooseCharacter();
+      waitingForGuide=false;
+    }});
+    guide.open({locale:campaignLocale,locales:languageChoices()});
+  }
+  byId('guide-entry').onclick=()=>openGuide();
   function translate(){
     updateStudioLink();
     const live=Boolean((campaignState||previewState||pilot)&&localization);
@@ -1649,6 +1711,13 @@
     updateTurntableEntry();
     byId('lang').textContent=live?localization.localeLabel(campaignLocale):(lang==='zh'?'EN':'中文');
     byId('lang').setAttribute('aria-label',tr('language'));
+    const help=byId('guide-entry');
+    help.hidden=!guideConfig();
+    if(!help.hidden){
+      help.title=guideTools.guideTitle(campaignLocale);
+      help.setAttribute('aria-label',help.title);
+      guide?.update({locale:campaignLocale,locales:languageChoices()});
+    }else guide?.close();
     byId('invite-link').setAttribute('aria-label',tr('inviteFriends'));
     if(live){
       document.title=localization.t(campaignLocale,'pageTitle');
@@ -1670,10 +1739,20 @@
     }
     byId('intro').textContent=viewKeys.length+' '+tr('intro')+'  /  '+viewLooks.length+' '+tr('sets');
     byId('paper-doll').setAttribute('aria-label',tr('previewLabel'));
-    display(current,activeCard,viewingHistory);renderCatalog();updatePackActions();
+    display(current,activeCard,viewingHistory,true);renderCatalog();updatePackActions();
     if(byId('dex-dialog').open)renderDex();
     else syncDexProgress();
     if(byId('character-picker').open)profileOptions();
+  }
+  async function changeLanguage(locale){
+    try{await localization?.loadPlayerLanguage(locale);}
+    catch{status(tr('failed'));return false;}
+    campaignLocale=requestedLocale=locale;lang=locale.startsWith('zh')?'zh':'en';
+    if(invitationUrl){
+      const link=new URL(invitationUrl);link.searchParams.set('lang',locale);invitationUrl=link.href;
+    }
+    if(!portable){const here=new URL(location.href);here.searchParams.set('lang',locale);history.replaceState(null,'',here);}
+    set(scope+'language',lang);translate();return true;
   }
   const languageDialog=document.createElement('dialog');
   languageDialog.id='language-dialog';languageDialog.setAttribute('aria-labelledby','language-title');
@@ -1681,26 +1760,15 @@
   byId('lang').setAttribute('aria-haspopup','dialog');
   byId('lang').setAttribute('aria-controls','language-dialog');
   byId('lang').onclick=()=>{
-    const config=(previewState||campaignState)?.config;
-    const list=isDemo?[...new Set([config?.default_locale||campaignLocale,'zh','en'])]
-      :config?.locales?.length?config.locales:['zh','en'];
+    const list=languageChoices();
     const title=document.createElement('h2');title.id='language-title';title.textContent=tr('language');
     const choices=list.map(locale=>{
       const selected=locale===campaignLocale;
       const label=localization?.localeLabel(locale)||(locale==='zh'?'简体中文':'English');
       const choice=button(label+(selected?' ✓':''),async()=>{
-        if(!selected){
-          languageDialog.inert=true;
-          try{await localization?.loadPlayerLanguage(locale);}
-          catch{status(tr('failed'));return;}
-          finally{languageDialog.inert=false;}
-          campaignLocale=requestedLocale=locale;lang=locale.startsWith('zh')?'zh':'en';
-          if(invitationUrl){
-            const link=new URL(invitationUrl);link.searchParams.set('lang',locale);invitationUrl=link.href;
-          }
-          if(!portable){const here=new URL(location.href);here.searchParams.set('lang',locale);history.replaceState(null,'',here);}
-          set(scope+'language',lang);translate();
-        }
+        languageDialog.inert=true;
+        try{if(!selected && !await changeLanguage(locale))return;}
+        finally{languageDialog.inert=false;}
         languageDialog.close();
       });
       choice.lang=locale;choice.dir='auto';choice.dataset.locale=locale;
@@ -1738,7 +1806,9 @@
   function finishEntry(){
     restoreSelected();translate();
     document.documentElement.removeAttribute('data-loading-language');
-    if(selected===null)chooseCharacter();
+    const cfg=guideConfig();
+    if(cfg&&(studioPreview||!get(seenGuideKey(cfg))))openGuide(true);
+    else if(selected===null)chooseCharacter();
   }
   window.addEventListener('storage',event=>{
     if(event.key!==scope+'journal')return;

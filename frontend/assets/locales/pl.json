@@ -1,5 +1,21 @@
 {
+  "guide": {
+    "title": "Jak grać",
+    "back": "Wstecz",
+    "next": "Dalej",
+    "done": "Zagraj",
+    "play": "Odtwórz",
+    "pause": "Pauza",
+    "replay": "Powtórz",
+    "steps": [
+      "Wybierz postać i dotknij „{confirm}”.",
+      "Dotknij „{ribbon}”, aby otworzyć pakiet.",
+      "Dotknij „{reveal}”, aby przymierzyć zestaw.",
+      "Dotknij „{save}”. Zestaw znajdziesz w sekcji „{collection}”."
+    ]
+  },
   "ui": {
+    "undoRemoval": "Cofnij",
     "singleLanguage": "Ta akcja jest dostępna tylko w tym języku.",
     "draftPoolPending": "Uzupełnij kwoty, zapasy i szanse wygranej, aby przetestować losowanie. Możesz już zobaczyć podgląd każdej nagrody.",
     "previous": "Ostatnia stylizacja z akcji",

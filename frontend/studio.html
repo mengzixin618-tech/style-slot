@@ -8,7 +8,7 @@
   <title>SHEIN STYLE · 运营工作台</title>
   <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:5173/studio.html'+location.search);</script>
   <link rel="stylesheet" href="./studio.css?v=market-navigation">
-<link rel="stylesheet" href="./prize-tickets.css"></head>
+<link rel="stylesheet" href="./prize-tickets.css"><link rel="stylesheet" href="./onboarding.css"></head>
 <body>
   <header class="bar"><div class="wrap head">
     <a class="brand" href="./">SHEIN STYLE</a>
@@ -69,7 +69,12 @@
 </div></details>
 <details id="group-node" class="config-group" data-group="node" open><summary>活动节点<small data-summary="node"></small></summary><div class="group-body"><div id="fields-node"></div></div></details>
 <details id="group-time" class="config-group" data-group="time" ><summary>活动时间<small data-summary="time"></small></summary><div class="group-body"><div id="fields-time"></div></div></details>
-<details id="group-language" class="config-group" data-group="language" ><summary>语言<small data-summary="language"></small></summary><div class="group-body"><div class="fields"><label>支持语言 <small>可多选</small><select id="supported-languages" multiple size="3"></select></label><label>默认语言<select id="default-locale"></select></label><label>预览语言<select id="config-preview-locale"></select></label></div><input id="locales" type="hidden"></div></details>
+<details id="group-language" class="config-group" data-group="language" ><summary>语言<small data-summary="language"></small></summary><div class="group-body"><div class="fields"><label>支持语言 <small>可多选</small><select id="supported-languages" multiple size="3"></select></label><label>默认语言<select id="default-locale"></select></label><label>预览语言<select id="config-preview-locale"></select></label></div><input id="locales" type="hidden">
+  <fieldset class="studio-guide"><legend>分页新手引导</legend>
+    <label><input type="checkbox" id="guide-enabled"> 首次进入活动时显示</label>
+    <p id="guide-coverage" class="muted"></p>
+    <button id="guide-preview" type="button" aria-haspopup="dialog">预览分页引导</button>
+  </fieldset></div></details>
 <details id="group-limits" class="config-group" data-group="limits" ><summary>参与限制<small data-summary="limits"></small></summary><div class="group-body"><div class="fields"><label>基础次数<input id="limit" type="number" min="1" step="1" required></label><label>次数周期<select id="period"><option value="daily">每日重置</option><option value="none">整场累计</option></select></label></div><div id="fields-limits"></div></div></details>
 <details id="group-special" class="config-group" data-group="special" ><summary>分享与好友助力<small data-summary="special"></small></summary><div class="group-body"><div id="fields-special"></div></div></details>
 <details id="group-rewards" class="config-group" data-group="rewards">
@@ -145,5 +150,5 @@
     </div>
   </main>
   <footer class="wrap"><b>SHEIN STYLE</b></footer>
-  <script type="module" src="./studio.js?v=market-navigation"></script>
+  <script type="module" src="./studio.js?v=paged-guide"></script>
 </body></html>

@@ -60,6 +60,8 @@ def export(output):
                   lambda _: f'<style>{style}</style>', html, count=1)
     html = re.sub(r'<link rel="stylesheet" href="\./prize-tickets\.css(?:\?[^"]*)?">',
                   lambda _: f'<style>{ticket_style}</style>', html, count=1)
+    # Standalone exports have no campaign configuration or onboarding media.
+    html = html.replace('<link rel="stylesheet" href="./onboarding.css">', '')
     html = html.replace('<script type="importmap">{"imports":{"three":"./assets/pack-vendor/three.module.js"}}</script>', '')
     for name in ("assets/pack-vendor/gsap.min.js", "assets/pack-vendor/CustomEase.min.js",
                  "pack-model.js", "shopping-bag.js", "pack-audio.js", "pack-win-effects.js",

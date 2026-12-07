@@ -186,7 +186,14 @@ module.exports = async function checkWardrobe(browser, base) {
     await wornButton('top9').click();
     await assertOutfit('dress4', 'shoes1', 'socks0', 'acc3', 'acc13');
     assert.equal(await board.locator('[data-slot="top"]').evaluate(img=>img.style.clipPath), '');
+    const undo=page.locator('#undo-removal');
+    await undo.click();
+    await assertOutfit('dress4','top9','shoes1','socks0','acc3','acc13');
+    assert(await undo.isHidden());
+    await wornButton('top9').click();
+    assert(await undo.isVisible());
     await wear('top9');
+    assert(await undo.isHidden());
     await wear('bottom1');
     await assertOutfit('top9', 'bottom1', 'shoes1', 'socks0', 'acc3', 'acc13');
 
@@ -235,6 +242,20 @@ module.exports = async function checkWardrobe(browser, base) {
     await inPlace(() => page.click('#try'));
     await assertOutfit();
     assert(await focused(details('bottom1')));
+    await inPlace(()=>undo.click());
+    await assertOutfit('bottom1');
+    assert.equal(await tile('bottom1').getAttribute('aria-pressed'),'true');
+    await inPlace(()=>undo.click());
+    await assertOutfit('bottom1','top5');
+    assert(await page.locator('#back-to-character').isVisible());
+    assert(await undo.isHidden());
+    assert.equal(await stage.getAttribute('data-look-id'),legacyId);
+    await mainClear.click();
+    await assertOutfit();
+    await undo.click();
+    await assertOutfit('bottom1','top5');
+    assert(await page.locator('#back-to-character').isVisible());
+    await mainClear.click();
     await wear('top5');
     await wear('bottom1');
     await page.click('.preview-shortcut');
@@ -296,8 +317,15 @@ module.exports = async function checkWardrobe(browser, base) {
     assert.equal(await page.locator('#roast-line').innerText(),review);
     await page.locator('#roast-dialog .close').click();
 
+    const cardLookId=await stage.getAttribute('data-look-id');
+    await mainClear.click();
     await page.click('#lang');
     await page.locator('#language-dialog [data-locale="en"]').click();
+    assert.equal(await undo.innerText(),'Undo');
+    await undo.click();
+    assert.equal(await stage.getAttribute('data-look-id'),cardLookId);
+    assert(await page.locator('#show-card').isVisible());
+    assert(await undo.isHidden());
     assert.equal(await mainClear.innerText(),'Clear all');
     await page.goto(base+'/ai-fitting.html?practice=1&market=US&lang=en#wardrobe');
     await tile('top5').waitFor();
