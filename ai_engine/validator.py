@@ -28,6 +28,12 @@ FORBIDDEN_CONTENT_TERMS = (
     "Nike", "Adidas", "Gucci", "Chanel", "LV", "Louis Vuitton", "Zara", "Uniqlo", "优衣库", "耐克", "阿迪达斯",
 )
 
+def contains_content_term(term, text):
+    # Match the standalone brand acronym in English and mixed Chinese copy.
+    pattern = r"(?<![a-z])LV(?![a-z])" if term == "LV" else re.escape(term)
+    return re.search(pattern, text, flags=re.IGNORECASE) is not None
+
+
 # 赛题第 9.5 条 / CX-E12 禁止在消费者趣味文案中许诺未抽中奖品的话术
 PROMISE_FORBIDDEN_PATTERNS = (
     r"必中",
@@ -256,7 +262,7 @@ def validate_config(cfg: Any) -> Dict[str, Any]:
     # 8. 内容合规扫描（宗教节日词与真实品牌词）
     serialized_text = str(cfg.get("copy") or "") + " " + str(cfg.get("tiers") or "")
     for term in FORBIDDEN_CONTENT_TERMS:
-        if re.search(re.escape(term), serialized_text, flags=re.IGNORECASE):
+        if contains_content_term(term, serialized_text):
             add_err("copy", f"检测到赛题第 9 节禁止的真实品牌或非商业敏感节日词汇：{term}")
 
     errors = [x["message"] for x in issues]
@@ -297,6 +303,6 @@ def contains_prize_promise(text: str) -> Tuple[bool, Optional[str]]:
         if m:
             return True, m.group(0)
     for term in FORBIDDEN_CONTENT_TERMS:
-        if re.search(re.escape(term), text, flags=re.IGNORECASE):
+        if contains_content_term(term, text):
             return True, term
     return False, None

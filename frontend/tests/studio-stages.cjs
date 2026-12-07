@@ -1,5 +1,6 @@
 // Capture the real gameplay timeline in an isolated practice session.
 const assert=require('node:assert/strict');
+const {viewOutfitCard}=require('./inspect-tags.cjs');
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -133,7 +134,7 @@ const output=process.env.STYLE_SLOT_RECORD_DIR||path.resolve('studio-shots');
         assert(await page.locator('#angles button').nth(7).isDisabled());
         await stage.press('ArrowLeft');await angle(0);
         await shot(stage,'Maya-third-tag-front');
-        await cards.nth(3).click();await page.locator('#roast-dialog[open]').waitFor();
+        await cards.nth(3).click();await viewOutfitCard(page);
         await page.locator('#roast-dialog .close').click();
         await page.locator('#angles button').nth(7).click();await angle(315);
         assert.equal(await stage.locator('canvas').getAttribute('data-photo-file'),'look30-7.webp');

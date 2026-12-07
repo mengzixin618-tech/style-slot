@@ -4,6 +4,7 @@ export const markets={
   JP:{label:'日本',lang:'ja',locale:'ja-JP',currency:'JPY',timezone:'Asia/Tokyo'},
   MX:{label:'México',lang:'es',locale:'es-MX',currency:'MXN',timezone:'America/Mexico_City'},
   AU:{label:'Australia',lang:'en',locale:'en-AU',currency:'AUD',timezone:'Australia/Sydney'},
+  SG:{label:'Singapore',lang:'en',locale:'en-SG',currency:'SGD',timezone:'Asia/Singapore'},
   AE:{label:'الإمارات',lang:'ar',locale:'ar-AE',currency:'AED',timezone:'Asia/Dubai'}
 };
 export const market=Object.hasOwn(markets,new URL(location.href).searchParams.get('market'))?new URL(location.href).searchParams.get('market'):'US';

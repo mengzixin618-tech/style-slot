@@ -1,4 +1,4 @@
-const {inspectTags} = require('./inspect-tags.cjs');
+const {inspectTags,viewOutfitCard} = require('./inspect-tags.cjs');
 // Run against frontend/serve.py --demo. Pass STYLE_SLOT_RECORD_DIR to record the desktop opening.
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
@@ -380,32 +380,53 @@ async function mayaFittingAcrossRounds(browser) {
       });
       assert.deepEqual(actual,expected);
     }
-    async function openPack(){
+    async function openPack(previousItems){
       await page.locator('#shuffle').click();
       await page.locator('#reveal-tags').waitFor();
-      await assertLayers([]);
+      await assertLayers(previousItems);
     }
-    await openPack();
+    await openPack([]);
     await page.locator('#reveal-tags').click();
-    await page.locator('#roast-dialog[open]').waitFor();
+    await viewOutfitCard(page);
     const first=catalog.looks.find(look=>look.id==='look06');
     await assertLayers(first.items);
     await closeCard(page);
-    await openPack();
+    await page.evaluate(()=>{
+      const stage=document.querySelector('#stage');
+      window.fittingChanges=[];
+      window.fittingFlights=[];
+      new MutationObserver(changes=>{
+        for(const change of changes){
+          if(change.target===stage&&change.type==='attributes'){
+            window.fittingChanges.push({
+              look:stage.dataset.lookId,
+              facesUp:document.querySelectorAll('.pack-tag[data-face-up=true]').length,
+            });
+          }
+          for(const node of change.addedNodes){
+            if(node instanceof Element && (node.matches('.fitting-flight')||node.querySelector('.fitting-flight'))){
+              window.fittingFlights.push(true);
+            }
+          }
+        }
+      }).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-look-id']});
+    });
+    await openPack(first.items);
     const cards=page.locator('#pack-tags .pack-tag');
-    const revealed=[];
     for(const [index,key] of ['top5','bottom11','shoes13'].entries()){
       assert.equal(await cards.nth(index).locator('[data-product-key]').getAttribute('data-product-key'),key);
       await cards.nth(index).click();
-      revealed.push(key);
-      await page.waitForFunction(n=>Number(document.querySelector('#stage').dataset.fitted)===n,revealed.length);
-      await assertLayers(revealed);
+      assert.equal(await cards.nth(index).getAttribute('data-face-up'),'true');
+      await assertLayers(first.items);
+      assert(await page.locator('#roast-dialog').isHidden());
     }
     await cards.nth(3).click();
-    await page.locator('#roast-dialog[open]').waitFor();
+    await viewOutfitCard(page);
     await page.waitForFunction(()=>document.querySelector('#roast-photo').dataset.lookId==='look26');
     const last=catalog.looks.find(look=>look.id==='look26');
     await assertLayers(last.items);
+    assert.deepEqual(await page.evaluate(()=>window.fittingChanges),[{look:last.id,facesUp:4}]);
+    assert.deepEqual(await page.evaluate(()=>window.fittingFlights),[]);
     assert.deepEqual((await journal(page)).entries.map(card=>card.lookId),['look26','look06']);
   }finally{await context.close();}
 }
@@ -447,7 +468,7 @@ async function practiceQuota(browser, market, staleQuota=false) {
       }
       await page.locator('#reveal-tags').click();
       await page.locator('#roast-dialog[open]').waitFor();
-      assert.match(await page.locator('#roast-award').innerText(),/自由试穿/);
+      assert.match(await page.locator('#roast-note').innerText(),/自由试穿/);
       const {entries}=await journal(page);
       assert.equal(entries.length,round);
       assert.equal(entries[0].practiceOnly,true);
@@ -482,7 +503,7 @@ async function main() {
     console.log('PASS zero reward draws: practice drag, button, reload and stale quota, with unchanged reward ledger and published limits');
     if (process.env.STYLE_SLOT_RECORD_DIR) await desktop(browser);
     await mayaFittingAcrossRounds(browser);
-    console.log('PASS second pack, Maya: shirt, skirt and shoes change only on their tag');
+    console.log('PASS second pack, Maya: keeps the previous look until the final flip, then changes the whole outfit once');
     await gestures(browser, false);
     console.log('PASS desktop: faces, three turns, half-pull return, keyboard opening, duplicate input, skip, collection, reload, PNG');
     await gestures(browser, true);

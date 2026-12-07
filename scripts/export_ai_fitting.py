@@ -23,21 +23,24 @@ def export(output):
     for key in catalog["products"]:
         name = key + ".webp"
         embed(name, ASSETS / name)
-    fixed = ("/assets/base-model.png", "/assets/front-hair.png")
-    for url in fixed:
-        embed(url, PUBLIC_ASSETS / url.removeprefix("/assets/"))
+    fixed = {
+        "/assets/ai-wardrobe/base-model-cutout.webp": ASSETS / "base-model-cutout.webp",
+        "/assets/front-hair.png": PUBLIC_ASSETS / "front-hair.png",
+    }
+    for url, source in fixed.items():
+        embed(url, source)
     for item in fitting_assets["items"].values():
         for url in filter(None, (item.get("src"), item.get("backSrc"), item.get("groundSrc"))):
             if not re.fullmatch(r"/assets/items/[a-z0-9][a-z0-9-]*\.png", url):
                 raise ValueError(f"Invalid item layer URL: {url}")
             embed(url, PUBLIC_ASSETS / url.removeprefix("/assets/"))
-    turntable_dir = ASSETS / "turntable-pilot"
+    turntable_dir = ASSETS / "turntable-hd"
     turntable = json.loads((turntable_dir / "index.json").read_text(encoding="utf-8"))
-    for layer in turntable["atlases"]:
-        name = layer["src"]
-        if not re.fullmatch(r"[a-z0-9-]+\.webp", name):
-            raise ValueError(f"Invalid turntable atlas: {name}")
-        embed(f"turntable-pilot/{name}", turntable_dir / name)
+    angle_files = {name for layer in turntable["layers"] for name in layer["frames"] if name}
+    for name in sorted(angle_files):
+        if not re.fullmatch(r"(?:(?:wardrobe|reviewed)/)?[a-z0-9-]+\.webp", name):
+            raise ValueError(f"Invalid turntable frame: {name}")
+        embed(f"turntable-hd/{name}", turntable_dir / name)
     portable_files = {name: data for name, data in files.items() if name not in fixed}
     bag_model = json.loads((FRONT / "assets/pack-models/atelier-bag.gltf.json").read_text(encoding="utf-8"))
     payload = json.dumps(dict(catalog=catalog, fittingAssets=fitting_assets, files=portable_files,
@@ -46,12 +49,21 @@ def export(output):
     for url in fixed:
         html = html.replace(f'src="{url}"', f'src="{files[url]}"', 1)
     style = (FRONT / "ai-fitting.css").read_text(encoding="utf-8")
+    for rel in ("assets/prizes/grand-prize-silk-card.webp", "assets/prizes/grand-prize-seal-silk.webp"):
+        asset = FRONT / rel
+        if asset.is_file():
+            uri = "data:image/webp;base64," + base64.b64encode(asset.read_bytes()).decode("ascii")
+            style = style.replace("./" + rel, uri)
+    ticket_style = (FRONT / "prize-tickets.css").read_text(encoding="utf-8")
     script = (FRONT / "ai-fitting.js").read_text(encoding="utf-8")
     html = re.sub(r'<link rel="stylesheet" href="\./ai-fitting\.css(?:\?[^"]*)?">',
                   lambda _: f'<style>{style}</style>', html, count=1)
+    html = re.sub(r'<link rel="stylesheet" href="\./prize-tickets\.css(?:\?[^"]*)?">',
+                  lambda _: f'<style>{ticket_style}</style>', html, count=1)
     html = html.replace('<script type="importmap">{"imports":{"three":"./assets/pack-vendor/three.module.js"}}</script>', '')
     for name in ("assets/pack-vendor/gsap.min.js", "assets/pack-vendor/CustomEase.min.js",
-                 "pack-model.js", "shopping-bag.js", "pack-audio.js", "outfit-pack.js", "paper-doll.js", "avatar-turntable.js"):
+                 "pack-model.js", "shopping-bag.js", "pack-audio.js", "pack-win-effects.js",
+                 "outfit-pack.js", "avatar-body.js", "paper-doll.js", "avatar-turntable.js"):
         bundled = (FRONT / name).read_text(encoding="utf-8").replace("</script", r"<\/script")
         pattern = rf'<script src="\./{re.escape(name)}(?:\?[^"\s]*)?" defer></script>'
         html = re.sub(pattern, lambda _: f'<script>{bundled}</script>', html, count=1)

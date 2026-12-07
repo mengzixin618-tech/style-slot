@@ -7,18 +7,18 @@
   <link rel="icon" href="data:,">
   <title>SHEIN STYLE · 运营工作台</title>
   <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:5173/studio.html'+location.search);</script>
-  <link rel="stylesheet" href="./studio.css">
-</head>
+  <link rel="stylesheet" href="./studio.css?v=market-navigation">
+<link rel="stylesheet" href="./prize-tickets.css"></head>
 <body>
   <header class="bar"><div class="wrap head">
     <a class="brand" href="./">SHEIN STYLE</a>
     <nav aria-label="页面"><a href="./studio.html" aria-current="page">运营工作台</a><a id="game-link" href="./">玩家活动 ↗</a></nav>
   </div></header>
   <main class="wrap">
-    <div class="intro"><h1>运营工作台</h1><div class="connection-bar"><p id="connection">正式活动 · 需要管理令牌</p><button id="switch-activity" type="button" aria-controls="auth" aria-expanded="false">切换活动</button></div></div>
+    <div class="intro"><h1>运营工作台</h1><div class="connection-bar"><p id="connection">正式活动 · 需要管理令牌</p><a id="workspace-player" href="./ai-fitting.html" hidden>进入玩家活动</a></div></div>
     <div class="ops-entry">
       <a class="lookbook" id="look-link" href="./ai-fitting.html?live=1">
-        <div class="lookbook-frames"><img src="./assets/ai-wardrobe/look34-0.webp" alt="红白条纹穿搭正面"><img src="./assets/ai-wardrobe/look34-3.webp" alt="同一套造型的后侧视角"></div>
+        <div class="lookbook-frames"><img src="./assets/ai-wardrobe/look34-0.webp" alt="红白条纹穿搭正面"><img src="./assets/ai-wardrobe/look38-0.webp" alt="另一位模特的红白条纹穿搭正面"></div>
         <div class="lookbook-caption"><span>试衣间造型 <b>红白节拍</b></span><span>查看写实试衣间 ↗</span></div>
       </a>
       <form class="panel access" id="auth">
@@ -33,9 +33,9 @@
     <div id="workspace" hidden>
       <div class="workspace-toolbar">
         <p id="version" class="muted"></p>
-        <div><a id="workspace-player" href="./" hidden>打开活动 ↗</a>
+        <div><button id="switch-activity" type="button" aria-controls="auth" aria-expanded="false">按活动编号连接</button>
           <button id="save-top" type="button">保存草稿</button>
-          <button id="open-preview" type="button" class="primary" aria-haspopup="dialog">玩家预览</button>
+          <button id="open-preview" type="button" aria-haspopup="dialog">查看配置预览</button>
         </div>
       </div>
       <div class="studio-grid operations-layout">
@@ -46,6 +46,11 @@
             <label>已发布活动<select id="workspace-activity"><option value="">当前版本</option></select></label>
           </div>
           <nav id="group-nav" class="config-nav" aria-label="配置分组"></nav>
+          <section id="market-setup" class="market-setup" aria-labelledby="market-setup-title" hidden>
+            <h3 id="market-setup-title"></h3>
+            <p id="market-setup-status" aria-live="polite"></p>
+            <button type="button" id="market-setup-next"></button>
+          </section>
           <form id="edit">
 <details id="group-operation" class="config-group" data-group="operation" ><summary>操作方式<small data-summary="operation"></small></summary><div class="group-body"><div class="fields"><label>操作<select id="intent"><option value="generate">新建活动</option><option value="modify">修改活动或草稿</option><option value="reuse">复制到其他站点</option><option value="ask">查询市场资料</option></select></label><label id="source-field" hidden>来源活动<input id="source-activity" list="activity-list" placeholder="留空使用当前活动"><datalist id="activity-list"></datalist></label></div></div></details>
 <details id="group-audience" class="config-group" data-group="audience" ><summary>市场与人群<small data-summary="audience"></small></summary><div class="group-body"><div id="market-info" class="market-meta" hidden></div><div id="fields-audience"></div>      <details id="market-section" class="market-research"><summary>市场资料与知识库</summary>
@@ -66,8 +71,27 @@
 <details id="group-time" class="config-group" data-group="time" ><summary>活动时间<small data-summary="time"></small></summary><div class="group-body"><div id="fields-time"></div></div></details>
 <details id="group-language" class="config-group" data-group="language" ><summary>语言<small data-summary="language"></small></summary><div class="group-body"><div class="fields"><label>支持语言 <small>可多选</small><select id="supported-languages" multiple size="3"></select></label><label>默认语言<select id="default-locale"></select></label><label>预览语言<select id="config-preview-locale"></select></label></div><input id="locales" type="hidden"></div></details>
 <details id="group-limits" class="config-group" data-group="limits" ><summary>参与限制<small data-summary="limits"></small></summary><div class="group-body"><div class="fields"><label>基础次数<input id="limit" type="number" min="1" step="1" required></label><label>次数周期<select id="period"><option value="daily">每日重置</option><option value="none">整场累计</option></select></label></div><div id="fields-limits"></div></div></details>
-<details id="group-special" class="config-group" data-group="special" ><summary>特殊玩法规则<small data-summary="special"></small></summary><div class="group-body"><div id="fields-special"></div></div></details>
-<details id="group-rewards" class="config-group" data-group="rewards" ><summary>奖池与奖励<small data-summary="rewards"></small></summary><div class="group-body"><div class="reward-scroll" id="prize-inputs"></div><p id="prize-totals"></p><div class="pool-tools"><button type="button" id="add-prize">新增奖档</button><button type="button" id="apply-stock-template" hidden>补入模拟库存及概率</button></div></div></details>
+<details id="group-special" class="config-group" data-group="special" ><summary>分享与好友助力<small data-summary="special"></small></summary><div class="group-body"><div id="fields-special"></div></div></details>
+<details id="group-rewards" class="config-group" data-group="rewards">
+  <summary>奖池与奖励<small data-summary="rewards"></small></summary>
+  <div class="group-body">
+    <details class="discount-pool">
+      <summary>按本站消费基准生成四档满减券</summary>
+      <div class="fields">
+        <label>消费基准 B <small id="discount-currency"></small><input id="discount-anchor" type="number" min="0" step="any"></label>
+        <label>领取后有效小时数<input id="discount-hours" type="number" min="1" max="8760" step="1" placeholder="可稍后逐档填写"></label>
+      </div>
+      <p class="muted">使用本站确认的消费基准生成固定金额模拟券。四档在各自门槛处等效为 7.5 折、8 折、8.5 折和 9 折。</p>
+      <button type="button" id="apply-discount-pool">核对四档券</button>
+    </details>
+    <button type="button" id="new-pack-pool">新建五档穿搭奖池</button>
+    <div class="reward-scroll" id="prize-inputs"></div>
+    <p id="prize-totals" role="status"></p>
+    <p id="prize-estimate" class="muted"></p>
+    <ul id="prize-issues" aria-label="奖池待补与错误" hidden></ul>
+    <div class="pool-tools"><button type="button" id="add-prize">新增奖档</button><button type="button" id="apply-stock-template" hidden>补入模拟库存及概率</button></div>
+  </div>
+</details>
 <details id="group-coupons" class="config-group" data-group="coupons" ><summary>券匹配与有效期<small data-summary="coupons"></small></summary><div class="group-body"><div id="candidate-details"><h3>本站候选券</h3><div class="fields"><label>券种<select id="candidate-kind"><option value="">全部</option><option value="fixed">固定金额券</option></select></label><label>最低面额<input id="candidate-value" type="number" min="0"></label><label>最高使用门槛<input id="candidate-minimum" type="number" min="0"></label></div><div id="candidate-list"></div></div><h3>本活动已选券</h3><div id="selected-coupons"></div></div></details>
 <details id="group-copy" class="config-group" data-group="copy" ><summary>活动文案<small data-summary="copy"></small></summary><div class="group-body"><label>活动标题<input id="title-field" required></label><div id="copy-fields"></div></div></details>
 <details id="group-theme" class="config-group" data-group="theme" ><summary>视觉主题<small data-summary="theme"></small></summary><div class="group-body"><div id="fields-theme"></div></div></details>
@@ -115,11 +139,11 @@
       </div>
       <dialog id="preview-dialog" aria-labelledby="preview-heading">
         <div class="dialog-bar"><h2 id="preview-heading" tabindex="-1">玩家预览</h2><button type="button" id="close-preview" aria-label="关闭预览">关闭</button></div>
-        <p id="preview-validation"></p><div id="preview"></div><div id="diff"></div>
+        <p id="preview-validation"></p><p><a id="full-preview" href="./ai-fitting.html">打开当前草稿的完整试衣间 ↗</a></p><div id="preview"></div><div id="diff"></div>
         <button id="publish" class="primary" disabled>确认发布</button><p id="published-link"></p>
       </dialog>
     </div>
   </main>
   <footer class="wrap"><b>SHEIN STYLE</b></footer>
-  <script type="module" src="./studio.js"></script>
+  <script type="module" src="./studio.js?v=market-navigation"></script>
 </body></html>

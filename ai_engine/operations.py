@@ -7,7 +7,9 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .market_knowledge import market, overview, search, NODES, FR_WORDS, RESTRICTED_THEME
-from .reference_data import GAMEPLAY_NAMES_ZH
+from .pack_template import apply_pack_template, pack_site, requested as pack_requested
+from .reference_data import mentioned_regions
+from .market_copy import template as market_copy_template
 
 SIMULATED = {
     'FR': [(50,5),(65,8)], 'US': [(40,5),(75,10)], 'MX': [(500,50),(800,100)],
@@ -27,10 +29,6 @@ COPY = {
     'ar': ('إطلالات نهاية العام','نسّق إطلالتك وتعرّف على القسائم المتاحة في السحب.',
            'المشاركة في السحب','إطلالات العودة إلى الدراسة','خزانة الموسم','إطلالات نوفمبر','إطلالات الأمسية'),
     'zh': ('年末穿搭','搭配一套造型，查看本场可获得的优惠券。','参加抽奖','返校穿搭','换季衣橱','十一月穿搭','情人节穿搭'),
-}
-RULES = {
-    'style_slot': {'share_bonus_draws':1}, 'group_buy': {'group_size':3,'leader_bonus_draws':1},
-    'checkin': {'checkin_days_required':3}, 'assist': {'invite_required':2},
 }
 OUTCOME_COPY = {
     'fr': ('Vous avez obtenu un bon.','Aucun bon cette fois.','Vérifiez les conditions des bons avant de participer.'),
@@ -63,27 +61,37 @@ def extract_local_time(text, prefix):
         return f'{y:04d}-{m:02d}-{d:02d}T{h:02d}:{minute:02d}'
 
 
-def localized_copy(profile,node,gameplay):
+def localized_copy(profile,node):
     entries={}
     for locale in profile['locales']:
         lang=locale.split('-')[0]
+        local=market_copy_template(locale)
+        if local:
+            headings={k:getattr(local,k) for k in ('school','season','black_friday','valentine','double_12','anniversary')}
+            entries[locale]=dict(title=headings.get(node,local.year_end),subtitle=local.subtitle,cta=local.cta,
+                                 win=local.win,miss=local.miss,rules=local.rules)
+            continue
         title,subtitle,cta,school,season,november,valentine=COPY.get(lang,COPY['en'])
         headings={'school':school,'season':season,'black_friday':november,'valentine':valentine}
         title=headings.get(node,title)
         if profile['region']=='AU' and node in ('year_end','summer'):
             title='Summer Outfit Edit'
         elif node=='double_12':
-            title={'en':'12.12 Outfit Edit','ja':'12.12 コーデ特集','fr':'Looks du 12.12','zh':'双12穿搭'}.get(lang,'12.12 Outfit Edit')
+            title={'en':'12.12 Outfit Edit','ja':'12.12 コーデ特集','fr':'Looks du 12.12','zh':'双12穿搭',
+                   'es':'Estilos del 12.12','ar':'إطلالات 12.12'}.get(lang,title)
         elif node=='anniversary':
-            title={'es':'Estilos de aniversario','fr':'Looks anniversaire','zh':'周年穿搭'}.get(lang,'Anniversary Outfit Edit')
+            title={'en':'Anniversary Outfit Edit','es':'Estilos de aniversario','fr':'Looks anniversaire','zh':'周年穿搭',
+                   'ja':'アニバーサリーコーデ','ar':'إطلالات الذكرى السنوية'}.get(lang,title)
         win,miss,rules=OUTCOME_COPY.get(lang,OUTCOME_COPY['en'])
         entries[locale]={'title':title,'subtitle':subtitle,'cta':cta,'win':win,'miss':miss,'rules':rules}
     return entries
 
 
-def identify(text):
+def identify(text, *, exclude=None):
     for profile in sorted(overview()['markets'],key=lambda m:-len(m['site_name'])):
         code=profile['region']
+        if code == exclude:
+            continue
         name=REGION_NAMES.get(code,profile['site_name'])
         if name in text or re.search(rf'(?<![A-Za-z]){code}(?![A-Za-z])',text):
             return code
@@ -170,18 +178,16 @@ def suggested_schedule(profile,node,now):
 
 
 TIER_NUMBER = re.compile(r'第\s*(\d+|[一二三四五两])\s*档')
+STOCK_EDIT = re.compile(
+    r'库存\s*(?:(?P<increment>(?:再\s*)?(?:追加|增加|补充|加上))|改为|改成|设为|为)?'
+    r'\s*(?P<amount>\d{1,3}(?:,\d{3})+|\d+)(?![\d.%％]|,\d)\s*(?:份|张|件)?'
+)
 
 def ordinal(text):
     match=TIER_NUMBER.search(text)
     if not match:
         return None
     return int(match[1])-1 if match[1].isdigit() else ORDINALS[match[1]]
-
-
-def inferred_gameplay(text,fallback='style_slot'):
-    names={'转盘':'wheel','刮刮':'scratch','签到':'checkin','拼团':'group_buy','测验':'quiz',
-           '盲盒':'mystery_box','倒数日历':'calendar','助力':'assist','穿搭':'style_slot'}
-    return next((value for label,value in names.items() if label in text),fallback)
 
 
 def draft_tiers(profile,node):
@@ -212,10 +218,9 @@ def group_suggestions(config,details,flags,node_label):
          '按活动当地时区启停，节日日期独立记录','站点时区与排期建议','time'),
         ('language',config['default_locale']+' · '+ ' / '.join(config['locales']),
          '玩家使用活动默认语言，也可单独切换预览','站点语言配置','language'),
-        ('gameplay',GAMEPLAY_NAMES_ZH[config['gameplay']],'当前默认选用已接入的写实试衣间','玩法模板','gameplay'),
         ('limits',str(limits['per_user_draws'])+' 次／'+('日' if limits['reset_period']=='daily' else '整场'),
          '按配置周期恢复次数，中奖上限独立设置','运营输入或玩法模板','limits'),
-        ('special','按玩法配置分享或组队等规则','只保留当前玩法适用的字段','玩法模板','special'),
+        ('special','分享与好友助力','好友通过邀请链接首次开包后计入助力','穿搭活动规则','special'),
         ('rewards',str(len(config['tiers']))+' 个奖档','逐档设库存和概率，未中奖概率自动计算','活动奖池字段与本站模板','rewards'),
         ('coupons',str(len(details.get('coupons',{})))+' 张已选券，可换档','按本站币种匹配，模拟库存与概率待确认','本站模拟权益模板','coupons'),
         ('copy','逐语言编辑标题、规则和结果','结构化规则引用实际次数和权益','站点语言与节点文案模板','copy'),
@@ -231,7 +236,7 @@ def group_suggestions(config,details,flags,node_label):
 
 def retain_manual(config, details, before, prior, fields):
     fields=set(fields)
-    for flag,key in [('language','locales'),('language','default_locale'),('gameplay','gameplay'),
+    for flag,key in [('language','locales'),('language','default_locale'),
                      ('time','time_window'),('limits','limits'),('copy','copy'),('rewards','tiers'),('coupons','tiers')]:
         if flag in fields and key in before:
             config[key]=copy.deepcopy(before[key])
@@ -239,18 +244,16 @@ def retain_manual(config, details, before, prior, fields):
                      ('audience','audience'),('audience','target_note')]:
         if flag in fields and key in prior:
             details[key]=copy.deepcopy(prior[key])
-    for flag,keys in [('products',('product_pool',)),('special',tuple(k for row in RULES.values() for k in row)),
-                      ('gameplay',tuple(k for row in RULES.values() for k in row))]:
+    for flag,key in [('products','product_pool'),('special','share_bonus_draws')]:
         if flag in fields:
-            for key in keys:
-                config['gameplay_rules'].pop(key,None)
-                if key in before.get('gameplay_rules',{}):
-                    config['gameplay_rules'][key]=copy.deepcopy(before['gameplay_rules'][key])
+            config['gameplay_rules'].pop(key,None)
+            if key in before.get('gameplay_rules',{}):
+                config['gameplay_rules'][key]=copy.deepcopy(before['gameplay_rules'][key])
 
 
 def source_flags(operation,node,explicit_market):
     return dict(operation='specified',market='specified' if explicit_market else 'default',audience='default',
-                node='specified' if node else 'suggested',time='suggested',language='default',gameplay='default',
+                node='specified' if node else 'suggested',time='suggested',language='default',
                 limits='default',special='default',rewards='suggested',coupons='suggested',copy='suggested',
                 theme='suggested',products='default',publish='missing')
 
@@ -259,7 +262,7 @@ def direct_edit(text):
     remaining=TIER_NUMBER.sub('',text)
     for pattern in (COUPON,HOURS,
                     r'(?:每人每天|每天每人|每人每日|每人)\s*(?:\d+|[一二两三四五])\s*次',
-                    r'库存\s*(?:改为|改成|设为|为)?\s*\d+\s*(?:张|件|份)?',
+                    STOCK_EDIT,
                     r'概率\s*(?:改为|改成|设为|为)?\s*\d+(?:\.\d+)?\s*[%％]'):
         remaining=re.sub(pattern,'',remaining)
     return not re.sub(r'只把|改成|改为|领取后|有效期|有效|过期|券|[，。、,\s]','',remaining)
@@ -269,19 +272,21 @@ def clarify(message):
     return {'status':'clarification_required','questions':[message]}
 
 
-def compose(body, now=None):
-    result=_compose(body,now)
+def compose(body, now=None, market_template=None):
+    result=_compose(body,now,market_template)
     if (body.get('intent')=='modify' and body.get('input_text','').strip() and result.get('config')==body.get('config') and
             (result.get('details') or {})==(body.get('details') or {}) and result.get('config')):
         return clarify('没有可应用的字段变化。请写明要修改的配置项和目标值。')
     return result
 
 
-def _compose(body, now=None):
+def _compose(body, now=None, market_template=None):
     now=now or datetime.now(timezone.utc)
     text=body.get('input_text','').strip()
     intent=body.get('intent','generate')
     before=body.get('config')
+    if intent in ('reuse','modify','node') and isinstance(before,dict) and before.get('gameplay')!='style_slot':
+        return clarify('运营台仅支持穿搭开袋，请选择穿搭活动。')
     if text and intent in ('generate','reuse') and re.fullmatch(r'(?:嗯+|好(?:的|了)?|可以|收到|谢谢|继续|确认|OK)[！!。\s]*',text,re.I):
         return clarify('请说明要创建或调整的活动内容。当前配置已保留。')
     if intent=='generate' and isinstance(before,dict) and re.match(r'(?:只(?:改|把)|把第|修改第|调整第|第.{1,3}档.*改)',text):
@@ -290,6 +295,14 @@ def _compose(body, now=None):
         if not isinstance(before,dict):
             return clarify('请先选择要修改的活动。')
         text=re.sub(r'[，,。\s]*(?:其余|其他)(?:字段|配置)?(?:都)?(?:保持)?不变[。！!\s]*$','',text)
+        if before.get('gameplay_rules', {}).get('prize_system') == 'v1.1':
+            # Normalize the names printed on the five tickets to their tier numbers.
+            for rank, label in enumerate(('主件', '金券', '银券', '免邮', '积分'), start=1):
+                named = re.compile(r'(?:(第\s*(?:\d+|[一二三四五两])\s*档)\s*)?' + label + r'(?=的?库存)')
+                for match in named.finditer(text):
+                    if match[1] and ordinal(match[1]) != rank - 1:
+                        return clarify('档位编号和奖品名称不一致，请核对要修改的奖档。')
+                text = named.sub(f'第{rank}档', text)
         if re.search(r'不要|别改|保持不变|不要动|是否|会不会|[?？]',text):
             return clarify('请单独说明需要改动的字段和目标值；当前草稿已保留。')
         references=list(TIER_NUMBER.finditer(text))
@@ -318,7 +331,13 @@ def _compose(body, now=None):
 
     prior=body.get('details') or {}
     flags=copy.deepcopy(body.get('provenance') or {})
-    explicit=identify(text)
+    # The source and destination can both appear in a copy request.
+    source_region = (before or {}).get('region') if intent == 'reuse' else None
+    markets=mentioned_regions(text)
+    destinations=[region for region in markets if region!=source_region]
+    if intent!='ask' and len(destinations)>1:
+        return clarify('每个活动只对应一个站点。请先选择一个目标站点，再为其他站点分别创建活动。')
+    explicit=destinations[0] if destinations else identify(text, exclude=source_region)
     code=explicit or body.get('market') or (before or {}).get('region')
     profile=market(code)
     if not profile or not profile['configurable']:
@@ -369,26 +388,32 @@ def _compose(body, now=None):
             if flags.get('time') in ('default','suggested','missing'):
                 config['time_window'].update(start='',end='');flags['time']='suggested'
             if flags.get('copy') in ('default','suggested','missing'):
-                config['copy']=localized_copy(profile,selected,config['gameplay']);flags['copy']='suggested'
+                config['copy']=localized_copy(profile,selected);flags['copy']='suggested'
             flags['node']='specified'
-            if flags.get('rewards') in ('suggested','default') and flags.get('coupons')!='specified':
+            if config.get('gameplay_rules', {}).get('prize_system') != 'v1.1' and flags.get('rewards') in ('suggested','default') and flags.get('coupons')!='specified':
                 config['tiers'],details['coupons']=draft_tiers(profile,selected)
     else:
-        game=inferred_gameplay(text,(before or {}).get('gameplay','style_slot') if intent=='reuse' else 'style_slot')
         tiers,terms=draft_tiers(profile,selected)
         config=dict(schema_version='1.3',activity_id=f'{code.lower()}_{selected or "draft"}_{uuid.uuid4().hex[:7]}',
                     source_prompt=text,region=code,locales=profile['locales'],default_locale=profile['default_locale'],
-                    gameplay=game,time_window=dict(start='',end='',timezone=profile['default_timezone']),
+                    gameplay='style_slot',time_window=dict(start='',end='',timezone=profile['default_timezone']),
                     limits=copy.deepcopy((before or {}).get('limits',{})) if intent=='reuse' else {},
-                    tiers=tiers,gameplay_rules=copy.deepcopy(RULES.get(game,{})),
-                    copy=localized_copy(profile,selected,game),compliance={'show_probabilities':True},assumptions=[])
+                    tiers=tiers,gameplay_rules={'share_bonus_draws':1},
+                    copy=localized_copy(profile,selected),compliance={'show_probabilities':True},assumptions=[])
         config['limits']={'per_user_draws':1,'per_user_wins':1,'reset_period':'daily',**config['limits']}
         details=dict(currency=profile['currency'],coupons=terms,event_id=selected,node_confirmed=bool(node and not unsupported),
                      culture_intent='情人节' if selected=='valentine' else ','.join(sorted(unsupported)) or None,
                      audience='all',target_note='')
         flags=source_flags(intent,canonical,explicit)
         manual=body.get('manual_fields')
-        if intent=='generate' and body.get('baseline') and isinstance(before,dict) and before.get('region')==code and isinstance(manual,list):
+        if (intent=='generate' and body.get('baseline') and isinstance(before,dict)
+                and before.get('region')==code and before.get('gameplay_rules',{}).get('prize_system')=='v1.1'
+                and not COUPON.search(text) and not re.search(r'[一二三四1-4]\s*档(?:奖池|券|奖励|模拟券)',text)):
+            # Continue the selected site's draft, including any local prices the operator entered.
+            for key in ('tiers','limits','gameplay_rules'):
+                config[key]=copy.deepcopy(before[key])
+            details['coupons']=copy.deepcopy(prior.get('coupons',{}))
+        if intent=='generate' and body.get('baseline') and isinstance(before,dict) and before.get('gameplay')=='style_slot' and before.get('region')==code and isinstance(manual,list):
             fields=[key for key in manual if isinstance(key,str)]
             retain_manual(config,details,before,prior,fields)
             for field in fields:
@@ -423,11 +448,6 @@ def _compose(body, now=None):
         entered=extract_local_time(text,prefix)
         if entered:
             config['time_window'][field]=entered;flags['time']='specified'
-    new_game=inferred_gameplay(text,config['gameplay'])
-    if new_game!=config['gameplay'] and (not editing or '玩法' in text):
-        config['gameplay']=new_game;config['gameplay_rules']={
-            key:value for key,value in config['gameplay_rules'].items() if key in ('product_pool','theme')}
-        config['gameplay_rules'].update(RULES.get(new_game,{}));flags['gameplay']='specified'
     specified=list(COUPON.finditer(text))
     indexes=ordinal(text)
     hours=list(HOURS.finditer(text))
@@ -472,16 +492,36 @@ def _compose(body, now=None):
             flags['coupons']='specified'
     if indexes is not None and editing and indexes<len(config['tiers']):
         tier=config['tiers'][indexes]
-        inventory=re.search(r'库存(?:改为|改成|设为|为)?\s*(\d+)\s*(?:份|张|件)?',text)
+        inventory=STOCK_EDIT.search(text)
         rate=re.search(r'概率(?:改为|改成|设为|为)?\s*(\d+(?:\.\d+)?)\s*[%％]',text)
         expiry=extract_local_time(text,r'(?:固定截止(?:到|为)?|失效时间(?:改为|为)?)[：:]?')
         if inventory:
-            tier['stock_total']=int(inventory[1]);flags['rewards']='specified'
+            amount = int(inventory['amount'].replace(',', ''))
+            if inventory['increment']:
+                if type(tier.get('stock_total')) is not int:
+                    return clarify('该档尚无库存总数，请先填写总库存。')
+                amount += tier['stock_total']
+            tier['stock_total'] = amount
+            flags['rewards']='specified'
         if rate:
             tier['probability']=float(rate[1])/100;flags['rewards']='specified'
         if expiry and tier['prize_id'] in details['coupons']:
             details['coupons'][tier['prize_id']]['validity']={'mode':'fixed','at':expiry}
             flags['coupons']='specified'
+    source_pack = (before or {}).get('gameplay_rules', {}).get('prize_system') == 'v1.1'
+    if not editing and (pack_requested(text) or body.get('prize_system') == 'v1.1' or (intent == 'reuse' and source_pack)):
+        site=pack_site(code)
+        if not site:
+            return {**clarify(f"{profile['site_name']}（{code}）的五档奖池尚未开放。请先在官方站点表 sites.csv 中补齐该站的币种和默认时区。"),
+                    'reason':'missing_prize_site'}
+        details['currency']=site['currency']
+        approved = market_template(code) if market_template else None
+        details['coupons'], known = apply_pack_template(config, approved)
+        flags.update(limits='specified', special='specified', rewards='suggested', coupons='suggested' if known else 'missing')
+    if not editing and config.get('gameplay_rules',{}).get('prize_system')=='v1.1' and any(
+            tier['reward'].get('value') is None or (tier['reward']['type']=='coupon' and tier['reward'].get('min_spend') is None)
+            for tier in config['tiers']):
+        questions.append(f"请补充 {code} 站的 {details['currency']} 主件到手价、金银券面额和各自最低消费，并填写当地五档库存。")
     schedule=suggested_schedule(profile,selected,now)
     if not config['time_window'].get('start') or not config['time_window'].get('end'):
         questions.append('活动起止尚待确认，可采用建议排期或手动填写。')
@@ -505,10 +545,6 @@ def _compose(body, now=None):
     if changing_node or not editing:
         selected_event=next((entry for entry in profile['events'] if entry['event_id']==selected),{})
         details['node_date']=selected_event.get('start_date')
-    recommendation={'valentine':'围绕鞋履和配件设置约会搭配场景','summer':'用轻薄品类组织夏日出游开袋',
-                    'double_12':'用穿搭开袋展示入门与进阶两档券'}.get(selected,'用写实穿搭开袋展示整套造型与奖池')
-    flags['special']=flags.get('special','default') if config['gameplay'] in RULES else 'na'
-    flags['products']='na' if config['gameplay']!='style_slot' else flags.get('products','default')
     node_label=next((entry['event_name_zh'] for entry in profile['events'] if entry['event_id']==selected),selected or '待选节点')
     if editing and issues:
         return clarify('；'.join(issue['message'] for issue in issues))
@@ -519,6 +555,6 @@ def _compose(body, now=None):
         returned_details=details
     return dict(status='draft',review_required=intent=='modify' and not direct_edit(text),config=config,details=returned_details,provenance=flags,sources=selected_sources[:12],
                 recommendations=nodes,candidates=candidates(profile,selected),schedule=schedule,questions=questions,issues=issues,
-                summary=f'为{profile["site_name"]}准备了「{node_label}」草稿，默认 {config["default_locale"]}，采用{GAMEPLAY_NAMES_ZH[config["gameplay"]]}。',
+                summary=f'为{profile["site_name"]}准备了「{node_label}」穿搭开袋草稿，默认 {config["default_locale"]}。',
                 suggestions=group_suggestions(config,details,flags,node_label),
-                requested_node=canonical,local_today=today.isoformat(),gameplay_recommendation=recommendation)
+                requested_node=canonical,local_today=today.isoformat())

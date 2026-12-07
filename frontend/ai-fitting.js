@@ -2,6 +2,9 @@
   'use strict';
   const byId=id=>document.getElementById(id);
   const url=new URL(location.href), portable=Boolean(window.photoPack);
+  const studioPreview=!portable && !url.searchParams.has('activity_id') && url.searchParams.get('studio_preview');
+  const localPlayer=!portable&&['localhost','127.0.0.1','[::1]'].includes(url.hostname);
+  const prizePreview=localPlayer&&url.searchParams.get('prize_preview')==='1';
   const practice=url.searchParams.get('practice')==='1' && !url.searchParams.has('activity_id');
   // Older preview links have their own saved outfits and character.
   const legacyWardrobe=url.searchParams.get('style')==='sticker';
@@ -20,22 +23,24 @@
   ]);
   const imageFile=file=>portable?window.photoPack.files[file]:base+file;
   const assetSource=path=>portable?window.photoPack.files[path]:path;
-  const turntableRoot='turntable-pilot/';
-  const pilotRequested=(practice||portable) && url.searchParams.get('turntable')==='1';
-  let pilot, turntable, turntableError=false;
-  if(pilotRequested){
-    try{
-      const manifest=portable?window.photoPack.turntable:getJson(base+turntableRoot+'index.json');
-      pilot=await manifest;
-      turntable=await createAvatarTurntable(byId('stage'),pilot,name=>imageFile(turntableRoot+name));
-    }catch(error){
-      pilot=undefined;
-      turntableError=true;
-      console.warn('Could not load the eight-angle fitting preview',error);
-    }
-  }
   const fittingItems=fittingAssets.items;
   const wardrobe=createPaperDoll(byId('paper-doll'),fittingItems,assetSource);
+  const turntableRoot='turntable-hd/';
+  const turntableRevision='?v=footwear-fit-2';
+  const pilotRequested=(practice||portable) && url.searchParams.get('turntable')==='1';
+  let angleManifest, turntable, turntableError=false;
+  if(!portable||pilotRequested){
+    try{
+      angleManifest=portable?window.photoPack.turntable:await getJson(base+turntableRoot+'index.json'+turntableRevision);
+      turntable=await createAvatarTurntable(byId('stage'),angleManifest,name=>imageFile(turntableRoot+name)+(portable?'':turntableRevision),wardrobe);
+    }catch(error){
+      turntableError=true;
+      console.warn('Could not load the multi-angle fitting preview',error);
+    }
+  }
+  // The standalone fitting pilot owns a separate wardrobe. Campaigns keep their
+  // published pool, character selection and awards while using the same renderer.
+  const pilot=pilotRequested&&turntable?angleManifest:null;
   const strings={
     zh:{previous:'回看活动造型',note:'搭配点评',share:'分享活动造型',copied:'造型文案已复制',bonus:'额外次数',fitting:'试衣间',wardrobe:'商品衣橱',saved:'收藏',collection:'我的造型',spin:'随机试搭 ↻',save:'收藏造型',savedLook:'已收藏 ✓',card:'下载造型卡 ↓',source:'SHEIN 商品页 ↗',details:'商品详情',try:'穿上此件',all:'全部',top:'上衣与外套',bottom:'下装',shoes:'鞋履',socks:'袜子',acc:'包袋与帽饰',dress:'连衣裙',mix:'随机穿搭',dressMix:'连衣裙穿搭',intro:'件商品',sets:'套搭配',copy:'选择衣橱单品即可试穿。',zoom:'放大原图',reset:'还原大小',release:'取消保留',kept:'已保留',empty:'你收藏的造型会出现在这里。',savedCard:'造型卡已生成。',draw:'活动抽取',left:'剩余次数',win:'已获得活动奖励',miss:'本轮抽取完成',failed:'载入失败，请重试。',recover:'重试本轮抽取',offline:'活动连接失败，点击重连',remove:'移除收藏',unavailable:'试穿图片载入失败。',again:'重试',sku:'商品编号'},
     en:{previous:'Last campaign look',note:'Styling note',share:'Share campaign look',copied:'Look caption copied',bonus:'Bonus draws',fitting:'Fitting room',wardrobe:'Shop the wardrobe',saved:'Saved',collection:'Saved looks',spin:'Shuffle look ↻',save:'Save look',savedLook:'Saved ✓',card:'Download look card ↓',source:'View on SHEIN ↗',details:'Item details',try:'Wear this piece',all:'All',top:'Tops & layers',bottom:'Bottoms',shoes:'Shoes',socks:'Socks',acc:'Bags & hats',dress:'Dresses',mix:'The separates edit',dressMix:'The dress edit',intro:'pieces',sets:'outfits',copy:'Choose a piece from the wardrobe to try it on.',zoom:'Zoom product photo',reset:'Reset zoom',release:'Release piece',kept:'Holding',empty:'Your saved looks will appear here.',savedCard:'Look card created.',draw:'Enter campaign draw',left:'Draws left',win:'Campaign reward awarded',miss:'Draw complete',failed:'Could not load. Try again.',recover:'Retry this draw',offline:'Reconnect to campaign',remove:'Remove saved look',unavailable:'A fitting image could not load.',again:'Retry',sku:'Product ID'}
@@ -61,10 +66,13 @@
     noHistory:'开过的穿搭卡会保存在这里。',noMatch:'这个角色在当前商品池里没有匹配造型。可选择其他角色。',
     needCharacter:'请先选择角色。',opening:'正在准备本轮造型…',pairedDress:'与上衣同一件',
     noAccessory:'本轮无配件',retryFree:'重试拆包',packMute:'静音',shareFriend:'分享给好友',
-    sharedLook:'已交给系统分享',shareDownload:'造型卡已下载，可发给好友。',fittedItem:'已试穿',
-    turntableEntry:'八方向试穿',turntableExit:'返回普通试穿',avatarDrag:'左右拖动模特',avatarLeft:'模特向左转',
-    avatarRight:'模特向右转',avatarReset:'重置试穿',avatarUnavailable:'八方向试穿素材载入失败。',
-    avatarPreview:'八方向试衣预览',pilotEmpty:'本轮保留原鞋',
+    sharedLook:'已交给系统分享',shareDownload:'造型卡已下载，可发给好友。',
+    turntableEntry:'多角度试穿',turntableExit:'返回普通试穿',avatarDrag:'左右拖动模特',avatarLeft:'模特向左转',
+    avatarFrontOnly:'这套搭配在当前体型下仅支持正面预览。',avatarAvailable:'可查看 {count} 个视角，左右拖动切换。',
+    avatarRight:'模特向右转',avatarReset:'重置试穿',avatarUnavailable:'多角度试穿素材载入失败。',
+    avatarPreview:'多角度试衣预览',pilotEmpty:'本轮保留原鞋',
+    avatarBodySize:'体型',avatarBodySmall:'小体型',avatarBodyMedium:'中体型',avatarBodyLarge:'大体型',
+    avatarBodyUnavailable:'体型切换失败，请重试。',
   });
   Object.assign(strings.en,{
     freeStyling:'Style your look',stylingGuide:'Try on pieces from the wardrobe. Use “Take off” below the model to remove one.',
@@ -87,35 +95,67 @@
     noHistory:'Your opened outfit cards will appear here.',noMatch:'This character has no matching outfit in the current pool. Choose another character.',
     needCharacter:'Choose a character first.',opening:'Preparing this outfit…',pairedDress:'Same dress as the top slot',
     noAccessory:'No accessory this round',retryFree:'Retry opening pack',packMute:'Mute',shareFriend:'Share with friends',
-    sharedLook:'Opened your system share options',shareDownload:'Look card downloaded. Send it to a friend.',fittedItem:'Trying on',
-    turntableEntry:'Eight-angle try-on',turntableExit:'Back to standard fitting',avatarDrag:'Drag to turn',
+    sharedLook:'Opened your system share options',shareDownload:'Look card downloaded. Send it to a friend.',
+    turntableEntry:'Multi-angle try-on',turntableExit:'Back to standard fitting',avatarDrag:'Drag to turn',
+    avatarFrontOnly:'This outfit has a front view at the selected body size.',avatarAvailable:'Drag to see {count} available views.',
     avatarLeft:'Turn model left',avatarRight:'Turn model right',avatarReset:'Reset fitting',
-    avatarUnavailable:'The eight-angle preview could not load.',avatarPreview:'Eight-angle fitting preview',
+    avatarUnavailable:'The multi-angle preview could not load.',avatarPreview:'Multi-angle fitting preview',
     pilotEmpty:'Keep the current shoes',
+    avatarBodySize:'Body size',avatarBodySmall:'Small',avatarBodyMedium:'Medium',avatarBodyLarge:'Large',
+    avatarBodyUnavailable:'Could not change body size. Try again.',
   });
+  Object.assign(strings.zh,{enterPreview:'不限次试抽',exitPreview:'返回活动',testDraw:'试抽一次',previewWin:'试抽中奖',winHeading:'恭喜中奖',
+    winProgress:'今日中奖 {wins} / 2 · 剩余基础 {base}、分享 {share}、助力 {invite}',
+    inviteProgress:'下一次助力 {friends} / 3 · 今日获得 {bonus} / 2',carryBonus:'待结转 {count}',shareLook:'分享我的造型卡',inviteFriends:'邀请好友开包',
+    myRewards:'我的奖包',pointsUnit:'积分',redeemed:'已模拟兑换',redeemOffer:'模拟兑换主件',
+    copyInvite:'复制助力链接',inviteCopied:'已复制助力链接',socialHint:'可以把链接发到 Instagram 私信或 Facebook。好友首次开包后计入助力。',localLink:'当前链接仅供本机测试。通过 Instagram 或 Facebook 邀请手机好友时，请使用公开活动网址。',
+    previewChances:'不限次数 · 按奖池概率抽取',previewCount:'本页试抽 {draws} 次 · 中奖 {wins} 次'});
+  Object.assign(strings.en,{enterPreview:'Unlimited test draws',exitPreview:'Return to campaign',testDraw:'Test draw',previewWin:'Test draw reward',winHeading:'You won!',
+    winProgress:'Wins today {wins} / 2 · Packs left: {base} base, {share} share, {invite} invite',
+    inviteProgress:'Next invite bonus {friends} / 3 · Awarded today {bonus} / 2',carryBonus:'Carried forward {count}',shareLook:'Share my look card',inviteFriends:'Invite friends',
+    myRewards:'My rewards',pointsUnit:'points',redeemed:'Demo offer redeemed',redeemOffer:'Redeem demo offer',
+    copyInvite:'Copy invite link',inviteCopied:'Invite link copied',socialHint:'Send the link in an Instagram message or on Facebook. A friend counts after opening their first pack.',localLink:'This link works on this device only. Use the public campaign URL to invite friends on Instagram or Facebook.',
+    previewChances:'Unlimited draws at the published odds',previewCount:'This page: {draws} draws · {wins} wins'});
   function get(k){try{return localStorage.getItem(k)??ram.get(k);}catch{return ram.get(k);}}
   function set(k,v){ram.set(k,v);try{localStorage.setItem(k,v);}catch{/* Storage may be disabled in local files. */}}
   const scope=pilot?'style-slot.ai-photo.v1.turntable.':'style-slot.ai-photo.v1.';
   const fittingScope=legacyWardrobe?scope+'sticker.':scope;
   const entryLocale=url.searchParams.get('lang');
+  strings.en.lookbook='Lookbook';strings.zh.lookbook='造型手册';
+  Object.assign(strings.zh,{pieceSaved:'已收藏单品',savePiece:'收藏单品',campaignStudio:'运营工作台',practiceSite:'本机练习 · {site}',language:'语言',close:'关闭',copyLinkBelow:'复制下方邀请链接'});
+  Object.assign(strings.en,{pieceSaved:'Piece saved',savePiece:'Save piece',campaignStudio:'Campaign studio',practiceSite:'Local practice · {site}',language:'Language',close:'Close',copyLinkBelow:'Copy the invite link below'});
   let requestedLocale=entryLocale;
+  strings.en.practiceRewardNote='This practice reward is saved on this device only.';
+  strings.zh.practiceRewardNote='本次试玩奖品仅保存在当前设备。';
+  Object.assign(strings.en,{singleLanguage:'This activity is available in this language only.',draftPoolPending:'Complete the amounts, stock and odds in the studio to test the draw. You can preview each prize now.'});
+  Object.assign(strings.zh,{singleLanguage:'本活动仅提供这一种语言。',draftPoolPending:'请在运营台补齐金额、库存和中奖概率后试抽。现在可以预览各档奖品。'});
   let lang=entryLocale?(entryLocale.toLowerCase().startsWith('zh')?'zh':'en'):get(scope+'language')||'zh';
   let campaignLocale=entryLocale||lang;
   if(!strings[lang])lang='zh';
   let fittingLanguage;
-  const tr=key=>fittingLanguage?.fittingText(campaignLocale,key)||strings[lang][key];
+  const tr=(key,values)=>{
+    const text=fittingLanguage?.fittingText(campaignLocale,key)||strings[lang][key];
+    return values?text.replace(/\{(\w+)\}/g,(match,name)=>values[name]??match):text;
+  };
   const lookName=look=>fittingLanguage?.localizedLookTitle(campaignLocale,look.title)||look.title[lang];
   const itemName=p=>fittingLanguage?.localizedProduct(campaignLocale,productsById.get(p.id),p).name||
     (lang==='zh'?p.name:(p.short_en||p.en));
   function read(key,fallback){try{return JSON.parse(get(key)||'null')??fallback;}catch{return fallback;}}
   function readSaved(){return read(fittingScope+'saved',{});}
-  const looks=new Map(data.looks.map(look=>[look.id,look]));
-  const pilotLook=pilot&&{id:'turntable-pilot',model:pilot.role,items:pilot.products,
+  const rotatingItems=new Set(pilot?.products);
+  const fittingLooks=pilot?data.looks.filter(look=>look.items.every(key=>rotatingItems.has(key)))
+    .map(look=>({...look,model:pilot.role})):data.looks;
+  const looks=new Map(fittingLooks.map(look=>[look.id,look]));
+  // Earlier saves named the three-piece demonstration directly.
+  const pilotLook=pilot&&{id:'turntable-pilot',model:pilot.role,items:['top15','bottom7','acc4'],
     title:{zh:'八方向试穿',en:'Eight-angle fitting'}};
   if(pilotLook)looks.set(pilotLook.id,pilotLook);
   const characters=new Map(data.characters.map(character=>[character.id,character]));
   const productsById=new Map(Object.entries(data.products).map(([key,product])=>[product.id,key]));
-  const roleName=id=>characters.get(id)?.name[lang]||'';
+  const roleName=id=>{
+    const character=characters.get(id);
+    return character?(fittingLanguage?.modelName(campaignLocale,character)||character.name[lang]):'';
+  };
   const basicTitle={zh:'基础装',en:'Base outfit',fr:'Tenue de base',es:'Conjunto básico',ja:'ベースコーデ',ar:'الإطلالة الأساسية'};
   const customTitle={zh:'自选穿搭',en:'Your outfit',fr:'Votre tenue',es:'Tu conjunto',ja:'マイコーデ',ar:'إطلالتك'};
   const savedSlotOrder=['dress','top','bottom','socks','shoes','hat','bag'];
@@ -140,28 +180,62 @@
   if(!characters.has(selected))selected=null;
   let viewingHistory=false,activeCard=null,profileDraft=selected;
   let lastPlay=null,poolVersion,failedMode='';
-  let viewLooks=pilot?[pilotLook]:data.looks,viewKeys=pilot?pilot.products:Object.keys(data.products);
+  let viewLooks=pilot&&!fittingLooks.length?[pilotLook]:fittingLooks,viewKeys=pilot?pilot.products:Object.keys(data.products);
   let dexKeys=pilot?pilot.products:[...productsById.values()],dexFilter='all',dexRound=null;
   let current=rolePreview(selected)||rolePreview(data.characters[0].id),filter='all',activeItem='',busy=false;
   const stage=byId('stage');
   const avatarControls=byId('avatar-controls'), avatarReset=byId('avatar-reset');
   const turntableEntry=byId('turntable-entry');
+  const bodySizeControl=byId('avatar-body-size');
+  const bodySizeOptions=[...bodySizeControl.querySelectorAll('input')];
+  const bodySizeKey='style-slot.ai-photo.v1.body-size';
+  let bodySize='medium', bodySizeRequest=0;
+  async function selectBodySize(size){
+    const option=bodySizeOptions.find(input=>input.value===size) || bodySizeOptions.find(input=>input.defaultChecked);
+    const request=++bodySizeRequest;
+    try{
+      if(await (turntable||wardrobe).setBodySize(option.value)===false)throw Error('Could not render body size');
+      if(request!==bodySizeRequest)return;
+      option.checked=true;
+      bodySize=option.value;
+      set(bodySizeKey,bodySize);
+    }catch{
+      if(request!==bodySizeRequest)return;
+      bodySizeOptions.find(input=>input.value===bodySize).checked=true;
+      fittingNotice(tr('avatarBodyUnavailable'));
+    }
+  }
+  bodySizeControl.addEventListener('change',event=>{void selectBodySize(event.target.value);});
+  function updateTurntableGuide(){
+    const available=stage.dataset.availableAngles;
+    if(!turntable||!available)return;
+    const count=available.split(' ').length;
+    const message=count===1?tr('avatarFrontOnly'):count===angleManifest.angles.length?tr('avatarDrag'):
+      tr('avatarAvailable').replace('{count}',count);
+    byId('avatar-drag-help').textContent=message;
+  }
+  stage.addEventListener('turntablecoveragechange',updateTurntableGuide);
   function updateTurntableEntry(){
+    avatarControls.hidden=!turntable;
+    if(turntable){
+      byId('avatar-turntable').setAttribute('aria-label',tr('avatarPreview'));
+      stage.setAttribute('aria-describedby','avatar-drag-help');
+      byId('avatar-drag-help').setAttribute('aria-live','polite');
+      updateTurntableGuide();
+    }
     if(!practice&&!portable)return;
     const destination=new URL(location.href);
     if(pilot)destination.searchParams.delete('turntable');
     else destination.searchParams.set('turntable','1');
-    destination.searchParams.set('lang',lang);
+    destination.searchParams.set('lang',campaignLocale);
     turntableEntry.href=destination.href;
     turntableEntry.textContent=tr(pilot?'turntableExit':'turntableEntry');
     turntableEntry.hidden=false;
     byId('turntable-picker-entry').href=destination.href;
     byId('turntable-picker-entry').hidden=Boolean(pilot);
-    avatarControls.hidden=avatarReset.hidden=!pilot;
+    avatarReset.hidden=!pilot;
     byId('change-character').hidden=Boolean(pilot);
-    byId('random-outfit').hidden=Boolean(pilot);
-    byId('avatar-turntable').setAttribute('aria-label',tr('avatarPreview'));
-    if(pilot)stage.setAttribute('aria-describedby','avatar-drag-help');
+    byId('random-outfit').hidden=Boolean(pilot&&!fittingLooks.length);
   }
   avatarReset.onclick=()=>{
     if(busy||!pilot)return;
@@ -182,18 +256,19 @@
     bagModel,
     untie:openRibbon,
     free:openRibbon,
-    campaign:()=>openRound('campaign'),
+    campaign:()=>openRound(studioPreview||prizePreview?'preview':'campaign'),
   });
   function fittingNotice(message=''){
     const notice=byId('fitting-notice');
     notice.textContent=message;notice.hidden=!message;
   }
+  stage.addEventListener('turntableerror',()=>fittingNotice(tr('avatarUnavailable')));
   for(const layer of byId('paper-doll').querySelectorAll('img')){
     layer.addEventListener('error',()=>fittingNotice(tr('unavailable')));
   }
-  function piece(key,lookId=null){
-    const item=data.products[key],b=button('',()=>detail(key,lookId)),im=new Image();
-    b.dataset.productId=item.id;if(typeof lookId==='string')b.dataset.lookId=lookId;
+  function piece(key){
+    const item=data.products[key],b=button('',()=>detail(key)),im=new Image();
+    b.dataset.productId=item.id;
     b.className='product';im.src=imageFile(key+'.webp');im.alt='';im.loading='lazy';
     const cat=document.createElement('span'),name=document.createElement('strong');
     cat.textContent=tr(item.slot);name.textContent=itemName(item);b.append(im,cat,name);return b;
@@ -209,7 +284,7 @@
       badge.setAttribute('aria-hidden','true');
       badge.textContent=tr('takeOff');
       wear.append(badge);
-      const details=button(tr('details'),()=>detail(key,null));
+      const details=button(tr('details'),()=>detail(key));
       details.className='wardrobe-detail';
       tile.append(wear,details);
       return tile;
@@ -253,8 +328,7 @@
   }
   function display(look,card=null,historical=false){
     current=look;activeCard=card;viewingHistory=historical;
-    if(turntable)turntable.render(look.items);
-    else wardrobe.render(look.items);
+    const rendering=turntable?turntable.render(look.items):wardrobe.render(look.items);
     const photoButton=byId('worn-photo');
     if(!look.items.includes(photoButton.dataset.item)){
       photoButton.dataset.item=look.items.length===1?look.items[0]:'';
@@ -272,8 +346,9 @@
     byId('show-card').hidden=!card;
     byId('lookId').textContent=looks.has(look.id)?look.id.slice(4):'';
     byId('lookTitle').textContent=reviewFor(look,card)?.title||lookName(look);
-    byId('items').replaceChildren(...look.items.map(k=>piece(k,look.id)));byId('lookCopy').textContent=tr('copy');
+    byId('items').replaceChildren(...look.items.map(piece));byId('lookCopy').textContent=tr('copy');
     renderWornItems();syncSave();markWorn();renderPlayTools();
+    return rendering;
   }
   function restoreSelected(){
     if(selected===null)return;
@@ -334,9 +409,10 @@
     }
   }
   byId('random-outfit').onclick=handleRandomOutfit;
-  byId('worn-photo').onclick=()=>detail(byId('worn-photo').dataset.item,current.id);
+  byId('worn-photo').onclick=()=>detail(byId('worn-photo').dataset.item);
   function updatePackActions(){
     const disabled=busy||campaignLoading||selected===null;
+    byId('lang').disabled=busy||campaignLoading;
     byId('change-character').disabled=busy||Boolean(pendingDraw());
     avatarReset.disabled=disabled;
     byId('random-outfit').disabled=disabled||!viewKeys.some(wardrobe.hasAsset);
@@ -344,7 +420,8 @@
     if(canCampaign)renderChance();
     else{
       byId('shuffle').disabled=disabled;
-      byId('shuffle').textContent=tr(failedMode==='free'?'retryFree':'spin');
+      if(previewState)byId('draw').disabled=disabled||!previewState.ready;
+      byId('shuffle').textContent=tr(failedMode==='free'?'retryFree':previewState&&!previewState.ready?'practiceRibbon':'spin');
       pack.setLocked(disabled);
     }
   }
@@ -363,7 +440,7 @@
     const matching=data.characters.filter(c=>keys.every(key=>!byId(key).value||c[key]===byId(key).value));
     if(!matching.some(c=>c.id===profileDraft))profileDraft=matching.length===1?matching[0].id:null;
     byId('characters').replaceChildren(...matching.map(character=>{
-      const b=button(character.name[lang],()=>{profileDraft=character.id;profileOptions();});
+      const b=button(roleName(character.id),()=>{profileDraft=character.id;profileOptions();});
       const attributes=document.createElement('small');
       attributes.textContent=[tr(character.shape),tr(character.tone)].join(' · ');
       b.dataset.character=character.id;
@@ -377,10 +454,16 @@
     profileDraft=selected;
     byId('cancel-character').hidden=selected===null;
     profileOptions(true);
-    if(!byId('character-picker').open)byId('character-picker').showModal();
+    if(!byId('character-picker').open){
+      if(prizePreview)placePreviewTiers(true);
+      byId('character-picker').showModal();
+    }
   }
   for(const key of ['gender','shape','tone'])byId(key).onchange=()=>profileOptions();
   byId('character-picker').oncancel=event=>{if(selected===null)event.preventDefault();};
+  byId('character-picker').addEventListener('close',()=>{
+    if(prizePreview)placePreviewTiers(byId('character-picker').open);
+  });
   byId('cancel-character').onclick=()=>byId('character-picker').close();
   byId('change-character').onclick=chooseCharacter;
   byId('confirm-character').onclick=()=>{
@@ -394,12 +477,15 @@
     status(eligible().length?'':tr('noMatch'));
     updatePackActions();
     if(firstPick&&matchMedia('(max-width:760px)').matches&&(!location.hash||location.hash==='#main'||location.hash==='#pack-view')){
-      byId('shuffle').scrollIntoView({block:'nearest',behavior:'instant'});
+      const next=byId('preview-tier-field').hidden?byId('shuffle'):byId('preview-tier-field');
+      next.scrollIntoView({block:'nearest',behavior:'instant'});
     }
   };
   byId('back-to-character').onclick=()=>restoreSelected();
   function detail(key){
-    if(!data.products[key])return;activeItem=key;const p=data.products[key],dialog=byId('detail');
+    if(!data.products[key])return;
+    activeItem=key;
+    const p=data.products[key],dialog=byId('detail');
     byId('detail-status').textContent='';
     byId('itemTitle').textContent=itemName(p);byId('product').src=imageFile(key+'.webp');byId('product').alt=itemName(p);
     byId('product-description').textContent=fittingLanguage?.localizedProduct(campaignLocale,key,p).description||'';
@@ -411,7 +497,7 @@
   byId('zoom').onclick=()=>{const on=document.querySelector('.photo').classList.toggle('zoom');byId('zoom').textContent=tr(on?'reset':'zoom');};
   function syncProductSave(){
     const saved=get(scope+'product.'+activeItem)==='1';
-    byId('save-product').textContent=lang==='zh'?(saved?'已收藏单品':'收藏单品'):(saved?'Piece saved':'Save piece');
+    byId('save-product').textContent=tr(saved?'pieceSaved':'savePiece');
     byId('save-product').setAttribute('aria-pressed',String(saved));
   }
   byId('save-product').onclick=()=>{
@@ -594,7 +680,7 @@
       row.append(trophyMark(),trophyLabel(trophy));return row;
     }));
     const parent=toast.parentElement;
-    if(byId('roast-dialog').open)byId('roast-dialog').append(toast);
+    if(byId('roast-dialog').open)byId('roast-dialog').querySelector('.roast-collection').append(toast);
     toast.hidden=false;
     return new Promise(resolve=>setTimeout(()=>{toast.hidden=true;parent.append(toast);resolve();},
       matchMedia('(prefers-reduced-motion: reduce)').matches?600:1050));
@@ -681,11 +767,11 @@
     byId('history-dialog').showModal();
   };
   let shareImage,shareBusy=false;
-  function showCard(premiere=false){
+  function showCard(premiere=false,portraitReady=false){
     if(!activeCard)return;
     const look=looks.get(activeCard.lookId);
     const {title,roast,tip}=reviewFor(look,activeCard);
-    (turntable||wardrobe).portrait(byId('roast-photo'),look).catch(()=>{});
+    if(!portraitReady)(turntable||wardrobe).portrait(byId('roast-photo'),look).catch(()=>{});
     byId('roast-photo').alt=roleName(activeCard.characterId)+' · '+title;
     byId('roast-character').textContent=roleName(activeCard.characterId);
     byId('roast-title').textContent=title;
@@ -703,7 +789,9 @@
       viewNew.textContent=tr('viewNew')+' · '+newIds.length;
       viewNew.onclick=()=>{byId('roast-dialog').close();openDex(newIds);};
     }
-    renderCouponResult();
+    renderCardNote();
+    byId('roast-invite').hidden=!(inviteForCard(activeCard)||legacyInvite(activeCard));
+    byId('roast-invite-hint').textContent=tr(localPlayer?'localLink':'socialHint');
     const dialog=byId('roast-dialog');
     if(!dialog.open){
       const card=activeCard, shareButton=byId('roast-share'), feedback=byId('roast-share-status');
@@ -767,11 +855,53 @@
     }catch{status(tr('failed'));}
   }
   byId('card').onclick=byId('roast-export').onclick=exportCard;
-  const canCampaign=!portable&&!pilot;
+  const canCampaign=!portable&&!pilot&&!studioPreview;
+  let previewState=null;
   let campaignState=null,api,uid,aid,modeKey,campaignUI,couponsUI,localization,campaignLoading=canCampaign;
   let serverOffset=0;
   const market=url.searchParams.get('market')||'US';
   const isDemo=practice;
+  const invite=url.searchParams.get('invite');
+  let invitationUrl='', preparedShare=null;
+  const modernPool=()=>!isDemo&&campaignState?.config.gameplay_rules?.prize_system==='v1.1';
+  function inviteForCard(card){
+    return modernPool()&&campaignState.status==='active'&&
+      (card?.play?.activity_id===aid||card?.previewActivity===aid)?invitationUrl:'';
+  }
+  function legacyInvite(card){
+    return !isDemo&&!modernPool()&&card?.play&&card.play.activity_id===aid&&campaignState?.config.gameplay_rules?.share_bonus_draws;
+  }
+  const inviteNotice=message=>localPlayer?message+' '+tr('localLink'):message;
+  function startShare(play){
+    if(!play||!modernPool()||campaignState.status!=='active')return null;
+    if(preparedShare?.id===play.play_id&&preparedShare.until>Date.now())return preparedShare;
+    const task={id:play.play_id,until:Date.now()+540000};
+    task.ready=api('/api/game/share/start',{activity_id:aid,user_id:uid,play_id:play.play_id})
+      .catch(()=>{if(preparedShare===task)preparedShare=null;return null;});
+    preparedShare=task;return task;
+  }
+  async function finishShare(claim){
+    const result=await api('/api/game/share/claim',claim);
+    set(modeKey+'.shareClaim','');
+    campaignState=await api(campaignUI.query('/api/game/state',{user_id:uid,activity_id:aid}));
+    renderChance();return result;
+  }
+  async function inviteFriends(){
+    if(!invitationUrl)return;
+    try{
+      if(navigator.share){await navigator.share({url:invitationUrl});return;}
+      await navigator.clipboard.writeText(invitationUrl);status(inviteNotice(tr('inviteCopied')));
+    }catch(error){
+      if(error.name==='AbortError')return;
+      const field=byId('invite-link');field.hidden=false;field.value=invitationUrl;field.select();
+      if(localPlayer)status(tr('localLink'));
+    }
+  }
+  byId('invite-friends').onclick=inviteFriends;
+  byId('share-ootd').onclick=()=>{
+    if(activeCard?.play?.activity_id===aid)showCard();
+    else if(lastPlay)byId('previous-play').click();
+  };
   const pendingDraw=()=>{
     const value=modeKey&&get(modeKey+'.pending');
     if(!value)return null;
@@ -781,7 +911,142 @@
     return isDemo && campaignState?.remaining_chances===0 && !pendingDraw();
   }
   function openRibbon(){
+    if(previewState?.ready)return openRound('preview');
+    if(prizePreview)return openRound('preview');
     return openRound(!canCampaign||unlimitedTryOn()?'free':'campaign',isDemo);
+  }
+  let previewCounts={version:null,draws:0,wins:0};
+  const previewTier=byId('preview-tier');
+  let tierMenuRevision='';
+  function placePreviewTiers(inDialog){
+    const field=byId('preview-tier-field');
+    if(field.hidden)return;
+    const host=inDialog?byId('character-preview-tiers'):field;
+    if(previewTier.parentElement!==host)host.prepend(previewTier);
+  }
+  previewTier.onchange=event=>{
+    const value=event.target.value;
+    const entry=new URL(location.href);
+    if(value)entry.searchParams.set('preview_tier',value);
+    else entry.searchParams.delete('preview_tier');
+    history.replaceState(history.state,'',entry);
+  };
+  function renderPreviewTools(){
+    const tools=byId('prize-preview-tools');
+    if(previewState){
+      tools.hidden=!previewState.ready;
+      byId('prize-preview-link').hidden=true;
+      const count=byId('preview-count');count.hidden=false;
+      count.textContent=tr('previewCount',previewCounts);
+      return;
+    }
+    tools.hidden=!localPlayer||!modernPool();
+    const field=byId('preview-tier-field');
+    field.hidden=tools.hidden||!prizePreview;
+    if(tools.hidden)return;
+    const link=byId('prize-preview-link'), path=new URL(location.href);
+    path.searchParams.delete('preview_tier');
+    if(prizePreview)path.searchParams.delete('prize_preview');
+    else path.searchParams.set('prize_preview','1');
+    link.href=path.href;link.textContent=tr(prizePreview?'exitPreview':'enterPreview');
+    if(!prizePreview)return;
+    placePreviewTiers(byId('character-picker').open);
+    byId('preview-tier-label').textContent=/^zh\b/i.test(campaignLocale)?'选择试抽奖档':
+      /^en\b/i.test(campaignLocale)?'Select test prize':tr('previewWin');
+    if(!field.contains(byId('draw')))field.append(byId('draw'));
+    const revision=JSON.stringify([campaignState.config_version,campaignLocale]);
+    if(tierMenuRevision!==revision){
+      tierMenuRevision=revision;
+      const choices=[];
+      for(const tier of campaignState.tiers){
+        const prize=couponsUI.ticket(tier,campaignLocale,false);
+        if(!prize)continue;
+        const rank=tier.prize_id.split('_')[0];
+        let name=prize.name;
+        if(rank==='T1' && /^en\b/i.test(campaignLocale))name='Prismatic product offer';
+        if(rank==='T1' && /^zh\b/i.test(campaignLocale))name='彩金 · '+name;
+        choices.push([tier.prize_id,rank+' · '+name]);
+      }
+      choices.push(['',tr('previewChances')]);
+      const requested=new URL(location.href).searchParams.get('preview_tier');
+      const selectedId=choices.some(([id])=>id===requested)?requested:'';
+      byId('preview-tier-options').replaceChildren(...choices.map(([id,name])=>{
+        const label=document.createElement('label'), radio=document.createElement('input');
+        radio.type='radio';radio.name='preview-prize';radio.value=id;radio.checked=id===selectedId;
+        label.append(radio,name);
+        return label;
+      }));
+    }
+    previewTier.disabled=busy;
+    if(previewCounts.version!==campaignState.config_version)
+      previewCounts={version:campaignState.config_version,draws:0,wins:0};
+    const count=byId('preview-count');
+    count.hidden=false;
+    count.textContent=tr('previewCount').replace('{draws}',previewCounts.draws).replace('{wins}',previewCounts.wins);
+  }
+  function awardContent(award,look,example=false){
+    const content=document.createElement('div');
+    couponsUI.paintAward(content,award,campaignLocale,Date.now()+serverOffset,
+      {heading:false,defaultLocale:(previewState||campaignState).config.default_locale,preview:example});
+    if(!example){
+      const key=productsById.get(award.catalog_item_id)||look?.items.find(k=>['top','dress'].includes(data.products[k].slot));
+      couponsUI.prepareIssuedTicket(content,award,campaignLocale,key&&{src:imageFile(key+'.webp'),name:itemName(data.products[key])});
+    }
+    if(isDemo){
+      const terms=document.createElement('p');terms.textContent=tr('practiceRewardNote');content.append(terms);
+    }
+    return content;
+  }
+  function showPrize(award,preview=false,example=false,prepared,origin){
+    const dialog=byId('prize-dialog'), content=prepared||awardContent(award,null,example);
+    byId('prize-heading').textContent=example?couponsUI.campaignText(campaignLocale,'preview'):tr(preview?'previewWin':'winHeading');
+    byId('prize-continue').textContent=tr(example?'close':'viewResult');
+    const target=byId('prize-reveal');
+    target.dir=content.dir;target.lang=content.lang;
+    target.replaceChildren(...content.childNodes);
+    couponsUI.updateCountdowns(target,campaignLocale,Date.now()+serverOffset);
+    dialog.showModal();
+    if(!example)couponsUI.revealPrize(dialog,award,origin,pack.stamp);
+  }
+  function previewAward(tier,look){
+    const config=(previewState||campaignState).config;
+    const mainItem=look?.items.map(k=>data.products[k]).find(p=>['top','dress'].includes(p.slot));
+    const award={...tier.terms,prize_id:tier.prize_id,reward:tier.reward,i18n:tier.i18n,
+      simulated:true,pack_reward:config.gameplay_rules?.prize_system==='v1.1',timezone:config.time_window.timezone};
+    if(tier.reward.type==='product'&&mainItem)award.product_name=itemName(mainItem);
+    const hours=award.validity?.hours??(award.pack_reward?{coupon:168,free_shipping:168,points:720}[tier.reward.type]:null);
+    if(award.validity?.mode==='fixed'){
+      const end=couponsUI.expiryInstant(award.validity.at,award.timezone);
+      if(Number.isFinite(end))award.expires_at=new Date(end).toISOString();
+    }
+    else if(hours)award.expires_at=new Date(Date.now()+serverOffset+hours*3600000).toISOString();
+    return award;
+  }
+  async function drawPreviewPrize(look){
+    if(previewState){
+      const draw=Math.random();
+      let cumulative=0;
+      for(const tier of previewState.tiers){
+        cumulative+=tier.probability;
+        if(draw>=cumulative)continue;
+        const validity=tier.terms?.validity;
+        if(tier.stock_total<=0||previewState.config.gameplay_rules?.disabled_prizes?.includes(tier.prize_id)||
+          (validity?.mode==='fixed'&&!(couponsUI.expiryInstant(validity.at,previewState.config.time_window.timezone)>Date.now())))return null;
+        return previewAward(tier,look);
+      }
+      return null;
+    }
+    const fixedId=prizePreview&&previewTier.querySelector('input:checked')?.value;
+    if(fixedId){
+      const tier=campaignState.tiers.find(item=>item.prize_id===fixedId);
+      if(!tier)throw Error(tr('failed'));
+      return previewAward(tier,look);
+    }
+    const result=await api('/api/game/prize-preview',{activity_id:aid,expected_version:campaignState.config_version});
+    if(result.prize_id===null)return null;
+    const tier=campaignState.tiers.find(t=>t.prize_id===result.prize_id);
+    if(!tier)throw Error(tr('failed'));
+    return previewAward(tier,look);
   }
   function renderRewardPreview(){
     const offers=byId('campaign-offers');
@@ -792,7 +1057,7 @@
     offers.style.borderColor=visual?.secondary||'';
     offers.setAttribute('aria-label',couponsUI.campaignText(campaignLocale,'offers'));
     couponsUI.paintOffers(offers,campaignState.config,campaignState.tiers,campaignLocale,Date.now()+serverOffset,
-      {header:true,demo:isDemo});
+      {header:true,demo:isDemo,illustrated:false,showRules:!prizePreview});
   }
   function renderChance(){
     if(!canCampaign)return;
@@ -804,25 +1069,72 @@
       campaignUI.setUiLocale(campaignLocale);
       const cfg=campaignState.config;
       const copy=campaignUI.pickCampaignCopy(cfg,campaignLocale);
-      byId('campaign-name').textContent=(isDemo?(lang==='zh'?'本机练习 · ':'Local practice · '):'')+campaignUI.title(cfg,campaignLocale);
-      byId('campaign-rules').textContent=campaignUI.rules(cfg,campaignLocale);
+      let site=cfg.region;
+      if(/^(?:[a-z]{2}|\d{3})$/i.test(site)&&Intl.DisplayNames){
+        site=new Intl.DisplayNames([localization.intlTag(campaignLocale)],{type:'region'}).of(site);
+      }
+      byId('campaign-name').textContent=isDemo?tr('practiceSite',{site}):site;
+      byId('campaign-rules').textContent=campaignUI.rules(cfg,campaignLocale,{practice:isDemo});
       renderRewardPreview();
+      renderPreviewTools();
+      byId('pack-progress').hidden=!modernPool();
+      if(modernPool()){
+        const {wins,invite,chances}=campaignState;
+        byId('pack-wins').hidden=prizePreview;
+        byId('pack-wins').textContent=tr('winProgress',{wins:wins.used,base:chances.base_remaining,share:chances.share_remaining,invite:chances.invite_remaining});
+        byId('invite-progress').textContent=tr('inviteProgress',{friends:invite.valid_friends%3,bonus:invite.bonus_draws_issued_today})+
+          (invite.pending_bonus_draws?' · '+tr('carryBonus',{count:invite.pending_bonus_draws}):'');
+        byId('share-ootd').hidden=prizePreview;
+        byId('share-ootd').textContent=tr('shareLook');
+        byId('share-ootd').disabled=busy||!(activeCard?.play?.activity_id===aid||lastPlay);
+        byId('invite-friends').textContent=tr('inviteFriends');
+        byId('invite-friends').disabled=!invitationUrl||campaignState.status!=='active';
+      }
+      if(prizePreview){
+        byId('draw').textContent=tr('testDraw');
+        byId('chance').textContent='';
+        byId('draw').disabled=busy||campaignLoading||!modernPool()||selected===null;
+        byId('shuffle').disabled=byId('draw').disabled;
+        pack.setLocked(byId('shuffle').disabled);
+        byId('campaign-rules').hidden=true;
+        return;
+      }
       if(!isDemo){
         const text=key=>localization.t(campaignLocale,key);
         byId('draw').textContent=pending?text('recoverBtn'):(copy?.cta||text('defaultCta'));
         byId('chance').textContent=text('remainingPrefix')+new Intl.NumberFormat(campaignLocale).format(campaignState.remaining_chances)+text('remainingSuffix');
         const visual=campaignState.campaign_details?.visual;
-        if(visual){
-          byId('draw').style.backgroundColor=visual.primary;
-          byId('draw').style.color='#fff';
-        }
+        const base=/^#[0-9a-f]{6}$/i.test(visual?.primary)?visual.primary:'#191919';
+        const rgb=base.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+          .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+        const luminance=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+        byId('draw').style.backgroundColor=base;
+        byId('draw').style.color=luminance>.179?'#000':'#fff';
         byId('campaign').dir=localization.isRtl(campaignLocale)?'rtl':'ltr';
-        byId('campaign-owned').hidden=!campaignState.coupon_awards?.length;
-        byId('campaign-owned-title').textContent=couponsUI.campaignText(campaignLocale,'awards');
+        const awards=campaignState.reward_awards||campaignState.coupon_awards||[];
+        byId('campaign-owned').hidden=!awards.length;
+        byId('campaign-owned').dir=localization.isRtl(campaignLocale)?'rtl':'ltr';
+        byId('campaign-owned').lang=campaignLocale;
+        byId('campaign-owned-title').textContent=(modernPool()?tr('myRewards'):couponsUI.campaignText(campaignLocale,'awards'))+
+          ' ('+new Intl.NumberFormat(campaignLocale).format(awards.length)+')'+(campaignState.points_balance?
+            ' · '+campaignState.points_balance+' '+tr('pointsUnit'):'');
         const list=byId('campaign-awards');list.replaceChildren();
-        for(const award of campaignState.coupon_awards||[]){
+        for(const award of awards){
           const row=document.createElement('section');
-          couponsUI.paintAward(row,award,campaignLocale,Date.now()+serverOffset,{heading:false});
+          couponsUI.paintAward(row,award,campaignLocale,Date.now()+serverOffset,{heading:false,defaultLocale:cfg.default_locale});
+          if(award.redemption_status){
+            const button=document.createElement('button');
+            button.disabled=award.redemption_status==='redeemed';
+            button.textContent=tr(button.disabled?'redeemed':'redeemOffer');
+            button.onclick=async()=>{
+              button.disabled=true;
+              try{
+                const updated=await api('/api/game/rewards/redeem',{activity_id:aid,user_id:uid,play_id:award.play_id});
+                Object.assign(award,updated);renderChance();
+              }catch(error){button.disabled=false;status(error.message);}
+            };
+            row.append(button);
+          }
           list.append(row);
         }
       }else if(!pending && copy?.cta)byId('draw').textContent=copy.cta;
@@ -835,28 +1147,33 @@
     if(!campaignState||isDemo)byId('chance').textContent=campaignState
       ?tr('rewardDrawsLeft')+' '+campaignState.remaining_chances+(tryOn?' · '+tr('unlimitedPacks'):''):'';
   }
-  function renderCouponResult(){
-    const target=byId('roast-award'),play=activeCard?.play;
-    if(activeCard?.practiceOnly){
-      target.hidden=false;target.textContent=tr('practiceResult');return;
-    }
-    target.hidden=!play||!couponsUI;
-    if(target.hidden)return;
-    if(play.coupon_award)couponsUI.paintAward(target,play.coupon_award,campaignLocale,Date.now()+serverOffset);
-    else if(play.reward)target.textContent=campaignUI.rewardName(play.reward,campaignLocale);
-    else target.textContent=campaignUI.pickCampaignCopy(campaignState?.config||{},campaignLocale)?.miss||couponsUI.campaignText(campaignLocale,'miss');
+  function playAward(play){
+    return play?.reward_award||play?.coupon_award||(play?.reward&&{
+      reward:play.reward,prize_id:play.prize_id,simulated:isDemo,
+    });
   }
-  function applyPool(state){
+  function renderCardNote(){
+    const target=byId('roast-note'),play=activeCard.play;
+    let message='';
+    if(couponsUI&&(activeCard.previewMiss||activeCard.previewAward===null||(play&&!playAward(play)))){
+      const cfg=campaignState?.config;
+      const usePublishedCopy=!cfg?.locales||cfg.locales.some(locale=>reviewLanguage(locale)===reviewLanguage(campaignLocale));
+      message=/^zh(?:-|$)/i.test(campaignLocale)?localization.t(campaignLocale,'noWin'):couponsUI.missMessage(usePublishedCopy?cfg:null,campaignLocale);
+    }else if(activeCard.practiceOnly)message=tr('practiceResult');
+    target.hidden=!message;
+    target.lang=campaignLocale;
+    target.dir='auto';
+    target.textContent=message;
+  }
+  async function applyPool(state){
     const pool=state.config?.gameplay_rules?.product_pool;
     if(poolVersion===state.config_version && poolVersion!==undefined)return;
+    const locale=isDemo && requestedLocale ? requestedLocale : localization.resolveLocale(state.config,requestedLocale);
+    await localization.loadPlayerLanguage(locale);
+    if(campaignState && campaignState!==state)return;
     poolVersion=state.config_version;
-    if(!isDemo){
-      campaignLocale=state.config.locales.includes(requestedLocale)?requestedLocale:state.config.default_locale;
-      if(requestedLocale==='zh'){
-        campaignLocale=state.config.locales.find(locale=>reviewLanguage(locale)==='zh')||'zh';
-      }
-      lang=campaignLocale.toLowerCase().startsWith('zh')?'zh':'en';
-    }
+    campaignLocale=locale;
+    lang=campaignLocale.toLowerCase().startsWith('zh')?'zh':'en';
     const allowed=pool?new Set(pool.photo):null;
     dexKeys=[...productsById.values()].filter(key=>!allowed||allowed.has(data.products[key].id));
     viewLooks=allowed?data.looks.filter(l=>l.items.every(k=>allowed.has(data.products[k].id))):data.looks;
@@ -865,7 +1182,8 @@
     translate();
   }
   async function loadCampaign(){
-    [campaignUI,couponsUI]=await Promise.all([import('./client.js'),import('./coupon-view.js')]);
+    [campaignUI,couponsUI,localization,fittingLanguage]=await Promise.all([
+      import('./client.js'),import('./coupon-view.js'),import('./i18n.js'),import('./fitting-language.js')]);
     const {request,query}=campaignUI;campaignUI.setUiLocale(campaignLocale);
     if(isDemo){
       const {createPreviewService,markets}=await import('./store-demo.js');
@@ -874,22 +1192,36 @@
     }
     else {
       api=request;
-      [localization,fittingLanguage]=await Promise.all([import('./i18n.js'),import('./fitting-language.js')]);
     }
     uid=get('style-slot.player.v1')||crypto.randomUUID();set('style-slot.player.v1',uid);aid=isDemo?'demo-'+market:(aid||url.searchParams.get('activity_id'));
     campaignState=await api(query('/api/game/state',{user_id:uid,activity_id:aid,market:aid?null:url.searchParams.get('market')}));
     if(campaignState.server_now)serverOffset=Date.parse(campaignState.server_now)-Date.now();
     aid=campaignState.activity_id;
     modeKey=scope+uid+'.'+aid;
+    invitationUrl='';
     const cached=read(modeKey+'.last',null);
     if(looks.has(cached?.photo_look))lastPlay=cached;
     if(pendingDraw())failedMode='campaign';
-    applyPool(campaignState);
+    await applyPool(campaignState);
+    if(modernPool()&&campaignState.status==='active'){
+      if(!prizePreview&&invite)await api('/api/game/invite/accept',{activity_id:aid,friend_user_id:uid,invite_code:invite}).catch(error=>{
+        if(!['already_played','already_bound','invalid_invite'].includes(error.code))throw error;
+      });
+      const link=await api('/api/game/invite/link',{activity_id:aid,user_id:uid});
+      const destination=new URL(link.invite_url,location.href);
+      destination.searchParams.set('lang',campaignLocale);
+      invitationUrl=destination.href;
+    }
+    const claim=read(modeKey+'.shareClaim',null);
+    if(!prizePreview&&modernPool()&&claim)await finishShare(claim).catch(error=>{
+      if(['share_expired','share_not_found','activity_not_open'].includes(error.code))set(modeKey+'.shareClaim','');
+    });
     if(!isDemo){
       updateStudioLink();
-      if(!new URL(location.href).searchParams.has('activity_id')){
-        const here=new URL(location.href);here.searchParams.set('activity_id',aid);history.replaceState(null,'',here);
-      }
+      const here=new URL(location.href);
+      here.searchParams.set('activity_id',aid);
+      if(here.searchParams.has('lang'))here.searchParams.set('lang',campaignLocale);
+      if(here.href!==location.href)history.replaceState(null,'',here);
     }
     updatePackActions();renderPlayTools();
   }
@@ -901,6 +1233,7 @@
     byId('note').textContent=tr('note');byId('share').textContent=tr('share');
     byId('note').hidden=!activeCard;
     byId('share').hidden=!play||!campaignState||play.activity_id!==aid;
+    if(!byId('share').hidden&&!prizePreview)startShare(play);
   }
   byId('previous-play').onclick=()=>{
     if(busy||!lastPlay)return;
@@ -912,7 +1245,7 @@
     display(look,card,true);showCard();
   };
   byId('note').onclick=showCard;
-  async function shareLook(){
+  async function shareLook(copyLinkOnly=false){
     const card=activeCard,play=card?.play;
     if(!card||shareBusy)return;
     const look=looks.get(card.lookId),copy=reviewFor(look,card);
@@ -921,24 +1254,59 @@
     const report=message=>{
       feedback.textContent=message;feedback.hidden=false;status(message);
     };
-    const buttons=[byId('share'),byId('roast-share')];
+    const buttons=[byId('share'),byId('roast-share'),byId('roast-copy-invite')];
     shareBusy=true;buttons.forEach(button=>button.disabled=true);
     try{
-      const name=look.id+'-outfit.png',blob=shareImage?.card===card?shareImage.blob:null;
-      const files=blob?[new File([blob],name,{type:'image/png'})]:null;
-      let message;
-      if(navigator.share&&files&&navigator.canShare?.({files})){
-        await navigator.share({title:copy.title,text:caption,files});message=tr('sharedLook');
-      }else if(navigator.share&&!blob){
-        await navigator.share({title:copy.title,text:caption});message=tr('sharedLook');
-      }else{
-        let copied=false;
-        try{if(navigator.clipboard){await navigator.clipboard.writeText(caption);copied=true;}}catch{/* PNG sharing still works. */}
-        downloadPng(blob||await renderCardPng(look,card),name);
-        message=(copied?tr('copied')+' · ':'')+tr('shareDownload');
+      const name=look.id+'-outfit.png';
+      const campaignPlay=play&&campaignState&&play.activity_id===aid;
+      let shareUrl=inviteForCard(card);
+      const shareTask=campaignPlay&&shareUrl&&!prizePreview?startShare(play):null;
+      if(copyLinkOnly&&legacyInvite(card)){
+        const link=new URL(campaignUI.activityUrl(aid,campaignLocale));
+        if(campaignState.config.gameplay_rules?.share_bonus_draws){
+          const result=await api('/api/game/share',{user_id:uid,activity_id:aid,play_id:play.play_id}).catch(()=>null);
+          if(result?.invite_id)link.searchParams.set('invite',result.invite_id);
+        }
+        shareUrl=link.href;
       }
-      report(message);
-      if(play&&campaignState&&play.activity_id===aid){
+      if(copyLinkOnly&&!shareUrl)return;
+      const blob=copyLinkOnly?null:((shareImage?.card===card&&shareImage.blob)||await renderCardPng(look,card));
+      const shareData=blob&&{title:copy.title,text:caption,files:[new File([blob],name,{type:'image/png'})]};
+      let shared=false,copied=false;
+      if(shareData&&navigator.share&&(!navigator.canShare||navigator.canShare(shareData))){
+        try{
+          await navigator.share(shareData);
+          shared=true;
+        }catch(error){if(error.name==='AbortError')return;}
+      }
+      let message=tr('sharedLook');
+      if(!shared){
+        try{
+          if(navigator.clipboard){
+            await navigator.clipboard.writeText(copyLinkOnly?shareUrl:caption);
+            copied=true;
+          }
+        }catch{/* Keep the link accessible when clipboard access is unavailable. */}
+        if(blob)downloadPng(blob,name);
+        message=copyLinkOnly?inviteNotice(tr(copied?'inviteCopied':'copyLinkBelow')):(copied?tr('copied')+' · ':'')+tr('shareDownload');
+        report(message);
+        if(copyLinkOnly&&!copied){
+          const link=document.createElement('a');
+          link.href=shareUrl;link.textContent=shareUrl;
+          feedback.append(' ',link);
+        }
+      }else{
+        report(message);
+      }
+      const completedTask=shareTask&&(shared||copied)&&await shareTask.ready;
+      if(completedTask){
+        const claim={share_token:completedTask.share_token,request_id:crypto.randomUUID()};
+        set(modeKey+'.shareClaim',JSON.stringify(claim));
+        const reward=await finishShare(claim);
+        if(reward.bonus_draws_awarded)report(message+' · '+tr('bonus')+' +1');
+        preparedShare=null;
+      }
+      if(campaignPlay&&isDemo&&(shared||copied)){
         const result=await api('/api/game/share',{user_id:uid,activity_id:aid,play_id:play.play_id});
         campaignState={...campaignState,remaining_chances:result.remaining_chances};renderChance();
         if(result.granted)report(message+' · '+tr('bonus')+' +'+result.granted);
@@ -946,7 +1314,8 @@
     }catch(e){if(e.name!=='AbortError')report(e.message||tr('failed'));}
     finally{shareBusy=false;buttons.forEach(button=>button.disabled=false);}
   }
-  byId('share').onclick=byId('roast-share').onclick=shareLook;
+  byId('share').onclick=byId('roast-share').onclick=()=>shareLook();
+  byId('roast-copy-invite').onclick=()=>shareLook(true);
 
   function revealTiles(look,newProductIds){
     const slots=Object.fromEntries(look.items.map(key=>[data.products[key].slot,key]));
@@ -965,128 +1334,6 @@
       {label:tr('packAccessory'),products:slots.acc&&slots.socks
         ? [productTile(slots.acc),productTile(slots.socks)] : [productTile(slots.acc||slots.socks)]},
     ];
-  }
-
-  function prepareFitting(look){
-    const label=byId('fitting-item');
-    const previous=[current,activeCard,viewingHistory];
-    let worn=pilot?[...current.items]:[];
-    const fitted=new Set();
-    let queue=Promise.resolve(),complete=false;
-    if(!pilot)display(customLook(look.model));
-    label.hidden=true;
-    stage.dataset.fitted='0';
-
-    async function animateItem(item,frames,duration,easing){
-      const first=frames[0],last=frames.at(-1);
-      let animation;
-      try{animation=item.animate?.(frames,{duration,easing,fill:'both'});}
-      catch{/* The CSS transition handles unavailable motion effects. */}
-      if(animation){
-        await animation.finished.catch(()=>{});
-        Object.assign(item.style,{transform:last.transform,opacity:last.opacity});
-        animation.cancel();
-        return;
-      }
-      Object.assign(item.style,{transform:first.transform,opacity:first.opacity});
-      item.getBoundingClientRect();
-      item.style.transition=`transform ${duration}ms ${easing}, opacity ${duration}ms ${easing}`;
-      Object.assign(item.style,{transform:last.transform,opacity:last.opacity});
-      await new Promise(resolve=>setTimeout(resolve,duration));
-      item.style.transition='';
-    }
-
-    function flyToTurntable(sprite, key, origin, stacked){
-      const [ax,ay]=origin;
-      const beginning=performance.now();
-      return new Promise(resolve=>{
-        function step(now){
-          const progress=Math.min(1,(now-beginning)/770);
-          const [x,y]=turntable.stagePoint(key);
-          const path=progress*progress*(3-2*progress);
-          const arc=4*path*(1-path)*(stacked?28:Math.min(106,Math.abs(x-ax)*.23+30));
-          const size=.43*(1-path)+.14*path+.80*Math.sin(Math.PI*path);
-          const opacity=Math.min(1,(1-progress)/.14);
-          sprite.style.transform=`translate3d(${ax+(x-ax)*path}px,${ay+(y-ay)*path-arc}px,0) rotate(${-8*Math.sin(Math.PI*path)}deg) scale(${size})`;
-          sprite.style.opacity=opacity;
-          stage.dataset.flightAngle=stage.dataset.angle;
-          stage.dataset.flightTarget=[x,y].join(',');
-          if(progress<1&&!complete)requestAnimationFrame(step);
-          else resolve();
-        }
-        requestAnimationFrame(step);
-      });
-    }
-
-    async function land(product,card,chime){
-      if(!wardrobe.hasAsset(product.key))return;
-      const nextWorn=wardrobe.equip(worn,product.key,true);
-      const ready=turntable?true:wardrobe.preload(product.key).catch(()=>null);
-      const piece=card.querySelector(`[data-product-key="${CSS.escape(product.key)}"] img`)||card;
-      if(turntable){
-        const target=turntable.stagePoint(product.key)[1];
-        const minimum=document.querySelector('header').getBoundingClientRect().bottom+54;
-        if(target<minimum)window.scrollBy({top:target-minimum,behavior:'instant'});
-      }
-      const to=stage.getBoundingClientRect(),from=piece.getBoundingClientRect();
-      const [x,y]=(turntable||wardrobe).stagePoint(product.key);
-      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const sprite=new Image();sprite.src=product.photo;sprite.alt=product.name;sprite.className='fitting-flight';
-      sprite.dataset.productKey=product.key;
-      sprite.setAttribute('aria-hidden','true');
-      const ax=from.left+from.width/2,ay=from.top+from.height/2;
-      const stacked=to.bottom<from.top;
-      const lift=stacked ? ay+(y-ay)*.56 : Math.max(62,Math.min(ay,y)-Math.min(76,Math.abs(ax-x)*.19+30));
-      const start={transform:`translate3d(${ax}px,${ay}px,0) scale(${reduced ? .76 : .45})`,opacity:1};
-      const end={transform:`translate3d(${x}px,${y}px,0) scale(.12)`,opacity:0};
-      document.body.append(sprite);
-      stage.dataset.inFlight='true';
-      try{
-        if(turntable&&!reduced){
-          Object.assign(sprite.style,start);
-          await flyToTurntable(sprite,product.key,[ax,ay],stacked);
-        }else await animateItem(sprite,reduced?[start,end]:[
-          start,
-          {transform:`translate3d(${ax+(x-ax)*.14}px,${ay+(lift-ay)*.42}px,0) rotate(-6deg) scale(.96)`,offset:.21},
-          {transform:`translate3d(${ax+(x-ax)*.55}px,${lift}px,0) rotate(-4deg) scale(1.06)`,offset:.55},
-          end,
-        ],reduced?430:770,'ease-in-out');
-        sprite.remove();
-        if(!await ready||complete)return;
-        worn=nextWorn;
-        display(customLook(look.model,worn));
-        fitted.add(product.key);stage.dataset.fitted=String(fitted.size);
-        label.textContent=tr('fittedItem')+' · '+product.name;label.hidden=false;
-        chime();
-        if(!reduced){
-          const [landX,landY]=(turntable||wardrobe).stagePoint(product.key);
-          const flare=document.createElement('i');flare.className='fitting-impact';flare.setAttribute('aria-hidden','true');
-          flare.style.left=landX-30+'px';flare.style.top=landY-30+'px';document.body.append(flare);
-          animateItem(flare,[{transform:'scale(.32)',opacity:1},{transform:'scale(1.85)',opacity:0}],
-            260,'ease-out').finally(()=>flare.remove());
-        }
-      }finally{
-        sprite.remove();
-        delete stage.dataset.inFlight;
-        delete stage.dataset.flightAngle;
-        delete stage.dataset.flightTarget;
-      }
-    }
-    return {
-      reveal(tile,card,chime){
-        queue=queue.catch(()=>{}).then(async()=>{
-          for(const product of tile.products)if(!complete&&product.key&&!fitted.has(product.key))await land(product,card,chime);
-        });
-        return queue;
-      },
-      clear(committed=false){
-        if(complete)return;
-        complete=true;label.hidden=true;
-        delete stage.dataset.inFlight;
-        delete stage.dataset.fitted;
-        if(!committed)display(...previous);
-      },
-    };
   }
 
   async function campaignCopy(play,look,fallback,controller){
@@ -1115,14 +1362,18 @@
     if(!pending&&(!canCampaign||campaignState||mode==='free')&&!candidates.length){
       pack.resetRibbon(true);status(tr('noMatch'));return;
     }
+    if(prizePreview&&mode==='preview'&&matchMedia('(max-width:760px)').matches){
+      byId('pack-view').scrollIntoView({block:'center',behavior:'instant'});
+    }
     busy=true;updatePackActions();status(tr('opening'));
     const selectedForRound=selected;
-    let fitting;
+    let table,flight;
     try{
       let look,play;
       if(mode==='campaign'){
         if(!campaignState){await loadCampaign();status();pack.resetRibbon(true);return;}
-        const payload=pending||{request_id:crypto.randomUUID(),character_id:selectedForRound,held_item_id:null,expected_version:campaignState.config_version};
+        const payload=pending||{request_id:crypto.randomUUID(),character_id:selectedForRound,held_item_id:null,
+          expected_version:campaignState.config_version,...(!isDemo&&invite?{invite_id:invite}:{})};
         set(modeKey+'.pending',JSON.stringify(payload));
         const result=await api('/api/game/spin',{
           ...payload,user_id:uid,activity_id:aid,locale:campaignLocale,presentation:'ai-photo',
@@ -1140,9 +1391,11 @@
           if(!look||(result.character_id!=null&&result.character_id!==look.model)||
             (payload.character_id!=null&&look.model!==payload.character_id)||
             JSON.stringify(resultIds)!==JSON.stringify(look.items.map(key=>data.products[key].id)))throw Error(tr('failed'));
-          play={activity_id:aid,play_id:result.play_id,request_id:result.request_id,
-            photo_look:look.id,reward:result.reward,coupon_award:result.coupon_award};
+          play={activity_id:aid,play_id:result.play_id,request_id:result.request_id,prize_id:result.prize_id,
+            photo_look:look.id,reward:result.reward,coupon_award:result.coupon_award,reward_award:result.reward_award};
           campaignState={...campaignState,remaining_chances:result.remaining_chances,
+            reward_awards:result.reward_award?[result.reward_award,...(campaignState.reward_awards||[])
+              .filter(award=>award.play_id!==result.play_id)]:campaignState.reward_awards,
             coupon_awards:result.coupon_award?[result.coupon_award,...(campaignState.coupon_awards||[])
               .filter(award=>award.play_id!==result.play_id || !award.play_id)]:campaignState.coupon_awards};
           renderChance();
@@ -1160,6 +1413,9 @@
         if(!candidates.length){pack.resetRibbon(true);status(tr('noMatch'));return;}
         look=drawFrom(candidates);
       }
+      const preview=mode==='preview';
+      const award=preview?await drawPreviewPrize(look):playAward(play);
+      const receipt=award&&awardContent(award,look);
       if(viewingHistory)restoreSelected();
       const copy=localCopy(look);
       const notesController=new AbortController();
@@ -1167,19 +1423,30 @@
       const record={
         id:play?play.activity_id+':'+play.play_id:crypto.randomUUID(),
         lookId:look.id,characterId:look.model,play,practiceOnly:isDemo&&!play,copy,copyLanguage:reviewLanguage(campaignLocale),
+        ...(preview?{previewActivity:aid,previewMiss:!award}:{}),
       };
       let saved=pilot?null:await addCard(record,look);
       const seen=pilot?new Set(journal().collected):null;
       const newProductIds=saved?saved.newProductIds:productIds(look).filter(id=>!seen.has(id));
       if(saved)remember(look,saved.record);
       syncDexProgress();
-      fitting=prepareFitting(look);
-      const animation=pack.animate(revealTiles(look,newProductIds),{skip:tr('skip'),all:tr('flipAll'),one:tr('flipOne')},fitting.reveal);
+      // Decode together during the opening so the outfit can be applied as one change.
+      const outfitReady=Promise.allSettled([...look.items.map(wardrobe.preload),turntable?.preload(look.items)]);
+      let portraitReady;
+      const animation=pack.animate(revealTiles(look,newProductIds),
+        {skip:tr('skip'),all:tr('flipAll'),one:tr('flipOne')},async()=>{
+          await outfitReady;
+          await display(look,saved?.record||record,look.model!==selected);
+          const photo=byId('roast-photo');
+          portraitReady=(turntable||wardrobe).portrait(photo,look).then(()=>photo.decode()).then(()=>true,()=>false);
+        },Boolean(play||preview),award?Object.assign(card=>{
+          flight=(window.PackWinEffects?.launchWinningPrize||couponsUI.launchPrize)(card,couponsUI.createPrizeSeal(award.prize_id),award.prize_id);
+        },{prizeId:award.prize_id}):null);
       if(play){
         lastPlay=play;
         set(modeKey+'.last',JSON.stringify(lastPlay));set(modeKey+'.pending','');
       }
-      if(await animation)notesController.abort();
+      table=await animation;
       if(!saved){
         saved=await addCard(record,look);
         remember(look,saved.record);
@@ -1191,19 +1458,36 @@
           if(entry){entry.copy=finishedCopy;persistJournal(state);}
         });
         saved.record.copy=finishedCopy;
+        byId('lookTitle').textContent=finishedCopy.title;
       }
       failedMode='';
-      fitting.clear(true);
-      display(look,saved.record,look.model!==selected);
       syncDexProgress();
-      stage.classList.remove('revealed');void stage.offsetWidth;stage.classList.add('revealed');
-      const copyPack=play&&campaignUI.pickCampaignCopy(campaignState.config,campaignLocale);
-      status(play?.reward?(copyPack?.win||(!isDemo?couponsUI.campaignText(campaignLocale,'won'):tr('win')))+' · '+campaignUI.rewardName(play.reward,campaignLocale):
-        play?(copyPack?.miss||(!isDemo?couponsUI.campaignText(campaignLocale,'miss'):tr('miss'))):'');
+      if(!award)status(play?couponsUI.missMessage(campaignState.config,campaignLocale):'');
+      await flight?.ready;
       await waitForRewardBrowse();
-      showCard(true);
+      if(preview){
+        previewCounts.draws++;
+        if(award)previewCounts.wins++;
+        renderPreviewTools();
+      }
+      if(award){
+        showPrize(award,preview,false,receipt,flight?.rect());
+        flight?.remove();
+        await new Promise(resolve=>byId('prize-dialog').addEventListener('close',resolve,{once:true}));
+      }
+      if(play?.reward){
+        const copyPack=campaignUI.pickCampaignCopy(campaignState.config,campaignLocale);
+        const win=copyPack?.win||(isDemo?tr('win'):couponsUI.campaignText(campaignLocale,'won'));
+        status(win+' · '+campaignUI.rewardName(play.reward,campaignLocale));
+      }
+      showCard(Boolean(award)||!(play||preview),await portraitReady);
+      if(table.clearTable){
+        byId('roast-dialog').addEventListener('close',table.clearTable,{once:true});
+        table=null;
+      }
       await showBadges(saved.badges);
     }catch(error){
+      if(mode==='preview'&&error.code==='version_conflict')await loadCampaign().catch(()=>{});
       if(mode==='campaign'&&error.status>=400&&error.status<500){
         if(modeKey)set(modeKey+'.pending','');
         await loadCampaign().catch(()=>{});
@@ -1211,7 +1495,8 @@
       failedMode=mode;
       status(error.code==='no_matching_photo'?tr('noMatch'):error.message||tr('failed'));
     }finally{
-      fitting?.clear();
+      flight?.remove();
+      table?.clearTable?.();
       busy=false;updatePackActions();
     }
   }
@@ -1230,17 +1515,29 @@
       return;
     }
     const demo=isDemo;
-    byId('studio-entry').textContent=lang==='zh'?'运营工作台':'Campaign studio';
+    byId('studio-entry').textContent=tr('campaignStudio');
     const entry=new URL(demo?'./demo.html#studio':'./studio.html',url);
     const activity=aid||url.searchParams.get('activity_id');
     if(demo){entry.searchParams.set('market',market);entry.searchParams.set('practice','1');}
     if(!demo && activity)entry.searchParams.set('activity_id',activity);
+    if(studioPreview){
+      entry.searchParams.set('market',market);
+      entry.searchParams.set('resume_preview',studioPreview);
+      const source=url.searchParams.get('source_activity');
+      if(source)entry.searchParams.set('activity_id',source);
+    }else if(activity&&url.searchParams.get('from')==='studio'){
+      entry.searchParams.set('resume_preview',activity);
+    }
+    const back=byId('studio-return');
+    if(back&&(studioPreview||url.searchParams.get('from')==='studio')){
+      back.href=entry.href;back.hidden=false;
+    }
     byId('studio-entry').href=entry.href;
     byId('studio-footer').hidden=false;
   }
   function translate(){
     updateStudioLink();
-    const live=Boolean(campaignState&&!isDemo&&localization);
+    const live=Boolean((campaignState||previewState||pilot)&&localization);
     document.documentElement.lang=live?campaignLocale:lang==='zh'?'zh-CN':'en';
     document.documentElement.dir=live&&localization.isRtl(campaignLocale)?'rtl':'ltr';
     document.querySelectorAll('[data-i]').forEach(el=>el.textContent=tr(el.dataset.i));
@@ -1248,11 +1545,25 @@
     document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',tr(el.dataset.label)));
     updateTurntableEntry();
     byId('lang').textContent=live?localization.localeLabel(campaignLocale):(lang==='zh'?'EN':'中文');
+    byId('lang').setAttribute('aria-label',tr('language'));
+    byId('invite-link').setAttribute('aria-label',tr('inviteFriends'));
     if(live){
       document.title=localization.t(campaignLocale,'pageTitle');
-      campaignUI.setUiLocale(campaignLocale);
+      campaignUI?.setUiLocale(campaignLocale);
       byId('pack-tags').setAttribute('aria-label',tr('packContents'));
-      byId('campaign-offers').setAttribute('aria-label',couponsUI.campaignText(campaignLocale,'offers'));
+      if(couponsUI)byId('campaign-offers').setAttribute('aria-label',couponsUI.campaignText(campaignLocale,'offers'));
+    }
+    if(previewState){
+      const {config,tiers,ready}=previewState;
+      const offers=byId('campaign-offers');
+      offers.hidden=false;
+      couponsUI.paintOffers(offers,config,tiers,campaignLocale,Date.now(),{preview:true,header:true,illustrated:false,
+        onPreviewAward:tier=>showPrize(previewAward(tier),true,true)});
+      byId('chance').textContent=ready?couponsUI.campaignText(campaignLocale,'preview'):tr('draftPoolPending');
+      byId('campaign').hidden=false;byId('draw').hidden=false;
+      byId('draw').textContent=tr('testDraw');
+      byId('campaign-name').textContent=config.region;
+      renderPreviewTools();
     }
     byId('intro').textContent=viewKeys.length+' '+tr('intro')+'  /  '+viewLooks.length+' '+tr('sets');
     byId('paper-doll').setAttribute('aria-label',tr('previewLabel'));
@@ -1261,25 +1572,76 @@
     else syncDexProgress();
     if(byId('character-picker').open)profileOptions();
   }
-  byId('lang').onclick=()=>{if(busy)return;
-    if(campaignState&&!isDemo){
-      const list=campaignState.config.locales;
-      campaignLocale=list[(list.indexOf(campaignLocale)+1)%list.length];requestedLocale=campaignLocale;
-      lang=campaignLocale.startsWith('zh')?'zh':'en';
-    }else{lang=lang==='zh'?'en':'zh';campaignLocale=lang;}
-    if(!portable){const here=new URL(location.href);here.searchParams.set('lang',campaignLocale);history.replaceState(null,'',here);}
-    set(scope+'language',lang);translate();};
-  restoreSelected();
-  translate();
+  const languageDialog=document.createElement('dialog');
+  languageDialog.id='language-dialog';languageDialog.setAttribute('aria-labelledby','language-title');
+  document.body.append(languageDialog);
+  byId('lang').setAttribute('aria-haspopup','dialog');
+  byId('lang').setAttribute('aria-controls','language-dialog');
+  byId('lang').onclick=()=>{
+    const config=(previewState||campaignState)?.config;
+    const list=isDemo?[...new Set([config?.default_locale||campaignLocale,'zh','en'])]
+      :config?.locales?.length?config.locales:['zh','en'];
+    const title=document.createElement('h2');title.id='language-title';title.textContent=tr('language');
+    const choices=list.map(locale=>{
+      const selected=locale===campaignLocale;
+      const label=localization?.localeLabel(locale)||(locale==='zh'?'简体中文':'English');
+      const choice=button(label+(selected?' ✓':''),async()=>{
+        if(!selected){
+          languageDialog.inert=true;
+          try{await localization?.loadPlayerLanguage(locale);}
+          catch{status(tr('failed'));return;}
+          finally{languageDialog.inert=false;}
+          campaignLocale=requestedLocale=locale;lang=locale.startsWith('zh')?'zh':'en';
+          if(invitationUrl){
+            const link=new URL(invitationUrl);link.searchParams.set('lang',locale);invitationUrl=link.href;
+          }
+          if(!portable){const here=new URL(location.href);here.searchParams.set('lang',locale);history.replaceState(null,'',here);}
+          set(scope+'language',lang);translate();
+        }
+        languageDialog.close();
+      });
+      choice.lang=locale;choice.dir='auto';choice.dataset.locale=locale;
+      choice.setAttribute('aria-pressed',String(selected));return choice;
+    });
+    const close=button('×',()=>languageDialog.close());close.setAttribute('aria-label',tr('close'));close.className='close';
+    languageDialog.replaceChildren(title,close,...choices);
+    if(list.length===1){
+      const note=document.createElement('p');note.textContent=tr('singleLanguage');languageDialog.append(note);
+    }
+    languageDialog.showModal();
+  };
+  if(studioPreview){
+    previewState=read('style-slot.player-preview.'+market,null);
+    if(previewState?.config?.activity_id!==studioPreview||previewState.config.region!==market)
+      throw new Error('请回到运营工作台，重新打开这个站点的草稿预览。');
+    const prizeConfig=await import('./prize-config.js');
+    [localization,fittingLanguage,couponsUI]=await Promise.all([import('./i18n.js'),import('./fitting-language.js'),import('./coupon-view.js')]);
+    previewState.tiers=previewState.config.tiers.map(tier=>({...tier,terms:previewState.coupons?.[tier.prize_id]}));
+    previewState.ready=prizeConfig.inspectPrizeConfig(previewState.config,null).complete;
+    await applyPool({config:previewState.config,config_version:1});
+  }else if(pilot&&!portable){
+    [localization,fittingLanguage]=await Promise.all([import('./i18n.js'),import('./fitting-language.js')]);
+    const {markets}=await import('./game-api.js');
+    campaignLocale=entryLocale||markets[market]?.locale||lang;
+    await localization.loadPlayerLanguage(campaignLocale);
+    lang=campaignLocale.startsWith('zh')?'zh':'en';
+  }
+  await selectBodySize(get(bodySizeKey));
+  bodySizeControl.hidden=false;
+  function finishEntry(){
+    restoreSelected();translate();
+    document.documentElement.removeAttribute('data-loading-language');
+    if(selected===null)chooseCharacter();
+  }
   window.addEventListener('storage',event=>{
     if(event.key!==scope+'journal')return;
     if(byId('dex-dialog').open)renderDex();
     else syncDexProgress();
   });
-  if(selected===null)chooseCharacter();
+  byId('historyBtn').disabled=canCampaign;
   if(canCampaign){
     loadCampaign().catch(e=>status(e.message||tr('failed'))).finally(()=>{
-      campaignLoading=false;updatePackActions();
+      campaignLoading=false;byId('historyBtn').disabled=false;finishEntry();
     });
     const refresh=async()=>{
       if(!campaignState||document.hidden||busy)return;
@@ -1287,7 +1649,7 @@
       try{
         const params=new URLSearchParams({user_id:uid,activity_id:aid});
         const next=await api('/api/game/state?'+params);
-        if(previous===campaignState&&!busy){campaignState=next;if(next.server_now)serverOffset=Date.parse(next.server_now)-Date.now();applyPool(next);renderChance();}
+        if(previous===campaignState&&!busy){campaignState=next;if(next.server_now)serverOffset=Date.parse(next.server_now)-Date.now();await applyPool(next);renderChance();}
       }catch{/* Keep the last known activity available for retry. */}
     };
     window.addEventListener('focus',refresh);
@@ -1296,12 +1658,15 @@
     setInterval(()=>{
       if(!campaignState||isDemo||!couponsUI)return;
       const now=Date.now()+serverOffset;
-      for(const id of ['campaign-offers','campaign-awards','roast-award'])couponsUI.updateCountdowns(byId(id),campaignLocale,now);
+      for(const id of ['campaign-offers','campaign-awards','prize-reveal'])couponsUI.updateCountdowns(byId(id),campaignLocale,now);
       if(couponsUI.drawStatus(campaignState.config,now)!==campaignState.status)refresh();
       else if([...byId('campaign-offers').querySelectorAll('[data-timer-label="expires"]')]
-              .some(el=>Number(el.dataset.countdown)<=now&&el.closest('.coupon-row')&&!el.closest('.coupon-row').querySelector('.coupon-status'))){
+              .some(el=>Number(el.dataset.countdown)<=now)){
         renderChance();
       }
     },1000);
-  }
-})().catch(e=>{document.getElementById('status').textContent='试衣间载入失败，请重新打开页面。 '+e.message;});
+  }else finishEntry();
+})().catch(e=>{
+  document.documentElement.removeAttribute('data-loading-language');
+  document.getElementById('status').textContent='试衣间载入失败，请重新打开页面。 '+e.message;
+});

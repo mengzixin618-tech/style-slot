@@ -5,7 +5,9 @@ AI 活动配置核心编排服务：
 - modify_or_reuse_from_prompt：基于已有配置的一句话精准局部修改与跨站点/跨节点复用
 """
 import copy
+import json
 import re
+from uuid import uuid4
 from typing import Any, Dict, List, Optional, Set
 
 from .diff_utils import (
@@ -13,6 +15,7 @@ from .diff_utils import (
     compute_config_changes,
     sync_assumptions_after_modify,
 )
+from .pack_template import apply_pack_template, pack_site, requested as pack_requested
 from .llm_client import DeepSeekClient
 from .prompts import GENERATE_SYSTEM_PROMPT, MODIFY_SYSTEM_PROMPT, PROMPT_VERSION
 from .reference_data import (
@@ -21,7 +24,7 @@ from .reference_data import (
     GAMEPLAY_NAMES_ZH,
     LANGUAGE_NAME_MAP,
     REWARD_TYPES,
-    SITE_NAME_ALIASES,
+    mentioned_regions,
     STANDARD_GAMEPLAYS,
     format_rfc3339_in_tz,
     get_market_events,
@@ -173,6 +176,12 @@ DEFAULT_LOCALE_COPY: Dict[str, Dict[str, str]] = {
     },
 }
 
+YEAR_END_TITLES = {
+    "ar": "فعالية نهاية العام", "de": "Jahresend-Gewinnspiel", "en": "Year-End Style Draw",
+    "es": "Sorteo de fin de año", "fr": "Tirage de fin d’année", "ja": "年末抽選キャンペーン",
+    "pt": "Sorteio de fim de ano", "zh": "年末穿搭抽奖", "zh-hant": "年末穿搭抽獎",
+}
+
 
 def _locale_bucket(locale: str) -> str:
     low = (locale or "en").strip().lower().replace("_", "-")
@@ -183,6 +192,46 @@ def _locale_bucket(locale: str) -> str:
 
 def _is_rtl_locale(locale: str) -> bool:
     return _locale_bucket(locale) in ("ar", "he")
+
+
+def _requested_reuse_event(input_text: str) -> Optional[str]:
+    cue = re.search(r"(?:用于|用在|用作|节点(?:改成|改为|换成|设为))\s*([^，,。；;]+)", input_text)
+    if not cue:
+        return "年末大促" if re.search(r"\bfor (?:the |a )?year[- ]end\b", input_text, re.I) else None
+    event = cue[1].strip()
+    if event.startswith(("年末", "年底")):
+        return "年末大促"
+    return next((node for node in EVENT_DEFAULT_WINDOWS_2026 if event.startswith(node)), None)
+
+
+def _reuse_event_title(event: str, region: str, bucket: str, gameplay: str) -> str:
+    default = DEFAULT_LOCALE_COPY.get(bucket, DEFAULT_LOCALE_COPY["en"])["title"]
+    if event == "年末大促":
+        if bucket == "en" and gameplay == "wheel":
+            return "Year-End Lucky Wheel"
+        return YEAR_END_TITLES.get(bucket, default)
+    if bucket in ("zh", "zh-hant"):
+        return event
+    site = get_site_info(region)
+    if site and _locale_bucket(site["main_locale"]) == bucket:
+        event_key = re.sub(r"\s+", "", event)
+        for known in get_market_events(region):
+            if event_key in re.sub(r"\s+", "", known["event_name_zh"]):
+                return known["event_name"]
+    return default
+
+
+def _quiz_subtitle(input_text: str, bucket: str, subtitle: str) -> str:
+    match = re.search(r"答(?:完|对|了)?\s*(\d+)\s*道(?:穿搭)?题", input_text)
+    if not match:
+        return subtitle
+    questions = int(match[1])
+    if bucket == "en":
+        noun = "question" if questions == 1 else "questions"
+        return f"Answer {questions} styling {noun} to unlock the draw."
+    if bucket in ("zh", "zh-hant"):
+        return f"答完 {questions} 道穿搭题解锁抽奖。" if bucket == "zh" else f"答完 {questions} 道穿搭題解鎖抽獎。"
+    return subtitle
 
 
 def _normalize_locale_tag(tag: str, site_locales: List[str]) -> str:
@@ -361,51 +410,49 @@ def _detect_explicit_from_text(input_text: str, llm_explicit: Dict[str, Any]) ->
     return exp
 
 
-def _scan_distinct_regions_in_text(input_text: str) -> List[str]:
-    """扫描输入文本中是否同时点名了多个不同的国家站点（先剥离语种词与币种词，避免“西班牙语”误判为西班牙站）。"""
-    cleaned = input_text.replace("中东与北非站", "MENA站").replace("中东与北非", "MENA")
-    # 剥离常见语言名称与货币名称，防止“西班牙语”“巴西雷亚尔”“墨西哥比索”被当作额外站点
-    noise_terms = (
-        "印度尼西亚语", "西班牙语", "葡萄牙语", "阿拉伯语", "希伯来语", "意大利语", "印尼语", "印地语",
-        "荷兰语", "波兰语", "瑞典语", "马来语", "越南语", "菲律宾语", "台湾繁体", "香港繁体", "繁体中文",
-        "英语", "英文", "法语", "法文", "德语", "德文", "日语", "日文", "韩语", "泰语", "粤语",
-        "以色列新谢克尔", "马来西亚林吉特", "沙特里亚尔", "摩洛哥迪拉姆", "巴西雷亚尔", "墨西哥比索",
-        "菲律宾比索", "智利比索", "波兰兹罗提", "新加坡元", "新西兰元", "瑞士法郎", "瑞典克朗", "南非兰特",
-        "新台币", "印尼盾", "越南盾", "美元", "澳元", "英镑", "欧元", "日元", "韩元", "加元", "泰铢", "卢比", "港币", "港元", "台币", "纽元",
-    )
-    for nt in noise_terms:
-        cleaned = cleaned.replace(nt, " ")
-
-    found: List[str] = []
-    for alias in sorted(SITE_NAME_ALIASES.keys(), key=len, reverse=True):
-        if len(alias) < 2 or alias.isascii():
-            continue
-        if alias in cleaned:
-            reg = SITE_NAME_ALIASES[alias]
-            if reg not in found:
-                found.append(reg)
-            cleaned = cleaned.replace(alias, " ")
-    return found
+def _explicit_tier_rates(input_text: str) -> List[float]:
+    if not re.search(r"中奖率|中奖概率|概率", input_text):
+        return []
+    return [float(percent) / 100 for percent in re.findall(
+        r"(?:头奖|[一二三四五六七八九十]等奖|幸运奖|第\s*[一二三四五六七八九十\d]+\s*档|\bT\d+)"
+        r"\s*的?\s*(?:中奖率|中奖概率|概率)?\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*[%％]",
+        input_text, flags=re.IGNORECASE,
+    )]
 
 
 class AIConfigService:
     """运营侧 AI 一句话配置核心服务。"""
 
-    def __init__(self, llm_client: Optional[DeepSeekClient] = None) -> None:
+    def __init__(self, llm_client: Optional[DeepSeekClient] = None, market_template=None) -> None:
         self.llm = llm_client or DeepSeekClient()
+        self.market_template = market_template
+
+    def _market_pack(self, region):
+        return self.market_template(region) if self.market_template else None
 
     def generate_from_prompt(
         self,
         input_text: str,
         task_id: Optional[str] = None,
+        *,
+        call_logs: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         处理单条新建或异常/歧义需求，返回完整结果包（可直接用于运营后台响应或写出 eval_outputs/ai_log）。
         """
-        call_logs: List[Dict[str, Any]] = []
+        call_logs = [] if call_logs is None else call_logs
+        model_prompt = f"运营需求原文：\n{input_text}"
+        if pack_requested(input_text):
+            regions = mentioned_regions(input_text)
+            if len(regions) == 1 and pack_site(regions[0]):
+                template = dict(region=regions[0], time_window={})
+                _, known = apply_pack_template(template, self._market_pack(regions[0]))
+                model_prompt += "\n运营选择的本站 V1.1 模板如下。使用模板中已提供的值，追问缺失的当地金额。\n" + json.dumps(
+                    dict(limits=template['limits'], tiers=template['tiers'], gameplay='style_slot',
+                         gameplay_rules=template['gameplay_rules'], prices_available=known), ensure_ascii=False)
         parsed, call_logs = self.llm.chat_json(
             system_prompt=GENERATE_SYSTEM_PROMPT,
-            user_prompt=f"运营需求原文：\n{input_text}",
+            user_prompt=model_prompt,
             call_logs=call_logs,
             temperature=0.0,
         )
@@ -417,7 +464,7 @@ class AIConfigService:
             nr = normalize_region(str(r))
             if nr and nr not in norm_regions:
                 norm_regions.append(nr)
-        for nr in _scan_distinct_regions_in_text(input_text):
+        for nr in mentioned_regions(input_text):
             if nr not in norm_regions:
                 norm_regions.append(nr)
 
@@ -484,13 +531,13 @@ class AIConfigService:
 
         # 硬护栏 3：概率之和超 1 或其他由模型识别出的 blocked / clarification_required
         raw_tiers = parsed.get("tiers") or []
-        explicit_probs = [
+        model_probs = [
             float(t["probability"])
             for t in raw_tiers
-            if isinstance(t, dict) and isinstance(t.get("probability"), (int, float))
+            if isinstance(t, dict) and type(t.get("probability")) in (int, float)
         ]
-        if explicit_probs and sum(explicit_probs) > 1.0 + 1e-9:
-            prob_sum = sum(explicit_probs)
+        prob_sum = max(sum(_explicit_tier_rates(input_text)), sum(model_probs))
+        if prob_sum > 1.0 + 1e-9:
             issues = [{
                 "path": "tiers[*].probability",
                 "type": "invalid",
@@ -545,7 +592,7 @@ class AIConfigService:
 
         # 1. 玩法
         gameplay = str(parsed.get("gameplay") or "wheel").strip()
-        if any(name in input_text.lower() for name in ("shein style", "style slot")) or "穿搭拉霸" in input_text or "奇葩穿搭" in input_text:
+        if pack_requested(input_text) or any(name in input_text.lower() for name in ("shein style", "style slot")) or "穿搭拉霸" in input_text or "奇葩穿搭" in input_text:
             gameplay = "style_slot"
         elif gameplay not in STANDARD_GAMEPLAYS and gameplay != "style_slot":
             gameplay = "wheel"
@@ -738,11 +785,13 @@ class AIConfigService:
             bucket = _locale_bucket(loc)
             fb = DEFAULT_LOCALE_COPY.get(bucket, DEFAULT_LOCALE_COPY["en"])
             lc_in = copy_in.get(loc) or copy_in.get(bucket) or copy_in.get(loc.split("-")[0]) or {}
+            subtitle = str(lc_in.get("subtitle") or fb["subtitle"])
             copy_obj[loc] = {
                 "title": str(lc_in.get("title") or fb["title"]),
-                "subtitle": str(lc_in.get("subtitle") or fb["subtitle"]),
+                "subtitle": _quiz_subtitle(input_text, bucket, subtitle) if gameplay == "quiz" else subtitle,
                 "cta": str(lc_in.get("cta") or fb["cta"]),
-                "rules": str(lc_in.get("rules") or fb["rules"]),
+                # Mutable dates, limits, and rewards are rendered from the live configuration.
+                "rules": fb["rules"],
             }
             no_prize_i18n[loc] = {
                 "text": str(lc_in.get("no_prize_text") or fb["no_prize"]),
@@ -791,7 +840,6 @@ class AIConfigService:
         cfg["no_prize"] = {"i18n": no_prize_i18n}
         cfg["copy"] = copy_obj
         cfg["theme"] = theme_obj
-        cfg["assumptions"] = build_assumptions_for_generated(cfg, explicit_flags, {})
         cfg["ai"] = {
             "generated_by": "style-slot-ai-config-engine",
             "prompt_version": PROMPT_VERSION,
@@ -802,6 +850,13 @@ class AIConfigService:
             "terms_url": "https://example.com/terms/o4-promo",
         }
 
+        if pack_requested(input_text):
+            known = pack_site(region) and apply_pack_template(cfg, self._market_pack(region))[1]
+            if not known:
+                return self._pack_non_effective(task_id=task_id, input_text=input_text, status="clarification_required",
+                    issues=[dict(path="tiers", type="ambiguous", message="未提供目标站点的五档价格模板")],
+                    questions=[f"请补充 {region} 站主件到手价、金银券面额、各自最低消费和五档库存。"], call_logs=call_logs)
+        cfg["assumptions"] = build_assumptions_for_generated(cfg, explicit_flags, {})
         validation = validate_config(cfg)
         if not validation["passed"]:
             return self._pack_non_effective(
@@ -839,16 +894,43 @@ class AIConfigService:
         base_task: Optional[str] = None,
         task_id: Optional[str] = None,
         in_progress: bool = False,
+        *,
+        call_logs: Optional[List[Dict[str, Any]]] = None,
     ) -> Dict[str, Any]:
         """
         基于基准配置执行一句话局部修改（modified）或跨站点/跨节点复用（reused）。
         通过受控 Patch 机制确保未提及字段 100% 零漂移，并用确定性树对比输出精确 changes。
         """
-        call_logs: List[Dict[str, Any]] = []
+        call_logs = [] if call_logs is None else call_logs
         user_msg = (
             f"【基准活动配置 base_config】：\n{self._compact_json_for_prompt(base_config)}\n\n"
             f"【修改或复用指令 input_text】（活动是否进行中 in_progress={in_progress}）：\n{input_text}"
         )
+        pack_region = None
+        target_pack = None
+        if base_config.get("gameplay_rules", {}).get("prize_system") == "v1.1":
+            markets = set(mentioned_regions(input_text))
+            markets.discard(base_config.get("region"))
+            if len(markets)>1:
+                return self._pack_non_effective(task_id=task_id,input_text=input_text,status="clarification_required",
+                    issues=[dict(path="region",type="ambiguous",message="多个目标站点")],
+                    questions=["每个活动只对应一个站点，请选择一个目标市场。"],call_logs=call_logs,base_task=base_task)
+            if len(markets) == 1:
+                pack_region = markets.pop()
+                target_pack = self._market_pack(pack_region)
+                site = pack_site(pack_region)
+                if not site or (not target_pack and pack_region!='US'):
+                    question=(f"请补充 {pack_region} 站的 {site['currency']} 主件到手价、金银券面额和各自最低消费，并填写当地五档库存。"
+                              if site else "请先指定官方 sites.csv 中列出的目标站点。")
+                    return self._pack_non_effective(task_id=task_id,input_text=input_text,status="clarification_required",
+                        issues=[dict(path="tiers" if site else "region",type="ambiguous",message=question)],
+                        questions=[question],call_logs=call_logs,base_task=base_task)
+                if site and target_pack:
+                    market_data = {"region": pack_region, "currency": site["currency"],
+                                   "timezone": site["default_timezone"], "tiers": target_pack["tiers"]}
+                    user_msg += ("\n【已发布的目标站五档模板】\n" + self._compact_json_for_prompt(market_data)
+                                 + "\n请求采用该模板复制时，返回 reused 和目标站点。程序逐档应用模板，"
+                                   "无需在 tier_patches 重写这些数值。请按要求翻译文案。")
         patch, call_logs = self.llm.chat_json(
             system_prompt=MODIFY_SYSTEM_PROMPT,
             user_prompt=user_msg,
@@ -895,8 +977,13 @@ class AIConfigService:
         # 判断是否跨站点复用
         target_reg_raw = patch.get("target_region")
         target_region = normalize_region(target_reg_raw) if target_reg_raw else None
+        if pack_region and mode=='reused' and target_region!=pack_region:
+            return self._pack_non_effective(task_id=task_id,input_text=input_text,status="clarification_required",
+                issues=[dict(path="region",type="ambiguous",message="复制目标站点不一致")],
+                questions=[f"请确认复制到 {pack_region} 站。"],call_logs=call_logs,base_task=base_task)
         is_reuse = (mode == "reused") or (target_region is not None and target_region != base_config.get("region"))
         status_val = "reused" if is_reuse else "modified"
+        reuse_event = _requested_reuse_event(input_text) if is_reuse else None
 
         # 1. 跨站点属性切换（region、currency、activity_id、locales、timezone）与原地语言变更
         base_locales = list(base_config.get("locales") or [])
@@ -950,7 +1037,16 @@ class AIConfigService:
         if is_reuse and target_region:
             new_cfg["region"] = target_region
             site = get_site_info(target_region)
-            new_currency = site["currency"] if site else "USD"
+            if base_config.get("gameplay_rules",{}).get("prize_system")=="v1.1":
+                official=pack_site(target_region)
+                if not official:
+                    return self._pack_non_effective(task_id=task_id,input_text=input_text,status="clarification_required",
+                        issues=[dict(path="region",type="ambiguous",message="官方站点表无此站点")],
+                        questions=["请选用 sites.csv 中列出的目标站点。"],call_logs=call_logs,base_task=base_task)
+                new_currency=official["currency"]
+                new_cfg["gameplay_rules"].pop("product_pool",None)
+            else:
+                new_currency = site["currency"] if site else "USD"
             site_locales = site["locales"] if site else ["en"]
             main_locale = site["main_locale"] if site else "en"
 
@@ -971,6 +1067,9 @@ class AIConfigService:
                         new_locs.append(nl)
                 new_cfg["locales"] = new_locs
                 new_cfg["default_locale"] = main_locale if main_locale in new_locs else new_locs[0]
+            elif base_config.get("gameplay_rules",{}).get("prize_system")=="v1.1":
+                new_cfg["locales"]=list(site_locales)
+                new_cfg["default_locale"]=main_locale
             elif not explicit_lang_check.get("locales"):
                 # 检查原语言主标签是否与新站点一致
                 base_primaries = {x.split("-")[0].lower() for x in new_cfg.get("locales", [])}
@@ -1087,6 +1186,15 @@ class AIConfigService:
         # 6. 文案与主题 Patch（指令要求改文案/翻译时全语种应用；跨站复用新增语种时仅对新增语种应用译文）
         c_patch = patch.get("copy_patch") if isinstance(patch.get("copy_patch"), dict) else {}
         explicit_copy_edit = bool(re.search(r"文案|语气|口吻|标题|按钮|语言|翻译", input_text))
+        if reuse_event:
+            reuse_copy = new_cfg.setdefault("copy", {})
+            for loc in new_cfg["locales"]:
+                bucket = _locale_bucket(loc)
+                fallback = DEFAULT_LOCALE_COPY.get(bucket, DEFAULT_LOCALE_COPY["en"])
+                reuse_copy.setdefault(loc, {}).update(
+                    title=_reuse_event_title(reuse_event, new_cfg["region"], bucket, new_cfg["gameplay"]),
+                    subtitle=fallback["subtitle"],
+                )
         if c_patch and (explicit_copy_edit or added_locales):
             allowed_copy_locs = set(new_cfg["locales"]) if explicit_copy_edit else set(added_locales)
             new_cfg.setdefault("copy", {})
@@ -1097,10 +1205,16 @@ class AIConfigService:
                     new_cfg["copy"].setdefault(loc_k, {})
                     for ck, cv in loc_dict.items():
                         if isinstance(cv, str) and cv.strip() and ck in ("title", "subtitle", "cta", "rules"):
+                            if reuse_event and ck in ("title", "subtitle") and not explicit_copy_edit:
+                                continue
                             new_cfg["copy"][loc_k][ck] = cv.strip()
                     np_txt = loc_dict.get("no_prize_text")
                     if isinstance(np_txt, str) and np_txt.strip():
                         new_cfg["no_prize"]["i18n"][loc_k] = {"text": np_txt.strip()}
+
+        if is_reuse and (reuse_event or new_cfg["region"] != base_config.get("region")):
+            for locale, copy_fields in new_cfg.get("copy", {}).items():
+                copy_fields["rules"] = DEFAULT_LOCALE_COPY.get(_locale_bucket(locale), DEFAULT_LOCALE_COPY["en"])["rules"]
 
         th_patch = patch.get("theme_patch") if isinstance(patch.get("theme_patch"), dict) else {}
         if th_patch and re.search(r"色调|配色|主题色|颜色|风格", input_text):
@@ -1149,6 +1263,23 @@ class AIConfigService:
                     call_logs=call_logs,
                     base_task=base_task,
                 )
+
+        if base_config.get("gameplay_rules", {}).get("prize_system") == "v1.1":
+            from backend.prize_pool import validate_pool
+            if new_cfg["region"] != base_config["region"]:
+                # Repeating the same copy must start a new inventory ledger.
+                new_cfg["activity_id"] = f"{new_cfg['region'].lower()}_style_slot_{uuid4().hex}"
+                template = target_pack if new_cfg['region'] == pack_region else self._market_pack(new_cfg['region'])
+                known = pack_site(new_cfg['region']) and apply_pack_template(new_cfg, template)[1]
+                if not known:
+                    return self._pack_non_effective(task_id=task_id, input_text=input_text, status="clarification_required",
+                        issues=[dict(path="tiers", type="ambiguous", message="需要目标站点的独立价格模板")],
+                        questions=["请补充目标市场的主件到手价、金银券面额、各自最低消费和五档库存。"], call_logs=call_logs, base_task=base_task)
+            try:
+                validate_pool(new_cfg)
+            except (ValueError, KeyError, TypeError) as error:
+                return self._pack_non_effective(task_id=task_id, input_text=input_text, status="blocked",
+                    issues=[dict(path="tiers", type="invalid", message=str(error))], questions=[], call_logs=call_logs, base_task=base_task)
 
         # 8. 同步更新 assumptions 与校验
         new_cfg["assumptions"] = sync_assumptions_after_modify(

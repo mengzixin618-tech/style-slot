@@ -12,7 +12,8 @@ from .reference_data import find_catalog_item
 from .validator import contains_prize_promise
 
 PERSONAL_TRAITS = re.compile(
-    r"肤色|膚色|身材|身形|体型|體型|性别|性別|skin tone|body (?:shape|type)|gender",
+    r"肤色|膚色|身材|身形|体型|體型|性别|性別|年龄|年齡|民族|种族|種族|宗教|"
+    r"\b(?:skin tone|body (?:shape|type)|gender|ethnicity|religion|race|age)\b",
     re.IGNORECASE,
 )
 
@@ -202,9 +203,9 @@ class OutfitCommentaryService:
             if not title or not commentary:
                 return preset_commentary(items, event_theme, locale=locale)
 
-            violated, _ = contains_prize_promise(f"{title} {commentary} {share_caption} {roast} {styling_tip}")
-            card_text = f"{title} {roast} {styling_tip}"
-            if violated or PERSONAL_TRAITS.search(card_text):
+            player_text = " ".join((title, style_tag, commentary, roast, styling_tip, share_caption))
+            violated, _ = contains_prize_promise(player_text)
+            if violated or PERSONAL_TRAITS.search(player_text):
                 return preset_commentary(items, event_theme, locale=locale)
 
             return {

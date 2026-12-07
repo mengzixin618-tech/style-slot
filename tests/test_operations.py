@@ -24,6 +24,28 @@ class OperationsTest(unittest.TestCase):
         self.engine = Engine(':memory:', default, Catalog(), clock=lambda: self.now)
         self.addCleanup(self.engine.db.close)
 
+    def test_studio_keeps_friend_assistance_inside_outfit_activities(self):
+        draft=compose({'market':'US','input_text':'年末穿搭开袋，好友助力'},self.now)
+        copied=compose({**draft,'intent':'reuse','market':'JP','input_text':'复制到日本站，好友助力'},self.now)
+        edited=compose({**copied,'intent':'modify','input_text':'穿搭玩法带好友助力，每人每天两次'},self.now)
+        for result in (draft,copied,edited):
+            self.assertEqual(result['config']['gameplay'],'style_slot')
+            self.assertEqual(result['config']['gameplay_rules']['share_bonus_draws'],1)
+        self.assertEqual(copied['config']['region'],'JP')
+        self.assertEqual(edited['config']['limits']['per_user_draws'],2)
+        self.assertEqual(edited['config']['tiers'],copied['config']['tiers'])
+
+    def test_studio_excludes_legacy_game_from_activity_choices(self):
+        _,config=self.engine.active()
+        legacy={**config,'activity_id':'old_wheel','gameplay':'wheel','gameplay_rules':{}}
+        self.engine.publish(legacy,expected_version=0)
+        self.assertIn('old_wheel',[row['id'] for row in self.engine.list_activities()])
+        self.assertEqual([row['id'] for row in self.engine.list_activities('style_slot')],[config['activity_id']])
+        for intent in ('modify','reuse','node'):
+            result=compose({'intent':intent,'config':legacy,'market':'US','input_text':'每人每天两次'},self.now)
+            self.assertEqual(result['status'],'clarification_required')
+            self.assertNotIn('config',result)
+
     def french_draft(self):
         initial = compose({'input_text': PROMPT, 'market': 'FR'}, self.now)
         modified = compose({**initial, 'input_text': '只把第二档改为 48 小时', 'intent': 'modify',
@@ -179,7 +201,7 @@ class OperationsTest(unittest.TestCase):
         draft=compose(body,self.now)
         self.assertEqual(draft['details']['event_id'],'year_end')
         self.assertFalse(draft['details']['node_confirmed'])
-        self.assertEqual(len(draft['suggestions']),14)
+        self.assertNotIn('gameplay',{item['group'] for item in draft['suggestions']})
         client=Mock(is_configured=False)
         self.assertEqual(assist(copy.deepcopy(draft),body,client)['model']['status'],'unconfigured')
         client.chat_json.assert_not_called()

@@ -1,11 +1,17 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=rotate-fit-compact-1"></head>
-<body><header><div class="bar"><a class="brand" href="#main">SHEIN STYLE</a><nav class="main-nav" aria-label="SHEIN STYLE">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=grand-cue"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"></head>
+<body><script>if(location.protocol!=='file:')document.documentElement.setAttribute('data-loading-language','');</script><header><div class="bar"><a class="brand" href="#main">SHEIN STYLE</a><nav class="main-nav" aria-label="SHEIN STYLE">
   <a href="#main" data-i="fitting">试衣间</a><a href="#wardrobe" data-i="freeStyling">自由穿搭</a>
   <button id="dexBtn" aria-haspopup="dialog"><span data-i="dex">穿搭图鉴</span> <b id="dex-nav-progress"></b></button>
   <button id="trophy-btn" aria-haspopup="dialog" data-i="trophyRoom">奖杯柜</button>
-</nav><div class="util"><button id="historyBtn" data-i="history">开包记录</button><button id="albumBtn"><span data-i="saved">收藏</span> <b id="count">0</b></button><button id="lang" aria-label="中文 / English">EN</button></div></div></header>
-<main id="main"><div class="title"><h1 lang="en">#SHEINtrend Room</h1><p id="intro" hidden></p></div>
+</nav><div class="util"><button id="historyBtn" disabled data-i="history">开包记录</button><button id="albumBtn"><span data-i="saved">收藏</span> <b id="count">0</b></button><button id="lang" aria-label="中文 / English">EN</button></div></div></header>
+<main id="main"><div class="title"><h1 lang="en" dir="ltr">#SHEINtrend Room</h1><p id="intro" hidden></p><a id="studio-return" href="./studio.html" hidden><span aria-hidden="true">←</span> <span data-i="campaignStudio"></span></a></div>
+<div id="preview-tier-field" hidden>
+  <fieldset id="preview-tier">
+    <legend id="preview-tier-label"></legend>
+    <div id="preview-tier-options"></div>
+  </fieldset>
+</div>
 <div class="layout">
 <section class="visual" id="fitting-panel">
   <div class="styling-entry">
@@ -13,10 +19,18 @@
     <span data-i="stylingGuide">去衣橱挑单品试穿，在模特下方点「脱下」。</span>
   </div>
   <div class="character-bar"><strong id="character-name"></strong><button id="change-character" data-i="changeCharacter">更换角色</button></div>
+  <div id="avatar-body-size" hidden>
+    <span id="avatar-body-size-label" data-i="avatarBodySize">体型</span>
+    <fieldset aria-labelledby="avatar-body-size-label">
+      <label><input type="radio" name="avatar-body-size" value="small"><span data-i="avatarBodySmall">小体型</span></label>
+      <label><input type="radio" name="avatar-body-size" value="medium" checked><span data-i="avatarBodyMedium">中体型</span></label>
+      <label><input type="radio" name="avatar-body-size" value="large"><span data-i="avatarBodyLarge">大体型</span></label>
+    </fieldset>
+  </div>
   <div id="stage">
-    <canvas id="avatar-turntable" role="img" aria-label="八方向试衣预览" hidden></canvas>
+    <canvas id="avatar-turntable" role="img" aria-label="多角度试衣预览" hidden></canvas>
     <div id="paper-doll" role="img" aria-label="试衣预览">
-      <img src="/assets/base-model.png" class="layer-base-model" alt="" draggable="false">
+      <img src="/assets/ai-wardrobe/base-model-cutout.webp" class="layer-base-model" alt="" draggable="false">
       <img class="layer-bag-back" data-slot="bag-back" alt="" draggable="false">
       <img class="layer-shoes" data-slot="socks" alt="" draggable="false">
       <img class="layer-shoes" data-slot="shoe-ground" alt="" draggable="false">
@@ -28,7 +42,6 @@
       <img class="layer-outerwear" data-slot="hat" alt="" draggable="false">
       <img src="/assets/front-hair.png" class="layer-front-hair" alt="" draggable="false">
     </div>
-    <output id="fitting-item" aria-live="polite" hidden></output>
   </div>
   <div id="avatar-controls" hidden>
     <button id="avatar-left" type="button" data-label="avatarLeft">←</button>
@@ -41,7 +54,7 @@
     <div id="worn-list"></div>
   </section>
   <div class="outfit-tools">
-    <a id="turntable-entry" class="turntable-entry" data-i="turntableEntry" hidden>八方向试穿</a>
+    <a id="turntable-entry" class="turntable-entry" data-i="turntableEntry" hidden>多角度试穿</a>
     <button id="avatar-reset" type="button" data-i="avatarReset" hidden>重置试穿</button>
     <button id="random-outfit" type="button" disabled data-i="randomOutfit">随机换装</button>
     <button id="worn-photo" type="button" aria-haspopup="dialog" hidden data-i="productPhoto">查看商品原图</button>
@@ -70,14 +83,22 @@
   <div class="pack-actions"><button class="primary" id="shuffle" disabled data-i="spin">拉开丝带</button><button id="reveal-tags" type="button" class="primary" hidden></button><button id="skip-pack" type="button" hidden data-i="skip">跳过动画</button><button id="pack-mute" type="button" hidden data-i="packMute" aria-pressed="false">静音</button></div>
   </div>
   <div class="campaign-panel">
-  <section id="campaign-offers" hidden aria-label="Campaign rewards"></section>
   <div id="campaign" hidden><small id="campaign-name" dir="auto"></small><button id="draw" disabled></button><output id="chance"></output></div>
+  <div id="prize-preview-tools" hidden>
+    <output id="preview-count" hidden></output>
+    <a id="prize-preview-link" href="?prize_preview=1">不限次试抽</a>
+  </div>
+  <section id="pack-progress" hidden aria-live="polite">
+    <p id="pack-wins"></p><p id="invite-progress"></p>
+    <button id="share-ootd" type="button" disabled></button> <button id="invite-friends" type="button"></button><input id="invite-link" readonly hidden aria-label="Invitation link">
+  </section>
   <details id="campaign-owned" hidden><summary id="campaign-owned-title"></summary><div id="campaign-awards"></div></details>
+  <section id="campaign-offers" hidden aria-label="Campaign rewards"></section>
   <p id="campaign-rules" dir="auto" hidden></p><p id="status" role="status"></p>
   </div>
 </section>
 <section class="panel">
-  <div class="kicker"><span>LOOKBOOK</span><span id="lookId"></span></div>
+  <div class="kicker"><span data-i="lookbook">造型手册</span><span id="lookId"></span></div>
   <h2 id="lookTitle"></h2><p id="lookCopy"></p><div id="items"></div>
   <div class="buttons"><button id="show-card" hidden data-i="roastCard">吐槽穿搭卡</button><button id="save" data-i="save">收藏造型</button></div>
   <div class="tools"><button id="card" data-i="card">下载造型卡 ↓</button><button id="back-to-character" hidden data-i="backToCharacter">返回当前角色</button></div>
@@ -88,11 +109,12 @@
 <dialog id="album"><div class="heading"><h2 data-i="collection">我的造型</h2><button class="close" aria-label="Close">×</button></div><div id="savedList"></div></dialog>
 <dialog id="character-picker" aria-labelledby="pickerTitle">
   <div class="heading"><h2 id="pickerTitle" data-i="chooseCharacter">选择试衣角色</h2><button id="cancel-character" class="close" aria-label="Close" hidden>×</button></div>
+  <div id="character-preview-tiers"></div>
   <p data-i="pickerHelp">角色决定开包搭配池，所有搭配均在同一素体上预览。</p>
   <div class="character-filters"><label><span data-i="gender">性别</span><select id="gender"></select></label><label><span data-i="shape">体型</span><select id="shape"></select></label><label><span data-i="tone">肤色</span><select id="tone"></select></label></div>
   <div id="characters"></div>
   <button id="confirm-character" class="primary" disabled data-i="confirmCharacter">确认角色</button>
-  <a id="turntable-picker-entry" class="turntable-entry" data-i="turntableEntry" hidden>八方向试穿</a>
+  <a id="turntable-picker-entry" class="turntable-entry" data-i="turntableEntry" hidden>多角度试穿</a>
 </dialog>
 <dialog id="dex-dialog" aria-labelledby="dex-title">
   <div class="catalog-dialog-head">
@@ -112,12 +134,21 @@
   <div class="roast-surface">
   <div class="heading"><h2 id="roast-heading" data-i="roastCard">吐槽穿搭卡</h2><button class="close" aria-label="Close">×</button></div>
   <div class="roast-body"><img id="roast-photo" alt=""><div class="roast-copy"><small id="roast-character"></small><h3 id="roast-title"></h3><p id="roast-line"></p><p id="roast-tip"></p><ul id="roast-items"></ul></div></div>
-  <section id="roast-award" hidden></section>
-  <div class="roast-collection"><button id="roast-collected" type="button"></button><span id="roast-duplicates" hidden data-i="allCollected">已全部收录</span></div>
-  <div class="buttons"><button id="roast-save" data-i="save">收藏造型</button><button id="roast-export" data-i="card">下载造型卡 ↓</button><button id="roast-share" class="primary" data-i="shareFriend">分享给好友</button></div>
-  <output id="roast-share-status" aria-live="polite" hidden></output>
   <div class="roast-sheen" aria-hidden="true"></div>
   </div>
+  <div class="roast-actions">
+  <p id="roast-note" hidden></p>
+  <div class="buttons"><button id="roast-save" data-i="save">收藏造型</button><button id="roast-export" data-i="card">下载造型卡 ↓</button><button id="roast-share" class="primary" data-i="shareFriend">分享给好友</button></div>
+  <div class="roast-collection"><button id="roast-collected" type="button"></button><span id="roast-duplicates" hidden data-i="allCollected">已全部收录</span></div>
+  <div id="roast-invite" hidden><button id="roast-copy-invite" type="button" data-i="copyInvite">复制助力链接</button> <small id="roast-invite-hint"></small></div>
+  <output id="roast-share-status" aria-live="polite" hidden></output>
+  </div>
+</dialog>
+<dialog id="prize-dialog" aria-labelledby="prize-heading">
+  <button type="button" class="close" aria-label="关闭">×</button>
+  <h2 id="prize-heading"></h2>
+  <div id="prize-reveal"></div>
+  <form method="dialog"><button id="prize-continue" class="primary" value="continue"></button></form>
 </dialog>
 <template id="trophy-mark"><span class="trophy-mark" aria-hidden="true"><i class="trophy-bowl"></i><i class="trophy-foot"></i></span></template>
 <div id="trophy-toast" role="status" hidden><div id="trophy-announcements"></div></div>
@@ -128,8 +159,10 @@
 <script src="./assets/pack-vendor/CustomEase.min.js" defer></script>
 <script src="./pack-model.js?v=atelier-bow-1" defer></script>
 <script src="./shopping-bag.js?v=fan-2" defer></script>
-<script src="./pack-audio.js" defer></script>
-<script src="./outfit-pack.js?v=fan-2" defer></script>
-<script src="./paper-doll.js?v=on-foot-1" defer></script>
-<script src="./avatar-turntable.js?v=rotate-fit-1" defer></script>
-<script src="./ai-fitting.js?v=rotate-fit-1" defer></script></body></html>
+<script src="./pack-audio.js?v=grand-cue" defer></script>
+<script src="./pack-win-effects.js?v=grand-cue" defer></script>
+<script src="./outfit-pack.js?v=grand-cue" defer></script>
+<script src="./avatar-body.js?v=coverage-1" defer></script>
+<script src="./paper-doll.js?v=shoe-cutout-1" defer></script>
+<script src="./avatar-turntable.js?v=flat-collar-1" defer></script>
+<script src="./ai-fitting.js?v=sealed-reveal" defer></script></body></html>

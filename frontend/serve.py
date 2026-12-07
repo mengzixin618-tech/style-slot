@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import socket
 import sys
 import threading
 from urllib.parse import parse_qsl, urlencode, unquote, urlsplit
@@ -26,10 +27,22 @@ def module_root(package, branch):
 class FrontServer(ThreadingHTTPServer):
     # A fresh fitting room opens ES modules and photos concurrently.
     request_queue_size = 128
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if os.name == "nt":
+            # On Windows SO_REUSEADDR can let two previews answer the same URL.
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 class FrontHandler(SimpleHTTPRequestHandler):
     home = None
+
+    def end_headers(self):
+        if urlsplit(self.path).path.endswith((".html", ".js", ".css", ".json")):
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
 
     def translate_path(self, url):
         path = unquote(urlsplit(url).path)
@@ -56,6 +69,8 @@ class FrontHandler(SimpleHTTPRequestHandler):
                 return False
             if len(bits) == 1:
                 return path.endswith((".html", ".js", ".css"))
+            if len(bits) == 2 and bits[0] in ("ribbon-atelier", "prize-atelier"):
+                return path.endswith((".html", ".js", ".css", ".json"))
             return bits[0] == "assets" and path.endswith((".js", ".json", ".jpg", ".webp", ".png", ".txt", ".md"))
         if path != "/" and not allowed():
             self.send_error(404)
@@ -87,7 +102,8 @@ class DemoHandler(FrontHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--demo", action="store_true", help="Run the standalone game on port 5174 (no catalog required)")
-    parser.add_argument("--open", action="store_true", help="Open the standalone game in your browser")
+    parser.add_argument("--open", nargs="?", const="/", choices=["/", "/prize-test.html"],
+                        help="Open the game or the prize test page in your browser")
     parser.add_argument("--port", type=int, default=5174, help="Standalone demo port")
     args = parser.parse_args()
     if args.demo:
@@ -96,7 +112,7 @@ def main():
             print(f"Standalone demo: {url}   Keep this terminal open. Ctrl+C to stop.", flush=True)
             if args.open:
                 import webbrowser
-                webbrowser.open(url)
+                webbrowser.open(url.rstrip("/") + args.open)
             try:
                 server.serve_forever()
             except KeyboardInterrupt:
@@ -118,7 +134,7 @@ def main():
         catalog = next((str(p) for p in options if p.is_file()), None)
     if catalog and Path(catalog).is_file():
         os.environ["STYLE_SLOT_CATALOG_PATH"] = catalog
-    config = json.loads((backend / "configs" / "style_slot.json").read_text(encoding="utf-8"))
+    config = json.loads((backend / "configs" / "style_slot_v11.json").read_text(encoding="utf-8"))
     token = os.environ.get("STYLE_SLOT_ADMIN_TOKEN") or secrets.token_urlsafe(24)
     # A frontend-only preview owns a separate database; the official service and checker use theirs.
     db = os.environ.get("STYLE_SLOT_PREVIEW_DB")
@@ -138,7 +154,7 @@ def main():
                     print("Local studio token:", token, flush=True)
                 if args.open:
                     import webbrowser
-                    webbrowser.open("http://127.0.0.1:5173/")
+                    webbrowser.open("http://127.0.0.1:5173" + args.open)
                 try:
                     front.serve_forever()
                 except KeyboardInterrupt:

@@ -1,4 +1,5 @@
 const assert=require('node:assert/strict');
+const {viewOutfitCard}=require('./inspect-tags.cjs');
 const {mkdirSync}=require('node:fs');
 const path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -32,7 +33,9 @@ async function main(){
     await page.fill('#token',process.env.STYLE_SLOT_ADMIN_TOKEN);
     await page.click('#auth button');
     await contains('#market-list','法国');
-    assert.equal(await page.locator('#edit [data-group]').count(),14);
+    const groups=await page.locator('#edit [data-group]').evaluateAll(nodes=>nodes.map(node=>node.dataset.group));
+    assert(!groups.includes('gameplay'));
+    assert(groups.includes('special'));
     const config=await page.locator('#draft-section').boundingBox();
     const chat=await page.locator('.assistant-side').boundingBox();
     assert(config.x<chat.x && config.width>chat.width && chat.y<430);
@@ -45,11 +48,11 @@ async function main(){
     assert.equal(result.config.default_locale,'fr-FR');
     assert.equal(result.config.time_window.timezone,'Europe/Paris');
     assert.equal(result.details.node_confirmed,false);
-    assert.equal(result.suggestions.length,14);
+    assert.deepEqual(result.suggestions.map(item=>item.group).sort(),[...groups].sort());
     assert(result.sources.some(source=>source.type==='competition'));
     await contains('#ai-output','圣诞');
     await contains('#ai-output','年末穿搭');
-    assert.equal(await page.locator('#ai-output [data-locate]').count(),14);
+    assert.equal(await page.locator('#ai-output [data-locate]').count(),groups.length);
     await page.evaluate(()=>{window.scrollTo(0,0);document.getElementById('ai-output').scrollTop=0;});
     await page.screenshot({path:path.join(output,'fr-operations-workbench.png')});
 
@@ -111,7 +114,7 @@ async function main(){
     const tag=page.locator('.pack-tag').first();
     assert((await tag.locator('.tag-description').allTextContents()).some(desc=>/Haut|Robes|tenue|détail|style/i.test(desc)));
     await page.click('#reveal-tags');
-    await page.locator('#roast-dialog').waitFor();
+    await viewOutfitCard(page);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({original,workbench,published,model:result.model,output}));
   }finally{await browser.close();}

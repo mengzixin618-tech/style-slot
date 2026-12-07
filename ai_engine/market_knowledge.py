@@ -4,6 +4,7 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
+from .pack_template import pack_site
 from .reference_data import STANDARD_SITES
 
 DEMO_MARKETS = ('FR', 'US', 'MX', 'JP', 'SG', 'AU')
@@ -128,6 +129,8 @@ def overview():
                             research_id='GULF',sources=research['GULF']['sites'],source=research['GULF']['source'],
                             notes=research['GULF']['nodes'],culture=research['GULF']['culture'],locales=['ar','en'],
                             members=list(GULF),events=[])
+    for profile in profiles.values():
+        profile['five_tier_supported'] = profile['configurable'] and bool(pack_site(profile['region']))
     return {'markets':list(profiles.values()),'research':list(research),
             'configurable':[code for code,m in profiles.items() if m['configurable'] and not m.get('local_test')],
             'demo':list(DEMO_MARKETS)}

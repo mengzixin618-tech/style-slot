@@ -1,5 +1,18 @@
 const assert = require('node:assert/strict');
 
+async function viewOutfitCard(page) {
+  await page.locator('#prize-dialog[open], #roast-dialog[open]').waitFor();
+  const prize = page.locator('#prize-dialog[open]');
+  let prizeId = null;
+  if (await prize.isVisible()) {
+    prizeId = await prize.locator('[data-prize]').getAttribute('data-prize');
+    await prize.locator('#prize-continue').click();
+  }
+  await page.locator('#roast-dialog[open]').waitFor();
+  assert.equal(await page.locator('#roast-dialog [data-prize]').count(), 0);
+  return prizeId;
+}
+
 async function inspectTags(page) {
   const action = page.locator('#reveal-tags');
   await action.waitFor();
@@ -22,6 +35,6 @@ async function inspectTags(page) {
   }
   await page.mouse.up();
   assert(await hint.isHidden());
-  await page.locator('#roast-dialog[open]').waitFor();
+  return viewOutfitCard(page);
 }
-module.exports = {inspectTags};
+module.exports = {inspectTags,viewOutfitCard};

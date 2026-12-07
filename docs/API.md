@@ -1,5 +1,23 @@
 # 后端 API 契约 v1.0
 
+## 五档穿搭奖池 V1.1
+
+默认玩家活动为 `us_style_slot_v11`。每次开包先消耗基础、再消耗分享、最后消耗邀请机会。站点当地零点恢复基础次数及中奖额度。当日中奖两次后，开包继续生成穿搭、点评和图鉴进度。旧活动按其发布时的规则运行。
+
+| 接口 | 请求 | 结果 |
+|---|---|---|
+| GET /api/game/state | user_id、activity_id | chances 分来源余额，wins 今日中奖计数，invite 助力进度，tiers 概率及库存，reward_awards 模拟奖包 |
+| POST /api/game/spin | user_id、activity_id、request_id、可选 character_id | 原结果可按同一 request_id 重试。outfit.main_item_id 对应当次主件，reward_award 记录中奖时的权益 |
+| POST /api/game/prize-preview | activity_id、expected_version | 五档奖池不限次试抽。按发布概率和当前库存抽取，返回 prize_id，未中时为 null。试抽不发奖、不扣库存或次数。版本变更时返回 409。 |
+| POST /api/game/share/start | user_id、activity_id、play_id | 本人战报的 share_url 和十分钟有效的 share_token |
+| POST /api/game/share/claim | share_token、request_id | 系统分享完成或桌面复制成功后调用。每天首次增加一次机会，取消分享不调用 |
+| POST /api/game/invite/link | user_id、activity_id | 专属 invite_code 和相对玩家入口的 invite_url |
+| POST /api/game/invite/accept | friend_user_id、activity_id、invite_code | 绑定后等待该好友的首次开包，重复绑定本人、其他邀请人或已开包的好友不会新增助力 |
+| GET /api/game/invite/progress | user_id、activity_id | 有效好友数、距下一组人数、今日发放额度与待结转机会 |
+| POST /api/game/rewards/redeem | user_id、activity_id、play_id | T1 主件模拟兑换回执，同一权益多次确认返回同一回执 |
+
+`configs/sites.csv` 使用官方样例站点表的站点、货币和时区三列。美国站使用 PRD 的首期价格。运营复制活动时，助手读取目标站点已发布的五档模板；缺少模板时保留空金额和补填提示。每个站点独立发布和记库存。商城接口尚未接入，奖品快照记录在本活动奖包。商品目录未提供原价时，original_price 为 null。
+
 ### 活动商品
 
 - `GET /api/admin/products` 返回AI 写实衣橱的商品及写实造型到商品编号的映射，使用原管理令牌。
@@ -20,8 +38,8 @@ Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 J
 | GET /api/game/catalog | 前端 | 无 | 选用单品与槽位映射 |
 | POST /api/game/spin | 消费者 | 无 | 穿搭 + 一次发奖，幂等 |
 | GET /api/game/play | 消费者 | 无 | 按 request_id 恢复原结果 |
-| POST /api/game/share | 消费者 | 无 | 一次分享领取附加次数，重复调用不重复加 |
-| GET /api/admin/activities | 运营 | X-Admin-Token | 当前配置、版本和历史版本列表 |
+| POST /api/game/share | 消费者 | 无 | 为自己的战报创建可分享邀请，好友完成抽取后结算加次 |
+| GET /api/admin/activities | 运营 | X-Admin-Token | 当前配置、版本和历史版本审计 |
 | GET /api/admin/activities/stats | 运营 | X-Admin-Token | 指定活动统计，不切换当前活动 |
 | POST /api/admin/activities/validate | 运营 / AI | X-Admin-Token | 确定性校验草稿，不发布 |
 | POST /api/admin/activities/publish | 运营 | X-Admin-Token | 确认发布 / 热更新 |
@@ -33,7 +51,7 @@ Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 J
 
 ## 官方三接口
 
-`POST /api/draw` 请求 `{"user_id":"u1"}`，成功 200 返回 `{"prize_id":null,"remaining_chances":1}`。奖品抽中时 prize_id 为配置中某一档 ID。错误 400 非法参数、403 不在窗口内、429 次数耗尽。业务拒绝不消耗次数，中奖上限只影响中奖、不拒绝参与。**同一次游戏不要同时调用 draw 和 spin。**
+`POST /api/draw` 请求 `{"user_id":"u1"}`，成功 200 返回 `{"prize_id":null,"remaining_chances":1}`。接口只消耗基础机会，返回剩余基础次数。奖品抽中时 prize_id 为配置中某一档 ID。错误 400 非法参数、403 不在窗口内、429 基础次数耗尽。业务拒绝不消耗次数，达到整场中奖上限仍可参与，本轮返回未中奖。**同一次游戏不要同时调用 draw 和 spin。**
 
 `GET /api/stats` 返回：
 
@@ -53,7 +71,7 @@ Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 J
 {
   "activity_id":"us_bf_style_slot_2026", "config_version":1,
   "status":"active", "remaining_chances":2,
-  "base_chances":2,"bonus_chances":0,"used_chances":0,
+  "base_chances":2,"bonus_chances":0,"used_chances":0,"base_used_chances":0,"bonus_used_chances":0,
   "collection":{"unlocked_badge_ids":[],"play_count":0},
   "config":{}, "tiers":[]
 }
@@ -75,7 +93,9 @@ Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 J
 
 `GET /api/game/play?user_id=u1&request_id=原UUID&activity_id=原活动ID` 返回同一 Play；不存在为 404。恢复失败但确认 404 时可同键重发 spin，切勿直接生成新键；旧键不存在或执行失败时不会消费次数。
 
-`POST /api/game/share` 请求 `{"user_id":"u1","play_id":"已有战报ID","activity_id":"原活动ID"}`，返回 `{"granted":1,"remaining_chances":2}`。每个 reset_period 只加一次配置中的 share_bonus_draws；重复为 granted=0。daily 要求当前站点当日产生的战报。分享按生成战报后主动点击分享计，不核验外部平台，也不做现金奖励。活动窗口外为 403。
+`POST /api/game/share` 请求 `{"user_id":"u1","play_id":"已有战报ID","activity_id":"原活动ID"}`，返回 `invite_id`、`granted:0` 和当前 `remaining_chances`。同一战报重复分享返回同一邀请。日重置活动的邀请与战报按站点当天结算，活动窗口外返回 403。
+
+好友打开链接时，前端把链接中的 `invite` 随其 `/api/game/spin` 作为 `invite_id` 提交。另一玩家成功完成抽取后，邀请人每个重置周期最多获得一次配置中的 `share_bonus_draws`，该次响应包含 `invite_bonus_granted`。同一活动内按玩家 ID 去重。本人参与、重复好友和过期邀请不会加次，好友仍可正常抽取。Spin 先消耗基础机会，再消耗助力机会，`chance_type` 为 `base` 或 `bonus`，获奖上限对两类机会统一计算。
 
 图鉴：1 首次穿搭；2 通勤/商务；3 派对/亮片/质感；4 运动/户外/透气；5 配置 theme 包含黑五/年末大促/新年倒计时；6 前五格全亮或完成 5 次 spin。SSR/SR/R 为娱乐徽章，与概率无关。首轮点评返回 source=preset。玩家可主动请求实时点评，生成成功后 source=ai。
 
@@ -83,7 +103,7 @@ Base URL：`http://127.0.0.1:8000`。JSON UTF-8，HTTP/1.1。POST 必须发送 J
 
 `POST /api/admin/activities/validate`：`{"config":完整配置}`，200 `{"valid":true,"config":校验后配置}`，非法 400；不修改线上活动。
 
-`GET /api/admin/activities?activity_id=可选ID` 返回 activity_id、version、config、versions（version/created 数组）。新活动首次发布 expected_version=0；旧活动必须携带查询到的版本，防止覆盖队友的新改动。
+`GET /api/admin/activities?activity_id=可选ID` 返回 activity_id、version、config 和历史 versions。历史包含版本号、创建时间、操作来源、审批角色、字段差异与回滚源版本。共享令牌鉴权时审批角色记录为 `admin`，旧历史的审计元数据可以为空。新活动首次发布 expected_version=0，旧活动必须携带查询到的版本以防止覆盖其他改动。
 
 `POST /api/admin/activities/publish`：
 

@@ -4,16 +4,17 @@
 
 ## 1. 接入主后端启动方式
 
-在本地 `.env` 或系统环境变量中配置（切勿将真实密钥提交至 Git）：
+在项目根目录的本地 `.env` 或启动进程的环境变量中配置 DeepSeek。Git 会忽略 `.env`，新检出仓库时需要在本机重新配置。
 
 ```env
-STYLE_SLOT_AI_MODULE=ai_engine.adapter
 DEEPSEEK_API_KEY=你的密钥
 DEEPSEEK_BASE_URL=https://api.deepseek.com
-DEEPSEEK_MODEL=deepseek-chat
+DEEPSEEK_MODEL=deepseek-flash
 ```
 
-启动主后端后，`backend.server` 自动挂载：
+接口地址和模型已有默认值，本地一般只需填写密钥。[DeepSeek API 文档](https://api-docs.deepseek.com/)
+
+`python frontend/serve.py` 会挂载 AI 模块。单独启动 `backend.server` 时，在启动进程的环境变量中设置 `STYLE_SLOT_AI_MODULE=ai_engine.adapter`。挂载后可调用以下接口。
 * `POST /api/admin/ai/generate` → 调用 `ai_engine.adapter.generate(request)`
 * `POST /api/admin/ai/modify` → 调用 `ai_engine.adapter.modify(request)`
 
@@ -31,4 +32,4 @@ DEEPSEEK_MODEL=deepseek-chat
   ```bash
   python -m ai_engine.eval_runner --inputs official/06_需求评测集/inputs.json --submission submission/
   ```
-  自动生成 `eval_outputs/G01..X02.json` 与字节级 `output_sha256` 一致的 `ai_log/G01..X02.json`。
+  运行需要有效的模型密钥，并生成 `eval_outputs/G01..X02.json` 与字节级 `output_sha256` 一致的 `ai_log/G01..X02.json`。

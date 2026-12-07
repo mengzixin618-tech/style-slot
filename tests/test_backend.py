@@ -139,12 +139,18 @@ class EngineTest(unittest.TestCase):
         self.assertEqual([x['item_id'] for x in out[0]['outfit_items']],self.e.merchandise.looks[out[0]['photo_look']])
         with ThreadPoolExecutor(max_workers=16) as pool:
             grants = list(pool.map(lambda _:self.e.share('u',out[0]['play_id']),range(30)))
-        self.assertEqual(sum(x['granted'] for x in grants),1)
+        self.assertTrue(all(grant == grants[0] for grant in grants))
+        self.assertEqual(grants[0]['granted'], 0)
+        self.assertEqual(self.e.state('u')['bonus_chances'], 0)
         db_path = Path(self.tmp.name)/'test.db'
         self.e.db.close()
         self.e = Engine(db_path,self.c,Catalog(),clock=lambda:self.now)
         self.assertEqual(self.e.draw('u','request-1',True),out[0])
         self.assertEqual(self.e.stats()['total_draws'],1)
+        friend = self.e.draw('friend', 'one', True, invite_id=grants[0]['invite_id'])
+        self.assertEqual(friend['invite_bonus_granted'], 1)
+        self.assertEqual(self.e.draw('friend', 'one', True), friend)
+        self.assertEqual(self.e.state('u')['bonus_chances'], 1)
 
     def test_hot_update_rollback_preserves_history_and_optimistic_version(self):
         for i in range(120): self.e.draw(f'u{i}')

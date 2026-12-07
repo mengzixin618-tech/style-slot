@@ -1,9 +1,16 @@
+import {dictKey,playerLanguage} from './i18n.js';
+
 const packs={
   fr:{
+    copyInvite:'Copier le lien d’invitation',inviteCopied:'Lien d’invitation copié',socialHint:'Envoyez le lien sur Instagram ou Facebook. Chaque ami compte à l’ouverture de son premier pack.',localLink:'Cette adresse est locale. Utilisez l’adresse publique de la campagne pour inviter des amis.',
+    enterPreview:'Tirages de test illimités',
+    exitPreview:'Retour à l’activité',testDraw:'Tester le tirage',previewWin:'Lot du tirage de test',
+    winHeading:'Vous avez gagné !',previewChances:'Tirages illimités aux probabilités publiées',previewCount:'Sur cette page : {draws} tirages · {wins} gains',
     freeStyling:'Composer ma tenue',stylingGuide:'Essayez des pièces de la garde-robe. Touchez « Retirer » sous le mannequin pour en enlever une.',
     wardrobeGuide:'Sélectionnez une pièce pour l’essayer. Sélectionnez-la à nouveau pour la retirer.',
     currentlyWorn:'Pièces portées',takeOff:'Retirer',removedItem:'Pièce retirée · {name}',
     previewLabel:'Aperçu de l’essayage',assetPending:'Image d’essayage en préparation',
+    avatarBodySize:'Gabarit',avatarBodySmall:'Petit',avatarBodyMedium:'Moyen',avatarBodyLarge:'Grand',
     outfitPending:'Des images d’essayage sont encore en préparation pour cette tenue.',unavailable:'Impossible de charger une image d’essayage.',
     fitting:'Cabine',wardrobe:'Garde-robe',saved:'Favoris',collection:'Looks sauvegardés',
     dex:'Collection de tenues',trophyRoom:'Trophées',history:'Historique',spin:'Tirer le ruban',
@@ -32,10 +39,15 @@ const packs={
     views:['Face','Avant gauche','Profil gauche','Arrière gauche','Dos','Arrière droit','Profil droit','Avant droit'],
   },
   es:{
+    copyInvite:'Copiar enlace de invitación',inviteCopied:'Enlace de invitación copiado',socialHint:'Envía el enlace por Instagram o Facebook. Cada amigo cuenta cuando abre su primer paquete.',localLink:'Esta dirección es local. Usa la dirección pública de la campaña para invitar a tus amigos.',
+    enterPreview:'Sorteos de prueba ilimitados',
+    exitPreview:'Volver a la actividad',testDraw:'Probar el sorteo',previewWin:'Premio de prueba',
+    winHeading:'¡Has ganado!',previewChances:'Sorteos ilimitados con las probabilidades publicadas',previewCount:'En esta página: {draws} sorteos · {wins} premios',
     freeStyling:'Crea tu look',stylingGuide:'Pruébate prendas del armario. Pulsa «Quitar» debajo del modelo para quitarte una.',
     wardrobeGuide:'Elige una prenda para probártela. Tócala de nuevo para quitártela.',
     currentlyWorn:'Prendas que llevas',takeOff:'Quitar',removedItem:'Has quitado {name}',
     previewLabel:'Vista previa del probador',assetPending:'Imagen de prueba en preparación',
+    avatarBodySize:'Complexión',avatarBodySmall:'Pequeña',avatarBodyMedium:'Mediana',avatarBodyLarge:'Grande',
     outfitPending:'Algunas imágenes de prueba de este conjunto siguen en preparación.',unavailable:'No se pudo cargar una imagen de prueba.',
     fitting:'Probador',wardrobe:'Armario',saved:'Favoritos',collection:'Looks guardados',
     dex:'Colección de looks',trophyRoom:'Trofeos',history:'Historial',spin:'Tirar del lazo',
@@ -60,10 +72,18 @@ const packs={
     views:['Frente','Frente izquierdo','Perfil izquierdo','Trasera izquierda','Espalda','Trasera derecha','Perfil derecho','Frente derecho'],
   },
   ja:{
+    winProgress:'本日の当選 {wins} / 2 · 残り回数：基本 {base}、シェア {share}、招待 {invite}',
+    inviteProgress:'次の招待ボーナスまで {friends} / 3 人 · 本日の獲得 {bonus} / 2 回',carryBonus:'繰り越し {count} 回',
+    shareLook:'コーデカードをシェア',inviteFriends:'友達を招待する',myRewards:'獲得した賞品',pointsUnit:'ポイント',redeemed:'引き換え済み（デモ）',redeemOffer:'アイテムを引き換える（デモ）',
+    copyInvite:'招待リンクをコピー',inviteCopied:'招待リンクをコピーしました',socialHint:'InstagramのDMやFacebookで送れます。友達が初めてパックを開けるとカウントされます。',localLink:'このアドレスはこの端末専用です。友達には公開キャンペーンのURLを使ってください。',
+    enterPreview:'回数無制限で試す',
+    exitPreview:'キャンペーンに戻る',testDraw:'試しに引く',previewWin:'お試し抽選の賞品',
+    winHeading:'当選おめでとうございます！',previewChances:'回数無制限・設定された当選確率で抽選',previewCount:'このページ：抽選 {draws} 回・当選 {wins} 回',
     freeStyling:'自由にコーデ',stylingGuide:'ワードローブで試着。モデルの下の「外す」でアイテムを外せます。',
     wardrobeGuide:'商品画像を選ぶと試着できます。もう一度選ぶと外せます。',
     currentlyWorn:'着用中のアイテム',takeOff:'外す',removedItem:'{name}を外しました',
     previewLabel:'試着プレビュー',assetPending:'試着画像を準備中',
+    avatarBodySize:'体型',avatarBodySmall:'小柄',avatarBodyMedium:'標準',avatarBodyLarge:'大柄',
     outfitPending:'このコーデの一部の試着画像は準備中です。',unavailable:'試着画像を読み込めませんでした。',
     fitting:'試着室',wardrobe:'ワードローブ',saved:'お気に入り',collection:'保存したコーデ',
     dex:'コーデ図鑑',trophyRoom:'トロフィー',history:'履歴',spin:'リボンを引く',packTitle:'コーデバッグ',
@@ -85,10 +105,15 @@ const packs={
     views:['正面','左前','左側','左後','背面','右後','右側','右前'],
   },
   ar:{
+    copyInvite:'نسخ رابط الدعوة',inviteCopied:'تم نسخ رابط الدعوة',socialHint:'أرسل الرابط عبر إنستغرام أو فيسبوك. يُحتسب الصديق عند فتح أول حزمة.',localLink:'يعمل هذا العنوان على جهازك فقط. استخدم عنوان الحملة العام لدعوة الأصدقاء.',
+    enterPreview:'سحوبات تجريبية غير محدودة',
+    exitPreview:'العودة إلى الحملة',testDraw:'تجربة السحب',previewWin:'جائزة السحب التجريبي',
+    winHeading:'مبارك الفوز!',previewChances:'سحوبات غير محدودة وفق الاحتمالات المنشورة',previewCount:'في هذه الصفحة: {draws} سحوبات · {wins} مرات فوز',
     freeStyling:'نسّقي إطلالتك',stylingGuide:'جرّبي قطعًا من الخزانة. اضغطي على «خلع» أسفل العارضة لخلع إحداها.',
     wardrobeGuide:'اختاري قطعة لتجربتها. اختاريها مرة أخرى لخلعها.',
     currentlyWorn:'القطع التي ترتدينها',takeOff:'خلع',removedItem:'تم خلع {name}',
     previewLabel:'معاينة القياس',assetPending:'صورة القياس قيد التحضير',
+    avatarBodySize:'بنية الجسم',avatarBodySmall:'صغيرة',avatarBodyMedium:'متوسطة',avatarBodyLarge:'كبيرة',
     outfitPending:'بعض صور القياس لهذه الإطلالة قيد التحضير.',unavailable:'تعذّر تحميل إحدى صور القياس.',
     fitting:'غرفة القياس',wardrobe:'خزانة الملابس',saved:'المفضلة',collection:'الإطلالات المحفوظة',
     dex:'مجموعة الإطلالات',trophyRoom:'الجوائز',history:'السجل',spin:'اسحب الشريط',packTitle:'حقيبة الأزياء',
@@ -162,7 +187,17 @@ const applications={
 };
 const uses=['休闲','通勤','街头','运动','派对','复古','户外'];
 const key=locale=>(locale||'').toLowerCase().split('-')[0];
-export function fittingText(locale,id){return packs[key(locale)]?.[id];}
+export function fittingText(locale,id){return packs[key(locale)]?.[id]||playerLanguage(locale)?.ui?.[id];}
+const modelNames={
+  'zh-hant':['林','瑪雅','諾爾','阿爾芭'], ja:['リン','マヤ','ヌール','アルバ'],
+  ar:['لين','مايا','نور','ألبا'], he:['לין','מאיה','נור','אלבה'],
+  ko:['린','마야','누르','알바'], th:['ลิน','มายา','นูร์','อัลบา'], hi:['लिन','माया','नूर','आल्बा'],
+};
+export function modelName(locale,character){
+  const language=dictKey(locale);
+  return modelNames[language]?.[['Lin','Maya','Noor','Alba'].indexOf(character.name.en)]||
+    (language==='zh'?character.name.zh:character.name.en);
+}
 const lookTitles={
   'Argyle afternoon':['Après-midi à losanges','Tarde de rombos','アーガイルの午後','ظهيرة بنقشة المعينات'],
   'The burgundy edit':['En bordeaux','En burdeos','ボルドーの着こなし','إطلالة باللون العنابي'],
@@ -180,18 +215,21 @@ const lookTitles={
 export function localizedLookTitle(locale,titles){
   const language=key(locale);
   const index=['fr','es','ja','ar'].indexOf(language);
-  return titles[language]||lookTitles[titles.en]?.[index]||titles.en;
+  const local=playerLanguage(locale);
+  const common=titles.en==='Base outfit'?'baseOutfit':titles.en==='Your outfit'?'yourOutfit':null;
+  return local?.looks?.[titles.en]||(common && local?.ui?.[common])||titles[language]||lookTitles[titles.en]?.[index]||titles.en;
 }
 const englishSlots={top:'Top',bottom:'Bottom',dress:'Dress',shoes:'Shoes',socks:'Socks',acc:'Accessory'};
 export function localizedProduct(locale,productKey,item){
   if(!item)return {name:'',description:''};
   const lang=key(locale);
-  if(lang==='zh')return {name:item.name,description:item.tags.join(' · ')};
+  if(dictKey(locale)==='zh')return {name:item.name,description:item.tags.join(' · ')};
   const index=['fr','es','ja','ar'].indexOf(lang);
-  const name=names[productKey]?.[index]||item.short_en||item.en;
+  const local=playerLanguage(locale);
+  const name=local?.products?.[productKey]||names[productKey]?.[index]||item.short_en||item.en;
   const use=uses.findIndex(tag=>item.tags.includes(tag));
-  const pack=packs[lang];
-  return {name,description:[pack?.[item.slot]||englishSlots[item.slot],(applications[lang]||applications.en)[use]].filter(Boolean).join(' · ')};
+  return {name,description:[fittingText(locale,item.slot)||englishSlots[item.slot],
+    local?.uses?.[use]||(applications[lang]||applications.en)[use]].filter(Boolean).join(' · ')};
 }
 
 export function localizedReview(locale,top,shoes){
@@ -216,6 +254,11 @@ export function localizedReview(locale,top,shoes){
       roast:`اقترح «${top}» نزهة هادئة، لكن «${shoes}» حجز طاولة في الشرفة بالفعل.`,
       tip:`أبرز «${top}» و«${shoes}» بإضافة قطعة واحدة غير لامعة بلون محايد لإطلالة نهارية.`,
     };
-    default: return null;
+    default:{
+      const ui=playerLanguage(locale)?.ui;
+      if(!ui?.reviewTitle)return null;
+      const format=line=>line.replace(/\{(top|shoes)\}/g,(_,slot)=>slot==='top'?top:shoes);
+      return {title:ui.reviewTitle,roast:format(ui.reviewRoast),tip:format(ui.reviewTip)};
+    }
   }
 }

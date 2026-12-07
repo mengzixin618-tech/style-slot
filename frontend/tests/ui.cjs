@@ -36,8 +36,8 @@ module.exports=async function checkUI({base,ctx,player,text}){
   await player.locator('#roast-dialog .close').click();
   const baseLayer=player.locator('#paper-doll .layer-base-model');
   await baseLayer.evaluate(image=>image.decode());
-  assert.equal(await baseLayer.getAttribute('src'),'/assets/base-model.png');
-  assert.equal(await player.locator('#stage canvas').count(),0);
+  assert.equal(await baseLayer.getAttribute('src'),'/assets/ai-wardrobe/base-model-cutout.webp');
+  assert.equal(await player.locator('#stage canvas:visible').count(),0);
   if(process.env.STYLE_SLOT_OFFLINE_HTML){
     const offline=await ctx.newPage();
     const network=[];
@@ -48,9 +48,9 @@ module.exports=async function checkUI({base,ctx,player,text}){
     assert.equal(await offline.locator('#stage').getAttribute('data-character-id'),'0');
     const sources=await offline.locator('#paper-doll img:not([data-slot])').evaluateAll(async images=>{
       await Promise.all(images.map(image=>image.decode()));
-      return images.map(image=>image.src.startsWith('data:image/png;'));
+      return images.map(image=>image.src.split(';',1)[0]);
     });
-    assert.deepEqual(sources,[true,true]);
+    assert.deepEqual(sources,['data:image/webp','data:image/png']);
     assert(await offline.locator('#campaign').isHidden());assert.deepEqual(network,[]);
   }
 };

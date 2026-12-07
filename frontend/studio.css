@@ -41,8 +41,10 @@ p { margin: 8px 0; }
 .intro p, .muted, small, #live-version, footer { color: var(--muted); }
 .intro p { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
 .connection-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-#switch-activity { display: none; min-height: 36px; font-size: 13px; }
-main:has(#workspace:not([hidden])) #switch-activity { display: block; }
+#workspace-player { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; color: white; background: var(--ink); font-weight: 650; text-decoration: none; }
+#workspace-player:hover { background: var(--accent); }
+main:has(#workspace[hidden]) #workspace-player { display: none; }
+#workspace-player[inert] { opacity: .55; }
 .ops-entry, .studio-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 58px); align-items: start; }
 .lookbook { display: block; text-decoration: none; }
 .lookbook-frames { display: grid; grid-template-columns: 1.18fr .82fr; gap: 3px; height: clamp(325px, 32vw, 430px); overflow: hidden; }
@@ -116,6 +118,7 @@ summary { cursor: pointer; font-weight: 600; }
 #stats dt { color: var(--muted); font-size: 13px; }
 #stats dd { margin: 0; font: 500 29px/1.25 Georgia, serif; font-variant-numeric: tabular-nums; }
 .history-row small { color: var(--accent); }
+.history-changes { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
 #rollback-box { margin-top: 15px; }
 #rollback-box button + button { margin-left: 8px; }
 .test-panel { margin-top: 26px; }
@@ -167,6 +170,17 @@ footer { margin-top: 36px; padding-block: 16px 24px; border-top: 1px solid var(-
 #prize-inputs [type=checkbox],#campaign-fields [type=checkbox]{width:auto;display:inline}
 .coupon-fields{background:#f8f6f9;padding:8px;margin:5px 0}
 #prize-totals[data-error]{color:#a01e2f;font-weight:750}
+.discount-pool{margin:8px 0 12px;padding:9px 11px 11px;background:var(--wash);border:1px solid var(--line)}
+.discount-pool button{margin-top:4px}
+#prize-totals,#prize-estimate{font-variant-numeric:tabular-nums}
+#prize-estimate:empty{display:none}
+#prize-issues{padding:7px 12px 7px 30px;border-inline-start:3px solid #a01e2f;color:#8a301e;background:#fbf1ee;font-size:13px}
+#prize-issues button{padding:1px 6px;font-size:12px;min-height:27px}
+.review-changes{width:min(630px,94vw);max-height:90dvh;border:2px solid var(--ink);padding:16px}
+.review-changes::backdrop{background:#0006}
+.review-changes .pool-tools{margin-top:16px}
+.review-prizes{padding-inline-start:22px;font-variant-numeric:tabular-nums;font-size:13px}
+.review-prizes li+li{margin-top:4px}
 .candidate{border-bottom:1px solid #dcd8df;padding:7px 0}
 .candidate p{margin:3px 0}
 .campaign-offers{padding:10px;border:1px solid #d9d2df;font-size:12px}
@@ -187,6 +201,8 @@ main:has(#workspace:not([hidden])) .intro h1{font-size:32px}
 .operations-layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px}
 .config-side h2,.assistant-side h2{font-size:30px;margin-bottom:5px}
 .studio-selection{margin:1px 0 12px}
+.market-setup{border-inline-start:3px solid #866129;background:#faf6ee;padding:12px 16px;margin:12px 0}
+.market-setup h3,.market-setup p{margin:0 0 8px}
 .studio-selection label{margin-top:4px}
 .config-nav{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 14px}
 .config-nav button{min-height:29px;font-size:11px;padding:3px 8px}

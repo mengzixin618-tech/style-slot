@@ -20,9 +20,17 @@
 
 ## 生成试穿图层
 
+已发布活动的 `ai-fitting.html?activity_id=<活动ID>` 默认支持旋转模特和三档体型。角色、商品池、次数和奖品由该活动决定，翻完第四张吊牌后整套换装。独立多角度练习仍从 `ai-fitting.html?practice=1&turntable=1` 进入。`turntable-hd/index.json` 的 `reviewed` 按体型登记单品通过复查的角度，前端只提供整套搭配共有的角度。缺少侧背素材时，所选搭配仍可在正面试穿。
+
+全部 47 件均支持 0°、90°、180°、270°。整套商品都有已经核对的斜侧素材时，还会提供对应的 45° 间隔视角。打开本地预览后可运行 `node frontend/tests/turntable-wardrobe.cjs` 验证三种体型的 423 个单品侧背画面及代表性叠穿，设置 `STYLE_SLOT_WARDROBE_RECORD_DIR` 可以保存浏览器画面。
+
+侧背素材先按固定素体的 90°、180°、270° 生成单件上身照，来源图保存在 `assets/fit-sources/turntable/`。在上身照核对结构后，提取衣料和配件，按肩、腕、腰、脚踝等位置校准。用 `scripts/register_turntable_review.py` 和 `scripts/register_turntable_footwear.py` 复查裁切及叠穿，确认三种体型下的页面效果后更新 `reviewed`。三种体型目前共用同角度照片的配准图层，合成后按各体型参数投影。
+
+上装和连衣裙用 `scripts/register_turntable_clothing.py` 配准，下装用 `scripts/register_turntable_bottoms.py`。确认透明图层及坐标后，用 `scripts/publish_turntable_layers.py --require-complete <图层描述文件>` 更新清单。
+
 项目包含 47 件可试穿单品。素体穿白色运动背心和包臀运动平角底裤。四件外套各有自己的内搭裁切范围，页面和造型卡共用同一套领口、门襟与下摆边界。粉紫托特包、白色翻盖包和深色拉链包按袖口内侧的轮廓分成前后两层。登记时检查同一片连通像素是否从肩头延伸到包身。手提包的提柄按手指轮廓遮挡。米色开衫的左侧袖口可在 `cardigan-study.html#wrist` 放大对照。
 
-首批八款鞋各有一张经核对的 AI 上脚照，保存在 `assets/fit-sources/footwear/`。生成时使用商品原图和素体的脚部裁片，裁片左上角为 (256, 1232)，右下角为 (768, 1536)。参考照按两倍分辨率保存。`scripts/worn_footwear.py` 从照片提取鞋面、搭带和鞋底，把鞋口的皮肤处理成透明区。每件鞋的 `groundSrc` 随鞋一起切换，用于显示接地阴影和遮住原先伸出鞋底的脚趾。
+鞋款用商品原图和素体的脚部裁片配准，裁片左上角为 (256, 1232)，右下角为 (768, 1536)。黑色褶面穆勒鞋、黑色搭带包头鞋、奶油色镂空搭扣鞋、咖啡色交叉带平底鞋、姜黄色搭扣便鞋和浅蓝网眼平底鞋的上脚参考保存在 `assets/fit-sources/footwear/<商品键>-views-worn.webp`，从左上到右下依次为正面、左侧、背面和右侧。黑色金属扣乐福鞋和棕色软面乐福鞋复用已核对的正面照与三面照。正面使用 `scripts/register_fitting_layers.py`，侧面和背面使用 `scripts/register_turntable_footwear.py`。`scripts/footwear_mattes.py` 分别提取鞋材和露肤区。每次换鞋时，鞋图和遮挡图一同切换，露跟鞋能显示鞋床以上的袜子，包跟和鞋底能挡住袜色。
 
 新增单品先在商品目录登记来源链接和原图。将商品图与固定素体一起送入生图工具，保存上身照，逐件对照商品款式、朝向、支点及遮挡。通过后才提取单品，并在固定素体上测试单穿、叠穿和脱下。本批 11 件的参考照在 `assets/fit-sources/`，轮廓和对位参数在 `scripts/reviewed_tryons.py`。核对帽子时看帽檐与眉眼的距离。肩包使用酒红色长袖上身参考图 `accessories/<商品键>-sleeved.webp`。在试衣间分别搭配贴身针织衫、开衫和夹克，观察肩带到扣环是否连续、袖子是否压住包的边缘，再核对脱下后前后两层是否清空。
 

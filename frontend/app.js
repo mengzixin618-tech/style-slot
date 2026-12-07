@@ -2,6 +2,7 @@ import * as api from './game-api.js';
 const el=id=>document.getElementById(id);
 const game=new URL('./ai-fitting.html',location.href);
 game.search=location.search;game.searchParams.set('demo','1');
+if(location.hash==='#studio')game.searchParams.delete('lang');
 if(location.hash!=='#studio')location.replace(game.href);
 el('nav-game').href=el('to-game').href=game.href;
 const fields = {title:'title-field',dailyLimit:'limit',probability:'prob',stock:'stock'};

@@ -1,4 +1,4 @@
-const {inspectTags} = require('./inspect-tags.cjs');
+const {inspectTags,viewOutfitCard} = require('./inspect-tags.cjs');
 // Run against frontend/serve.py --demo. STYLE_SLOT_RECORD_DIR saves screenshots and a direct browser recording.
 const assert = require('node:assert/strict');
 const path = require('node:path');
@@ -148,7 +148,7 @@ async function recordOpening(browser) {
     await inspectTags(page);
     await page.waitForFunction(()=>!document.querySelector('#trophy-toast').hidden);
     assert.match(await page.locator('#trophy-announcements').innerText(),/第一套造型.*完成首次开包/s);
-    await page.locator('#roast-dialog').waitFor();
+    await viewOutfitCard(page);
     await verifyRole(page);
     await page.waitForFunction(id=>document.querySelector('#roast-photo').dataset.lookId===id,first.lookId);
     assert.equal(await page.locator('#roast-collected').textContent(),'查看本次收录 · '+first.newProductIds.length);

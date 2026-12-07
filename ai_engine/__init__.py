@@ -7,7 +7,6 @@ from .adapter import commentary, generate, modify
 from .commentary import OutfitCommentaryService, evaluate_style_badges, preset_commentary
 from .config_service import AIConfigService
 from .diff_utils import compute_config_changes
-from .eval_runner import run_evaluation_suite, write_eval_and_log
 from .llm_client import DeepSeekClient, LLMConfigurationError, LLMProviderError
 from .reference_data import (
     format_rfc3339_in_tz,
@@ -23,6 +22,15 @@ from .reference_data import (
 )
 from .summary import generate_rule_summary
 from .validator import export_minimal_config, validate_config
+
+
+def __getattr__(name):
+    # Keep the runner import lazy so its CLI can execute via python -m.
+    if name in ("run_evaluation_suite", "write_eval_and_log"):
+        from . import eval_runner
+        return getattr(eval_runner, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "generate",

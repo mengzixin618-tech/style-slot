@@ -8,7 +8,7 @@
 
 运营在工作台发布活动、选品和奖池。玩家进入活动链接后，前端根据活动版本筛选可用商品。后端每次抽取返回一个 `photo_look` 和实际单品，前端展示对应的八张写实图。重试复用同一个请求编号。AI Agent 根据实际单品提供点评，并处理活动生成、修改与跨站复用。
 
-运行 `python -m unittest discover -s tests -v` 检查后端与 Agent。浏览器测试入口是 `frontend/tests/merchandising.cjs`，覆盖工作台发布、玩家抽取和回滚。[前端联调说明](../frontend/README.md) · [API 文档](API.md)
+运行 `python -m unittest discover -s tests -v` 检查后端与 Agent。浏览器测试入口是 `frontend/tests/merchandising.cjs`，覆盖工作台发布、玩家抽取、活动统计和回滚。[前端联调说明](../frontend/README.md) · [API 文档](API.md)
 
 ## 目录及负责人
 

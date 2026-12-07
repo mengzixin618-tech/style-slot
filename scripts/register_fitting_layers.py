@@ -679,7 +679,6 @@ def run(args):
         if key not in manifest['items']: raise ValueError(f"Unknown garment: {key}")
         if key in reviewed_tryons.OUTLINES or key in reviewed_tryons.SLEEVED_BAGS:
             im,rear=reviewed_tryons.extract(key,base,hands)
-            if key=='shoes16': ground=reviewed_tryons.ballet_floor(base,im)
         elif key=='top6':
             im=worn_raglan(base,hands)
         elif key=='top15':

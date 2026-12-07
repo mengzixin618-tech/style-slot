@@ -24,11 +24,11 @@ def _raise_service_unavailable(code: str, message: str) -> None:
     raise LLMProviderError(f"[{code}] {message}")
 
 
-def _get_service(client: Optional[DeepSeekClient] = None) -> AIConfigService:
-    return AIConfigService(llm_client=client or DeepSeekClient())
+def _get_service(client: Optional[DeepSeekClient] = None, market_template=None) -> AIConfigService:
+    return AIConfigService(llm_client=client or DeepSeekClient(), market_template=market_template)
 
 
-def generate(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = None) -> Dict[str, Any]:
+def generate(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = None, market_template=None) -> Dict[str, Any]:
     """
     Contract:
       request: {"input_text": str, "task_id"?: str}
@@ -50,7 +50,7 @@ def generate(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = 
     if not isinstance(input_text, str) or not input_text.strip():
         raise ValueError("input_text 必须是非空字符串")
 
-    svc = _get_service(llm_client)
+    svc = _get_service(llm_client, market_template)
     try:
         bundle = svc.generate_from_prompt(input_text=input_text.strip(), task_id=request.get("task_id"))
     except LLMConfigurationError as exc:
@@ -75,7 +75,7 @@ def generate(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = 
     }
 
 
-def modify(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = None) -> Dict[str, Any]:
+def modify(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = None, market_template=None) -> Dict[str, Any]:
     """
     Contract:
       request: {"input_text": str, "base_config": dict, "in_progress"?: bool, "base_task"?: str, "task_id"?: str}
@@ -104,7 +104,7 @@ def modify(request: Dict[str, Any], *, llm_client: Optional[DeepSeekClient] = No
     if type(in_progress) is not bool:
         raise ValueError("in_progress 必须是布尔值")
 
-    svc = _get_service(llm_client)
+    svc = _get_service(llm_client, market_template)
     try:
         bundle = svc.modify_or_reuse_from_prompt(
             base_config=base_config,

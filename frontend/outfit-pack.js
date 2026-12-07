@@ -395,7 +395,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     return card;
   }
 
-  async function animate(tiles, labels, onReveal) {
+  async function animate(tiles, labels, onRevealed, directResult=false, onWinningTurn) {
     view.dataset.interacted='true';
     const released=pose;
     view.dataset.state='turning';
@@ -403,7 +403,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     tags.replaceChildren(...cards);
     let presentation, flash;
     advanceOpening=()=>{
-      presentation?.stop();flash?.stop();bag.clearBurst();
+      presentation?.stop();flash?.stop();bag.clearBurst();sound.stopOpening?.();
       delete view.dataset.occlusion;
       gsap?.set([glow,flashLayer],{clearProps:'transform,opacity'});
     };
@@ -422,6 +422,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
           opening:0,drop:0,...chargeLighting(aim.pull),focus:aim.focus});
       };
       const opening=gsap.timeline({paused:true});
+      if(released.pull<1)opening.call(()=>sound.autoPull?.(.54),[],0);
       opening.to(aim,{yaw:facing,pitch:-22,pull:heldPull,x:endX,focus:1,duration:released.pull>=1 ? .15 : .54,ease:'sine.inOut',onUpdate:drawAim});
       const release=opening.duration()+.065;
       const clearEyelet=release+.24;
@@ -429,7 +430,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       const opened={drop:0,opening:0,light:peak.light,charge:1,bagFade:0,framing:0};
       const updateOpening=()=>paintRibbon({...fullPose,...opened,
         effectAge:opening.time()<launch?undefined:opening.time()-launch});
-      opening.call(()=>{view.dataset.phase='release';view.dataset.ribbonMode='untying';},[],release);
+      opening.call(()=>{view.dataset.phase='release';view.dataset.ribbonMode='untying';sound.untie?.();},[],release);
       opening.to(opened,{drop:bag.eyeletExit,duration:clearEyelet-release,ease:'sine.inOut'},release);
       opening.to(opened,{drop:1,duration:1.21,ease:'power1.in'},clearEyelet);
       opening.to(opened,{framing:1,duration:launch-release,ease:'sine.inOut'},release);
@@ -482,8 +483,18 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     revealButton.textContent=labels.all;revealButton.hidden=false;revealButton.disabled=false;
     const hint=document.getElementById('sweep-hint');
     hint.hidden=false;
-    let count=0, pending=0;
+    let count=0, pending=0, lastWatch=null;
     let complete;
+    const winningPrizeId=onWinningTurn?.prizeId;
+    const winProfile=winningPrizeId && window.PackWinEffects?.profileFor(winningPrizeId);
+    function armLastWinningCard(){
+      if(!onWinningTurn||count!==cards.length-1||lastWatch||!animated())return;
+      const remaining=cards.find(item=>!item.dataset.flipped);
+      if(remaining){
+        lastWatch=window.PackWinEffects?.watchLastCard(view,remaining,winningPrizeId)||null;
+        if(winProfile)sound.preparePrize?.(winningPrizeId,winProfile.depart);
+      }
+    }
     function updateReveal(){
       if(count===cards.length){
         hint.hidden=true;
@@ -493,40 +504,112 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
     }
     function flip(card,direction=-1,delay=0){
       if(card.dataset.flipped)return;
-      const hero=card===cards.at(-1);
+      const winningTurn=Boolean(onWinningTurn)&&count===cards.length-1;
+      const hero=card===cards.at(-1)||winningTurn;
       card.dataset.flipped='true';
       if(hero)card.dataset.hero='true';
-      const tile=tiles[cards.indexOf(card)];
       const showFace=()=>{
+        if(winningTurn){lastWatch?.stop();lastWatch=null;}
         card.setAttribute('aria-label',card.dataset.description);
         card.querySelector('.tag-content').removeAttribute('aria-hidden');
         card.dataset.faceUp='true';
         if(card.dataset.hasProduct==='true')sound.flick(hero);
-      };
-      const sendProduct=()=>{
-        ++pending;
-        Promise.resolve().then(()=>onReveal?.(tile,card,sound.fit)).catch(()=>{}).finally(()=>{
-          --pending;updateReveal();
-        });
+        if(winningTurn&&!motion.matches){
+          onWinningTurn(card);
+          sound.flare(winningPrizeId,winProfile?.depart);
+        }
       };
       ++count;
+      if(!winningTurn)armLastWinningCard();
       if(animated()){
         const turntable=card.querySelector('.tag-turn');
         const foils=card.querySelectorAll('.tag-foil');
         const flipTrack=gsap.timeline({paused:true,delay});
-        if(hero){
-          flipTrack.set(card,{zIndex:3},0);
-          flipTrack.to(card,{'--hero-rim':.67,z:28,rotation:-5,transformPerspective:690,duration:.17,ease:'power2.out'},0);
-          flipTrack.to(turntable,{rotationY:direction*180,duration:.52,ease:'power2.inOut'},.12);
-          flipTrack.to(card,{'--hero-rim':0,z:0,rotation:0,duration:.30,ease:'power2.out',clearProps:'transform,zIndex'},.58);
-        }else flipTrack.to(turntable,{rotationY:direction*180,duration:.28,ease},0);
-        flipTrack.fromTo(foils,{xPercent:-59,opacity:.46},{xPercent:59,opacity:.58,duration:hero ? .47 : .29,
-          ease:'power1.inOut',clearProps:'transform,opacity'},hero ? .30 : .099);
-        flipTrack.call(showFace,[],hero ? .39 : .145);
-        flipTrack.call(sendProduct,[],hero ? .66 : .32);
+        if(winningTurn){
+          const windup=window.PackWinEffects?.windupSeconds?.(winningPrizeId)??.26;
+          const hitstop=window.PackWinEffects?.hitstopSeconds(winningPrizeId)??.044;
+          const splitAt=windup+hitstop;
+          flipTrack.call(()=>{
+            if(!lastWatch)lastWatch=window.PackWinEffects?.watchLastCard(view,card,winningPrizeId)||null;
+            card.dataset.winningCharge='true';
+            card.dataset.winningWindup=String(splitAt);
+            for(const other of cards)if(other!==card)other.dataset.winDim='true';
+            sound.charge?.(winningPrizeId,splitAt);
+          },[],0);
+          flipTrack.set(card,{zIndex:4},0);
+          flipTrack.to(card,{'--hero-rim':1,z:36,y:-6,rotation:winProfile?.prismatic?11.5:8,transformPerspective:690,
+            duration:Math.max(.22,windup*.78),ease:'power2.out'},0);
+          flipTrack.call(()=>{card.dataset.winningEdge='true';},[],Math.max(.14,windup*.55));
+          // Slow-motion flip deceleration into edge-on, then breathless apex crawl during hitstop
+          flipTrack.to(turntable,{rotationY:direction*85,duration:Math.max(.18,windup-.04),ease:'power2.out'},.04);
+          if(hitstop>.005){
+            flipTrack.to(turntable,{rotationY:direction*90,duration:hitstop,ease:'none'},windup);
+          }
+          // Escalating anticipation micro-tremor on inner .tag-hang right before eruption (T1/T2)
+          if(winProfile?.prismatic||winningPrizeId==='T2_GOLD'){
+            const hang=card.querySelector('.tag-hang');
+            const tremStart=windup*.58, tremDur=Math.max(.08,splitAt-tremStart);
+            const maxDeg=winProfile?.prismatic?1.55:.65, maxPy=winProfile?.prismatic?1.35:.55;
+            const tremProxy={t:0};
+            flipTrack.to(tremProxy,{
+              t:tremDur,duration:tremDur,ease:'none',
+              onUpdate(){
+                const u=tremProxy.t/tremDur;
+                const env=u*u;
+                gsap.set(hang,{
+                  rotation:Math.sin(tremProxy.t*125)*maxDeg*env,
+                  y:Math.cos(tremProxy.t*98)*maxPy*env,
+                });
+              },
+              onComplete(){gsap.set(hang,{rotation:0,y:0,clearProps:'transform'});},
+            },tremStart);
+          }
+          // Explosive eruption + phase-locked camera impact shake & micro zoom-punch right at splitAt!
+          flipTrack.call(()=>{
+            showFace();
+            const shakeDur=winProfile?.prismatic?.34:.22;
+            const shakeProxy={t:0};
+            gsap.to(shakeProxy,{
+              t:shakeDur,duration:shakeDur,ease:'none',
+              onUpdate(){
+                const sh=window.PackWinEffects?.shakeOffset?.(shakeProxy.t,winningPrizeId);
+                if(sh)gsap.set(tags,{x:sh.x,y:sh.y,scale:sh.zoom});
+              },
+              onComplete(){gsap.set(tags,{clearProps:'transform'});},
+            });
+            // Subtle landing thud when horizontal seal locks into center stage (T1/T2)
+            if(winProfile?.prismatic||winningPrizeId==='T2_GOLD'){
+              const thudDelay=(winProfile.hold||0)+.84*winProfile.duration;
+              const thudProxy={t:0};
+              const thudAmp=winProfile.prismatic?1.85:.95;
+              gsap.to(thudProxy,{
+                t:.22,delay:thudDelay,duration:.22,ease:'none',
+                onUpdate(){
+                  const y=Math.sin(thudProxy.t*46)*Math.exp(-thudProxy.t*18)*thudAmp;
+                  gsap.set(tags,{y});
+                },
+                onComplete(){gsap.set(tags,{clearProps:'transform'});},
+              });
+            }
+          },[],splitAt);
+          flipTrack.to(turntable,{rotationY:direction*180,duration:winProfile?.prismatic?.24:.26,ease:'power4.out'},splitAt);
+          flipTrack.fromTo(foils,{xPercent:-59,opacity:.52},{xPercent:59,opacity:.68,duration:.48,
+            ease:'power1.inOut',clearProps:'transform,opacity'},splitAt);
+          flipTrack.to(card,{'--hero-rim':.22,z:0,y:0,rotation:0,duration:.34,ease:'power2.out',clearProps:'transform,zIndex'},splitAt+.36+(winProfile?.hold||0));
+        }else{
+          if(hero){
+            flipTrack.set(card,{zIndex:3},0);
+            flipTrack.to(card,{'--hero-rim':.67,z:28,rotation:-5,transformPerspective:690,duration:.17,ease:'power2.out'},0);
+            flipTrack.to(turntable,{rotationY:direction*180,duration:.52,ease:'power2.inOut'},.12);
+            flipTrack.to(card,{'--hero-rim':0,z:0,rotation:0,duration:.30,ease:'power2.out',clearProps:'transform,zIndex'},.58);
+          }else flipTrack.to(turntable,{rotationY:direction*180,duration:.28,ease},0);
+          flipTrack.fromTo(foils,{xPercent:-59,opacity:.46},{xPercent:59,opacity:.58,duration:hero ? .47 : .29,
+            ease:'power1.inOut',clearProps:'transform,opacity'},hero ? .30 : .099);
+          flipTrack.call(showFace,[],hero ? .39 : .145);
+        }
         ++pending;
         play(flipTrack).done.then(()=>{ --pending;updateReveal(); });
-      }else{showFace();sendProduct();}
+      }else showFace();
       updateReveal();
     }
 
@@ -596,11 +679,21 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       revealButton.onclick=()=>{
         sound.unlock();
         const remaining=cards.filter(card=>!card.dataset.flipped);
-        remaining.forEach((card,i)=>flip(card,-1,i*.08));
+        remaining.forEach((card,i)=>flip(card,-1,i*.075+(onWinningTurn&&remaining.length>1&&i===remaining.length-1?.14:0)));
       };
     });
     handlers.abort();hint.hidden=true;
     revealButton.onclick=null;revealButton.disabled=true;
+    function clearTable(){
+      lastWatch?.stop();lastWatch=null;
+      revealButton.hidden=true;revealButton.disabled=false;
+      if(gsap)gsap.killTweensOf(cards.map(card=>card.querySelector('.tag-hang')));
+      tags.replaceChildren();view.dataset.state='idle';delete view.dataset.floor;
+      bag.clearBurst();gsap?.set(scene,{clearProps:'transform,opacity'});
+      resetRibbon();
+    }
+    try{await onRevealed();}catch(error){clearTable();throw error;}
+    if(directResult)return {clearTable};
     if(animated()){
       const finale=gsap.timeline({paused:true});
       const x=tags.getBoundingClientRect().left+tags.offsetWidth/2;
@@ -610,11 +703,8 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       });
       await play(finale).done;
     }
-    revealButton.hidden=true;revealButton.disabled=false;
-    if(gsap)gsap.killTweensOf(cards.map(card=>card.querySelector('.tag-hang')));
-    tags.replaceChildren();view.dataset.state='idle';delete view.dataset.floor;
-    bag.clearBurst();gsap?.set(scene,{clearProps:'transform,opacity'});
-    resetRibbon();
+    clearTable();
+    return {};
   }
 
   function stageFlights(cards){
@@ -657,6 +747,9 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       track.to(card,{y:0,rotation:0,duration:.27,ease:'sine.out'},time+1.45);
       track.to(rig,{rotation:0,duration:.37,ease:'elastic.out(1,.57)'},time+1.45);
     });
+    // Single unified velvet fan swoosh as cards emerge + single unified ready settle when all 4 land together
+    track.call(()=>sound.cardLaunch?.(),[],.05);
+    track.call(()=>sound.cardSettle?.(),[],1.48);
     return track;
   }
 
@@ -705,5 +798,5 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
   prepareStageSurfaces();
   paint();
   paintRibbon(bag.rest);
-  return {animate, setLocked, resetRibbon, presentCard};
+  return {animate, setLocked, resetRibbon, presentCard, stamp:sound.stamp};
 };

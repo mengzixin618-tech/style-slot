@@ -18,8 +18,6 @@ OUTLINES = {
     'acc16': [[(126,42),(127,26),(133,14),(143,7),(154,7),(165,14),(170,27),(172,43),(160,36),(150,33),(139,35),(129,43)]],
     'acc4': [[(183,330),(193,307),(200,298),(207,292),(214,291),(210,297),(204,299),(202,305),(211,324),(213,339),(218,337),(219,320),(226,306),(221,299),(215,296),(217,292),(226,296),(232,304),(243,321),(250,344),(248,360),(241,369),(195,371),(185,365),(181,348)]],
     'top16': [[(121,77),(126,76),(127,92),(135,98),(150,101),(168,98),(174,92),(174,76),(181,77),(182,91),(187,114),(185,141),(183,157),(188,170),(171,173),(143,173),(115,171),(120,157),(118,140),(115,118)]],
-    'shoes16': [[(128,396),(132,403),(131,414),(126,419),(120,426),(108,430),(100,427),(100,421),(104,415),(117,410),(124,405)],
-                [(169,395),(172,402),(181,409),(192,413),(198,420),(200,426),(195,430),(182,429),(174,424),(169,418),(166,412)]],
 }
 
 # Source row -> base row, uniform horizontal scale and horizontal translation,
@@ -33,7 +31,6 @@ REGISTRATION = {
     'acc16': (149,150,1.04,[(7,0),(43,32)]),
     'acc4': (219,207,.94,[(291,241),(370,315)]),
     'top16': (149,149,1.09,[(76,79),(101,100),(118,121),(157,155),(173,175)]),
-    'shoes16': (150,147,1.08,[(396,408),(412,425),(430,445)]),
 }
 
 
@@ -129,7 +126,7 @@ def sleeved_bag(key, base):
 def extract(key, base, hands):
     if key in SLEEVED_BAGS:
         return sleeved_bag(key,base)
-    category = 'tops' if key.startswith('top') else 'footwear' if key.startswith('shoes') else 'accessories'
+    category = 'tops' if key.startswith('top') else 'accessories'
     photo = np.array(Image.open(SOURCES/category/(key+'-worn.webp')).convert('RGB'))
     scale = photo.shape[1]/300
     guide = np.zeros(photo.shape[:2], np.uint8)
@@ -173,9 +170,6 @@ def extract(key, base, hands):
     my = np.interp(yy,dst,src)
     my=np.where(yy<dst[0],src[0]+(yy-dst[0])*(src[1]-src[0])/(dst[1]-dst[0]),my)
     mx = (xx-tx)/factor+sx
-    if key=='shoes16':
-        # The base's toes turn out less than the generative reference.
-        mx += np.where(xx<150,-1,1)*np.interp(yy,[409,425,442],[0,2,6])
     matte = cv2.GaussianBlur(alpha,(3,3),.65)
     layer = cv2.remap(np.dstack((photo,matte)),(mx*scale).astype('f'),(my*scale).astype('f'),cv2.INTER_LINEAR)
     layer[(yy<dst[0]-1)|(yy>dst[-1]+1)] = 0
@@ -192,19 +186,3 @@ def extract(key, base, hands):
         palette=layer[layer[:,:,3]>=128]
         layer[missing]=palette[labels[missing]-1]
     return layer,rear
-
-
-def ballet_floor(base,layer):
-    """Clean plate under the forefeet, shared by the bare and socked preview."""
-    ground=np.zeros((*base.shape[:2],4),np.uint8)
-    for lo,hi in [(332,445),(552,676)]:
-        x=np.linspace(0,1,hi-lo)[None,:,None]
-        ground[1460:1525,lo:hi,:3]=(1-x)*base[1460:1525,lo-3:lo-2]+x*base[1460:1525,hi+2:hi+3]
-        ground[1460:1525,lo:hi,3]=255
-    ground[:,:,3]=cv2.GaussianBlur(ground[:,:,3],(13,13),2)*np.uint8(ground[:,:,3]>0)
-    coverage=np.zeros(base.shape[:2],np.uint8)
-    contours,_=cv2.findContours(np.uint8(layer[:,:,3]>100),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
-    for contour in contours:
-        cv2.fillConvexPoly(coverage,cv2.convexHull(contour),1)
-    ground[coverage!=0,3]=0
-    return ground

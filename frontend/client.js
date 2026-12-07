@@ -1,4 +1,4 @@
-import {errorMessage,formatReward,formatRules,formatWindow,pickLocalized,t} from './i18n.js';
+import {dictKey,errorMessage,formatReward,formatRules,formatWindow,pickLocalized,playerLanguage,t} from './i18n.js';
 
 // 本地分端口开发与生产同源部署共用此客户端。
 const local = ['localhost','127.0.0.1'].includes(location.hostname);
@@ -51,7 +51,24 @@ export function activityUrl(id,lang){
   return url.href;
 }
 export function pickCampaignCopy(config,locale){
-  return pickLocalized(config.copy,locale,config.default_locale);
+  const entry=pickLocalized(config.copy,locale,config.default_locale);
+  const localized=playerLanguage(locale)?.campaign;
+  if(!entry || !localized)return entry;
+  // Older drafts saved the fallback template under the destination language.
+  const traditional=dictKey(locale)==='zh-hant';
+  const signature=traditional
+    ? ['搭配一套造型，查看本场可获得的优惠券。','参加抽奖','已获得本轮权益。','本轮未中奖。','参加抽奖前可查看各奖档的使用条件。']
+    : ['Put together a look and see which rewards are in the draw.','Enter the draw','You received a reward.','No reward this time.','Check the reward terms before entering the draw.'];
+  const fields=['subtitle','cta','win','miss','rules'];
+  if(!fields.slice(0,4).every((field,i)=>entry[field]===signature[i]))return entry;
+  const titles=traditional
+    ? ['年末穿搭','返校穿搭','换季衣橱','十一月穿搭','情人节穿搭','双12穿搭','周年穿搭']
+    : ['Year-end outfits','Back-to-school looks','A new-season wardrobe','November outfits','Date-night outfits','12.12 Outfit Edit','Anniversary Outfit Edit'];
+  const titleKey=['year_end','school','season','black_friday','valentine','double_12','anniversary'][titles.indexOf(entry.title)];
+  const copy={...entry};
+  if(titleKey)copy.title=localized[titleKey];
+  fields.forEach((field,i)=>{if(entry[field]===signature[i])copy[field]=localized[field];});
+  return copy;
 }
 export function title(config,locale){
   const loc=locale||config.default_locale||'zh';
@@ -62,8 +79,8 @@ export function rewardName(r,locale='zh',tierI18n){
   return formatReward(r,locale,tierI18n);
 }
 export const percent = n => Number((n*100).toFixed(6))+'%';
-export function rules(cfg,locale='zh'){
-  return formatRules(cfg,locale);
+export function rules(cfg,locale='zh',options){
+  return formatRules(cfg,locale,options);
 }
 export function tierRows(container,tiers,locale='zh'){
   container.replaceChildren();

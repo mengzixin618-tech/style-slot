@@ -2,6 +2,7 @@
 import argparse
 import importlib
 import json
+import math
 import os
 import secrets
 import socket
@@ -16,6 +17,29 @@ from .engine import Engine, APIError
 
 ROOT = Path(__file__).resolve().parent.parent
 MAX_BODY = 256 * 1024
+
+
+def json_fields(pairs):
+    fields = {}
+    for key, value in pairs:
+        if key in fields:
+            raise ValueError('JSON 字段不能重复')
+        fields[key] = value
+    return fields
+
+
+def json_float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError('JSON 数字必须是有限值')
+    return number
+
+
+def campaign_details(body):
+    details = body.get('details')
+    if details is not None and not isinstance(details, dict):
+        raise ValueError('活动扩展配置必须为对象')
+    return details
 
 
 def _load_markets_helper():
@@ -69,16 +93,20 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get('Transfer-Encoding'):
                 raise ValueError('不支持 Transfer-Encoding')
             lengths = self.headers.get_all('Content-Length', [])
-            if len(lengths) != 1:
+            if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdecimal():
                 raise ValueError('需要唯一 Content-Length')
             size = int(lengths[0])
             if not 0 < size <= MAX_BODY:
                 raise ValueError('请求体大小无效')
-            obj = json.loads(self.rfile.read(size).decode('utf-8'), parse_constant=lambda v: (_ for _ in ()).throw(ValueError(v)))
+            data = self.rfile.read(size)
+            if len(data) != size:
+                raise ValueError('请求体长度与 Content-Length 不符')
+            obj = json.loads(data.decode('utf-8'), parse_float=json_float, parse_constant=json_float,
+                             object_pairs_hook=json_fields)
             if not isinstance(obj, dict):
                 raise ValueError('JSON 必须是对象')
             return obj
-        except (ValueError, UnicodeError) as exc:
+        except (ValueError, RecursionError) as exc:
             self.close_connection = True
             raise APIError(400, 'bad_request', message=str(exc)) from exc
 
@@ -101,8 +129,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def dispatch(self, method):
         try:
-            path = urlsplit(self.path).path
-            query = {k: v[0] for k,v in parse_qs(urlsplit(self.path).query).items()}
+            url = urlsplit(self.path)
+            path = url.path
+            params = parse_qs(url.query, keep_blank_values=True, max_num_fields=100)
+            if any(len(values) != 1 for values in params.values()):
+                raise APIError(400, 'invalid_request', message='查询参数不能重复')
+            query = {key: values[0] for key, values in params.items()}
             e = self.server.engine
             if path.startswith('/api/admin/'):
                 self.auth('admin')
@@ -116,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'GET' and path == '/api/stats':
                 result = e.stats()
             elif method == 'POST' and path == '/api/reset':
-                result = e.publish(b, reset=True)
+                result = e.publish(b, reset=True, approver='reset')
             elif method == 'GET' and path == '/api/game/state':
                 result = e.state(query.get('user_id'), query.get('activity_id'), query.get('market'))
             elif method == 'GET' and path == '/api/game/catalog':
@@ -143,12 +175,12 @@ class Handler(BaseHTTPRequestHandler):
                 from ai_engine.studio_assistant import assist
                 if not isinstance(b.get('input_text',''),str):
                     raise ValueError('运营需求须为文字。')
-                result=assist(compose(b,e.clock()),b)
+                result=assist(compose(b,e.clock(),e.market_pack_template),b)
             elif method == 'GET' and path == '/api/admin/studio/status':
                 from ai_engine.studio_assistant import model_state
                 result=model_state()
             elif method == 'GET' and path == '/api/admin/activities/list':
-                result={'activities':e.list_activities()}
+                result={'activities':e.list_activities(query.get('gameplay'))}
             elif method == 'GET' and path.startswith('/api/markets/') and path.endswith('/events'):
                 parts = [p for p in path.split('/') if p]
                 region_id = parts[2] if len(parts) == 4 else ''
@@ -161,11 +193,28 @@ class Handler(BaseHTTPRequestHandler):
                 result = {'market': profile, 'events': get_events(region_id)}
             elif method == 'GET' and path == '/api/admin/products':
                 result = e.merchandise.catalog_response()
+            elif method == 'POST' and path == '/api/game/prize-preview':
+                result = e.preview_prize(b.get('activity_id'), b.get('expected_version'))
             elif method == 'POST' and path == '/api/game/spin':
                 result = e.draw(b.get('user_id'), b.get('request_id'), spin=True, aid=b.get('activity_id'),
                                 locale=b.get('locale'), presentation=b.get('presentation'),
                                 character_id=b.get('character_id'), held_item_id=b.get('held_item_id'),
-                                expected_version=b.get('expected_version'))
+                                expected_version=b.get('expected_version'), invite_id=b.get('invite_id'))
+            elif method == 'POST' and path == '/api/game/share/start':
+                result = e.share_start(b.get('activity_id'), b.get('user_id'), b.get('play_id'))
+            elif method == 'POST' and path == '/api/game/share/claim':
+                result = e.share_claim(b.get('share_token'), b.get('request_id'))
+            elif method == 'POST' and path == '/api/game/invite/link':
+                result = e.invite_link(b.get('activity_id'), b.get('user_id'))
+            elif method == 'POST' and path == '/api/game/invite/accept':
+                result = e.invite_accept(b.get('activity_id'), b.get('friend_user_id'), b.get('invite_code'))
+            elif method == 'GET' and path == '/api/game/invite/progress':
+                state = e.state(query.get('user_id'), query.get('activity_id'))
+                if 'invite' not in state:
+                    raise APIError(409, 'five_tier_activity_required')
+                result = state['invite']
+            elif method == 'POST' and path == '/api/game/rewards/redeem':
+                result = e.redeem_product(b.get('activity_id'), b.get('user_id'), b.get('play_id'))
             elif method == 'POST' and path == '/api/game/share':
                 result = e.share(b.get('user_id'), b.get('play_id'), b.get('activity_id'))
             elif method == 'POST' and path == '/api/game/commentary':
@@ -178,25 +227,28 @@ class Handler(BaseHTTPRequestHandler):
             elif method == 'GET' and path == '/api/admin/activities/stats':
                 result = e.stats(query.get('activity_id'))
             elif method == 'POST' and path == '/api/admin/activities/validate':
-                if b.get('details'):
-                    config,details=e.validate_campaign(b.get('config'),b['details'])
-                    result={'valid':True,'config':config,'details':details}
+                details = campaign_details(b)
+                if details:
+                    config, details = e.validate_campaign(b.get('config'), details)
+                    result = {'valid': True, 'config': config, 'details': details}
                 else:
                     result = {'valid': True, 'config': e.validate_draft(b.get('config'))}
             elif method == 'POST' and path == '/api/admin/activities/publish':
                 result = e.publish(b.get('config'), b.get('expected_version'), b.get('in_progress', False),
-                                   details=b.get('details'))
+                                   details=campaign_details(b), approver='admin')
             elif method == 'POST' and path == '/api/admin/activities/rollback':
                 if type(b.get('version')) is not int or type(b.get('expected_version')) is not int:
                     raise APIError(400, 'version_required')
-                result = e.rollback(b.get('activity_id'), b['version'], b['expected_version'])
+                result = e.rollback(b.get('activity_id'), b['version'], b['expected_version'], approver='admin')
             elif method == 'POST' and path in ('/api/admin/ai/generate', '/api/admin/ai/modify'):
                 if not self.server.ai:
                     raise APIError(503, 'ai_not_configured', message='请接入同学乙的配置模块，或直接校验并发布 JSON 配置')
                 if not isinstance(b.get('input_text'), str) or not b['input_text'].strip():
                     raise APIError(400, 'input_text_required')
                 fn = getattr(self.server.ai, path.rsplit('/',1)[-1])
-                result = fn(b)  # adapter must enforce its own network timeout
+                from inspect import signature
+                options = {'market_template': e.market_pack_template} if 'market_template' in signature(fn).parameters else {}
+                result = fn(b, **options)  # adapter enforces its network timeout
                 if result.get('config') is not None:
                     validate(result['config'], full=True)  # never publish AI drafts automatically
             else:
@@ -226,7 +278,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--host', default='127.0.0.1')
     ap.add_argument('--port', type=int, default=8000)
-    ap.add_argument('--config', default=str(ROOT/'configs/style_slot.json'))
+    ap.add_argument('--config', default=str(ROOT/'configs/style_slot_v11.json'))
     ap.add_argument('--db', default=str(ROOT/'data/style_slot.sqlite3'))
     a = ap.parse_args()
     Path(a.db).parent.mkdir(parents=True, exist_ok=True)

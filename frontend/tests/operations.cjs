@@ -1,20 +1,37 @@
 const assert = require('node:assert/strict');
+const {viewOutfitCard} = require('./inspect-tags.cjs');
 const {mkdirSync} = require('node:fs');
 const path = require('node:path');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const {startStudioService,routeStudioApi} = require('./studio-service.cjs');
 
-const base = process.env.STYLE_SLOT_TEST_URL || 'http://127.0.0.1:5173';
-const api = process.env.STYLE_SLOT_TEST_API || 'http://127.0.0.1:8000';
-const token = process.env.STYLE_SLOT_ADMIN_TOKEN;
 const output = path.resolve(process.env.STYLE_SLOT_TEST_OUTPUT || 'output/ops-acceptance');
 const fullPrompt = '给法国站做一个年末穿搭抽奖，页面用法语。奖池放两档模拟券：满 50 欧减 5 欧，满 80 欧减 10 欧。第一档领取后 24 小时有效，第二档领取后 72 小时有效。用户抽之前就要能看到这两种券。';
 
+async function testTarget(){
+  const {STYLE_SLOT_TEST_URL,STYLE_SLOT_TEST_API,STYLE_SLOT_ADMIN_TOKEN}=process.env;
+  if(!STYLE_SLOT_TEST_URL&&!STYLE_SLOT_TEST_API)return startStudioService();
+  const token=STYLE_SLOT_ADMIN_TOKEN?.trim();
+  assert(token,'Set STYLE_SLOT_ADMIN_TOKEN for the configured test service.');
+  return {base:STYLE_SLOT_TEST_URL||'http://127.0.0.1:5173',api:STYLE_SLOT_TEST_API||'http://127.0.0.1:8000',token};
+}
+
 async function main(){
-  const browser = await chromium.launch({executablePath:process.env.PLAYWRIGHT_BROWSER_EXECUTABLE,headless:true});
+  const {base,api,token,close}=await testTarget();
+  let browser;
   try{
+    browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_BROWSER_EXECUTABLE,headless:true});
     mkdirSync(output,{recursive:true});
     const context = await browser.newContext({viewport:{width:1440,height:1024},reducedMotion:'reduce'});
+    await routeStudioApi(context,base,api);
     const admin={headers:{'X-Admin-Token':token}};
+    const adminUrl=api+'/api/admin/activities';
+    const anonymous=await context.request.get(adminUrl);
+    assert.equal(anonymous.status(),401,'The test service must reject requests without its admin token.');
+    const authorized=await context.request.get(adminUrl,admin);
+    assert.equal(authorized.status(),200,'The test admin token did not authenticate at '+api+'.');
+    const initialVersion=(await authorized.json()).version;
+    assert(Number.isInteger(initialVersion),'The authenticated service must return the active version.');
     const post=async (route,data,privileged=false)=>{
       const response=await context.request.post(api+route,{data,...(privileged?admin:{})});
       assert(response.ok(),await response.text());
@@ -28,7 +45,7 @@ async function main(){
     const submit=async input=>{
       await ops.fill('#prompt',input);
       const result=ops.waitForResponse(res=>res.url().includes('/api/admin/studio/compose')&&res.request().postDataJSON()?.input_text===input);
-      await ops.click('#ai-form button');
+      await ops.locator('#ai-form button[type=submit], #ai-form button:not([type])').last().click();
       const response=await result;
       assert(response.ok(),await response.text());
       await ops.waitForFunction(()=>!document.querySelector('#workspace').inert);
@@ -38,14 +55,25 @@ async function main(){
       await ops.goto(base+'/studio.html');
       if(await ops.locator('#token').isVisible()){
         await ops.fill('#token',token);
-        await ops.click('#auth button[type=submit], #auth button:not([type])');
+        const [response]=await Promise.all([
+          ops.waitForResponse(res=>new URL(res.url()).pathname==='/api/admin/activities'),
+          ops.click('#auth button[type=submit], #auth button:not([type])'),
+        ]);
+        assert.equal(response.status(),200,'Studio browser requests did not authenticate with the test service.');
       }
-      await waitText(ops,'#version','V1');
+      await waitText(ops,'#version','当前生效 V'+initialVersion+' · ');
       await ops.locator('#group-operation').evaluate(el=>{el.open=true;});
     };
     await connect();
+    assert.equal(await ops.locator('[name=gameplay], #group-gameplay, [data-locate=gameplay]').count(),0);
+    console.log('PASS: unauthenticated API returns 401 and the test token authenticates both API and Studio');
     await waitText(ops,'#market-list','法国');
-    for(const number of ['32','38','6'])assert((await ops.locator('#market-counts').innerText()).includes(number));
+    const researchResponse=await context.request.get(api+'/api/admin/market-research',admin);
+    assert.equal(researchResponse.status(),200);
+    const research=await researchResponse.json();
+    for(const scope of ['research','configurable','demo']){
+      assert.equal(await ops.locator('#market-counts [data-scope="'+scope+'"] strong').textContent(),String(research[scope].length));
+    }
     await ops.selectOption('#target-market','FR');
     await waitText(ops,'#preview','目标站点预览');
     assert.equal(await ops.inputValue('#preview-lang'),'fr-FR');
@@ -78,7 +106,7 @@ async function main(){
       assert.deepEqual(Object.values(narrow.details.coupons).map(x=>x.validity.hours),[24,48]);
       await ops.selectOption('#intent','generate');
     }
-    const short=await submit('我想做年末穿搭活动');
+    const short=await submit('我想做年末穿搭活动，带好友助力');
     assert.equal(short.config.region,'FR');
     assert.equal(short.config.default_locale,'fr-FR');
     assert.deepEqual(short.config.locales,['fr-FR','en-GB']);
@@ -122,7 +150,7 @@ async function main(){
     const query=await submit('法国年末活动的奖品翻倍');
     assert.equal(query.status,'clarification_required');
     assert.equal(await ops.inputValue('#limit'),'2');
-    await ops.click('#save-draft');
+    await ops.click('#save-top');
     await waitText(ops,'#ops-status','草稿已保存');
     await ops.reload();
     await waitText(ops,'#ai-output','48 小时');
@@ -135,7 +163,10 @@ async function main(){
     await waitText(ops,'#preview','Reveal all');
     await ops.selectOption('#default-locale','fr-FR');
     await waitText(ops,'#preview','Tout retourner');
-    const now=Date.now();
+    const state=await context.request.get(api+'/api/game/state?user_id=studio-acceptance-clock');
+    assert.equal(state.status(),200);
+    const now=Date.parse((await state.json()).server_now);
+    assert(Number.isFinite(now),'The test service must provide its clock.');
     const paris=date=>new Date(date).toLocaleString('sv-SE',{timeZone:'Europe/Paris'}).replace(' ','T').slice(0,16);
     await ops.locator('#group-time').evaluate(el=>{el.open=true;});
     await ops.fill('[name=start]',paris(now-86400000));
@@ -150,6 +181,7 @@ async function main(){
     await ops.click('#open-preview');
     await ops.click('#publish');
     await waitText(ops,'#ops-status','已发布');
+    console.log('PASS: French prize draft, localized preview, validation and Studio publication');
     const playerUrl=await ops.locator('#look-link').getAttribute('href');
     const player=await context.newPage();
     await player.goto(playerUrl);
@@ -175,8 +207,7 @@ async function main(){
     assert.equal(await player.locator('#pack-tags .pack-tag[data-flipped]').count(),1);
     assert((await tags.first().locator('.tag-description').allTextContents()).some(value=>/tenue|style|touche|Haut|Robes/i.test(value)));
     await player.locator('#reveal-tags').click();
-    const resultCard=player.locator('#roast-dialog');
-    await resultCard.waitFor();
+    await viewOutfitCard(player);
     assert.equal(await player.locator('#stage').getAttribute('data-character-id'),'0');
     await player.locator('#roast-dialog .close').click();
     await player.locator('#dexBtn').click();
@@ -185,6 +216,7 @@ async function main(){
     await player.locator('#trophy-btn').click();
     await waitText(player,'#trophy-list','Premier look');
     const mobiles=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    await routeStudioApi(mobiles,base,api);
     const mobile=await mobiles.newPage();
     await mobile.goto(playerUrl);
     await waitText(mobile,'#campaign-offers','48');
@@ -195,6 +227,23 @@ async function main(){
     const compose='/api/admin/studio/compose', publish='/api/admin/activities/publish';
     const published=new URL(playerUrl).searchParams.get('activity_id');
     const original=await (await context.request.get(api+'/api/admin/activities?activity_id='+published,admin)).json();
+    for(const window of [
+      {id:'future',start:now+3600000,end:now+7200000,copy:'Début dans'},
+      {id:'ended',start:now-7200000,end:now-3600000,copy:'Tirage terminé'},
+    ]){
+      const config=structuredClone(original.config);
+      config.activity_id+='_'+window.id;
+      config.time_window.start=paris(window.start);
+      config.time_window.end=paris(window.end);
+      await post(publish,{config,details:original.details,expected_version:0},true);
+      const unavailable=new URL(playerUrl);
+      unavailable.searchParams.set('activity_id',config.activity_id);
+      await player.goto(unavailable.href);
+      await waitText(player,'#campaign-offers .campaign-countdown',window.copy);
+      assert(await player.locator('#draw').isDisabled());
+      assert(await player.locator('#shuffle').isDisabled());
+    }
+    console.log('PASS: localized future countdown and ended window both disable the draw and ribbon');
     const english=structuredClone(original.config);
     english.activity_id+='_en';
     english.default_locale='en-GB';
@@ -224,6 +273,7 @@ async function main(){
     for(const [market,locale,currency] of [['US','en-US','USD'],['MX','es-MX','MXN'],['JP','ja-JP','JPY'],
       ['SG','en-SG','SGD'],['AU','en-AU','AUD'],['AE','ar-AE','AED']]){
       const draft=await post(compose,{market,intent:'reuse',config:original.config,input_text:''},true);
+      assert.equal(draft.config.gameplay,'style_slot');
       assert.equal(draft.config.default_locale,locale);
       assert(draft.config.tiers.every(row=>row.reward.currency===currency));
       if(market==='AU')assert.equal(draft.details.event_id,'summer');
@@ -241,6 +291,8 @@ async function main(){
     }
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({studio:ops.url(),activity:published,player:playerUrl,output,node:nearby.details.event_id,demonstrations}));
-  }finally{await browser.close();}
+  }finally{
+    try{await browser?.close();}finally{close?.();}
+  }
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

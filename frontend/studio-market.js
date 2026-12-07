@@ -25,6 +25,11 @@ export function sourceList(container,entries=[]){
   container.append(list);
 }
 
+export function marketOptionLabel(profile){
+  const suffix=profile.five_tier_supported===false?'（五档奖池待官方收录）':'';
+  return profile.site_name+' · '+profile.region+(profile.local_test?' · 本机测试':'')+suffix;
+}
+
 export function fillMarketOverview(data,onSelect){
   const profiles=new Map(data.markets.map(profile=>[profile.region,profile]));
   const buttons=$('market-counts'), results=$('market-count-list');
@@ -55,7 +60,7 @@ export function fillMarketOverview(data,onSelect){
   const available=[...data.configurable,...data.markets.filter(profile=>profile.local_test).map(profile=>profile.region)];
   target.replaceChildren(new Option('跟随指令或当前活动',''),...available.map(code=>{
     const row=profiles.get(code);
-    return new Option(row.site_name+' · '+code+(row.local_test?' · 本机测试':''),code);
+    return new Option(marketOptionLabel(row),code);
   }));
   $('search-knowledge').onclick=async ()=>{
     const params=Object.fromEntries([...$('knowledge-form').querySelectorAll('[name]')].map(field=>[field.name,field.value]));
@@ -81,7 +86,7 @@ export async function marketDetail(profile){
   for(const href of profile.sources){
     const a=element('a',new URL(href).hostname);a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.append(a,' ');
   }
-  const evidence=element('details');evidence.open=true;evidence.append(element('summary','全年节点、玩法建议与注意事项'));
+  const evidence=element('details');evidence.open=true;evidence.append(element('summary','全年节点与注意事项'));
   const list=element('ul');
   for(const event of profile.events){
     const row=element('li',event.event_name_zh+' · '+nodeTime(event)+' · '+evidenceStatus[event.review_status]+' · '+event.source);

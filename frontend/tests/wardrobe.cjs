@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const catalog = require('../assets/ai-wardrobe/catalog.json');
 const fittingAssets = require('../../public/assets/items.json');
 
-const SHARED_ASSETS = ['/assets/base-model.png', '/assets/front-hair.png'];
+const SHARED_ASSETS = ['/assets/ai-wardrobe/base-model-cutout.webp', '/assets/front-hair.png'];
 const FIXTURE_ITEMS = ['top1', 'top5', 'top9', 'bottom1', 'shoes1', 'socks0', 'dress4', 'acc3', 'acc13'];
 const itemPath = key => '/assets/items/' + key + '.png';
 
@@ -48,7 +48,7 @@ module.exports = async function checkWardrobe(browser, base) {
       contained: area.left >= stage.left && area.right <= stage.right &&
         area.top >= stage.top && area.bottom <= stage.bottom,
       correctAspect: Math.abs(area.width / area.height - 2 / 3) < .001,
-      layers: [...element.children].map(image => {
+      layers: [...element.querySelectorAll('img')].map(image => {
         const style = getComputedStyle(image);
         const box = image.getBoundingClientRect();
         return {
@@ -106,6 +106,22 @@ module.exports = async function checkWardrobe(browser, base) {
     }), {sources: SHARED_ASSETS, sizes: [[1024, 1536], [1024, 1536]]});
 
     for (const key of ['top1', 'top9', 'bottom1', 'shoes1', 'socks0', 'acc3', 'acc13']) await wear(key);
+    await assertOutfit('top1', 'top9', 'bottom1', 'shoes1', 'socks0', 'acc3', 'acc13');
+    const bodyFrame = async size => {
+      await page.locator('#avatar-body-size label').filter({has: page.locator('input[value="' + size + '"]')}).click();
+      await page.waitForFunction(value => document.querySelector('#stage').dataset.bodySize === value, size);
+      const frame = board.locator('canvas:visible');
+      if (size === 'medium') {
+        assert(await frame.count() === 0);
+        return null;
+      }
+      await frame.waitFor();
+      return frame.evaluate(el => el.toDataURL());
+    };
+    const small = await bodyFrame('small');
+    const large = await bodyFrame('large');
+    assert.notEqual(small, large);
+    await bodyFrame('medium');
     await assertOutfit('top1', 'top9', 'bottom1', 'shoes1', 'socks0', 'acc3', 'acc13');
     await page.evaluate(() => { window.sourceChanges.length = 0; });
     await wear('top5');

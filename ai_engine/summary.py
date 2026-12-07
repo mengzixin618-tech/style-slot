@@ -31,7 +31,9 @@ def generate_rule_summary(cfg: Dict[str, Any]) -> str:
     puw = lim.get("per_user_wins")
     reset_p = lim.get("reset_period", "none")
     period_zh = "每天零点重置" if reset_p == "daily" else "整场活动累计"
-    win_zh = "不限中奖次数" if puw is None else f"整场最多中奖 {puw} 次"
+    pack = cfg.get('gameplay_rules', {}).get('prize_system') == 'v1.1'
+    scope = '每日' if pack else '整场'
+    win_zh = "不限中奖次数" if puw is None else f"{scope}最多中奖 {puw} 次"
 
     rules = cfg.get("gameplay_rules") or {}
     extra_clauses: List[str] = []
@@ -41,9 +43,11 @@ def generate_rule_summary(cfg: Dict[str, Any]) -> str:
         extra_clauses.append(f"{rules['group_size']} 人成团开奖")
     if rules.get("leader_bonus_draws", 0) > 0:
         extra_clauses.append(f"团长额外增加 {rules['leader_bonus_draws']} 次参与机会")
-    if "invite_required" in rules:
+    if not pack and "invite_required" in rules:
         extra_clauses.append(f"邀请满 {rules['invite_required']} 位好友助力解锁抽奖")
-    if rules.get("share_bonus_draws", 0) > 0:
+    if pack:
+        extra_clauses.append("每日首次成功分享加1次，每3名好友首次开包加1次，每天最多2次助力，多余助力结转")
+    elif rules.get("share_bonus_draws", 0) > 0:
         extra_clauses.append(f"分享活动结果可额外获得 {rules['share_bonus_draws']} 次机会")
 
     tiers = cfg.get("tiers") or []

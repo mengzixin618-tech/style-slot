@@ -22,6 +22,8 @@ export const INTL_TAGS = {
   pt: 'pt-BR',
   ar: 'ar-SA',
   he: 'he-IL',
+  hi: 'hi-IN',
+  fil: 'fil-PH',
 };
 
 export const LOCALE_NAMES = {
@@ -46,6 +48,8 @@ export const LOCALE_NAMES = {
   pt: 'Português',
   ar: 'العربية',
   he: 'עברית',
+  hi: 'हिन्दी',
+  fil: 'Filipino',
 };
 
 export function primaryLang(locale) {
@@ -56,13 +60,35 @@ export function primaryLang(locale) {
 export function dictKey(locale) {
   if (!locale || typeof locale !== 'string') return 'en';
   const norm = locale.trim().toLowerCase().replace('_', '-');
-  if (norm === 'zh-tw' || norm === 'zh-hk' || norm === 'zh-mo' || norm === 'zh-hant') return 'zh-hant';
+  if (/^zh-(?:tw|hk|mo|hant)(?:-|$)/.test(norm)) return 'zh-hant';
   return primaryLang(norm);
 }
 
 export function isRtl(locale) {
   const p = primaryLang(locale);
   return p === 'ar' || p === 'he';
+}
+
+const supplementKeys = new Set(['fr','es','ja','ar','de','pt','pt-PT','it','nl','sv','id','he','ko','pl','vi','ms','th','hi','fil','zh-hant']);
+const siteLanguages=new Map(), loadingLanguages=new Map();
+function supplementKey(locale){
+  return /^pt-pt$/i.test(locale)?'pt-PT':dictKey(locale);
+}
+export function playerLanguage(locale){
+  return siteLanguages.get(supplementKey(locale));
+}
+export function loadPlayerLanguage(locale){
+  const key=supplementKey(locale);
+  if(!supplementKeys.has(key)||siteLanguages.has(key))return Promise.resolve(siteLanguages.get(key));
+  if(!loadingLanguages.has(key)){
+    const pending=fetch(new URL('./assets/locales/'+key+'.json',import.meta.url)).then(async response=>{
+      if(!response.ok)throw new Error('Language file unavailable: '+key);
+      const data=await response.json();
+      siteLanguages.set(key,data);return data;
+    }).finally(()=>loadingLanguages.delete(key));
+    loadingLanguages.set(key,pending);
+  }
+  return loadingLanguages.get(key);
 }
 
 export function intlTag(locale) {
@@ -78,7 +104,7 @@ export function intlTag(locale) {
 
 export function localeLabel(locale) {
   const norm = String(locale || 'en').trim().toLowerCase().replace('_', '-');
-  const name = LOCALE_NAMES[norm] || LOCALE_NAMES[primaryLang(norm)] || String(locale).toUpperCase();
+  const name = LOCALE_NAMES[norm] || LOCALE_NAMES[dictKey(norm)] || String(locale).toUpperCase();
   return `${String(locale).toUpperCase()} · ${name}`;
 }
 
@@ -186,6 +212,7 @@ const MESSAGES = {
     periodWhole: '整场',
     ruleBaseDraws: '{period}基础机会 {n} 次',
     ruleShareBonus: '{period}首次分享可加 {n} 次',
+    ruleInviteBonus: '{period}首位受邀好友完成游戏后加 {n} 次',
     ruleUnlimitedWins: '不限中奖次数',
     ruleMaxWins: '整场最多中奖 {n} 次',
     ruleResetTz: '按 {tz} 当地零点更新次数',
@@ -201,7 +228,7 @@ const MESSAGES = {
     gift: '活动礼品',
     windowRange: '{start} 至 {end} · {tz}',
     awardWin: '本轮获得 {reward} · 已记入本轮作品',
-    awardMiss: '本次未中奖，穿搭卡已收藏。',
+    awardMiss: '本次未中奖，这张穿搭卡已存入开包记录。',
     confirmPending: '有一轮结果待确认，请先找回。',
     otherGameplay: '当前活动使用其他玩法，可在运营台查看配置。',
     statusNotStarted: '活动尚未开始。',
@@ -311,6 +338,7 @@ const MESSAGES = {
     periodWhole: 'Event',
     ruleBaseDraws: '{period} base draws: {n}',
     ruleShareBonus: '{period} first share +{n}',
+    ruleInviteBonus: '{period}: +{n} after the first invited friend plays',
     ruleUnlimitedWins: 'Unlimited wins',
     ruleMaxWins: 'Max {n} win(s) per user',
     ruleResetTz: 'Resets at midnight ({tz})',
@@ -436,6 +464,7 @@ const MESSAGES = {
     periodWhole: 'Événement',
     ruleBaseDraws: '{period} : {n} essai(s) de base',
     ruleShareBonus: '{period} : +{n} au 1er partage',
+    ruleInviteBonus: '{period} : +{n} quand le premier ami invité joue',
     ruleUnlimitedWins: 'Gains illimités',
     ruleMaxWins: 'Max {n} gain(s) par joueur',
     ruleResetTz: 'Réinitialisation à minuit ({tz})',
@@ -561,6 +590,7 @@ const MESSAGES = {
     periodWhole: 'Aktion',
     ruleBaseDraws: '{period}: {n} Basischancen',
     ruleShareBonus: '{period}: +{n} beim 1. Teilen',
+    ruleInviteBonus: '{period}: +{n}, wenn der erste eingeladene Freund spielt',
     ruleUnlimitedWins: 'Unbegrenzte Gewinne',
     ruleMaxWins: 'Max. {n} Gewinn(e) pro Nutzer',
     ruleResetTz: 'Reset um Mitternacht ({tz})',
@@ -686,6 +716,7 @@ const MESSAGES = {
     periodWhole: '開催中',
     ruleBaseDraws: '{period} 基本回数 {n} 回',
     ruleShareBonus: '{period} 初回シェアで +{n} 回',
+    ruleInviteBonus: '{period} 招待した友だちが初めてプレイすると +{n} 回',
     ruleUnlimitedWins: '当選上限なし',
     ruleMaxWins: 'お一人様最大 {n} 回当選',
     ruleResetTz: '{tz} の0時にリセット',
@@ -811,6 +842,7 @@ const MESSAGES = {
     periodWhole: 'Evento',
     ruleBaseDraws: '{period}: {n} intento(s)',
     ruleShareBonus: '{period}: +{n} al compartir',
+    ruleInviteBonus: '{period}: +{n} cuando juegue el primer amigo invitado',
     ruleUnlimitedWins: 'Premios ilimitados',
     ruleMaxWins: 'Máx. {n} premio(s) por usuario',
     ruleResetTz: 'Se renueva a medianoche ({tz})',
@@ -936,6 +968,7 @@ const MESSAGES = {
     periodWhole: 'Evento',
     ruleBaseDraws: '{period}: {n} chance(s)',
     ruleShareBonus: '{period}: +{n} ao compartilhar',
+    ruleInviteBonus: '{period}: +{n} quando o primeiro amigo convidado jogar',
     ruleUnlimitedWins: 'Prêmios ilimitados',
     ruleMaxWins: 'Máx. {n} prêmio(s) por usuário',
     ruleResetTz: 'Renova à meia-noite ({tz})',
@@ -1061,6 +1094,7 @@ const MESSAGES = {
     periodWhole: 'طوال الحملة',
     ruleBaseDraws: 'فرص أساسية ({period}): {n}',
     ruleShareBonus: 'مكافأة أول مشاركة ({period}): +{n}',
+    ruleInviteBonus: '{period}: +{n} عندما يشارك أول صديق مدعو في اللعبة',
     ruleUnlimitedWins: 'عدد غير محدود من الجوائز',
     ruleMaxWins: 'الحد الأقصى للفوز: {n}',
     ruleResetTz: 'تتجدد منتصف الليل ({tz})',
@@ -1186,6 +1220,7 @@ const MESSAGES = {
     periodWhole: '整場',
     ruleBaseDraws: '{period}基礎機會 {n} 次',
     ruleShareBonus: '{period}首次分享可加 {n} 次',
+    ruleInviteBonus: '{period}首位受邀好友完成遊戲後加 {n} 次',
     ruleUnlimitedWins: '不限中獎次數',
     ruleMaxWins: '整場最多中獎 {n} 次',
     ruleResetTz: '按 {tz} 當地零點更新次數',
@@ -1311,6 +1346,7 @@ const MESSAGES = {
     periodWhole: 'Evento',
     ruleBaseDraws: '{period}: {n} tentativi base',
     ruleShareBonus: '{period}: +{n} alla 1ª condivisione',
+    ruleInviteBonus: '{period}: +{n} quando gioca il primo amico invitato',
     ruleUnlimitedWins: 'Vincite illimitate',
     ruleMaxWins: 'Max {n} vincita/e per utente',
     ruleResetTz: 'Si azzera a mezzanotte ({tz})',
@@ -1436,6 +1472,7 @@ const MESSAGES = {
     periodWhole: 'Actie',
     ruleBaseDraws: '{period}: {n} basiskansen',
     ruleShareBonus: '{period}: +{n} bij 1e keer delen',
+    ruleInviteBonus: '{period}: +{n} als de eerste uitgenodigde vriend speelt',
     ruleUnlimitedWins: 'Onbeperkt winnen',
     ruleMaxWins: 'Max. {n} prijs/prijzen per speler',
     ruleResetTz: 'Reset om middernacht ({tz})',
@@ -1561,6 +1598,7 @@ const MESSAGES = {
     periodWhole: 'Akcja',
     ruleBaseDraws: '{period}: {n} prób bazowych',
     ruleShareBonus: '{period}: +{n} za 1. udostępnienie',
+    ruleInviteBonus: '{period}: +{n}, gdy zagra pierwszy zaproszony znajomy',
     ruleUnlimitedWins: 'Bez limitu wygranych',
     ruleMaxWins: 'Maks. {n} wygrana/e na osobę',
     ruleResetTz: 'Reset o północy ({tz})',
@@ -1686,6 +1724,7 @@ const MESSAGES = {
     periodWhole: 'Kampanj',
     ruleBaseDraws: '{period}: {n} grundchanser',
     ruleShareBonus: '{period}: +{n} vid första delning',
+    ruleInviteBonus: '{period}: +{n} när den första inbjudna vännen spelar',
     ruleUnlimitedWins: 'Obegränsade vinster',
     ruleMaxWins: 'Max {n} vinst(er) per spelare',
     ruleResetTz: 'Återställs vid midnatt ({tz})',
@@ -1811,6 +1850,7 @@ const MESSAGES = {
     periodWhole: '전체 기간',
     ruleBaseDraws: '{period} 기본 {n}회',
     ruleShareBonus: '{period} 첫 공유 시 +{n}회',
+    ruleInviteBonus: '{period} 초대한 친구가 처음 플레이하면 +{n}회',
     ruleUnlimitedWins: '당첨 횟수 제한 없음',
     ruleMaxWins: '1인당 최대 {n}회 당첨',
     ruleResetTz: '{tz} 자정 기준 초기화',
@@ -1936,6 +1976,7 @@ const MESSAGES = {
     periodWhole: 'ตลอดกิจกรรม',
     ruleBaseDraws: '{period}: สิทธิ์พื้นฐาน {n} ครั้ง',
     ruleShareBonus: '{period}: แชร์ครั้งแรก +{n} ครั้ง',
+    ruleInviteBonus: '{period}: +{n} ครั้งเมื่อเพื่อนที่เชิญคนแรกเล่นจบ',
     ruleUnlimitedWins: 'ไม่จำกัดจำนวนรางวัล',
     ruleMaxWins: 'รับรางวัลสูงสุด {n} ครั้งต่อผู้ใช้',
     ruleResetTz: 'รีเซ็ตเที่ยงคืน ({tz})',
@@ -2061,6 +2102,7 @@ const MESSAGES = {
     periodWhole: 'Event',
     ruleBaseDraws: '{period}: {n} kesempatan dasar',
     ruleShareBonus: '{period}: +{n} untuk bagikan pertama',
+    ruleInviteBonus: '{period}: +{n} setelah teman pertama yang diundang bermain',
     ruleUnlimitedWins: 'Menang tanpa batas',
     ruleMaxWins: 'Maks. {n} kemenangan per pengguna',
     ruleResetTz: 'Reset tengah malam ({tz})',
@@ -2186,6 +2228,7 @@ const MESSAGES = {
     periodWhole: 'Kempen',
     ruleBaseDraws: '{period}: {n} peluang asas',
     ruleShareBonus: '{period}: +{n} perkongsian pertama',
+    ruleInviteBonus: '{period}: +{n} selepas rakan pertama yang dijemput bermain',
     ruleUnlimitedWins: 'Kemenangan tanpa had',
     ruleMaxWins: 'Maks. {n} kemenangan setiap pengguna',
     ruleResetTz: 'Set semula tengah malam ({tz})',
@@ -2311,6 +2354,7 @@ const MESSAGES = {
     periodWhole: 'Toàn sự kiện',
     ruleBaseDraws: '{period}: {n} lượt cơ bản',
     ruleShareBonus: '{period}: +{n} lượt khi chia sẻ lần đầu',
+    ruleInviteBonus: '{period}: +{n} lượt khi người bạn được mời đầu tiên chơi xong',
     ruleUnlimitedWins: 'Không giới hạn số lần trúng',
     ruleMaxWins: 'Tối đa {n} lần trúng mỗi người',
     ruleResetTz: 'Làm mới lúc 0h ({tz})',
@@ -2436,6 +2480,7 @@ const MESSAGES = {
     periodWhole: 'במהלך המבצע',
     ruleBaseDraws: '{period}: {n} ניסיונות בסיס',
     ruleShareBonus: '{period}: +{n} בשיתוף ראשון',
+    ruleInviteBonus: '{period}: +{n} כשהחבר הראשון שהוזמן משחק',
     ruleUnlimitedWins: 'ללא הגבלת זכיות',
     ruleMaxWins: 'עד {n} זכיות למשתמש',
     ruleResetTz: 'מתאפס בחצות ({tz})',
@@ -2499,7 +2544,7 @@ const MESSAGES = {
 
 export function dictFor(locale) {
   const k = dictKey(locale);
-  return MESSAGES[k] || MESSAGES.en;
+  return playerLanguage(locale)?.messages || MESSAGES[k] || MESSAGES.en;
 }
 
 export function t(locale, key, vars = {}) {
@@ -2509,17 +2554,29 @@ export function t(locale, key, vars = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : ''));
 }
 
+// Some locales return an ISO code even when narrowSymbol is requested.
+const localCurrencyMarks = {
+  AED: 'د.إ.', BHD: 'د.ب.', CHF: 'Fr.', KWD: 'د.ك.', MAD: 'DH',
+  OMR: 'ر.ع.', QAR: 'ر.ق.', SAR: 'ر.س.',
+};
+const dollarMarkCurrencies = new Set(['AUD','CAD','CLP','HKD','MXN','NZD','SGD','TWD','USD']);
+
 export function formatCurrency(value, currency, locale) {
   if (value == null) return '';
   if (!currency) return String(value);
   try {
-    const isInt = Number.isInteger(Number(value));
-    return new Intl.NumberFormat(intlTag(locale), {
+    const code = currency.toUpperCase();
+    const formatter = new Intl.NumberFormat(intlTag(locale), {
       style: 'currency',
-      currency,
-      maximumFractionDigits: isInt ? 0 : 2,
+      currency: code,
+      currencyDisplay: 'narrowSymbol',
       minimumFractionDigits: 0,
-    }).format(Number(value));
+    });
+    return formatter.formatToParts(Number(value)).map(part => {
+      if (part.type !== 'currency') return part.value;
+      if (dollarMarkCurrencies.has(code)) return '$';
+      return part.value === code ? (localCurrencyMarks[code] || code) : part.value;
+    }).join('');
   } catch {
     return `${value} ${currency}`;
   }
@@ -2551,10 +2608,24 @@ export function formatWindow(cfg, locale) {
   return t(locale, 'windowRange', { start, end, tz });
 }
 
+// Older activities also stored amounts inside the translated prize title.
+export function formatRewardTitle(name, reward, locale) {
+  if (!name || !/^[A-Z]{3}$/.test(reward?.currency)) return name;
+  const code = reward.currency;
+  const unit = dollarMarkCurrencies.has(code) ? '(?:' + code + '\\$?|' + code.slice(0, 2) + '\\$)' : code;
+  const number = '(\\d+(?:\\.\\d+)?)';
+  const written = new RegExp('(?<![A-Za-z])' + unit + '\\s*' + number + '(?!\\d|[.,]\\d)' +
+    '|(?<![\\d.,])' + number + '\\s*' + unit + '(?![A-Za-z])', 'g');
+  return name.replace(written, (original, before, after) => {
+    const value = Number(before ?? after);
+    return value === reward.value || value === reward.min_spend ? formatCurrency(value, code, locale) : original;
+  });
+}
+
 export function formatReward(r, locale, tierI18n) {
   if (!r) return t(locale, 'noWin');
   const i18nEntry = pickLocalized(tierI18n, locale);
-  if (i18nEntry?.name) return i18nEntry.name;
+  if (i18nEntry?.name) return formatRewardTitle(i18nEntry.name, r, locale);
   const amount = formatCurrency(r.value, r.currency, locale);
   switch (r.type) {
     case 'coupon':
@@ -2575,13 +2646,23 @@ export function formatReward(r, locale, tierI18n) {
   }
 }
 
-export function formatRules(cfg, locale) {
+export function formatRules(cfg, locale, {practice = false} = {}) {
   const { per_user_draws, per_user_wins, reset_period } = cfg.limits;
   const period = t(locale, reset_period === 'daily' ? 'periodDaily' : 'periodWhole');
+  if(cfg.gameplay_rules?.prize_system==='v1.1'){
+    const language=locale.toLowerCase().split('-')[0];
+    const text={
+      zh:'每日基础 2 次，首次成功分享加 1 次。每 3 名好友首次开包加 1 次助力，每天最多加 2 次。每天最多开包 5 次、中奖 2 次。',
+      fr:'2 ouvertures par jour, +1 au premier partage et +1 pour 3 amis qui ouvrent leur premier paquet (maximum 2 bonus amis). Limite de 5 ouvertures et 2 gains par jour.',
+      ja:'毎日2回。初回シェアで1回、友達3人の初開封ごとに1回（1日2回まで）追加。1日最大5回開封、当選は2回まで。',
+      en:'2 daily packs. First completed share adds 1. Every 3 friends opening their first pack adds 1, up to 2 invite bonuses per day. Open up to 5 packs and win up to 2 prizes daily.',
+    };
+    return (playerLanguage(locale)?.rewards?.packRules||text[language]||text.en)+' · '+t(locale,'ruleResetTz',{tz:cfg.time_window.timezone});
+  }
   const bonus = cfg.gameplay_rules?.share_bonus_draws || 0;
   return [
     t(locale, 'ruleBaseDraws', { period, n: per_user_draws }),
-    bonus ? t(locale, 'ruleShareBonus', { period, n: bonus }) : '',
+    bonus ? t(locale, practice ? 'ruleShareBonus' : 'ruleInviteBonus', { period, n: bonus }) : '',
     per_user_wins == null ? t(locale, 'ruleUnlimitedWins') : t(locale, 'ruleMaxWins', { n: per_user_wins }),
     reset_period === 'daily' ? t(locale, 'ruleResetTz', { tz: cfg.time_window.timezone }) : '',
   ]

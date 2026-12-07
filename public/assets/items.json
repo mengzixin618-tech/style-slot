@@ -347,50 +347,50 @@
     "shoes0": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes0-48bf6d8c0f86aea6.png",
-      "groundSrc": "/assets/items/shoes0-ground-16aacd50d81d7b0d.png"
+      "src": "/assets/items/shoes0-52df707a16787c30.png",
+      "groundSrc": "/assets/items/shoes0-ground-03de161581b3ab90.png"
     },
     "shoes1": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes1-740161960a0687f8.png",
-      "groundSrc": "/assets/items/shoes1-ground-9b6bbe5fb716a5ab.png"
+      "src": "/assets/items/shoes1-9c347ee2cbb64fe4.png",
+      "groundSrc": "/assets/items/shoes1-ground-d9542e23bb6050b1.png"
     },
     "shoes3": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes3-5f6970ec84bb9961.png",
-      "groundSrc": "/assets/items/shoes3-ground-eab4e339fb9bba48.png"
+      "src": "/assets/items/shoes3-914726a36780cbbe.png",
+      "groundSrc": "/assets/items/shoes3-ground-04fc7d4468ddc391.png"
     },
     "shoes6": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes6-7ca1020b2c6f9ac3.png",
-      "groundSrc": "/assets/items/shoes6-ground-4f6c4c166ddef277.png"
+      "src": "/assets/items/shoes6-49327a9e85636398.png",
+      "groundSrc": "/assets/items/shoes6-ground-8057e7a026a3f6dc.png"
     },
     "shoes7": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes7-e74a2609e6ba7f3f.png",
-      "groundSrc": "/assets/items/shoes7-ground-4e3cee7139ac70a2.png"
+      "src": "/assets/items/shoes7-008ba37cd0a48cb9.png",
+      "groundSrc": "/assets/items/shoes7-ground-87fc0af03d0cef78.png"
     },
     "shoes9": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes9-6c3f36f08a90ea65.png",
-      "groundSrc": "/assets/items/shoes9-ground-b29ea3844976ebab.png"
+      "src": "/assets/items/shoes9-5ee56e9c03a9a760.png",
+      "groundSrc": "/assets/items/shoes9-ground-8f96f2e9c87ebfd5.png"
     },
     "shoes13": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes13-61a21f36693c8d00.png",
-      "groundSrc": "/assets/items/shoes13-ground-f75a7f820a3893e1.png"
+      "src": "/assets/items/shoes13-d52fd15c36ecb04f.png",
+      "groundSrc": "/assets/items/shoes13-ground-59dae5e134db5f67.png"
     },
     "shoes15": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes15-f8b3cd5f5cf9f6fd.png",
-      "groundSrc": "/assets/items/shoes15-ground-32418f7805d91dec.png"
+      "src": "/assets/items/shoes15-48f695c89b1d59b5.png",
+      "groundSrc": "/assets/items/shoes15-ground-2518ad00ae9cd5c5.png"
     },
     "socks0": {
       "slot": "socks",
@@ -456,7 +456,7 @@
     "acc8": {
       "slot": "hat",
       "kind": "hat",
-      "src": "/assets/items/acc8-53e1bd5a2df2f369.png"
+      "src": "/assets/items/acc8-6df1188fb2d8c900.png"
     },
     "acc9": {
       "slot": "bag",
@@ -488,7 +488,7 @@
     "dress11": {
       "slot": "top",
       "kind": "dress",
-      "src": "/assets/items/dress11-764f2397b6af9546.png"
+      "src": "/assets/items/dress11-f174b95082cad302.png"
     },
     "dress13": {
       "slot": "top",
@@ -508,8 +508,8 @@
     "shoes16": {
       "slot": "shoes",
       "kind": "shoes",
-      "src": "/assets/items/shoes16-7be359243bd08001.png",
-      "groundSrc": "/assets/items/shoes16-ground-41b50d7cfe340e2d.png"
+      "src": "/assets/items/shoes16-37383c4c5df48a33.png",
+      "groundSrc": "/assets/items/shoes16-ground-22338a28523e1a9b.png"
     }
   },
   "baseSha256": "fa614d1bd4625d40ed7a37506dd46ba619c26ed00a4b854f91a907400c8015d9"

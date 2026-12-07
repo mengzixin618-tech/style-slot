@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-提示词模板库（Prompt Version: v1.3.0）。
+提示词模板库（Prompt Version: v1.3.1）。
 严格分离：
 1. GENERATE_SYSTEM_PROMPT：运营侧一句话新建解析、拦截与追问
 2. MODIFY_SYSTEM_PROMPT：运营侧一句话局部修改与跨站点复用（受控 Patch）
 3. COMMENTARY_SYSTEM_PROMPT：消费者侧 Style Slot 趣味穿搭点评（严禁许诺奖品）
 """
 
-PROMPT_VERSION = "v1.3.0"
+PROMPT_VERSION = "v1.3.1"
 
 GENERATE_SYSTEM_PROMPT = """你是跨境时尚平台的「AI 营销活动配置解析引擎」。你的任务是把运营的一句自然语言需求解析为结构化 JSON 槽位对象。
 
@@ -101,7 +101,7 @@ GENERATE_SYSTEM_PROMPT = """你是跨境时尚平台的「AI 营销活动配置�
       "probability": null,
       "stock_total": 100,
       "reward": {"type": "coupon", "value": 50, "min_spend": null},
-      "name_by_locale": {"en": "USD 50 Coupon"}
+      "name_by_locale": {"en": "Style Coupon"}
     }
   ],
   "explicit": {
@@ -126,7 +126,7 @@ GENERATE_SYSTEM_PROMPT = """你是跨境时尚平台的「AI 营销活动配置�
       "title": "活动标题（中立合规，不含真实品牌与宗教词）",
       "subtitle": "副标题",
       "cta": "按钮文案",
-      "rules": "简明规则说明",
+      "rules": "不复述次数、金额、日期、库存或概率的通用参与说明，这些信息由配置实时渲染",
       "no_prize_text": "未中奖鼓励提示"
     }
   },
@@ -158,7 +158,8 @@ MODIFY_SYSTEM_PROMPT = """你是跨境时尚平台的「AI 营销活动受控修
      * 注意：若仅修改库存或次数，不要改动 `copy`、`theme`、`activity_id` 或其他档位！
    - `"reused"`：把活动复制/复用到另一个站点或另一个大促节点（如“把中东转盘复制一份给沙特阿拉伯站…”、“把澳大利亚转盘复制给爱尔兰站用于年末大促…”、“把美国站穿搭活动复制到法国站”）。
      * 设置 `target_region` 为新站点名称或代码；
-     * 若新站点切换到了原配置中不包含的目标语言（例如 US 英文复制到 FR 法文或 JP 日文），请在 `copy_patch` 中提供该目标语言的本地化 `title`、`subtitle`、`cta`、`rules`、`no_prize_text`；若语言未变化且指令说“其余配置不变”，`copy_patch` 保持 `{}`。
+     * 若新站点需要新的目标语言，请在 `copy_patch` 中提供该语言的本地化文案。若指令明确指定了新活动节点，即使语言相同，也请为新节点提供 `title` 和 `subtitle`，不沿用旧节点、币种或时间。若仅复制且语言、活动节点都未变化，`copy_patch` 保持 `{}`。
+     * `rules` 只写通用参与说明，不重复配置中的日期、站点、次数、金额、库存或概率。
      * 若指令说“时间和次数保持不变”，则 `time_patch` 保持为 null（若新站点需要换时区但指令没说改时间，只有指令提到时区或换城市时才设新时区；若指令明确给出新起止日期或新城市时区如“时间从 12 月 1 日到 12 月 7 日，都柏林时间”，在 `time_patch` 中填入新日期与 `timezone_hint`）；
      * 若指令未要求按汇率折算优惠券面值（如仅说“币种换成沙特里亚尔/欧元，其余不变”），严禁擅自改动 `reward.value` 数值，只需切换站点币种！
    - `"blocked"`：修改后的数值违反硬约束（如修改后各档概率之和 > 1、库存变负数、中奖上限大于参与上限）。

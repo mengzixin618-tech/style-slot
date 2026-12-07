@@ -22,6 +22,8 @@ class TestFront(FrontServer):
         if not isinstance(sys.exc_info()[1], ConnectionError): super().handle_error(request,address)
 front = TestFront(('127.0.0.1',0), partial(FrontHandler,directory='frontend'))
 config = json.loads(Path('configs/style_slot.json').read_text(encoding='utf-8'))
+config['locales'].append('zh')
+config['copy']['zh']=dict(config['copy']['en'])
 engine = Engine(':memory:',config,Catalog(),clock=lambda:datetime(2026,11,28,12,tzinfo=timezone.utc))
 base = 'http://127.0.0.1:'+str(front.server_port)
 api = make_server(engine,port=0,admin_token=os.environ['STUDIO_TEST_TOKEN'],origins=[base])
@@ -86,9 +88,15 @@ async function main(){
     await player.locator('#roast-dialog .close').click();
     const card=player.locator('#items [data-product-id]').first();
     const id=await card.getAttribute('data-product-id');await card.scrollIntoViewIfNeeded();
-    await player.waitForTimeout(320);await card.click();await player.click('#source');await player.locator('#detail .close').click();
+    await card.click();await player.click('#source');await player.locator('#detail .close').click();
     await player.click('#save');
     await ops.locator('#history-section > summary').click();
+    assert.equal(await ops.getByRole('heading',{name:'商品营销表现'}).count(),0);
+    assert.equal(await ops.getByRole('button',{name:'刷新商品数据'}).count(),0);
+    const publishedVersion=ops.locator('.history-row').first();
+    assert.match(await publishedVersion.innerText(),/V2.*发布.*管理员令牌确认/s);
+    await publishedVersion.locator('.history-changes summary').click();
+    assert.match(await publishedVersion.locator('.history-changes').innerText(),/gameplay_rules\.product_pool/);
     await player.goto(base+'/index.html?lang=zh&activity_id='+aid);await text(player,'#chance','1');
     assert(player.url().includes('/ai-fitting.html'));
     assert.deepEqual(new Set(await player.locator('#catalog [data-product-id]').evaluateAll(nodes=>nodes.map(n=>n.dataset.productId))),new Set(photo));
@@ -96,10 +104,21 @@ async function main(){
     await player.route(commentaryRoute, route=>route.abort('timedout'), {times:1});
     await player.click('#draw');await inspectTags(player);await text(player,'#chance','0');await text(player,'#roast-line',items.products.find(item=>item.id===photo[0]).name);
     await player.locator('#roast-dialog .close').click();
+    await ops.click('#reload');await text(ops,'#stat-draws','2');
+    assert.equal(await ops.locator('#stat-users').innerText(),'1');
     assert(await ops.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await ops.locator('.history-row button').last().click();await ops.click('#rollback');await text(ops,'#ops-status','回滚成功');
     assert.equal(await ops.locator('#pool-enabled').isChecked(),false);
-    await player.goto(base+'/ai-fitting.html?live=1&activity_id='+aid);await text(player,'#intro','40');await text(player,'#chance','0');
+    const restoredVersion=ops.locator('.history-row').first();
+    assert.match(await restoredVersion.innerText(),/V3.*回滚至 V1.*管理员令牌确认/s);
+    await restoredVersion.locator('.history-changes summary').click();
+    assert.match(await restoredVersion.locator('.history-changes').innerText(),/gameplay_rules\.product_pool/);
+    await player.goto(base+'/ai-fitting.html?live=1&activity_id='+aid);
+    await player.waitForFunction(total=>{
+      const count=document.querySelector('#intro')?.textContent.match(/\/\s*(\d+)/)?.[1];
+      return Number(count)===total;
+    },Object.keys(items.looks).length);
+    await text(player,'#chance','0');
     const totals=await (await ctx.request.get(api+'/api/admin/activities/stats?activity_id='+aid,{headers:adminHeaders})).json();
     assert.equal(totals.total_draws,2);await require('./ui.cjs')({base,ctx,ops,player,api,adminHeaders,text});assert.deepEqual(errors,[]);
     await ops.locator('#group-operation').evaluate(group=>{group.open=true;});
@@ -135,8 +154,7 @@ async function main(){
     await player.mouse.move(x,y);await player.mouse.down();
     const threshold=Number(await player.locator('#pack-view').getAttribute('data-ribbon-threshold'));
     assert(threshold>0);await player.mouse.move(x+threshold+7,y,{steps:10});await player.mouse.up();
-    await inspectTags(player);
-    assert.equal(await player.locator('#roast-award .coupon-row').getAttribute('data-prize'),'COUPON_2');
+    assert.equal(await inspectTags(player),'COUPON_2');
     await player.reload();
     await player.locator('#campaign-owned-title').click();
     await player.locator('#campaign-awards [data-prize="COUPON_2"]').waitFor();
@@ -151,8 +169,8 @@ async function main(){
     const stateUrl=api+'/api/game/state?'+new URLSearchParams({user_id:user,activity_id:edit.config.activity_id});
     const before=await (await ctx.request.get(stateUrl)).json();
     await player.click('#shuffle');await inspectTags(player);
-    assert.equal(await player.locator('#roast-award .coupon-row').count(),0);
-    assert((await player.locator('#roast-award').innerText()).trim().length>0);
+    assert.equal(await player.locator('#roast-dialog [data-prize]').count(),0);
+    assert((await player.locator('#roast-note').innerText()).trim().length>0);
     await player.reload();
     const after=await (await ctx.request.get(stateUrl)).json();
     assert.equal(after.remaining_chances,before.remaining_chances-1);
@@ -160,7 +178,7 @@ async function main(){
     assert.deepEqual(after.coupon_awards.map(a=>a.play_id),before.coupon_awards.map(a=>a.play_id));
     console.log('PASS zero-percent draw on card, one chance used, unchanged inventory after refresh');
     console.log('PASS: published JP market link, two AI-edited prize tiers, ribbon draw, coupon owned after reload');
-    console.log('PASS: pool import, filtering, invalid pool, preview, publish, photo player and studio, rollback, unchanged draw quotas and 375px layout');
+    console.log('PASS: pool import, filtering, preview, publish, product details and saves, activity totals, version history, rollback, draw quotas and mobile layout');
   }finally{try{await browser?.close();}finally{svc.kill();}}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});

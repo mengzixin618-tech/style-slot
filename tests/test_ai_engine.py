@@ -5,9 +5,11 @@ Independent of restricted organizer files and external network; runs in CI via u
 """
 import hashlib
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from ai_engine import (
     adapter,
@@ -24,10 +26,12 @@ from ai_engine import (
     normalize_region,
     preset_commentary,
     resolve_timezone,
+    run_evaluation_suite,
     validate_config,
     write_eval_and_log,
 )
-from ai_engine.config_service import _scan_distinct_regions_in_text
+from ai_engine.reference_data import mentioned_regions
+from ai_engine.llm_client import DeepSeekClient, LLMConfigurationError, LLMProviderError
 
 
 class SyntheticLLMClient:
@@ -155,6 +159,171 @@ class SyntheticLLMClient:
 
 
 class AIEngineTest(unittest.TestCase):
+    def test_quiz_copy_keeps_question_count_but_does_not_snapshot_mutable_rules(self):
+        llm = SyntheticLLMClient()
+        parsed = {
+            "decision": "generated", "regions_mentioned": ["SG"], "gameplay": "quiz", "locales": ["en"],
+            "start_date": "2026-12-08", "end_date": "2026-12-10",
+            "limits": {"per_user_draws": 1, "per_user_wins": "unlimited", "reset_period": "none"},
+            "gameplay_rules": {"share_bonus_draws": 1},
+            "tiers": [{"reward": {"type": "coupon", "value": 30}, "stock_total": 200},
+                      {"reward": {"type": "free_shipping", "value": 1}, "stock_total": 1000}],
+            "copy_by_locale": {"en": {"title": "Member Day Quiz", "subtitle": "Try the fashion quiz",
+                                     "rules": "One base participation until December 10. Win a SGD 30 coupon."}},
+        }
+        text = "新加坡站会员日做导购测试，答完 5 道穿搭题后抽一次奖，分享多 1 次，每人整场 1 次基础参与机会，不限中奖次数，12 月 8 日到 12 月 10 日，英语。"
+        with patch.object(llm, "_dispatch", return_value=parsed):
+            generated = adapter.generate({"input_text": text}, llm_client=llm)
+        base = generated["config"]
+        self.assertEqual(base["copy"]["en"]["subtitle"], "Answer 5 styling questions to unlock the draw.")
+        self.assertNotRegex(base["copy"]["en"]["rules"], r"One base participation|December|SGD|\d")
+        with patch.object(llm, "_dispatch", return_value={"mode": "modified", "limits_patch": {"per_user_draws": 2}}):
+            modified = adapter.modify({"input_text": "正在进行中，把每人基础参与机会从 1 次改为 2 次。",
+                                       "base_config": base, "in_progress": True}, llm_client=llm)
+        self.assertEqual(modified["changes"], [{"path": "limits.per_user_draws", "before": 1, "after": 2}])
+        self.assertEqual(modified["config"]["copy"], base["copy"])
+        self.assertIn("基础可参与 2 次", modified["summary"])
+
+    def test_same_language_reuse_replaces_previous_event_copy_without_a_model_copy_patch(self):
+        llm = SyntheticLLMClient()
+        generated = adapter.generate({"input_text": "澳大利亚站年中清仓转盘，6月15日到6月21日悉尼时间，英语。"},
+                                     llm_client=llm)
+        base = generated["config"]
+        base["copy"]["en"].update(title="Mid-Year Clearance Lucky Wheel", subtitle="Spin in Sydney this June",
+                                  rules="Play for AUD rewards during the June Sydney clearance.")
+        for copy_patch in [None, {"en": {"title": "Mid-Year AUD Wheel", "subtitle": "Play in Sydney this June"}}]:
+            with self.subTest(copy_patch=copy_patch):
+                model_patch = {"mode": "reused", "target_region": "IE", "copy_patch": copy_patch,
+                               "time_patch": {"start_date": "2026-12-01", "end_date": "2026-12-07", "timezone_hint": "都柏林时间"}}
+                with patch.object(llm, "_dispatch", return_value=model_patch):
+                    result = adapter.modify({"input_text": "把澳大利亚转盘复制给爱尔兰站用于年末大促，币种换成欧元，时间从12月1日到12月7日，都柏林时间，其余配置不变。",
+                                             "base_config": base}, llm_client=llm)
+                config = result["config"]
+                self.assertEqual(result["status"], "reused")
+                self.assertEqual(config["copy"]["en"]["title"], "Year-End Lucky Wheel")
+                self.assertNotRegex(" ".join(config["copy"]["en"].values()), r"AUD|June|Sydney|Mid-Year")
+                self.assertEqual(config["tiers"][0]["reward"], {**base["tiers"][0]["reward"], "currency": "EUR"})
+                self.assertEqual(config["limits"], base["limits"])
+
+    def test_explicit_tier_rates_remain_blocked_when_model_omits_them(self):
+        llm = SyntheticLLMClient()
+        model_output = {"decision": "generated", "regions_mentioned": ["DE"], "tiers": []}
+        with patch.object(llm, "_dispatch", return_value=model_output):
+            result = adapter.generate({"input_text": "德国站双 12 做转盘，头奖中奖率 60％、二等奖 30％、三等奖 20％。"},
+                                      llm_client=llm)
+        self.assertEqual(result["status"], "blocked")
+        self.assertIsNone(result["config"])
+        self.assertEqual(result["issues"][0]["path"], "tiers[*].probability")
+        self.assertIn("110%", result["issues"][0]["message"])
+
+    def test_deepseek_models_and_custom_endpoint_request_options(self):
+        reply = {"choices": [{"message": {"content": '{"ok": true}'}}]}
+        with patch.dict(os.environ, {"DEEPSEEK_MODEL": ""}):
+            direct = DeepSeekClient(api_key="fixture", base_url="https://api.deepseek.com")
+            self.assertEqual(direct.model, "deepseek-flash")
+        for base_url, model, thinking in [
+            ("https://api.deepseek.com", "deepseek-flash", {"type": "disabled"}),
+            ("http://127.0.0.1:8001/v1", "custom-fixture", None),
+        ]:
+            with self.subTest(base_url=base_url):
+                client = DeepSeekClient(api_key="fixture", base_url=base_url, model=model)
+                with patch.object(client, "_post_completions", return_value=reply) as request:
+                    client.chat_json("Return JSON", "fixture")
+                payload = request.call_args.args[0]
+                self.assertEqual(payload["model"], model)
+                self.assertEqual(payload.get("thinking"), thinking)
+                self.assertEqual(payload["response_format"], {"type": "json_object"})
+
+    def test_evaluation_missing_key_leaves_submission_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inputs = root / "inputs.json"
+            output = root / "submission"
+            inputs.write_text(json.dumps([{"task_id": "G05", "input_text": "测试需求"}]), encoding="utf-8")
+            with self.assertRaisesRegex(LLMConfigurationError, "DEEPSEEK_API_KEY"):
+                run_evaluation_suite(str(inputs), str(output), llm_client=DeepSeekClient(api_key=""))
+            self.assertFalse(output.exists())
+
+    def test_model_retry_preserves_raw_calls_for_demonstrable_failure(self):
+        client = DeepSeekClient(api_key="test-only", model="fixture-not-live")
+        replies = [{"model": "fixture-captured", "choices": [{"message": {"content": raw}}]}
+                   for raw in ["[]", "invalid-json"]]
+        with patch.object(client, "_post_completions", side_effect=replies) as request:
+            with self.assertRaises(LLMProviderError) as failure:
+                client.chat_json("return a JSON object", "fixture")
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual([call["raw_output"] for call in failure.exception.calls], ["[]", "invalid-json"])
+        self.assertEqual([call["model"] for call in failure.exception.calls], ["fixture-captured"] * 2)
+
+    def test_model_retry_uses_remaining_budget_and_does_not_call_after_expiry(self):
+        client = DeepSeekClient(api_key="fixture", model="offline-test")
+        invalid = {"choices": [{"message": {"content": "[]"}}]}
+        success = {"choices": [{"message": {"content": '{"ok": true}'}}]}
+        with patch("ai_engine.llm_client.monotonic", side_effect=[100, 100.2, 102.5]), \
+                patch.object(client, "_post_completions", side_effect=[invalid, success]) as request:
+            self.assertEqual(client.chat_json("Return JSON", "fixture", timeout_s=3)[0], {"ok": True})
+        self.assertAlmostEqual(request.call_args_list[0].kwargs["timeout_s"], 2.8)
+        self.assertAlmostEqual(request.call_args_list[1].kwargs["timeout_s"], 0.5)
+
+        with patch("ai_engine.llm_client.monotonic", side_effect=[100, 100.1, 103.1]), \
+                patch.object(client, "_post_completions", return_value=invalid) as request:
+            with self.assertRaisesRegex(LLMProviderError, "超时") as failure:
+                client.chat_json("Return JSON", "fixture", timeout_s=3)
+        self.assertEqual(request.call_count, 1)
+        self.assertEqual(failure.exception.calls[0]["raw_output"], "[]")
+
+    def test_eval_runner_keeps_failed_case_and_dependency_logs_and_runs_independent_cases(self):
+        class FailFirstGeneration(SyntheticLLMClient):
+            def chat_json(self, system_prompt, user_prompt, call_logs=None, **kwargs):
+                if "澳大利亚" in user_prompt:
+                    call = {"called_at": "2026-11-30T20:00:00+08:00", "model": "fixture-not-live", "raw_output": "not-json"}
+                    raise LLMProviderError("fixture failed", [call])
+                return super().chat_json(system_prompt, user_prompt, call_logs, **kwargs)
+
+        tasks = [
+            {"task_id": "M04", "input_text": "爱尔兰站复用澳大利亚站活动。", "base_task": "G05"},
+            {"task_id": "X01", "input_text": "德国站头奖中奖率 60%、二等奖 30%、三等奖 20%。"},
+            {"task_id": "G05", "input_text": "澳大利亚站年中转盘，6月15日到6月21日，悉尼时间，英语。"},
+        ]
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
+            root = Path(tmp)
+            inputs = root / "inputs.json"
+            output = root / "submission"
+            inputs.write_text(json.dumps(tasks), encoding="utf-8")
+            valid = run_evaluation_suite(str(inputs), str(output), only_tasks=["G05"], llm_client=SyntheticLLMClient())
+            self.assertEqual(valid[0]["status"], "generated")
+            summary = run_evaluation_suite(str(inputs), str(output), llm_client=FailFirstGeneration())
+            self.assertEqual([row["status"] for row in summary], ["failed", "failed", "blocked"])
+            for row in summary:
+                task = row["task_id"]
+                payload = (output / "eval_outputs" / f"{task}.json").read_bytes()
+                log = json.loads((output / "ai_log" / f"{task}.json").read_bytes())
+                self.assertEqual(log["output_sha256"], hashlib.sha256(payload).hexdigest())
+                self.assertIsNone(json.loads(payload)["config"])
+                self.assertEqual(len(log["calls"]), row["model_calls"])
+            self.assertEqual(summary[0]["model_calls"], 1)
+            self.assertEqual(summary[1]["model_calls"], 0)
+
+    def test_eval_runner_resumes_only_from_a_verified_baseline(self):
+        tasks = [
+            {"task_id": "M04", "input_text": "复制给爱尔兰站，时间从12月1日到12月7日，都柏林时间。", "base_task": "G05"},
+            {"task_id": "G05", "input_text": "澳大利亚站年中转盘，6月15日到6月21日，悉尼时间，英语。"},
+        ]
+        client = SyntheticLLMClient()
+        with tempfile.TemporaryDirectory() as tmp, patch("builtins.print"):
+            root = Path(tmp)
+            inputs = root / "inputs.json"
+            output = root / "submission"
+            inputs.write_text(json.dumps(tasks), encoding="utf-8")
+            run_evaluation_suite(str(inputs), str(output), only_tasks=["G05"], llm_client=client)
+            reused = run_evaluation_suite(str(inputs), str(output), only_tasks=["M04"], llm_client=client)
+            self.assertEqual(reused[0]["status"], "reused")
+            path = output / "eval_outputs" / "G05.json"
+            path.write_bytes(path.read_bytes() + b"\n")
+            failed = run_evaluation_suite(str(inputs), str(output), only_tasks=["M04"], llm_client=client)
+            self.assertEqual(failed[0]["status"], "failed")
+            self.assertEqual(failed[0]["model_calls"], 0)
+
     def test_regions_currencies_and_dst_offsets(self):
         self.assertEqual(normalize_region("UK"), "GB")
         self.assertEqual(normalize_region("KSA"), "SA")
@@ -162,8 +331,8 @@ class AIEngineTest(unittest.TestCase):
         self.assertEqual(get_site_info("MENA")["currency"], "USD")
         self.assertEqual(get_site_info("SA")["currency"], "SAR")
 
-        self.assertEqual(_scan_distinct_regions_in_text("墨西哥站盲盒，100 墨西哥比索券，西班牙语"), ["MX"])
-        self.assertEqual(set(_scan_distinct_regions_in_text("加拿大和法国站都做黑五活动")), {"CA", "FR"})
+        self.assertEqual(mentioned_regions("墨西哥站盲盒，100 墨西哥比索券，西班牙语"), ["MX"])
+        self.assertEqual(set(mentioned_regions("加拿大和法国站都做黑五活动")), {"CA", "FR"})
 
         self.assertTrue(format_rfc3339_in_tz("2026-06-15", "Australia/Sydney").endswith("+10:00"))
         self.assertTrue(format_rfc3339_in_tz("2026-12-01", "Australia/Sydney").endswith("+11:00"))

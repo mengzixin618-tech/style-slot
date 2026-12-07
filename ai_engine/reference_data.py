@@ -379,6 +379,38 @@ def normalize_region(raw: Optional[str]) -> Optional[str]:
     return None
 
 
+def mentioned_regions(input_text: str) -> List[str]:
+    """扫描输入文本中是否同时点名了多个不同的国家站点（先剥离语种词与币种词，避免“西班牙语”误判为西班牙站）。"""
+    cleaned = input_text.replace("中东与北非站", "MENA站").replace("中东与北非", "MENA")
+    # 剥离常见语言名称与货币名称，防止“西班牙语”“巴西雷亚尔”“墨西哥比索”被当作额外站点
+    noise_terms = (
+        "印度尼西亚语", "西班牙语", "葡萄牙语", "阿拉伯语", "希伯来语", "意大利语", "印尼语", "印地语",
+        "荷兰语", "波兰语", "瑞典语", "马来语", "越南语", "菲律宾语", "台湾繁体", "香港繁体", "繁体中文",
+        "英语", "英文", "法语", "法文", "德语", "德文", "日语", "日文", "韩语", "泰语", "粤语",
+        "以色列新谢克尔", "马来西亚林吉特", "沙特里亚尔", "摩洛哥迪拉姆", "巴西雷亚尔", "墨西哥比索",
+        "菲律宾比索", "智利比索", "波兰兹罗提", "新加坡元", "新西兰元", "瑞士法郎", "瑞典克朗", "南非兰特",
+        "新台币", "印尼盾", "越南盾", "美元", "澳元", "英镑", "欧元", "日元", "韩元", "加元", "泰铢", "卢比", "港币", "港元", "台币", "纽元",
+    )
+    for nt in noise_terms:
+        cleaned = cleaned.replace(nt, " ")
+
+    found: List[str] = []
+    for alias in sorted(SITE_NAME_ALIASES.keys(), key=len, reverse=True):
+        if len(alias) < 2 or alias.isascii():
+            continue
+        if alias in cleaned:
+            reg = SITE_NAME_ALIASES[alias]
+            if reg not in found:
+                found.append(reg)
+            cleaned = cleaned.replace(alias, " ")
+    cleaned = re.sub(r"\b[a-z]{2,3}[-_][A-Z]{2}\b", " ", cleaned)
+    for code in re.findall(r"(?<![A-Za-z0-9_])(?:[A-Z]{2}|MENA|UAE|KSA)(?![A-Za-z0-9_])", cleaned):
+        region = normalize_region(code)
+        if region and region not in found:
+            found.append(region)
+    return found
+
+
 def get_site_info(region: str) -> Optional[Dict[str, Any]]:
     norm = normalize_region(region)
     return STANDARD_SITES.get(norm) if norm else None

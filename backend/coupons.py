@@ -1,8 +1,10 @@
 """Studio campaign details kept outside the official draw configuration."""
 import copy
-import math
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from ai_engine.reference_data import get_site_info
+from .config import finite_number
 
 
 def datetime_at(value, zone):
@@ -11,10 +13,12 @@ def datetime_at(value, zone):
     try:
         when = datetime.fromisoformat(value.replace('Z', '+00:00'))
         tz = ZoneInfo(zone)
-    except (ValueError, TypeError, ZoneInfoNotFoundError) as exc:
+        offset = when.utcoffset()
+        zone_offset = when.astimezone(tz).utcoffset() if offset is not None else None
+    except (ValueError, TypeError, ZoneInfoNotFoundError, OverflowError) as exc:
         raise ValueError('日期时间或 IANA 时区无效。') from exc
-    if when.utcoffset() is not None:
-        if when.astimezone(tz).utcoffset() != when.utcoffset():
+    if offset is not None:
+        if zone_offset != offset:
             raise ValueError('时间的 UTC 偏移与活动时区不一致。')
         return when
     first, last = when.replace(tzinfo=tz,fold=0), when.replace(tzinfo=tz,fold=1)
@@ -24,11 +28,15 @@ def datetime_at(value, zone):
 
 
 def normalize_schedule(raw):
+    if not isinstance(raw, dict):
+        raise ValueError('配置必须是对象。')
     config=copy.deepcopy(raw)
-    window=config.get('time_window',{})
-    for field in ('start','end'):
-        zone=window.get('timezone')
-        if zone:
+    window=config.get('time_window')
+    if not isinstance(window, dict):
+        raise ValueError('请提供活动时间窗口。')
+    zone=window.get('timezone')
+    if zone:
+        for field in ('start','end'):
             window[field]=datetime_at(window.get(field),zone).isoformat()
     return config
 
@@ -37,15 +45,22 @@ def validate_details(raw, config):
     from ai_engine.market_knowledge import market, FR_WORDS, RESTRICTED_THEME
     if not isinstance(raw,dict):
         raise ValueError('活动扩展配置必须为对象。')
-    region=config['region']
+    site=get_site_info(config['region'])
+    region=site['region'] if site else config['region'].upper()
     profile=market(region)
+    if profile is None and site and region=='MENA':
+        profile={**site,'configurable':True,'events':[]}
     if not profile or not profile['configurable']:
-        raise ValueError('请指定具体国家站点。')
+        raise ValueError('请指定单一可配置站点。')
     if raw.get('currency')!=profile['currency']:
         raise ValueError('券币种必须与目标市场一致。')
-    if any(locale not in profile['locales'] for locale in config['locales']):
+    supported_locales=set(profile['locales']) | set(site['locales'] if site else ())
+    if any(locale not in supported_locales for locale in config['locales']):
         raise ValueError('请选择此市场支持的语言。')
-    copy_fields=[value for pack in config.get('copy',{}).values() if isinstance(pack,dict)
+    copy_packs=config.get('copy',{})
+    if not isinstance(copy_packs,dict):
+        raise ValueError('活动文案须为对象。')
+    copy_fields=[value for pack in copy_packs.values() if isinstance(pack,dict)
                  for value in pack.values() if isinstance(value,str)]
     language_text=' '.join([str(config.get('gameplay_rules',{}).get('theme','')),*copy_fields])
     if RESTRICTED_THEME.search(language_text):
@@ -65,9 +80,13 @@ def validate_details(raw, config):
     if not isinstance(coupons,dict):
         raise ValueError('请补齐券条款。')
     result={}
-    zone=config['time_window']['timezone']
+    zone=config['time_window'].get('timezone')
+    if not zone:
+        raise ValueError('请填写活动的 IANA 时区。')
     for tier in config['tiers']:
         pid,reward=tier['prize_id'],tier['reward']
+        if reward['type'] in ('coupon', 'product') and reward['currency']!=profile['currency']:
+            raise ValueError(f'{pid} 的币种必须与目标市场 {profile["currency"]} 一致。')
         if reward['type']!='coupon':
             continue
         row=coupons.get(pid)
@@ -75,12 +94,10 @@ def validate_details(raw, config):
             raise ValueError(f'{pid} 缺券条款。')
         kind=row.get('kind')
         limit=reward.get('min_spend')
-        if (kind not in ('fixed','percent') or reward['currency']!=raw['currency']
-                or reward['value']<=0 or kind=='percent' and reward['value']>100
-                or type(limit) not in (int,float) or not math.isfinite(limit) or limit<0):
-            raise ValueError(f'{pid} 面额、币种或门槛无效。')
         if kind!='fixed':
             raise ValueError('当前协议仅支持固定金额券。')
+        if reward['value']<=0 or not finite_number(limit) or limit<0:
+            raise ValueError(f'{pid} 面额或门槛无效。')
         if row.get('simulated') is not True:
             raise ValueError(f'{pid} 暂无已接入的真实券资格与库存，请确认模拟权益或保留草稿。')
         name=row.get('name','')
@@ -88,13 +105,16 @@ def validate_details(raw, config):
             raise ValueError(f'{pid} 券名无效或包含受限主题。')
         if region=='FR' and (FR_WORDS.search(name) or 'soldes' in name.casefold()):
             raise ValueError('法国券名需遵守运营用词规范。')
-        validity = row.get('validity',{})
-        if validity.get('mode')=='hours':
+        validity = row.get('validity')
+        if not isinstance(validity,dict):
+            raise ValueError(f'{pid} 请明确优惠券有效期。')
+        mode=validity.get('mode')
+        if mode=='hours':
             hours=validity.get('hours')
             if type(hours) is not int or not 1<=hours<=8760:
                 raise ValueError(f'{pid} 请填写领取后有效小时数（1 至 8760）。')
             validity={'mode':'hours','hours':hours}
-        elif validity.get('mode')=='fixed':
+        elif mode=='fixed':
             at=datetime_at(validity.get('at'),zone)
             if at<=datetime.fromisoformat(config['time_window']['start']):
                 raise ValueError(f'{pid} 的失效时间须晚于活动开始。')

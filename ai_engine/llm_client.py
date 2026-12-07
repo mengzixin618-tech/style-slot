@@ -7,8 +7,10 @@ import json
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
+from time import monotonic
 from typing import Any, Dict, List, Optional, Tuple
 
 from .reference_data import REPO_ROOT, current_iso_now
@@ -21,13 +23,17 @@ class LLMConfigurationError(RuntimeError):
 class LLMProviderError(RuntimeError):
     """Raised when the upstream model API times out or returns an error."""
 
+    def __init__(self, message: str, calls: Optional[List[Dict[str, Any]]] = None) -> None:
+        super().__init__(message)
+        self.calls = list(calls or [])
+
 
 def _load_local_dotenv() -> None:
     """Lightweight stdlib .env loader (does not overwrite existing environment variables)."""
     for cand in (REPO_ROOT / ".env", Path.cwd() / ".env"):
         if cand.is_file():
             try:
-                for raw_line in cand.read_text(encoding="utf-8").splitlines():
+                for raw_line in cand.read_text(encoding="utf-8-sig").splitlines():
                     line = raw_line.strip()
                     if not line or line.startswith("#") or "=" not in line:
                         continue
@@ -76,7 +82,7 @@ class DeepSeekClient:
 
     @property
     def model(self) -> str:
-        raw = self._explicit_model or os.environ.get("DEEPSEEK_MODEL") or "deepseek-chat"
+        raw = self._explicit_model or os.environ.get("DEEPSEEK_MODEL") or "deepseek-flash"
         return raw.strip()
 
     @property
@@ -105,16 +111,14 @@ class DeepSeekClient:
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as resp:
                 raw_bytes = resp.read()
-            return json.loads(raw_bytes.decode("utf-8"))
+            response = json.loads(raw_bytes.decode("utf-8"))
+            if not isinstance(response, dict):
+                raise LLMProviderError("模型接口响应不是 JSON 对象")
+            return response
         except urllib.error.HTTPError as exc:
-            err_body = ""
-            try:
-                err_body = exc.read().decode("utf-8", errors="replace")[:300]
-            except Exception:
-                pass
-            raise LLMProviderError(f"模型接口返回 HTTP {exc.code}: {err_body}") from exc
+            raise LLMProviderError(f"模型接口返回 HTTP {exc.code}") from exc
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-            raise LLMProviderError(f"模型接口请求失败或超时: {exc}") from exc
+            raise LLMProviderError(f"模型接口请求失败或响应无效（{type(exc).__name__}）") from exc
 
     def chat_json(
         self,
@@ -131,7 +135,11 @@ class DeepSeekClient:
             {"role": "user", "content": user_prompt},
         ]
 
+        deadline = monotonic() + timeout_s
         for attempt in range(2):
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise LLMProviderError("模型请求已超时", logs)
             called_at = current_iso_now()
             body = {
                 "model": self.model,
@@ -140,9 +148,19 @@ class DeepSeekClient:
                 "max_tokens": max_tokens,
                 "response_format": {"type": "json_object"},
             }
-            resp = self._post_completions(body, timeout_s=timeout_s)
-            choices = resp.get("choices") or []
-            raw_content = ((choices[0].get("message") or {}).get("content") or "") if choices else ""
+            if urllib.parse.urlsplit(self.base_url).hostname == "api.deepseek.com":
+                body["thinking"] = {"type": "disabled"}
+            try:
+                resp = self._post_completions(body, timeout_s=remaining)
+            except LLMProviderError as exc:
+                raise LLMProviderError(str(exc), logs) from exc
+            choices = resp.get("choices")
+            if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+                raise LLMProviderError("模型接口响应缺少 choices", logs)
+            message = choices[0].get("message")
+            raw_content = message.get("content") if isinstance(message, dict) else None
+            if not isinstance(raw_content, str):
+                raise LLMProviderError("模型接口未返回文本内容", logs)
             actual_model = str(resp.get("model") or self.model)
 
             logs.append({
@@ -155,14 +173,10 @@ class DeepSeekClient:
                 parsed = json.loads(strip_json_fence(raw_content))
                 if isinstance(parsed, dict):
                     return parsed, logs
-            except json.JSONDecodeError as err:
-                if attempt == 0:
-                    messages.append({"role": "assistant", "content": raw_content})
-                    messages.append({
-                        "role": "user",
-                        "content": f"上一次输出不是合法的 JSON 对象（{err}）。请仅输出合法的 JSON 对象。",
-                    })
-                    continue
-                raise LLMProviderError(f"模型连续两次返回非法 JSON: {err}") from err
+            except json.JSONDecodeError:
+                pass
+            if attempt == 0:
+                messages.append({"role": "assistant", "content": raw_content})
+                messages.append({"role": "user", "content": "上一次输出不是合法的 JSON 对象。请仅输出合法的 JSON 对象。"})
 
-        raise LLMProviderError("模型未返回合法的 JSON 对象")
+        raise LLMProviderError("模型连续两次未返回合法的 JSON 对象", logs)

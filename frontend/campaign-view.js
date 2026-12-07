@@ -1,10 +1,10 @@
-import {title} from './client.js';
-import {isRtl,pickLocalized,t} from './i18n.js';
+import {pickCampaignCopy,title} from './client.js';
+import {isRtl,t} from './i18n.js';
 
 // Shared by the published game and the operator's draft preview.
 export function paintCampaign(cfg, nodes, remaining, locale){
   const loc=locale||cfg.default_locale||'zh';
-  const copy=pickLocalized(cfg.copy,loc,cfg.default_locale)||{};
+  const copy=pickCampaignCopy(cfg,loc)||{};
   nodes.title.textContent=title(cfg,loc);
   nodes.subtitle.textContent=copy.subtitle||t(loc,'defaultSubtitle');
   nodes.cta.textContent='✳ '+(copy.cta||t(loc,'defaultCta'));

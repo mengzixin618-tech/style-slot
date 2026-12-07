@@ -3,6 +3,19 @@ function createPaperDoll(board, items, assetSource) {
   const slots = new Map(layers.filter(layer => layer.dataset.slot).map(layer => [layer.dataset.slot, layer]));
   const images = new Map();
   const portraits = new WeakMap();
+  const stage = board.parentElement;
+  const projected = document.createElement('canvas');
+  const source = document.createElement('canvas');
+  source.width = projected.width = 1024;
+  source.height = projected.height = 1536;
+  projected.hidden = true;
+  projected.setAttribute('aria-hidden', 'true');
+  board.append(projected);
+  const sourceContext = source.getContext('2d');
+  const paintBody = createAvatarBodyProjector(source.width, source.height);
+  board.style.setProperty('--avatar-neutral-scale', avatarNeutralScale);
+  board.style.transformOrigin = `50% ${avatarGroundRatio * 100}%`;
+  let wornItems = [], size = 'medium', revision = 0, drawing = Promise.resolve(true);
 
   function equip(worn, key, layeredDress = false) {
     const slot = items[key]?.slot;
@@ -30,18 +43,53 @@ function createPaperDoll(board, items, assetSource) {
     return {sources, underlayClip};
   }
 
-  function render(worn) {
-    const {sources, underlayClip} = outfit(worn);
+  function render(worn, nextSize = size) {
+    const ticket = ++revision;
+    wornItems = [...worn];
+    size = normalizeAvatarBodySize(nextSize);
+    const requestedSize = size;
+    const specs = outfit(worn);
+    const {sources, underlayClip} = specs;
+    const shoeGround = sources.get('shoe-ground');
+    const shoeMask = shoeGround && assetSource(shoeGround);
+    if (shoeMask) {
+      board.style.setProperty('--shoe-ground-mask', 'url(' + JSON.stringify(shoeMask) + ')');
+      board.dataset.shoeMask = '';
+    } else {
+      board.style.removeProperty('--shoe-ground-mask');
+      delete board.dataset.shoeMask;
+    }
     slots.get('top').style.clipPath = underlayClip
       ? 'polygon(' + underlayClip.map(([x, y]) => (100*x/1024) + '% ' + (100*y/1536) + '%').join(',') + ')'
       : '';
     for (const [slot, layer] of slots) {
       const path = sources.get(slot);
-      const src = (path && assetSource(path)) || null;
+      const src = (slot === 'shoe-ground' ? shoeMask : path && assetSource(path)) || null;
       if (src === layer.getAttribute('src')) continue;
       if (src) layer.setAttribute('src', src);
       else layer.removeAttribute('src');
     }
+    function present() {
+      board.dataset.bodySize = requestedSize;
+      projected.hidden = requestedSize === 'medium';
+      if (!stage.hasAttribute('data-turntable')) stage.dataset.bodySize = requestedSize;
+      return true;
+    }
+    if (requestedSize === 'medium') {
+      drawing = Promise.resolve(present());
+    } else {
+      drawing = decode(specs).then(decoded => {
+        if (ticket !== revision) return drawing;
+        paint(projected.getContext('2d'), decoded, underlayClip, requestedSize);
+        return present();
+      }, error => {
+        if (ticket !== revision) return drawing;
+        size = board.dataset.bodySize || 'medium';
+        stage.dispatchEvent(new CustomEvent('turntableerror', {detail: error}));
+        return false;
+      });
+    }
+    return drawing;
   }
 
   function image(src) {
@@ -64,24 +112,25 @@ function createPaperDoll(board, items, assetSource) {
     return companion ? Promise.all([image(src), image(assetSource(companion))]) : image(src);
   };
 
-  async function snapshot(look) {
-    const {sources, underlayClip} = outfit(look.items);
-    const decoded = await Promise.all(layers.map(layer => {
+  function decode({sources}) {
+    return Promise.all(layers.map(layer => {
       if (!layer.dataset.slot) return image(layer.src);
       const path = sources.get(layer.dataset.slot);
       const src = path && assetSource(path);
       return src ? image(src).catch(() => null) : null;
     }));
-    const canvas = document.createElement('canvas');
-    canvas.width = decoded[0].naturalWidth;
-    canvas.height = decoded[0].naturalHeight;
-    const context = canvas.getContext('2d');
-    context.fillStyle = getComputedStyle(board.parentElement).backgroundColor;
-    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function paint(target, decoded, underlayClip, profile) {
+    const context = sourceContext;
+    context.clearRect(0, 0, source.width, source.height);
     for (const [index, layer] of decoded.entries()) {
-      if (layer?.naturalWidth !== canvas.width || layer.naturalHeight !== canvas.height) continue;
+      if (layer?.naturalWidth !== source.width || layer.naturalHeight !== source.height) continue;
       context.save();
-      if (underlayClip && layers[index].dataset.slot === 'top') {
+      const {slot} = layers[index].dataset;
+      if (slot === 'shoe-ground') {
+        context.globalCompositeOperation = 'destination-out';
+      } else if (underlayClip && slot === 'top') {
         context.beginPath();
         for (const [i, [x, y]] of underlayClip.entries()) {
           if (i === 0) context.moveTo(x, y);
@@ -93,6 +142,20 @@ function createPaperDoll(board, items, assetSource) {
       context.drawImage(layer, 0, 0);
       context.restore();
     }
+    paintBody(target, source, profile);
+  }
+
+  async function snapshot(look, profile = size) {
+    const specs = outfit(look.items);
+    const decoded = await decode(specs);
+    const canvas = document.createElement('canvas');
+    canvas.width = source.width;
+    canvas.height = source.height;
+    const context = canvas.getContext('2d');
+    paint(context, decoded, specs.underlayClip, profile);
+    context.globalCompositeOperation = 'destination-over';
+    context.fillStyle = getComputedStyle(stage).backgroundColor;
+    context.fillRect(0, 0, canvas.width, canvas.height);
     return canvas;
   }
 
@@ -112,13 +175,7 @@ function createPaperDoll(board, items, assetSource) {
 
   return {
     equip, render, preload, snapshot, portrait,
+    setBodySize: profile => render(wornItems, profile),
     hasAsset: key => Boolean(items[key]?.src && assetSource(items[key].src)),
-    stagePoint: key => {
-      const {left, top, width, height} = board.getBoundingClientRect();
-      const item = items[key];
-      const y = {socks: .89, shoes: .94, bottom: .53, top: .39, outerwear: .39, bag: item?.backSrc ? .45 : .62, hat: .09};
-      const x = item?.slot === 'bag' ? (item.backSrc ? .75 : .69) : .5;
-      return [left + width * x, top + height * (y[item?.slot] ?? .5)];
-    },
   };
 }

@@ -5,7 +5,7 @@ const credits={coupon:5};
 export function createPreviewService(market, photoCatalog){
   const key=stateKey(market),details=markets[market];
   const zone=details.timezone;
-  const cfg={activity_id:'demo-'+market,region:market,default_locale:details.lang,locales:[details.lang],gameplay:'style_slot',
+  const cfg={activity_id:'demo-'+market,region:market,default_locale:details.locale,locales:[details.locale],gameplay:'style_slot',
     time_window:{start:'2000-01-01T00:00:00Z',end:'2099-12-31T23:59:59Z',timezone:zone},
     limits:{per_user_draws:2,per_user_wins:1,reset_period:'daily'},gameplay_rules:{share_bonus_draws:1}};
   const reward={type:'coupon',value:credits.coupon,currency:details.currency};
@@ -42,7 +42,10 @@ export function createPreviewService(market, photoCatalog){
       });
       const scenario=data.scenario;
       const tier=status.tiers[0];
-      const won=tier.stock_remaining>0&&!data.plays.some(p=>p.prize_id)&&(scenario==='win'||(scenario!=='miss'&&Math.random()<tier.probability));
+      const today=localDay(Date.now(),zone);
+      const todaysWins=data.plays.filter(p=>p.prize_id&&localDay(p.created_at,zone)===today).length;
+      const won=tier.stock_remaining>0&&todaysWins<status.config.limits.per_user_wins&&
+        (scenario==='win'||(scenario!=='miss'&&Math.random()<tier.probability));
       const play={play_id:playId,request_id:playId,outfit_items,created_at:new Date().toISOString(),
         prize_id:won?'DEMO':null,reward:won?reward:null,collection:{play_count:data.plays.length+1,unlocked_badge_ids:[1]},
         remaining_chances:status.remaining_chances-1,
