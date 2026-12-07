@@ -24,7 +24,10 @@
   const imageFile=file=>portable?window.photoPack.files[file]:base+file;
   const assetSource=path=>portable?window.photoPack.files[path]:path;
   const fittingItems=fittingAssets.items;
-  const wardrobe=createPaperDoll(byId('paper-doll'),fittingItems,assetSource);
+  const mainBoard=byId('paper-doll'), previewBoard=byId('wardrobe-paper-doll');
+  previewBoard.append(...[...mainBoard.querySelectorAll('img')].map(layer=>layer.cloneNode()));
+  const wardrobe=createPaperDoll(mainBoard,fittingItems,assetSource);
+  const previewDoll=createPaperDoll(previewBoard,fittingItems,assetSource);
   const turntableRoot='turntable-hd/';
   const turntableRevision='?v=footwear-fit-2';
   const pilotRequested=(practice||portable) && url.searchParams.get('turntable')==='1';
@@ -49,6 +52,7 @@
   Object.assign(strings.zh,{
     freeStyling:'自由穿搭',stylingGuide:'去衣橱挑单品试穿，在模特下方点「脱下」。',wardrobeGuide:'点商品图试穿，再点同一件就能脱下。',
     currentlyWorn:'身上单品',takeOff:'脱下',removedItem:'已脱下{name}',
+    livePreview:'实时试穿预览',clearOutfit:'清空穿搭',clearedOutfit:'穿搭已清空。',
     previewLabel:'试衣预览',assetPending:'试穿素材准备中',outfitPending:'这套搭配包含尚未生成试穿素材的单品。',
     randomOutfit:'随机换装',outfitLoading:'正在准备搭配…',outfitResult:'已试穿 {count} 件',productPhoto:'查看商品原图',
     practiceRibbon:'拉开丝带 · 自由试穿',rewardDrawsLeft:'抽奖剩余次数',unlimitedPacks:'可无限开袋试穿',practiceResult:'自由试穿完成，本轮只记录穿搭。',
@@ -78,6 +82,7 @@
     freeStyling:'Style your look',stylingGuide:'Try on pieces from the wardrobe. Use “Take off” below the model to remove one.',
     wardrobeGuide:'Select a piece to try it on. Select it again to take it off.',
     currentlyWorn:'Currently wearing',takeOff:'Take off',removedItem:'Removed {name}',
+    livePreview:'Live fitting preview',clearOutfit:'Clear outfit',clearedOutfit:'Outfit cleared.',
     previewLabel:'Fitting preview',assetPending:'Try-on image pending',outfitPending:'Some pieces in this look are still awaiting try-on images.',
     randomOutfit:'Random outfit',outfitLoading:'Preparing outfit…',outfitResult:'Trying on {count} pieces',productPhoto:'View product photo',
     practiceRibbon:'Pull ribbon · free try-on',rewardDrawsLeft:'Reward draws left',unlimitedPacks:'Unlimited try-on packs',practiceResult:'Free try-on complete. Your outfit has been saved.',
@@ -183,7 +188,15 @@
   let viewLooks=pilot&&!fittingLooks.length?[pilotLook]:fittingLooks,viewKeys=pilot?pilot.products:Object.keys(data.products);
   let dexKeys=pilot?pilot.products:[...productsById.values()],dexFilter='all',dexRound=null;
   let current=rolePreview(selected)||rolePreview(data.characters[0].id),filter='all',activeItem='',busy=false;
+  let wardrobeDetailTrigger=null;
   const stage=byId('stage');
+  const wardrobeSection=byId('wardrobe'), previewHeading=byId('wardrobe-preview-heading');
+  const previewNotice=byId('wardrobe-preview-notice');
+  const mainWornList=byId('worn-list'), previewWornList=byId('wardrobe-worn-list');
+  const clearOutfitButton=byId('clear-outfit'), previewClearButton=byId('wardrobe-clear-outfit');
+  new ResizeObserver(([{target}])=>{
+    wardrobeSection.style.setProperty('--wardrobe-preview-top',Math.ceil(target.getBoundingClientRect().height+4)+'px');
+  }).observe(document.querySelector('header'));
   const avatarControls=byId('avatar-controls'), avatarReset=byId('avatar-reset');
   const turntableEntry=byId('turntable-entry');
   const bodySizeControl=byId('avatar-body-size');
@@ -193,8 +206,10 @@
   async function selectBodySize(size){
     const option=bodySizeOptions.find(input=>input.value===size) || bodySizeOptions.find(input=>input.defaultChecked);
     const request=++bodySizeRequest;
+    const mainDoll=turntable||wardrobe;
     try{
-      if(await (turntable||wardrobe).setBodySize(option.value)===false)throw Error('Could not render body size');
+      const rendered=await Promise.all([mainDoll.setBodySize(option.value),previewDoll.setBodySize(option.value)]);
+      if(rendered.includes(false))throw Error('Could not render body size');
       if(request!==bodySizeRequest)return;
       option.checked=true;
       bodySize=option.value;
@@ -202,7 +217,10 @@
     }catch{
       if(request!==bodySizeRequest)return;
       bodySizeOptions.find(input=>input.value===bodySize).checked=true;
+      void mainDoll.setBodySize(bodySize);
+      void previewDoll.setBodySize(bodySize);
       fittingNotice(tr('avatarBodyUnavailable'));
+      previewNotice.textContent=tr('avatarBodyUnavailable');
     }
   }
   bodySizeControl.addEventListener('change',event=>{void selectBodySize(event.target.value);});
@@ -263,8 +281,12 @@
     notice.textContent=message;notice.hidden=!message;
   }
   stage.addEventListener('turntableerror',()=>fittingNotice(tr('avatarUnavailable')));
-  for(const layer of byId('paper-doll').querySelectorAll('img')){
+  for(const layer of mainBoard.querySelectorAll('img')){
     layer.addEventListener('error',()=>fittingNotice(tr('unavailable')));
+  }
+  previewBoard.parentElement.addEventListener('turntableerror',()=>{previewNotice.textContent=tr('unavailable');});
+  for(const layer of previewBoard.querySelectorAll('img')){
+    layer.addEventListener('error',()=>{previewNotice.textContent=tr('unavailable');});
   }
   function piece(key){
     const item=data.products[key],b=button('',()=>detail(key)),im=new Image();
@@ -278,13 +300,13 @@
       const tile=document.createElement('div');
       tile.className='wardrobe-piece';
       const wear=piece(key);
-      wear.onclick=()=>toggleWornItem(key);
+      wear.onclick=event=>toggleWornItem(key,event.currentTarget);
       const badge=document.createElement('span');
       badge.className='take-off-badge';
       badge.setAttribute('aria-hidden','true');
       badge.textContent=tr('takeOff');
       wear.append(badge);
-      const details=button(tr('details'),()=>detail(key));
+      const details=button(tr('details'),event=>detail(key,event.currentTarget));
       details.className='wardrobe-detail';
       tile.append(wear,details);
       return tile;
@@ -302,21 +324,24 @@
       tile.setAttribute('aria-label',tr(worn?'takeOff':'try')+' · '+itemName(data.products[key]));
       tile.disabled=locked;
     }
-    for(const btn of byId('worn-list').children)btn.disabled=locked;
+    for(const btn of [...mainWornList.children,...previewWornList.children])btn.disabled=locked;
+    clearOutfitButton.disabled=previewClearButton.disabled=locked||!current.items.length;
     byId('try').disabled=locked;
     byId('try').textContent=tr(current.items.includes(activeItem)?'takeOff':'try');
   }
   function renderWornItems(){
-    byId('worn-pieces').hidden=!current.items.length;
-    byId('worn-list').replaceChildren(...current.items.map(key=>{
-      const name=itemName(data.products[key]);
-      const chip=button(name,()=>toggleWornItem(key,true));
-      const action=document.createElement('span');
-      action.textContent=tr('takeOff');
-      chip.append(action);
-      chip.setAttribute('aria-label',tr('takeOff')+' · '+name);
-      return chip;
-    }));
+    for(const list of [mainWornList,previewWornList]){
+      list.parentElement.hidden=!current.items.length;
+      list.replaceChildren(...current.items.map(key=>{
+        const name=itemName(data.products[key]);
+        const chip=button(name,event=>toggleWornItem(key,event.currentTarget));
+        const action=document.createElement('span');
+        action.textContent=tr('takeOff');
+        chip.append(action);
+        chip.setAttribute('aria-label',tr('takeOff')+' · '+name);
+        return chip;
+      }));
+    }
   }
   function syncSave(){
     const saved=readSaved();
@@ -329,6 +354,7 @@
   function display(look,card=null,historical=false){
     current=look;activeCard=card;viewingHistory=historical;
     const rendering=turntable?turntable.render(look.items):wardrobe.render(look.items);
+    const previewRendering=previewDoll.render(look.items);
     const photoButton=byId('worn-photo');
     if(!look.items.includes(photoButton.dataset.item)){
       photoButton.dataset.item=look.items.length===1?look.items[0]:'';
@@ -337,8 +363,9 @@
     byId('outfit-status').textContent='';
     stage.dataset.characterId=look.model;
     stage.dataset.lookId=look.id;
-    fittingNotice(turntableError?tr('avatarUnavailable'):
-      look.items.some(key=>!wardrobe.hasAsset(key))?tr('outfitPending'):'');
+    const outfitNotice=look.items.some(key=>!wardrobe.hasAsset(key))?tr('outfitPending'):'';
+    fittingNotice(turntableError?tr('avatarUnavailable'):outfitNotice);
+    previewNotice.textContent=outfitNotice;
     byId('character-name').textContent=historical
       ? tr('oldLook')+' · '+roleName(look.model)
       : selected===null?'':roleName(selected)+' · '+tr('locked');
@@ -348,7 +375,7 @@
     byId('lookTitle').textContent=reviewFor(look,card)?.title||lookName(look);
     byId('items').replaceChildren(...look.items.map(piece));byId('lookCopy').textContent=tr('copy');
     renderWornItems();syncSave();markWorn();renderPlayTools();
-    return rendering;
+    return Promise.all([rendering,previewRendering]).then(([result])=>result);
   }
   function restoreSelected(){
     if(selected===null)return;
@@ -482,9 +509,10 @@
     }
   };
   byId('back-to-character').onclick=()=>restoreSelected();
-  function detail(key){
+  function detail(key,wardrobeTrigger=null){
     if(!data.products[key])return;
     activeItem=key;
+    wardrobeDetailTrigger=wardrobeTrigger;
     const p=data.products[key],dialog=byId('detail');
     byId('detail-status').textContent='';
     byId('itemTitle').textContent=itemName(p);byId('product').src=imageFile(key+'.webp');byId('product').alt=itemName(p);
@@ -505,15 +533,28 @@
     set(key,adding?'1':'');
     syncProductSave();
   };
-  function toggleWornItem(key,fromWornList=false){
+  function restoreWardrobePosition(top){
+    // The worn lists and notices can change the height of content above the product grid.
+    const shift=catalogTop()-top;
+    if(Math.abs(shift)>=1)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  const catalogTop=()=>byId('catalog').getBoundingClientRect().top;
+  function toggleWornItem(key,trigger){
     if(busy||!data.products[key])return;
     if(selected===null){byId('detail-status').textContent=tr('needCharacter');return;}
+    const wornList=trigger?.closest('#worn-list,#wardrobe-worn-list');
+    const inWardrobe=wardrobeSection.contains(trigger);
+    const previousTop=inWardrobe?catalogTop():null;
     const index=current.items.indexOf(key);
     const removing=index!==-1;
     if(!removing&&!wardrobe.hasAsset(key)){
       const message=tr('assetPending')+' · '+itemName(data.products[key]);
       if(byId('detail').open)byId('detail-status').textContent=message;
-      else {fittingNotice(message);stage.scrollIntoView({block:'nearest'});}
+      fittingNotice(message);
+      if(inWardrobe){
+        previewNotice.textContent=message;
+        restoreWardrobePosition(previousTop);
+      }
       return;
     }
     if(viewingHistory&&!removing)restoreSelected();
@@ -525,16 +566,36 @@
     if(byId('detail').open)byId('detail').close();
     if(byId('dex-dialog').open)byId('dex-dialog').close();
     if(removing)byId('outfit-status').textContent=tr('removedItem').replace('{name}',itemName(data.products[key]));
-    const entry=byId('free-styling');
-    if(fromWornList){
-      const buttons=byId('worn-list').children;
-      (buttons[Math.min(index,buttons.length-1)]||entry).focus();
+    if(wornList){
+      const buttons=wornList.children;
+      const fallback=inWardrobe?previewHeading:byId('free-styling');
+      (buttons[Math.min(index,buttons.length-1)]||fallback).focus({preventScroll:inWardrobe});
+    }else if(inWardrobe){
+      trigger.focus({preventScroll:true});
     }else{
-      entry.focus({preventScroll:true});
+      byId('free-styling').focus({preventScroll:true});
       byId('fitting-panel').scrollIntoView({block:'start'});
     }
+    if(inWardrobe)restoreWardrobePosition(previousTop);
   }
-  byId('try').onclick=()=>toggleWornItem(activeItem);
+  byId('try').onclick=()=>toggleWornItem(activeItem,wardrobeDetailTrigger);
+  function clearOutfit(event){
+    if(busy||selected===null||!current.items.length)return;
+    const inWardrobe=event.currentTarget===previewClearButton;
+    const previousTop=inWardrobe?catalogTop():null;
+    const look=customLook(selected,[]);
+    remember(look,null);
+    display(look);
+    if(inWardrobe){
+      previewNotice.textContent=tr('clearedOutfit');
+      previewHeading.focus({preventScroll:true});
+      restoreWardrobePosition(previousTop);
+    }else{
+      byId('outfit-status').textContent=tr('clearedOutfit');
+      byId('free-styling').focus();
+    }
+  }
+  clearOutfitButton.onclick=previewClearButton.onclick=clearOutfit;
   function toggleSave(){
     const saved=readSaved();
     if(saved[current.id]!==undefined)delete saved[current.id];

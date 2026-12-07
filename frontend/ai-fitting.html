@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=grand-cue"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=wardrobe-preview"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"></head>
 <body><script>if(location.protocol!=='file:')document.documentElement.setAttribute('data-loading-language','');</script><header><div class="bar"><a class="brand" href="#main">SHEIN STYLE</a><nav class="main-nav" aria-label="SHEIN STYLE">
   <a href="#main" data-i="fitting">试衣间</a><a href="#wardrobe" data-i="freeStyling">自由穿搭</a>
   <button id="dexBtn" aria-haspopup="dialog"><span data-i="dex">穿搭图鉴</span> <b id="dex-nav-progress"></b></button>
@@ -57,6 +57,7 @@
     <a id="turntable-entry" class="turntable-entry" data-i="turntableEntry" hidden>多角度试穿</a>
     <button id="avatar-reset" type="button" data-i="avatarReset" hidden>重置试穿</button>
     <button id="random-outfit" type="button" disabled data-i="randomOutfit">随机换装</button>
+    <button id="clear-outfit" type="button" disabled data-i="clearOutfit">清空穿搭</button>
     <button id="worn-photo" type="button" aria-haspopup="dialog" hidden data-i="productPhoto">查看商品原图</button>
     <output id="outfit-status" aria-live="polite"></output>
   </div>
@@ -104,7 +105,30 @@
   <div class="tools"><button id="card" data-i="card">下载造型卡 ↓</button><button id="back-to-character" hidden data-i="backToCharacter">返回当前角色</button></div>
   <div class="tools" id="play-tools" hidden><button id="previous-play"></button><button id="note"></button><button id="share"></button></div>
 </section></div>
-<section id="wardrobe" aria-labelledby="wardrobe-heading" tabindex="-1"><h2 id="wardrobe-heading" data-i="wardrobe">商品衣橱</h2><p data-i="wardrobeGuide">点商品图试穿，再点同一件就能脱下。</p><div id="filters"></div><div id="catalog"></div></section></main>
+<section id="wardrobe" aria-labelledby="wardrobe-heading" tabindex="-1">
+  <h2 id="wardrobe-heading" data-i="wardrobe">商品衣橱</h2>
+  <p data-i="wardrobeGuide">点商品图试穿，再点同一件就能脱下。</p>
+  <div class="wardrobe-layout">
+    <aside id="wardrobe-preview" aria-labelledby="wardrobe-preview-heading">
+      <h3 id="wardrobe-preview-heading" tabindex="-1" data-i="livePreview">实时试穿预览</h3>
+      <div class="wardrobe-preview-stage">
+        <div id="wardrobe-paper-doll" role="img" data-label="previewLabel" aria-label="试衣预览"></div>
+      </div>
+      <div class="wardrobe-preview-controls">
+        <section id="wardrobe-worn-pieces" aria-labelledby="wardrobe-worn-heading" hidden>
+          <h4 id="wardrobe-worn-heading" data-i="currentlyWorn">身上单品</h4>
+          <div id="wardrobe-worn-list"></div>
+        </section>
+        <button id="wardrobe-clear-outfit" type="button" disabled data-i="clearOutfit">清空穿搭</button>
+        <p id="wardrobe-preview-notice" role="status"></p>
+      </div>
+    </aside>
+    <div class="wardrobe-products">
+      <div id="filters"></div>
+      <div id="catalog"></div>
+    </div>
+  </div>
+</section></main>
 <dialog id="detail"><div class="heading"><h2 id="itemTitle"></h2><button class="close" aria-label="Close">×</button></div><div class="photo"><img id="product" alt=""></div><div class="tools"><button id="zoom"></button><button id="save-product"></button><a id="source" target="_blank" rel="noopener noreferrer" data-i="source">SHEIN 商品页 ↗</a></div><p id="sku"></p><p id="product-description"></p><button id="try" class="primary" data-i="try">保留此件，随机搭配</button><p id="detail-status" role="status"></p></dialog>
 <dialog id="album"><div class="heading"><h2 data-i="collection">我的造型</h2><button class="close" aria-label="Close">×</button></div><div id="savedList"></div></dialog>
 <dialog id="character-picker" aria-labelledby="pickerTitle">
@@ -165,4 +189,4 @@
 <script src="./avatar-body.js?v=coverage-1" defer></script>
 <script src="./paper-doll.js?v=shoe-cutout-1" defer></script>
 <script src="./avatar-turntable.js?v=flat-collar-1" defer></script>
-<script src="./ai-fitting.js?v=sealed-reveal" defer></script></body></html>
+<script src="./ai-fitting.js?v=wardrobe-preview" defer></script></body></html>
