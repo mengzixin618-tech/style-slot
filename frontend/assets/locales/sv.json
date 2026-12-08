@@ -8,13 +8,57 @@
     "pause": "Pausa",
     "replay": "Spela igen",
     "steps": [
-      "Välj en figur och tryck på ”{confirm}”.",
-      "Tryck på ”{ribbon}” för att öppna paketet.",
-      "Tryck på ”{reveal}” för att prova klädseln.",
-      "Tryck på ”{save}”. Du hittar klädseln under ”{collection}”."
+      [
+        "Välj en modell",
+        "Välj din favoritmodell och bekräfta valet."
+      ],
+      [
+        "Öppna klädpaketet",
+        "Välj hur du vill öppna paketet.",
+        "Dra bandet åt höger",
+        "Tryck på öppningsknappen"
+      ],
+      [
+        "Vänd plaggetiketterna",
+        "Vänd etiketterna en i taget eller tryck på ”{reveal}” för att vända alla på en gång. Du har chans att vinna högsta vinsten!",
+        "Vänd en etikett i taget",
+        "Vänd alla med ett tryck"
+      ],
+      [
+        "Sätt ihop en egen outfit",
+        "Filtrera, prova eller ta av plagg i garderoben. Vrid modellen för att se kläderna från olika håll."
+      ],
+      [
+        "Se outfitkortet",
+        "Läs kommentaren om din outfit och spara, ladda ner eller dela kortet med dina vänner."
+      ]
+    ],
+    "mediaCopy": [
+      "Instruktionsvideon laddas…",
+      "Videon är inte tillgänglig just nu. Du kan fortsätta med bilden och instruktionerna.",
+      "Försök ladda videon igen"
     ]
   },
   "ui": {
+    "bagLoading": "Shoppingpåsen laddas…",
+    "baseHint": "Det här är grundklädseln. Prova plagg från garderoben eller öppna ett klädpaket.",
+    "mySaved": "Mina sparade klädkombinationer",
+    "pieceCount": "{count} plagg",
+    "prizeDrawer": "Se priser, vinstchanser och regler",
+    "wornBadge": "På · Tryck för att ta av",
+    "wornDetails": "Plagg du har på dig",
+    "clearOutfit": "Ta av alla plagg",
+    "clearedOutfit": "Alla plagg har tagits av.",
+    "drawCost": "1 dragning",
+    "freeRibbon": "Gratis provning · Obegränsat",
+    "livePreview": "Förhandsvisning av provning",
+    "practiceRewardNote": "Den här belöningen gäller bara för test på den här enheten.",
+    "requestingRound": "Resultatet för omgången hämtas…",
+    "roundRecorded": "Resultatet är sparat. Synka för att ladda den senaste klädkombinationen.",
+    "syncRound": "Synka klädseln",
+    "roundAwards": "Visa vunna priser",
+    "tagsReady": "Etiketterna är klara. Vänd en i taget eller alla på en gång.",
+    "grandPrizeLabel": "Högsta vinsten",
     "undoRemoval": "Ångra",
     "singleLanguage": "Den här kampanjen finns bara på detta språk.",
     "draftPoolPending": "Fyll i belopp, lager och vinstchanser för att testa dragningen. Du kan redan förhandsvisa varje pris.",

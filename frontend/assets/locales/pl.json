@@ -8,13 +8,57 @@
     "pause": "Pauza",
     "replay": "Powtórz",
     "steps": [
-      "Wybierz postać i dotknij „{confirm}”.",
-      "Dotknij „{ribbon}”, aby otworzyć pakiet.",
-      "Dotknij „{reveal}”, aby przymierzyć zestaw.",
-      "Dotknij „{save}”. Zestaw znajdziesz w sekcji „{collection}”."
+      [
+        "Wybierz modelkę",
+        "Wybierz ulubioną modelkę i potwierdź wybór."
+      ],
+      [
+        "Otwórz pakiet stylizacji",
+        "Wybierz sposób otwarcia pakietu.",
+        "Pociągnij wstążkę w prawo",
+        "Dotknij przycisku otwierania"
+      ],
+      [
+        "Odkryj metki stylizacji",
+        "Odwracaj metki pojedynczo lub dotknij „{reveal}”, aby odkryć wszystkie naraz. Masz szansę zdobyć nagrodę główną!",
+        "Odwracaj metki pojedynczo",
+        "Odkryj wszystkie jednym dotknięciem"
+      ],
+      [
+        "Stwórz własną stylizację",
+        "W garderobie filtruj ubrania, przymierzaj je lub zdejmuj. Obróć modelkę, aby zobaczyć stylizację z innej strony."
+      ],
+      [
+        "Zobacz kartę stylizacji",
+        "Przeczytaj komentarz do stylizacji, a potem zapisz lub pobierz kartę albo udostępnij ją znajomym."
+      ]
+    ],
+    "mediaCopy": [
+      "Wczytywanie filmu instruktażowego…",
+      "Film jest chwilowo niedostępny. Nadal możesz korzystać z ilustracji i instrukcji.",
+      "Wczytaj film ponownie"
     ]
   },
   "ui": {
+    "bagLoading": "Wczytywanie torby…",
+    "baseHint": "To strój podstawowy. Przymierz rzeczy z garderoby lub otwórz pakiet stylizacji.",
+    "mySaved": "Moje zapisane stylizacje",
+    "pieceCount": "Liczba elementów: {count}",
+    "prizeDrawer": "Zobacz nagrody, szanse i zasady",
+    "wornBadge": "Założone · Dotknij, aby zdjąć",
+    "wornDetails": "Założone rzeczy",
+    "clearOutfit": "Zdejmij wszystko",
+    "clearedOutfit": "Wszystkie rzeczy zostały zdjęte.",
+    "drawCost": "1 losowanie",
+    "freeRibbon": "Bezpłatna przymiarka · Bez limitu",
+    "livePreview": "Podgląd przymiarki na żywo",
+    "practiceRewardNote": "Ta nagroda służy tylko do testowania na tym urządzeniu.",
+    "requestingRound": "Pobieranie wyniku rundy…",
+    "roundRecorded": "Wynik został zapisany. Zsynchronizuj dane, by wczytać najnowszą stylizację.",
+    "syncRound": "Synchronizuj stylizację",
+    "roundAwards": "Zobacz wygrane nagrody",
+    "tagsReady": "Metki są gotowe. Odwracaj je pojedynczo albo odkryj wszystkie naraz.",
+    "grandPrizeLabel": "Nagroda główna",
     "undoRemoval": "Cofnij",
     "singleLanguage": "Ta akcja jest dostępna tylko w tym języku.",
     "draftPoolPending": "Uzupełnij kwoty, zapasy i szanse wygranej, aby przetestować losowanie. Możesz już zobaczyć podgląd każdej nagrody.",

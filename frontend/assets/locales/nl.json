@@ -8,13 +8,57 @@
     "pause": "Pauzeren",
     "replay": "Opnieuw",
     "steps": [
-      "Kies een personage en tik op ‘{confirm}’.",
-      "Tik op ‘{ribbon}’ om het pakket te openen.",
-      "Tik op ‘{reveal}’ om de outfit te passen.",
-      "Tik op ‘{save}’. Je vindt de outfit terug onder ‘{collection}’."
+      [
+        "Kies een pasmodel",
+        "Kies je favoriete model en bevestig je keuze."
+      ],
+      [
+        "Open je outfitpakket",
+        "Kies hoe je het pakket wilt openen.",
+        "Trek het lint naar rechts",
+        "Tik op de knop om het pakket te openen"
+      ],
+      [
+        "Draai de outfitkaartjes om",
+        "Draai de kaartjes één voor één om of tik op ‘{reveal}’ om ze allemaal tegelijk te zien. Je maakt kans op de hoofdprijs!",
+        "Draai de kaartjes één voor één om",
+        "Draai alle kaartjes in één keer om"
+      ],
+      [
+        "Stel je eigen outfit samen",
+        "Filter kledingstukken in de garderobe, pas ze of trek ze uit. Draai het model om je outfit van andere kanten te zien."
+      ],
+      [
+        "Bekijk je outfitkaart",
+        "Lees de reactie op je outfit en bewaar of download de kaart, of deel hem met je vrienden."
+      ]
+    ],
+    "mediaCopy": [
+      "De instructievideo wordt geladen…",
+      "De video is niet beschikbaar. Je kunt verder met de afbeelding en de instructies.",
+      "Probeer de video opnieuw te laden"
     ]
   },
   "ui": {
+    "bagLoading": "Het tasje wordt geladen…",
+    "baseHint": "Dit is de basisoutfit. Pas kleding uit de garderobe of open een outfitpakket.",
+    "mySaved": "Mijn bewaarde outfits",
+    "pieceCount": "{count} items",
+    "prizeDrawer": "Bekijk prijzen, winkansen en regels",
+    "wornBadge": "Aan · Tik om uit te trekken",
+    "wornDetails": "Gedragen items",
+    "clearOutfit": "Trek alles uit",
+    "clearedOutfit": "Alle kleding is uitgetrokken.",
+    "drawCost": "1 trekking",
+    "freeRibbon": "Gratis passen · Onbeperkt",
+    "livePreview": "Live meekijken in de paskamer",
+    "practiceRewardNote": "Deze beloning is alleen bedoeld voor de proef op dit apparaat.",
+    "requestingRound": "De uitslag van deze ronde wordt opgehaald…",
+    "roundRecorded": "Je uitslag is opgeslagen. Synchroniseer om de nieuwste outfit te laden.",
+    "syncRound": "Outfit synchroniseren",
+    "roundAwards": "Gewonnen prijzen bekijken",
+    "tagsReady": "De kaartjes zijn klaar. Draai ze één voor één of allemaal tegelijk om.",
+    "grandPrizeLabel": "Hoofdprijs",
     "undoRemoval": "Ongedaan maken",
     "singleLanguage": "Deze actie is alleen in deze taal beschikbaar.",
     "draftPoolPending": "Vul de bedragen, voorraad en winkansen in om de trekking te testen. Je kunt elke prijs al bekijken.",
@@ -292,7 +336,7 @@
     "An olive weekend": "Een olievrij weekend",
     "The tiger print edit": "De tijgerprint bewerking",
     "Sunflower season": "Zonnebloemseizoen",
-    "Varsity club": "Varsity club",
+    "Varsity club": "Campusclub",
     "Soft lilac": "Zachte lila",
     "Red stripe rhythm": "Rode streep rythm",
     "Forest walk": "Woudwandeling",

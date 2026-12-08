@@ -8,13 +8,57 @@
     "pause": "Pausar",
     "replay": "Repetir",
     "steps": [
-      "Escolha um personagem e toque em “{confirm}”.",
-      "Toque em “{ribbon}” para abrir o pacote.",
-      "Toque em “{reveal}” para experimentar o look.",
-      "Toque em “{save}”. Encontre o look em “{collection}”."
+      [
+        "Escolha uma modelo",
+        "Escolha a modelo de que você mais gosta e confirme a seleção."
+      ],
+      [
+        "Abra o pacote de looks",
+        "Escolha como você quer abrir o pacote.",
+        "Puxe a fita para a direita",
+        "Toque no botão de abrir"
+      ],
+      [
+        "Vire as etiquetas do look",
+        "Vire as etiquetas uma por uma ou toque em “{reveal}” para virar todas de uma vez. Você pode ganhar o prêmio principal!",
+        "Vire as etiquetas uma por uma",
+        "Vire todas com um toque"
+      ],
+      [
+        "Monte seu próprio look",
+        "No guarda-roupa, use os filtros, experimente ou retire peças. Gire a modelo para conferir outros ângulos."
+      ],
+      [
+        "Veja o cartão do look",
+        "Leia o comentário sobre o look e salve, baixe ou compartilhe o cartão com seus amigos."
+      ]
+    ],
+    "mediaCopy": [
+      "Carregando o vídeo demonstrativo…",
+      "O vídeo está indisponível. Você pode continuar com a imagem e as instruções.",
+      "Tentar carregar o vídeo de novo"
     ]
   },
   "ui": {
+    "bagLoading": "Carregando a sacola…",
+    "baseHint": "Este é o look básico. Experimente peças no guarda-roupa ou abra um pacote de looks.",
+    "mySaved": "Meus looks salvos",
+    "pieceCount": "{count} peças",
+    "prizeDrawer": "Ver prêmios, chances e regras",
+    "wornBadge": "Vestindo · Toque para tirar",
+    "wornDetails": "Peças no look",
+    "clearOutfit": "Tirar tudo",
+    "clearedOutfit": "As peças foram removidas.",
+    "drawCost": "1 sorteio",
+    "freeRibbon": "Prova grátis · Sem limite",
+    "livePreview": "Prévia do provador ao vivo",
+    "practiceRewardNote": "Esta recompensa é só para teste neste dispositivo.",
+    "requestingRound": "Buscando o resultado da rodada…",
+    "roundRecorded": "O resultado foi salvo. Sincronize para carregar o look mais recente.",
+    "syncRound": "Sincronizar look",
+    "roundAwards": "Ver prêmios ganhos",
+    "tagsReady": "As etiquetas estão prontas. Vire uma por uma ou todas de uma vez.",
+    "grandPrizeLabel": "Prêmio principal",
     "undoRemoval": "Desfazer",
     "singleLanguage": "Esta é a única língua disponível nesta campanha.",
     "draftPoolPending": "Preencha os valores, os estoques e as probabilidades para testar o sorteio. Você já pode visualizar cada prêmio.",

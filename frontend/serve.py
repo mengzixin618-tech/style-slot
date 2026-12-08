@@ -71,8 +71,6 @@ class FrontHandler(SimpleHTTPRequestHandler):
                 return path.endswith((".html", ".js", ".css"))
             if len(bits) == 2 and bits[0] in ("ribbon-atelier", "prize-atelier"):
                 return path.endswith((".html", ".js", ".css", ".json"))
-            if re.fullmatch(r"/assets/onboarding/v1/[a-zA-Z-]+/[1-4]\.mp4", path):
-                return True
             if re.fullmatch(r"/assets/onboarding/v1/(?:desktop|mobile)/[a-zA-Z-]+/[1-5][ab]?\.(?:mp4|webp)", path):
                 return True
             return bits[0] == "assets" and path.endswith((".js", ".json", ".jpg", ".webp", ".png", ".txt", ".md"))

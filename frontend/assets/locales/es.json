@@ -8,13 +8,59 @@
     "pause": "Pausa",
     "replay": "Repetir",
     "steps": [
-      "Elige un personaje y toca «{confirm}».",
-      "Toca «{ribbon}» para abrir el paquete.",
-      "Toca «{reveal}» para probarte el conjunto.",
-      "Toca «{save}». Lo encontrarás en «{collection}»."
+      [
+        "Elegir un modelo",
+        "Elige un modelo y confirma tu selección."
+      ],
+      [
+        "Abrir el paquete de conjuntos",
+        "Elige cómo quieres abrir tu paquete.",
+        "Tira de la cinta hacia la derecha",
+        "Toca el botón de apertura"
+      ],
+      [
+        "Revelar las etiquetas",
+        "Voltea las etiquetas una a una o toca «{reveal}» para girarlas todas a la vez. ¡Podrías ganar el gran premio!",
+        "Voltea las etiquetas una a una",
+        "Toca «Voltear todo» de una vez"
+      ],
+      [
+        "Crear tu propio conjunto",
+        "En el armario puedes filtrar, probarte o quitarte prendas. Gira el modelo para ver el conjunto desde otros ángulos."
+      ],
+      [
+        "Ver la tarjeta del conjunto",
+        "Lee el comentario sobre tu conjunto y guarda, descarga o comparte la tarjeta con tus amigos."
+      ]
+    ],
+    "mediaCopy": [
+      "Cargando el vídeo…",
+      "El vídeo no está disponible. Puedes seguir con la imagen y las instrucciones.",
+      "Reintentar vídeo"
     ]
   },
   "ui": {
+    "winHeading": "¡Has ganado!",
+    "viewResult": "Ver tarjeta del look",
+    "bagLoading": "Cargando la bolsa…",
+    "baseHint": "Conjunto básico. Prueba prendas del armario o abre un paquete.",
+    "mySaved": "Mis conjuntos guardados",
+    "pieceCount": "{count} prendas",
+    "prizeDrawer": "Consulta los premios, las probabilidades y las reglas",
+    "wornBadge": "Puesto · Quitar",
+    "wornDetails": "Prendas puestas",
+    "clearOutfit": "Quitar todo",
+    "clearedOutfit": "Se ha quitado todo el conjunto.",
+    "drawCost": "1 tirada",
+    "freeRibbon": "Prueba gratis · Sin límite",
+    "livePreview": "Vista en directo del probador",
+    "requestingRound": "Obteniendo el resultado de esta ronda…",
+    "roundRecorded": "Se guardó el resultado. Sincroniza para cargar el último conjunto.",
+    "syncRound": "Sincronizar conjunto",
+    "roundAwards": "Ver premios ganados",
+    "tagsReady": "Ya puedes revelar las etiquetas, una a una o todas juntas.",
+    "grandPrizeLabel": "Gran premio",
+    "close": "Cerrar",
     "undoRemoval": "Deshacer",
     "practiceRewardNote": "Este premio es de prueba y solo se guarda en este dispositivo.",
     "singleLanguage": "Esta actividad está disponible en un solo idioma.",

@@ -1,9 +1,9 @@
-import {dictKey, isRtl, localeLabel, playerLanguage} from './i18n.js';
+import {isRtl, localeLabel, playerLanguage, siteLanguageKey, supplementalLanguageKeys} from './i18n.js';
 import {fittingText} from './fitting-language.js';
 
 export const guideVersion = 'v1';
 export const guideSeenVersion = 'v1.5step-v3';
-const chapterClips = [['1'], ['2a', '2b'], ['3a', '3b'], ['4'], ['5']];
+export const chapterClips = [['1'], ['2a', '2b'], ['3a', '3b'], ['4'], ['5']];
 const fallbackPosters = [
   './assets/ai-wardrobe/base-model-cutout.webp', './assets/onboarding/bag.webp',
   './assets/onboarding/tags.webp', './assets/ai-wardrobe/base-model-cutout.webp',
@@ -28,56 +28,35 @@ const chapters = {
     ['Style your own outfit','Switch to Wardrobe to filter, try on or remove pieces. Rotate the model to see other angles.'],
     ['View your outfit card','Read the styling commentary, then save, download or share the card with friends.'],
   ],
-  fr: [
-    ['Choisir un mannequin','Choisissez un mannequin, puis confirmez votre choix.'],
-    ['Ouvrir le pack de tenues','Deux façons d’ouvrir votre pack.','Tirer le ruban vers la droite','Toucher directement le bouton d’ouverture'],
-    ['Retourner les étiquettes','Retournez les étiquettes une à une ou touchez « {reveal} » pour les retourner d’un coup. Vous pourriez remporter le gros lot !','Retourner les étiquettes une à une','Toucher « Tout retourner »'],
-    ['Composer sa propre tenue','Dans la garde-robe, filtrez, essayez ou retirez des articles et faites pivoter le mannequin.'],
-    ['Voir la carte de la tenue','Lisez le commentaire, puis enregistrez, téléchargez ou partagez la carte avec vos amis.'],
-  ],
-  es: [
-    ['Elegir un modelo','Elige un modelo y confirma tu selección.'],
-    ['Abrir el paquete de conjuntos','Hay dos formas de abrir tu paquete.','Tira de la cinta hacia la derecha','Toca directamente el botón de apertura'],
-    ['Revelar las etiquetas','Voltea las etiquetas una a una o toca «{reveal}» para voltearlas de golpe. ¡Podrías ganar el gran premio!','Voltea las etiquetas una a una','Toca «Voltear todo» de una vez'],
-    ['Crear tu propio conjunto','En el armario puedes filtrar, probarte o quitarte prendas y girar el modelo para ver otros ángulos.'],
-    ['Ver la tarjeta del conjunto','Lee el comentario y guarda, descarga o comparte la tarjeta con tus amigos.'],
-  ],
-  ja: [
-    ['試着モデルを選ぶ','好きなモデルを選び、選択を確定します。'],
-    ['コーデパックを開ける','2つの方法から選べます。','リボンを右に引いて開ける','開封ボタンを直接タップする'],
-    ['コーデのタグをめくる','タグを1枚ずつめくるか、「{reveal}」をタップして一度にめくろう。豪華賞品が当たるチャンス！','タグを1枚ずつめくる','「すべてめくる」をタップ'],
-    ['自由にコーディネートする','クローゼットでアイテムを絞り込み、着脱できます。モデルを回転させて別の角度も確認できます。'],
-    ['コーデカードを見る','コーデのコメントを読み、カードを保存、ダウンロード、または友だちに共有できます。'],
-  ],
-  ar: [
-    ['اختيار عارضة أزياء','اختر عارضة أزياء تحبها، ثم أكّد اختيارك.'],
-    ['فتح حزمة الإطلالات','اختر إحدى الطريقتين لفتح الحزمة.','اسحب الشريط إلى اليمين','اضغط مباشرةً على زر الفتح'],
-    ['كشف بطاقات الإطلالة','اقلب البطاقات واحدةً تلو الأخرى أو اضغط على «{reveal}» لقلبها دفعةً واحدة. لديك فرصة للفوز بالجائزة الكبرى!','اقلب البطاقات واحدةً تلو الأخرى','اضغط على «اكشف الكل» مرةً واحدة'],
-    ['تنسيق إطلالتك الخاصة','انتقل إلى خزانة الملابس لتصفية القطع وتجربتها أو خلعها. أدر العارضة لعرض الإطلالة من زوايا أخرى.'],
-    ['عرض بطاقة الإطلالة','اقرأ تعليق التنسيق، ثم احفظ البطاقة أو نزّلها أو شاركها مع أصدقائك.'],
-  ],
+
 };
 
 const mediaCopy = {
   zh:['正在加载演示视频…','视频暂不可用。你可以继续查看图片和操作说明。','重试视频'],
   en:['Loading the demo video…','Video unavailable. You can continue with the image and instructions.','Retry video'],
-  fr:['Chargement de la vidéo…','Vidéo indisponible. Continuez avec l’image et les instructions.','Réessayer la vidéo'],
-  es:['Cargando el vídeo…','Vídeo no disponible. Puedes continuar con la imagen y las instrucciones.','Reintentar vídeo'],
-  ja:['デモ動画を読み込み中…','動画を再生できません。画像と手順を確認して続けられます。','動画を再試行'],
-  ar:['جارٍ تحميل الفيديو التوضيحي…','الفيديو غير متاح. يمكنك المتابعة باستخدام الصورة والتعليمات.','إعادة تحميل الفيديو'],
+
 };
 
+export const recordingLanguages = ['zh', 'en', ...supplementalLanguageKeys];
+
 export function recordingLanguage(locale) {
-  return dictKey(locale).startsWith('zh') ? 'zh' : 'en';
+  const key = siteLanguageKey(locale);
+  return recordingLanguages.includes(key) ? key : 'en';
 }
 
 function copy(locale) {
-  const key = dictKey(locale);
-  return playerLanguage(locale)?.guide || navigation[key] || navigation[recordingLanguage(locale)];
+  const builtIn = recordingLanguage(locale)==='zh'?'zh':'en';
+  return playerLanguage(locale)?.guide || {
+    ...navigation[builtIn], steps:chapters[builtIn], mediaCopy:mediaCopy[builtIn],
+  };
 }
 
 export function guideTitle(locale) {
-  return dictKey(locale)==='zh'?'新手指引':copy(locale).title;
+  return recordingLanguage(locale)==='zh'?'新手指引':copy(locale).title;
+}
+
+export function guideAssetPrefix(locale, device, clip) {
+  return './assets/onboarding/'+guideVersion+'/'+device+'/'+recordingLanguage(locale)+'/'+clip;
 }
 
 export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) {
@@ -98,8 +77,7 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
   const prev = get('.guide-back'), next = get('.guide-next'), motion = get('.guide-motion');
   const narrow = matchMedia('(max-width: 760px)'), reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const device = () => narrow.matches ? 'mobile' : 'desktop';
-  const languageKey = () => dictKey(options.locale);
-  const chapterCopy = () => chapters[languageKey()] || chapters[recordingLanguage(options.locale)];
+  const chapterCopy = () => copy(options.locale).steps;
   let options, step = 0, gesture, tiles = [], wantsPlayback = false, loopTimer;
 
   const buttons = chapterClips.map((_,i) => {
@@ -147,7 +125,7 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
 
   function setState(tile, state) {
     tile.state = tile.node.dataset.state = state;
-    const [pending, unavailable, retryLabel] = mediaCopy[languageKey()] || mediaCopy[recordingLanguage(options.locale)];
+    const [pending, unavailable, retryLabel] = copy(options.locale).mediaCopy;
     tile.loading.textContent = state === 'loading' ? pending : '';
     tile.recovery.hidden = state !== 'failed';
     tile.recovery.querySelector('.guide-fallback').textContent = state === 'failed' ? fallbackNotice || unavailable : '';
@@ -176,7 +154,7 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
   async function loadTile(tile) {
     clearTile(tile);
     const request = tile.request = new AbortController();
-    const prefix = './assets/onboarding/'+guideVersion+'/'+device()+'/'+recordingLanguage(options.locale)+'/'+tile.clip;
+    const prefix = guideAssetPrefix(options.locale,device(),tile.clip);
     const {video,poster} = tile;
     poster.onerror = () => {poster.onerror = null; poster.src = fallbackPosters[step];};
     poster.src = prefix+'.webp';

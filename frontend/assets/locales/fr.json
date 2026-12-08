@@ -8,13 +8,59 @@
     "pause": "Pause",
     "replay": "Revoir",
     "steps": [
-      "Choisissez un personnage, puis touchez « {confirm} ».",
-      "Touchez « {ribbon} » pour ouvrir le pack.",
-      "Touchez « {reveal} » pour essayer la tenue.",
-      "Touchez « {save} ». Retrouvez la tenue dans « {collection} »."
+      [
+        "Choisir un mannequin",
+        "Choisissez un mannequin, puis confirmez votre choix."
+      ],
+      [
+        "Ouvrir le pack de tenues",
+        "Choisissez comment ouvrir votre pack.",
+        "Tirez le ruban vers la droite",
+        "Touchez le bouton d’ouverture"
+      ],
+      [
+        "Retourner les étiquettes",
+        "Retournez les étiquettes une à une ou touchez « {reveal} » pour tout découvrir. Vous pourriez remporter le gros lot !",
+        "Retournez les étiquettes une à une",
+        "Touchez « Tout retourner »"
+      ],
+      [
+        "Composer votre tenue",
+        "Dans la garde-robe, filtrez les articles, essayez-les ou retirez-les. Faites pivoter le mannequin pour changer d’angle."
+      ],
+      [
+        "Voir la carte de la tenue",
+        "Lisez l’avis sur votre tenue, puis enregistrez, téléchargez ou partagez la carte avec vos amis."
+      ]
+    ],
+    "mediaCopy": [
+      "Chargement de la vidéo…",
+      "Vidéo indisponible. Vous pouvez continuer avec l’image et les instructions.",
+      "Réessayer la vidéo"
     ]
   },
   "ui": {
+    "winHeading": "Vous avez gagné !",
+    "viewResult": "Voir la carte du look",
+    "bagLoading": "Chargement du sac…",
+    "baseHint": "Tenue de base. Essayez des articles de la garde-robe ou ouvrez un pack.",
+    "mySaved": "Mes tenues enregistrées",
+    "pieceCount": "{count} article(s)",
+    "prizeDrawer": "Voir les lots, les probabilités et le règlement",
+    "wornBadge": "Porté · Retirer",
+    "wornDetails": "Articles portés",
+    "clearOutfit": "Tout retirer",
+    "clearedOutfit": "Tenue réinitialisée.",
+    "drawCost": "1 tirage",
+    "freeRibbon": "Essayage gratuit · Illimité",
+    "livePreview": "Aperçu de l’essayage",
+    "requestingRound": "Récupération du résultat du tirage…",
+    "roundRecorded": "Le résultat est enregistré. Synchronisez pour charger la dernière tenue.",
+    "syncRound": "Synchroniser la tenue",
+    "roundAwards": "Voir les prix remportés",
+    "tagsReady": "Les étiquettes sont prêtes. Retournez-les une à une ou toutes ensemble.",
+    "grandPrizeLabel": "Gros lot",
+    "close": "Fermer",
     "undoRemoval": "Annuler",
     "practiceRewardNote": "Cette récompense sert à l’essai local et reste sur cet appareil.",
     "singleLanguage": "Cette activité est proposée dans cette langue uniquement.",

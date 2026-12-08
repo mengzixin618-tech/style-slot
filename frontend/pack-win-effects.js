@@ -1028,7 +1028,8 @@
   // Editorial tracked-out serif "✦  GRAND PRIZE  ✦" luxury crown caption beneath the halo ring (T1 only)
   function drawGrandPrizeLabel(ctx, width, height, x, y, radius, power, age) {
     if (power <= 0.005) return;
-    const text = 'GRAND PRIZE';
+    const text = ctx.canvas.closest('#pack-view')?.dataset.grandPrizeLabel || 'GRAND PRIZE';
+    const trackLetters = text === 'GRAND PRIZE';
     const fontSize = clamp(Math.round(radius * 0.138), 9.5, 16.5);
     const fy = floorPositionY(height, y, radius);
     const ringBottom = y + radius * 1.12;
@@ -1043,9 +1044,10 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
-    let totalW = 0;
+    const maxLabelWidth = Math.max(1, width - 36);
+    let totalW = trackLetters ? 0 : Math.min(ctx.measureText(text).width, maxLabelWidth);
     const widths = [];
-    for (let i = 0; i < text.length; i++) {
+    for (let i = 0; trackLetters && i < text.length; i++) {
       const ch = text[i];
       const cw = ch === ' ' ? fontSize * 0.44 : ctx.measureText(ch).width;
       widths.push(cw);
@@ -1099,7 +1101,11 @@
     ctx.shadowBlur = 13;
     ctx.fillStyle = '#fff9e8';
 
-    for (let i = 0; i < text.length; i++) {
+    if (!trackLetters) {
+      ctx.direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
+      ctx.fillText(text, cx, py, maxLabelWidth);
+    }
+    for (let i = 0; trackLetters && i < text.length; i++) {
       const ch = text[i];
       const cw = widths[i];
       if (ch !== ' ') {

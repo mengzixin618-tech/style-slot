@@ -1930,6 +1930,7 @@
     const live=Boolean((campaignState||previewState||pilot)&&localization);
     document.documentElement.lang=live?campaignLocale:lang==='zh'?'zh-CN':'en';
     document.documentElement.dir=live&&localization.isRtl(campaignLocale)?'rtl':'ltr';
+    byId('pack-view').dataset.grandPrizeLabel=tr('grandPrizeLabel')||(lang==='zh'?'大奖':'GRAND PRIZE');
     document.querySelectorAll('[data-i]').forEach(el=>el.textContent=tr(el.dataset.i));
     document.querySelectorAll('dialog .close').forEach(el=>el.setAttribute('aria-label',tr('close')||'Close'));
     document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',tr(el.dataset.label)));

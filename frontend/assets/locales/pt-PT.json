@@ -8,13 +8,57 @@
     "pause": "Pausar",
     "replay": "Repetir",
     "steps": [
-      "Escolhe uma personagem e toca em «{confirm}».",
-      "Toca em «{ribbon}» para abrir o pacote.",
-      "Toca em «{reveal}» para experimentar o conjunto.",
-      "Toca em «{save}». Encontras o conjunto em «{collection}»."
+      [
+        "Escolher uma modelo",
+        "Escolhe a modelo de que mais gostas e confirma a seleção."
+      ],
+      [
+        "Abrir o pacote de conjuntos",
+        "Escolhe como queres abrir o pacote.",
+        "Puxa a fita para a direita",
+        "Toca no botão de abertura"
+      ],
+      [
+        "Virar as etiquetas do conjunto",
+        "Vira as etiquetas uma a uma ou toca em «{reveal}» para virar todas de uma vez. Podes ganhar o grande prémio!",
+        "Vira as etiquetas uma a uma",
+        "Vira todas com um toque"
+      ],
+      [
+        "Criar o teu conjunto",
+        "No guarda-roupa, usa os filtros, experimenta ou retira peças. Roda a modelo para veres o conjunto de outros ângulos."
+      ],
+      [
+        "Ver o cartão do conjunto",
+        "Lê o comentário sobre o conjunto e guarda, descarrega ou partilha o cartão com os teus amigos."
+      ]
+    ],
+    "mediaCopy": [
+      "A carregar o vídeo de demonstração…",
+      "O vídeo está indisponível. Podes continuar com a imagem e as instruções.",
+      "Voltar a carregar o vídeo"
     ]
   },
   "ui": {
+    "bagLoading": "A carregar o saco…",
+    "baseHint": "Este é o conjunto base. Experimenta peças no guarda-roupa ou abre um pacote de conjuntos.",
+    "mySaved": "Os meus conjuntos guardados",
+    "pieceCount": "{count} peças",
+    "prizeDrawer": "Ver prémios, probabilidades e regras",
+    "wornBadge": "Vestida · Toca para retirar",
+    "wornDetails": "Peças vestidas",
+    "clearOutfit": "Retirar tudo",
+    "clearedOutfit": "As peças foram retiradas.",
+    "drawCost": "1 sorteio",
+    "freeRibbon": "Prova grátis · Sem limite",
+    "livePreview": "Pré-visualização da prova",
+    "practiceRewardNote": "Esta recompensa destina-se apenas a testes neste dispositivo.",
+    "requestingRound": "A obter o resultado da ronda…",
+    "roundRecorded": "O resultado foi guardado. Sincroniza para carregar o conjunto mais recente.",
+    "syncRound": "Sincronizar conjunto",
+    "roundAwards": "Ver prémios ganhos",
+    "tagsReady": "As etiquetas estão prontas. Vira-as uma a uma ou todas de uma vez.",
+    "grandPrizeLabel": "Grande prémio",
     "undoRemoval": "Anular",
     "singleLanguage": "Esta campanha está disponível apenas neste idioma.",
     "draftPoolPending": "Preencha os valores, o stock e as probabilidades para testar o sorteio. Já pode pré-visualizar cada prémio.",

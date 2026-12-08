@@ -8,13 +8,57 @@
     "pause": "Pausa",
     "replay": "Rivedi",
     "steps": [
-      "Scegli un personaggio e tocca «{confirm}».",
-      "Tocca «{ribbon}» per aprire il pacchetto.",
-      "Tocca «{reveal}» per provare il look.",
-      "Tocca «{save}». Ritroverai il look in «{collection}»."
+      [
+        "Scegli una modella",
+        "Scegli la modella che preferisci e conferma la selezione."
+      ],
+      [
+        "Apri il pacchetto di outfit",
+        "Scegli come aprire il pacchetto.",
+        "Tira il nastro verso destra",
+        "Tocca il pulsante di apertura"
+      ],
+      [
+        "Scopri i cartellini dell’outfit",
+        "Gira i cartellini uno alla volta o tocca «{reveal}» per scoprirli tutti insieme. Potresti vincere il premio principale!",
+        "Gira i cartellini uno alla volta",
+        "Scopri tutti i cartellini con un tocco"
+      ],
+      [
+        "Crea il tuo outfit",
+        "Nell’armadio puoi filtrare, provare o togliere i capi. Ruota la modella per vedere l’outfit da altre angolazioni."
+      ],
+      [
+        "Guarda la scheda dell’outfit",
+        "Leggi il commento sull’abbinamento, poi salva, scarica o condividi la scheda con gli amici."
+      ]
+    ],
+    "mediaCopy": [
+      "Caricamento del video dimostrativo…",
+      "Il video non è disponibile. Puoi continuare seguendo l’immagine e le istruzioni.",
+      "Riprova a caricare il video"
     ]
   },
   "ui": {
+    "bagLoading": "Caricamento della borsa…",
+    "baseHint": "Questo è l’outfit di base. Prova i capi nell’armadio o apri un pacchetto di outfit.",
+    "mySaved": "I miei outfit salvati",
+    "pieceCount": "{count} capi",
+    "prizeDrawer": "Vedi premi, probabilità e regole",
+    "wornBadge": "Indossato · Tocca per togliere",
+    "wornDetails": "Capi indossati",
+    "clearOutfit": "Togli tutto",
+    "clearedOutfit": "Tutti i capi sono stati tolti.",
+    "drawCost": "1 estrazione",
+    "freeRibbon": "Prova gratuita · Illimitata",
+    "livePreview": "Anteprima del camerino",
+    "practiceRewardNote": "Questa ricompensa è solo per la prova su questo dispositivo.",
+    "requestingRound": "Recupero del risultato del turno…",
+    "roundRecorded": "Il risultato è stato salvato. Sincronizza per caricare l’ultimo outfit.",
+    "syncRound": "Sincronizza outfit",
+    "roundAwards": "Vedi i premi vinti",
+    "tagsReady": "I cartellini sono pronti. Girali uno alla volta o tutti insieme.",
+    "grandPrizeLabel": "Premio principale",
     "undoRemoval": "Annulla",
     "singleLanguage": "Questa attività è disponibile solo in questa lingua.",
     "draftPoolPending": "Completa importi, scorte e probabilità per provare il sorteggio. Puoi già vedere l’anteprima di ogni premio.",

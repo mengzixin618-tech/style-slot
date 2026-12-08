@@ -8,13 +8,57 @@
     "pause": "Jeda",
     "replay": "Ulang",
     "steps": [
-      "Pilih watak, kemudian ketik “{confirm}”.",
-      "Ketik “{ribbon}” untuk membuka pek pakaian.",
-      "Ketik “{reveal}” untuk mencuba pakaian.",
-      "Ketik “{save}”. Cari pakaian itu dalam “{collection}”."
+      [
+        "Pilih model",
+        "Pilih model kegemaran anda, kemudian sahkan pilihan."
+      ],
+      [
+        "Buka pek pakaian",
+        "Pilih cara untuk membuka pek anda.",
+        "Tarik reben ke kanan",
+        "Ketik butang buka"
+      ],
+      [
+        "Terbalikkan tag pakaian",
+        "Terbalikkan tag satu demi satu atau ketik “{reveal}” untuk membuka semuanya sekali gus. Anda berpeluang memenangi hadiah utama!",
+        "Terbalikkan tag satu demi satu",
+        "Buka semua tag dengan satu ketikan"
+      ],
+      [
+        "Gayakan pakaian sendiri",
+        "Tapis item dalam almari pakaian, cuba atau tanggalkannya. Putar model untuk melihat pakaian dari sudut lain."
+      ],
+      [
+        "Lihat kad gaya",
+        "Baca ulasan gaya anda, kemudian simpan, muat turun atau kongsi kad dengan rakan."
+      ]
+    ],
+    "mediaCopy": [
+      "Memuatkan video panduan…",
+      "Video tidak tersedia buat masa ini. Anda masih boleh melihat gambar dan arahan.",
+      "Cuba muatkan video semula"
     ]
   },
   "ui": {
+    "bagLoading": "Memuatkan beg beli-belah…",
+    "baseHint": "Ini pakaian asas. Cuba item dari almari atau buka pek pakaian.",
+    "mySaved": "Gaya yang disimpan",
+    "pieceCount": "{count} item",
+    "prizeDrawer": "Lihat hadiah, peluang dan peraturan",
+    "wornBadge": "Dipakai · Ketik untuk tanggalkan",
+    "wornDetails": "Item yang dipakai",
+    "clearOutfit": "Tanggalkan semua",
+    "clearedOutfit": "Semua item telah ditanggalkan.",
+    "drawCost": "1 cabutan",
+    "freeRibbon": "Cuba percuma · Tanpa had",
+    "livePreview": "Pratonton persalinan langsung",
+    "practiceRewardNote": "Ganjaran ini untuk percubaan pada peranti ini sahaja.",
+    "requestingRound": "Mendapatkan keputusan pusingan ini…",
+    "roundRecorded": "Keputusan telah disimpan. Segerakkan untuk memuatkan gaya terkini.",
+    "syncRound": "Segerakkan gaya",
+    "roundAwards": "Lihat hadiah yang dimenangi",
+    "tagsReady": "Tag sedia diterbalikkan. Terbalikkan satu demi satu atau semuanya sekali gus.",
+    "grandPrizeLabel": "Hadiah utama",
     "undoRemoval": "Buat asal",
     "singleLanguage": "Kempen ini tersedia dalam bahasa ini sahaja.",
     "draftPoolPending": "Lengkapkan nilai hadiah, stok dan peluang menang untuk mencuba cabutan. Setiap hadiah sudah boleh dipratonton.",

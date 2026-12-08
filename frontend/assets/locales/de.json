@@ -8,13 +8,57 @@
     "pause": "Pause",
     "replay": "Wiederholen",
     "steps": [
-      "Wähle eine Figur und tippe auf „{confirm}“.",
-      "Tippe auf „{ribbon}“, um das Outfit-Paket zu öffnen.",
-      "Tippe auf „{reveal}“, um das Outfit anzuprobieren.",
-      "Tippe auf „{save}“. Unter „{collection}“ findest du den Look wieder."
+      [
+        "Modell auswählen",
+        "Wähle dein Lieblingsmodell und bestätige deine Auswahl."
+      ],
+      [
+        "Outfit-Paket öffnen",
+        "Du kannst dein Paket auf zwei Arten öffnen.",
+        "Zieh das Band nach rechts",
+        "Tippe auf die Schaltfläche zum Öffnen"
+      ],
+      [
+        "Outfit-Kärtchen umdrehen",
+        "Dreh die Kärtchen einzeln um oder tippe auf „{reveal}“, um alle aufzudecken. Mit etwas Glück gewinnst du den Hauptpreis!",
+        "Kärtchen einzeln umdrehen",
+        "Alle Kärtchen auf einmal aufdecken"
+      ],
+      [
+        "Dein eigenes Outfit zusammenstellen",
+        "Filtere die Artikel im Kleiderschrank, probiere sie an oder lege sie ab. Dreh das Modell, um das Outfit aus anderen Blickwinkeln zu sehen."
+      ],
+      [
+        "Deine Outfit-Karte ansehen",
+        "Lies den Kommentar zu deinem Outfit und speichere die Karte, lade sie herunter oder teile sie mit Freunden."
+      ]
+    ],
+    "mediaCopy": [
+      "Das Anleitungsvideo wird geladen …",
+      "Das Video ist derzeit nicht verfügbar. Bild und Anleitung kannst du weiterhin ansehen.",
+      "Video erneut laden"
     ]
   },
   "ui": {
+    "bagLoading": "Einkaufstasche wird geladen…",
+    "baseHint": "Grundoutfit. Probiere Stücke aus dem Kleiderschrank an oder öffne ein Outfit-Paket.",
+    "mySaved": "Meine gespeicherten Outfits",
+    "pieceCount": "{count} Teile",
+    "prizeDrawer": "Preise, Gewinnchancen und Regeln ansehen",
+    "wornBadge": "Angezogen · Ausziehen",
+    "wornDetails": "Getragene Teile",
+    "clearOutfit": "Alles ausziehen",
+    "clearedOutfit": "Outfit zurückgesetzt.",
+    "drawCost": "1 Ziehung",
+    "freeRibbon": "Kostenlos anprobieren · Unbegrenzt",
+    "livePreview": "Live-Anprobe",
+    "practiceRewardNote": "Diese Belohnung gilt nur für die Probe auf diesem Gerät.",
+    "requestingRound": "Ergebnis der Runde wird abgerufen…",
+    "roundRecorded": "Dein Ergebnis wurde gespeichert. Synchronisiere, um das neueste Outfit zu laden.",
+    "syncRound": "Outfit synchronisieren",
+    "roundAwards": "Gewonnene Preise ansehen",
+    "tagsReady": "Die Kärtchen sind bereit. Decke sie einzeln oder alle zusammen auf.",
+    "grandPrizeLabel": "Hauptpreis",
     "undoRemoval": "Rückgängig",
     "singleLanguage": "Für diese Aktion ist nur diese Sprache freigeschaltet.",
     "draftPoolPending": "Für eine Testziehung bitte Beträge, Bestand und Gewinnchancen ergänzen. Die Vorschau der einzelnen Preise ist bereits verfügbar.",

@@ -8,13 +8,57 @@
     "pause": "Jeda",
     "replay": "Putar ulang",
     "steps": [
-      "Pilih karakter, lalu ketuk “{confirm}”.",
-      "Ketuk “{ribbon}” untuk membuka paket.",
-      "Ketuk “{reveal}” untuk mencoba setelan.",
-      "Ketuk “{save}”. Lihat lagi setelanmu di “{collection}”."
+      [
+        "Pilih model",
+        "Pilih model favoritmu, lalu konfirmasi pilihanmu."
+      ],
+      [
+        "Buka paket busana",
+        "Pilih cara untuk membuka paketmu.",
+        "Tarik pita ke kanan",
+        "Ketuk tombol buka"
+      ],
+      [
+        "Balik label busana",
+        "Balik label satu per satu atau ketuk “{reveal}” untuk membuka semuanya sekaligus. Ada kesempatan memenangkan hadiah utama!",
+        "Balik label satu per satu",
+        "Buka semua label dengan satu ketukan"
+      ],
+      [
+        "Padukan busanamu sendiri",
+        "Gunakan filter di lemari pakaian, coba item atau lepaskan lagi. Putar model untuk melihat busana dari sudut lain."
+      ],
+      [
+        "Lihat kartu busana",
+        "Baca komentar tentang paduan busanamu, lalu simpan, unduh, atau bagikan kartunya ke teman."
+      ]
+    ],
+    "mediaCopy": [
+      "Memuat video panduan…",
+      "Video belum tersedia. Kamu tetap bisa melihat gambar dan petunjuk.",
+      "Coba muat video lagi"
     ]
   },
   "ui": {
+    "bagLoading": "Memuat tas belanja…",
+    "baseHint": "Ini busana dasar. Coba item dari lemari atau buka paket busana.",
+    "mySaved": "Busana tersimpan",
+    "pieceCount": "{count} item",
+    "prizeDrawer": "Lihat hadiah, peluang, dan aturan",
+    "wornBadge": "Dipakai · Ketuk untuk melepas",
+    "wornDetails": "Item yang dipakai",
+    "clearOutfit": "Lepas semua",
+    "clearedOutfit": "Semua item telah dilepas.",
+    "drawCost": "1 undian",
+    "freeRibbon": "Coba gratis · Tanpa batas",
+    "livePreview": "Pratinjau pas busana langsung",
+    "practiceRewardNote": "Hadiah ini hanya untuk uji coba di perangkat ini.",
+    "requestingRound": "Mengambil hasil putaran ini…",
+    "roundRecorded": "Hasil sudah disimpan. Sinkronkan untuk memuat busana terbaru.",
+    "syncRound": "Sinkronkan busana",
+    "roundAwards": "Lihat hadiah yang dimenangkan",
+    "tagsReady": "Label siap dibalik. Balik satu per satu atau semuanya sekaligus.",
+    "grandPrizeLabel": "Hadiah utama",
     "undoRemoval": "Urungkan",
     "singleLanguage": "Kegiatan ini hanya tersedia dalam bahasa ini.",
     "draftPoolPending": "Lengkapi nilai hadiah, stok, dan peluang menang untuk mencoba undian. Pratinjau setiap hadiah sudah tersedia.",

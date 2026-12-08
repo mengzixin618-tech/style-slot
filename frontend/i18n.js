@@ -69,16 +69,17 @@ export function isRtl(locale) {
   return p === 'ar' || p === 'he';
 }
 
-const supplementKeys = new Set(['fr','es','ja','ar','de','pt','pt-PT','it','nl','sv','id','he','ko','pl','vi','ms','th','hi','fil','zh-hant']);
+export const supplementalLanguageKeys = ['fr','es','ja','ar','de','pt','pt-PT','it','nl','sv','id','he','ko','pl','vi','ms','th','hi','fil','zh-hant'];
+const supplementKeys = new Set(supplementalLanguageKeys);
 const siteLanguages=new Map(), loadingLanguages=new Map();
-function supplementKey(locale){
-  return /^pt-pt$/i.test(locale)?'pt-PT':dictKey(locale);
+export function siteLanguageKey(locale){
+  return /^pt[-_]pt$/i.test(String(locale||'').trim())?'pt-PT':dictKey(locale);
 }
 export function playerLanguage(locale){
-  return siteLanguages.get(supplementKey(locale));
+  return siteLanguages.get(siteLanguageKey(locale));
 }
 export function loadPlayerLanguage(locale){
-  const key=supplementKey(locale);
+  const key=siteLanguageKey(locale);
   if(!supplementKeys.has(key)||siteLanguages.has(key))return Promise.resolve(siteLanguages.get(key));
   if(!loadingLanguages.has(key)){
     const pending=fetch(new URL('./assets/locales/'+key+'.json',import.meta.url)).then(async response=>{
@@ -110,10 +111,11 @@ export function localeLabel(locale) {
 
 export function matchLocaleInList(requested, list) {
   if (!requested || !Array.isArray(list) || !list.length) return null;
-  const exact = list.find(loc => loc.toLowerCase() === requested.toLowerCase());
+  const normalize = loc => loc.trim().toLowerCase().replace('_','-');
+  const exact = list.find(loc => normalize(loc) === normalize(requested));
   if (exact) return exact;
-  const key = dictKey(requested);
-  return list.find(loc => dictKey(loc) === key) || null;
+  const key = siteLanguageKey(requested);
+  return list.find(loc => siteLanguageKey(loc) === key) || null;
 }
 
 export function resolveLocale(cfg, preferred) {

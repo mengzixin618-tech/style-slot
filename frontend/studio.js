@@ -2,7 +2,7 @@ import {$,element,request,query,title,rules,activityUrl,authorize,activityParam}
 import {paintCampaign} from './campaign-view.js';
 import {isRtl,loadPlayerLanguage,localeLabel,t} from './i18n.js';
 
-import {createGuide, guideVersion, recordingLanguage} from './onboarding.js';
+import {chapterClips, createGuide, guideAssetPrefix, guideVersion, recordingLanguage} from './onboarding.js';
 import {initPool,fillPool,getPool,previewSelection} from './studio-pool.js';
 import {paintOffers} from './coupon-view.js';
 import {fittingText,localizedProduct} from './fitting-language.js';
@@ -271,27 +271,42 @@ function differences(changes,box=$('diff')){
   }
   box.append(details);
 }
-let previewRender=0, studioGuide;
-const missingGuideSteps=new Map();
+let previewRender=0, studioGuide, coverageRender=0, coverageLocales=[];
+const guideDevice=matchMedia('(max-width: 760px)');
+const playbackFailures=new Map(), coverageChecks=new Map();
 function showGuideCoverage(locales){
-  $('guide-coverage').textContent=locales.map(code=>{
-    const language=recordingLanguage(code);
-    const device=matchMedia('(max-width: 760px)').matches?'mobile':'desktop';
-    const missing=missingGuideSteps.get(device+'-'+language);
-    const status=missing?.size?'第 '+[...missing].sort().join('、')+' 步部分使用图文':'五步录屏（'+(language==='zh'?'中文':'英文')+'）';
+  coverageLocales=locales;
+  const request=++coverageRender;
+  const device=guideDevice.matches?'mobile':'desktop';
+  $('guide-coverage').textContent=locales.map(code=>localeLabel(code)+' · 检查录屏').join(' ／ ');
+  Promise.all(locales.map(async code=>{
+    const key=device+'-'+recordingLanguage(code);
+    if(!coverageChecks.has(key)){
+      coverageChecks.set(key,Promise.all(chapterClips.map(async clips=>{
+        const assets=await Promise.all(clips.flatMap(clip=>['.mp4','.webp'].map(ext=>
+          fetch(guideAssetPrefix(code,device,clip)+ext,{method:'HEAD'}).then(response=>response.ok,()=>false))));
+        return assets.every(Boolean);
+      })));
+    }
+    const checks=await coverageChecks.get(key), failures=playbackFailures.get(key);
+    const missing=checks.flatMap((available,index)=>!available||failures?.has(index+1)?[index+1]:[]);
+    const status=missing.length?'第 '+missing.join('、')+' 步使用图文补充':'五步录屏';
     return localeLabel(code)+' · '+status;
-  }).join(' ／ ');
+  })).then(results=>{
+    if(request===coverageRender)$('guide-coverage').textContent=results.join(' ／ ');
+  });
 }
+guideDevice.addEventListener('change',()=>showGuideCoverage(coverageLocales));
 $('guide-preview').onclick=()=>action(async()=>{
   const cfg=readFormSafely(), locales=cfg.locales;
   const locale=$('config-preview-locale').value || cfg.default_locale;
   await loadPlayerLanguage(locale);
-  studioGuide??=createGuide({fallbackNotice:'这段录屏暂不可用，玩家仍可查看图文。',onMediaStatus:(code,step,ready,device)=>{
+  studioGuide??=createGuide({onMediaStatus:(code,step,ready,device)=>{
     const key=device+'-'+recordingLanguage(code);
-    const steps=missingGuideSteps.get(key)||new Set();
+    const steps=playbackFailures.get(key)||new Set();
     if(ready)steps.delete(step+1);else steps.add(step+1);
-    missingGuideSteps.set(key,steps);
-    showGuideCoverage(working.locales);
+    playbackFailures.set(key,steps);
+    showGuideCoverage(coverageLocales);
   },onLocale:async code=>{
     try{
       await loadPlayerLanguage(code);
@@ -317,7 +332,9 @@ function showPreview(cfg,selectedLocale,terms=details){
     }
   }
   loadPlayerLanguage(loc).then(()=>{
-    if(render===previewRender)paintDraftPreview(cfg,loc,locales,terms);
+    if(render!==previewRender)return;
+    paintDraftPreview(cfg,loc,locales,terms);
+    studioGuide?.update({locale:loc,locales});
   }).catch(error=>{if(render===previewRender)note(error.message,true);});
 }
 function paintDraftPreview(cfg,loc,locales,terms){

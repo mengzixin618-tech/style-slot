@@ -1,9 +1,10 @@
 // Runs against an isolated activity and in-memory database.
 const assert = require('node:assert/strict');
-const {mkdirSync,statSync} = require('node:fs');
+const {mkdirSync,readFileSync,statSync} = require('node:fs');
 const path = require('node:path');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const {startStudioService, routeStudioApi} = require('./studio-service.cjs');
+const assets=path.join(__dirname,'../assets/onboarding/v1');
 
 async function run() {
   const service = await startStudioService();
@@ -14,7 +15,7 @@ async function run() {
     await routeStudioApi(desktop,service.base,service.api);
     const admin = {headers:{'X-Admin-Token':service.token}};
     const config = (await (await desktop.request.get(service.api+'/api/admin/activities',admin)).json()).config;
-    Object.assign(config,{activity_id:'guide_fr_test',region:'FR',locales:['fr-FR','en','ar','zh'],default_locale:'fr-FR'});
+    Object.assign(config,{activity_id:'guide_fr_test',region:'FR',locales:['fr-FR','en','ar','zh','ja-JP'],default_locale:'fr-FR'});
     config.time_window={start:'2026-12-01T00:00:00+01:00',end:'2026-12-31T23:59:00+01:00',timezone:'Europe/Paris'};
     for(const tier of config.tiers) if(tier.reward.currency) tier.reward.currency='EUR';
     config.copy['fr-FR']={...config.copy.en,title:'Atelier de style',cta:'Jouer'};
@@ -39,10 +40,21 @@ async function run() {
       const {recordingLanguage}=await import('/onboarding.js');
       return [...new Set(locales.map(recordingLanguage))];
     },locales);
-    assert.deepEqual(mediaKeys.sort(),['en','zh']);
-    for(const device of ['desktop','mobile'])for(const key of mediaKeys){
+    const expectedKeys=['zh','en','zh-hant','fr','es','de','ar','he','ja','ko','pt','pt-PT','it','nl','pl','sv','id','ms','vi','th','hi','fil'];
+    assert.deepEqual(mediaKeys.sort(),expectedKeys.sort());
+    assert.equal(await ops.evaluate(async()=> (await import('/onboarding.js')).recordingLanguage('pt_PT')),'pt-PT');
+    for(const key of expectedKeys.filter(key=>!['en','zh'].includes(key))){
+      const {guide:copy,ui}=JSON.parse(readFileSync(path.join(__dirname,'../assets/locales',key+'.json'),'utf8'));
+      assert.deepEqual(copy.steps.map(step=>step.length),[2,4,4,2,2],key);
+      assert.equal(copy.mediaCopy.length,3,key);
+      assert.match(copy.steps[2][1],/\{reveal\}/,key);
+      const text=['title','back','next','done','play','pause','replay'].map(field=>copy[field]);
+      text.push(...copy.steps.flat(),...copy.mediaCopy,...['drawCost','freeRibbon','roundRecorded','syncRound','close','undoRemoval','winHeading','viewResult','grandPrizeLabel'].map(field=>ui[field]));
+      assert(text.every(value=>typeof value==='string'&&value.trim()&&!/\?{2,}/.test(value)),key);
+    }
+    for(const device of ['desktop','mobile'])for(const key of expectedKeys){
       for(const clip of ['1','2a','2b','3a','3b','4','5'])for(const ext of ['mp4','webp']){
-        assert(statSync(path.join(__dirname,'../assets/onboarding/v1',device,key,clip+'.'+ext)).size>0);
+        assert(statSync(path.join(assets,device,key,clip+'.'+ext)).size>0);
       }
     }
     const group = name=>ops.locator('#group-'+name).evaluate(d=>{d.open=true;});
@@ -124,10 +136,15 @@ async function run() {
     assert(await ops.isChecked('#guide-enabled'));
     await ops.click('#guide-preview');await ready(ops);
     assert.equal(await guide(ops).getAttribute('lang'),'fr-FR');
+    assert.match(await guide(ops).locator('.guide-poster').getAttribute('src'),/\/desktop\/fr\/1\.webp$/);
     await ops.click('.guide-next');
+    await ops.selectOption('.guide-locales','ja-JP');
+    await ops.waitForSelector('.onboarding[lang="ja-JP"]');await atStep(ops,2);
+    await split(ops,'desktop','ja',2);
+    assert.match(await guide(ops).locator('.guide-heading').innerText(),/コーデパック/);
     await ops.selectOption('.guide-locales','ar');
     await ops.waitForSelector('.onboarding[dir=rtl]');
-    await atStep(ops,2);await ready(ops);
+    await atStep(ops,2);await split(ops,'desktop','ar',2);
     await shot(ops,'运营端-阿拉伯语预览');
     await ops.click('.guide-close');
     const draftUrl=await ops.locator('#full-preview').getAttribute('href');
@@ -141,7 +158,7 @@ async function run() {
     assert.equal(await guide(player).getAttribute('lang'),'fr-FR');
     assert.equal(await guide(player).locator('.guide-steps button').count(),5);
     assert.equal(await player.locator('.onboarding video').evaluate(v=>v.paused),true);
-    await player.click('.guide-next');await split(player,'desktop','en',2,true);
+    await player.click('.guide-next');await split(player,'desktop','fr',2,true);
     assert.deepEqual(await player.locator('.onboarding video').evaluateAll(videos=>videos.map(v=>v.paused)),[true,true]);
     await player.click('.guide-motion');
     await player.waitForFunction(()=>[...document.querySelectorAll('.onboarding video')].every(video=>video.currentTime>.25));
@@ -225,13 +242,13 @@ async function run() {
     await phone.tap('.guide-motion');await phone.waitForFunction(()=>!document.querySelector('.onboarding video').paused);
     await shot(phone,'手机-中文开包');
     await phone.selectOption('.guide-locales','ar');await phone.waitForSelector('.onboarding[dir=rtl]');await atStep(phone,2);
-    await split(phone,'mobile','en',2,true);await shot(phone,'手机-阿拉伯语引导');
+    await split(phone,'mobile','ar',2,true);await shot(phone,'手机-阿拉伯语引导');
     for(const size of [{width:320,height:568},{width:390,height:844}]){
       await phone.setViewportSize(size);
       assert(await phone.evaluate(()=>{const d=document.querySelector('.onboarding'),r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&d.scrollWidth<=d.clientWidth+1;}));
       await centeredEntry(phone,'طريقة اللعب');
     }
-    await phone.route('**/assets/onboarding/v1/mobile/en/3a.mp4',r=>r.fulfill({status:404,body:''}));
+    await phone.route('**/assets/onboarding/v1/mobile/ar/3a.mp4',r=>r.fulfill({status:404,body:''}));
     await swipe(1);await atStep(phone,3);
     const failed=phone.locator('.guide-clip[data-clip="3a"][data-state=failed]');
     await failed.waitFor();
@@ -240,11 +257,11 @@ async function run() {
     assert(await phone.locator('.guide-motion').isEnabled());
     assert.equal(await guide(phone).getAttribute('lang'),'ar');
     await failed.locator('.guide-fallback').waitFor();
-    await phone.unroute('**/assets/onboarding/v1/mobile/en/3a.mp4');
-    await failed.locator('.guide-retry').tap();await split(phone,'mobile','en',3);
+    await phone.unroute('**/assets/onboarding/v1/mobile/ar/3a.mp4');
+    await failed.locator('.guide-retry').tap();await split(phone,'mobile','ar',3);
 
     const stalled=[];
-    const slowChapter='**/assets/onboarding/v1/mobile/en/4.mp4';
+    const slowChapter='**/assets/onboarding/v1/mobile/ar/4.mp4';
     await phone.route(slowChapter,route=>{stalled.push(route);});
     const loading=phone.locator('.guide-clip[data-state=loading]');
     await phone.tap('.guide-next');await atStep(phone,4);await loading.waitFor();
@@ -271,6 +288,38 @@ async function run() {
       data:{activity_id:config.activity_id,version:enabled.config_version,expected_version:disabled.config_version}});
     assert(rollback.ok(),await rollback.text());
     assert.equal((await state()).config.gameplay_rules.onboarding,'v1');
+
+    const prompts=[
+      ['法国','法语','FR','fr',1280,/Choisir/],
+      ['日本','日语','JP','ja',390,/モデル/],
+      ['沙特','阿拉伯语','SA','ar',390,/عارضة/],
+    ];
+    for(const [market,language,region,key,width,heading] of prompts){
+      await ops.setViewportSize({width,height:900});
+      await group('operation');
+      await ops.selectOption('#intent','generate');
+      await ops.fill('#prompt','给'+market+'站做一个年末穿搭活动，页面用'+language+'。');
+      const [response]=await Promise.all([
+        ops.waitForResponse(reply=>reply.url().endsWith('/api/admin/studio/compose')),
+        ops.click('#ai-form button[type=submit], #ai-form button:not([type])'),
+      ]);
+      assert(response.ok(),await response.text());
+      const {config:composed}=await response.json();
+      assert.equal(composed.region,region);
+      const locale=composed.default_locale;
+      assert.equal(locale.split('-')[0],key);
+      await ops.waitForFunction(locale=>!document.querySelector('#workspace').inert&&document.querySelector('#config-preview-locale').value===locale,locale);
+      await group('language');
+      const device=width<760?'mobile':'desktop';
+      await Promise.all([
+        ops.waitForRequest(request=>request.method()==='GET'&&request.url().endsWith('/v1/'+device+'/'+key+'/1.mp4')),
+        ops.click('#guide-preview'),
+      ]);
+      assert.equal(await guide(ops).getAttribute('lang'),locale);
+      assert.equal(await guide(ops).getAttribute('dir'),key==='ar'?'rtl':'ltr');
+      assert.match(await guide(ops).locator('.guide-heading').innerText(),heading);
+      await ops.click('.guide-close');
+    }
     assert.deepEqual(errors,[]);
     console.log(`PASS five guide steps, seen-key upgrade, centered navigation, split loop (${Math.round(wait)} ms) and pause, studio publish, breakpoints, RTL, reduced motion, timeout and independent retries`);
   } finally {await browser?.close();service.close();}

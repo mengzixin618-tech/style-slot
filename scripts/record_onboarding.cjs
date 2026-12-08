@@ -2,7 +2,8 @@
 // Optional environment: PLAYWRIGHT_MODULE, PLAYWRIGHT_BROWSER_EXECUTABLE,
 // FFMPEG (a full build with libx264 and libwebp), STYLE_SLOT_DEMO_URL,
 // STYLE_SLOT_PRIZE_URL (full frontend with a backend on port 8000).
-// Positional filters: device (desktop|mobile|all), language (en|zh|all), clip.
+// Positional filters: device (desktop|mobile|all), comma-separated language keys or all, clip.
+// --check-layout exercises the selected clips without writing video or poster files.
 const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const fs = require('node:fs');
@@ -101,16 +102,17 @@ async function recording(page, client, crop, size, destination, label, action) {
   }
 }
 
-async function record(browser, device, lang, clip) {
+async function record(browser, device, lang, locale, clip, checkLayout) {
   const mobile=device==='mobile';
   const grandPrize=clip==='3a'||clip==='3b';
   const viewport=mobile?{width:390,height:844}:{width:1280,height:800};
-  const context=await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1});
+  const context=await browser.newContext({viewport,locale,hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1});
   const page=await context.newPage();
   page.setDefaultTimeout(8500);
   const client=await context.newCDPSession(page);
   const ui=selector=>page.locator(selector);
   const errors=[];
+  let winHeading;
   page.on('pageerror',error=>errors.push(error.message));
   const mark=(x,y,pressed=false,duration=0)=>page.evaluate(async({x,y,pressed,duration})=>{
     const pointer=document.querySelector('#record-cursor');
@@ -214,37 +216,51 @@ async function record(browser, device, lang, clip) {
     assert.equal(await ui('.pack-tag[data-flipped="true"]').count(),4);
     await ui('#prize-dialog[open] [data-prize="T1_PRODUCT"] .reward-ticket').waitFor();
     await ui('#prize-dialog[open]:not([data-engraving]) #prize-continue').waitFor();
-    assert.equal(await ui('#prize-heading').textContent(),lang==='zh'?'恭喜中奖':'You won!');
+    assert.equal(await ui('#prize-heading').textContent(),winHeading);
+    assert(await ui('#prize-continue').textContent(),'Missing localized prize action');
   }
   try {
     if(grandPrize){
-      if(lang==='zh'){
-        // The US activity publishes English only. Enable Chinese for this browser's preview.
-        await context.route('**/api/game/state?*',async route=>{
-          if(new URL(route.request().url()).searchParams.get('activity_id')!=='us_style_slot_v11')return route.continue();
-          const response=await route.fetch();
-          if(!response.ok())return route.fulfill({response});
-          const state=await response.json();
-          state.config.locales=[...new Set([...state.config.locales,'zh'])];
-          await route.fulfill({response,json:state});
-        });
-      }
+      // Add the recording language to this session only. Keep the service and the award effects live.
+      await context.route('**/api/game/state?*',async route=>{
+        if(new URL(route.request().url()).searchParams.get('activity_id')!=='us_style_slot_v11')return route.continue();
+        const response=await route.fetch();
+        if(!response.ok())return route.fulfill({response});
+        const state=await response.json();
+        state.config.locales=[...new Set([...state.config.locales,locale])];
+        await route.fulfill({response,json:state});
+      });
       // A preview run plays the real T1 effects without consuming an activity draw.
-      await page.goto(prizeBase+'/ai-fitting.html?activity_id=us_style_slot_v11&prize_preview=1&preview_tier=T1_PRODUCT&lang='+lang);
+      await page.goto(prizeBase+'/ai-fitting.html?activity_id=us_style_slot_v11&prize_preview=1&preview_tier=T1_PRODUCT&lang='+encodeURIComponent(locale));
       await page.addStyleTag({content:'#preview-tier-field,#character-preview-tiers,#prize-drawer { display:none !important }'});
       const guide=ui('dialog.onboarding');
       await Promise.race([guide.waitFor(),ui('#character-picker[open]').waitFor()]);
       if(await guide.isVisible())await guide.locator('.guide-close').click();
       await ui('input[name="preview-prize"][value="T1_PRODUCT"]:checked').waitFor({state:'attached'});
-    }else await page.goto(base+'/ai-fitting.html?practice=1&lang='+lang);
+    }else await page.goto(base+'/ai-fitting.html?practice=1&lang='+encodeURIComponent(locale));
     await ui('#characters [data-character="0"]').waitFor();
-    await page.waitForFunction(locale=>document.documentElement.lang.toLowerCase().split('-')[0]===locale,lang);
+    const layout=await page.evaluate(async()=>{
+      const {recordingLanguage}=await import('/onboarding.js');
+      const root=document.documentElement;
+      return {language:root.lang,assetLanguage:recordingLanguage(root.lang),direction:root.dir,
+        packDirection:getComputedStyle(document.querySelector('#pack-view')).direction};
+    });
+    assert.equal(layout.assetLanguage,lang,'Player resolved a different recording language');
+    assert.equal(layout.direction,['ar','he'].includes(lang)?'rtl':'ltr');
+    assert.equal(layout.packDirection,'ltr');
+    if(grandPrize){
+      winHeading=await page.evaluate(async lang=>{
+        const {fittingText}=await import('/fitting-language.js');
+        return fittingText(document.documentElement.lang,'winHeading')||{zh:'恭喜中奖',en:'You won!'}[lang];
+      },lang);
+      assert(winHeading,'Missing localized prize heading for '+locale);
+    }
     // Make the standalone demo take the same no-prize path for each language.
     if(!grandPrize)await page.evaluate(async()=>{
       const {setScenario}=await import('/game-api.js');
       await setScenario('miss');
     });
-    await page.evaluate(({grandPrize,lang})=>{
+    await page.evaluate(({grandPrize,winHeading})=>{
       window.recordMotion=[];
       const stage=document.querySelector('#pack-view');
       const now=()=> (performance.timeOrigin+performance.now())/1000;
@@ -260,7 +276,7 @@ async function record(browser, device, lang, clip) {
         new MutationObserver(()=>{
           if(!dialog.open)return;
           // Use the player-facing title in the tutorial while the draw stays in preview mode.
-          dialog.querySelector('#prize-heading').textContent=lang==='zh'?'恭喜中奖':'You won!';
+          dialog.querySelector('#prize-heading').textContent=winHeading;
           diagnostics.events.push([now(),'prize dialog']);
         }).observe(dialog,{attributes:true,attributeFilter:['open']});
       }
@@ -316,7 +332,7 @@ async function record(browser, device, lang, clip) {
       function place(){(document.querySelector('dialog[open]')||document.body).append(pointer);}
       new MutationObserver(place).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
       place();
-    },{grandPrize,lang});
+    },{grandPrize,winHeading});
     if(clip!=='1')await character();
     const compact=/^[23]/.test(clip);
     if(compact)await alignPack();
@@ -354,7 +370,20 @@ async function record(browser, device, lang, clip) {
       }
       if(clip[0]==='3'){await openByButton();await alignPack();}
     }
-    if(clip==='4'&&mobile)await alignPack();
+    if(clip==='4'&&mobile){
+      // Decode the first wardrobe images before capture to keep filtering responsive.
+      await ui('#wardrobe-tab').tap();
+      await ui('#filters button').nth(1).tap();
+      await ui('#catalog .product').first().scrollIntoViewIfNeeded();
+      await page.evaluate(async()=>{
+        const images=Array.from(document.querySelectorAll('#catalog img')).slice(0,12);
+        for(const image of images)image.loading='eager';
+        await Promise.allSettled(images.map(image=>image.decode()));
+      });
+      await ui('#filters button').first().tap();
+      await ui('#pack-tab').tap();
+      await alignPack();
+    }
     if(clip==='5'){
       await alignPack();
       await openByButton();
@@ -417,8 +446,27 @@ async function record(browser, device, lang, clip) {
       '3a':'.pack-tag','3b':'#reveal-tags','4':'#wardrobe-tab','5':'#roast-save',
     };
     const [x,y]=await point(ui(startControl[clip]).first(),false);
-    const offset=['2b','3b','4','5'].includes(clip)?-28:0;
+    const offset=['2b','3b','4','5'].includes(clip)?(layout.direction==='rtl'?28:-28):0;
     await mark(x+offset,y+(offset?14:0));
+    if(checkLayout){
+      const [width,height,left,top]=crop||[viewport.width-16,viewport.height-16,0,0];
+      const inside=([px,py])=>px>=left&&px<left+width&&py>=top&&py<top+height;
+      assert(inside([x,y]),'Opening control is outside the recording');
+      if(grandPrize){
+        const tags=await ui('.pack-tag').all();
+        assert.equal(tags.length,4);
+        for(const tag of tags)assert(inside(await point(tag,false)),'Tag is outside the recording');
+      }
+      await actions[clip]();
+      if(clip==='2a'){
+        const cursor=await ui('#record-cursor').evaluate(node=>node.position);
+        assert(cursor.x>x&&inside([cursor.x,cursor.y]),'Ribbon endpoint must remain within the recording');
+      }
+      assert.deepEqual(errors,[]);
+      const prizeText=grandPrize?await ui('#prize-dialog').innerText():undefined;
+      console.log(JSON.stringify({device,lang,locale,clip,renderer,...layout,crop,openingControl:[x,y],prizeText}));
+      return;
+    }
     await recording(page,client,crop,size,destination,{device,lang,clip,renderer},async()=>{
       await actions[clip]();
       if(clip!=='4'&&clip!=='5')await pause(1000);
@@ -428,9 +476,13 @@ async function record(browser, device, lang, clip) {
 }
 
 async function main(){
-  const [device='all',lang='all',clip]=process.argv.slice(2);
-  assert(['desktop','mobile','all'].includes(device)&&['en','zh','all'].includes(lang)&&(!clip||clips.includes(clip)),
-    'Usage: node scripts/record_onboarding.cjs [desktop|mobile|all] [en|zh|all] [clip]');
+  const {recordingLanguages}=await import('../frontend/onboarding.js');
+  const {intlTag}=await import('../frontend/i18n.js');
+  const args=process.argv.slice(2),checkLayout=args.includes('--check-layout');
+  const [device='all',languageFilter='all',clip,...extra]=args.filter(arg=>arg!=='--check-layout');
+  const languages=languageFilter==='all'?recordingLanguages:[...new Set(languageFilter.split(',').map(key=>key.trim()))];
+  assert(!extra.length&&['desktop','mobile','all'].includes(device)&&languages.every(key=>recordingLanguages.includes(key))&&(!clip||clips.includes(clip)),
+    'Usage: node scripts/record_onboarding.cjs [desktop|mobile|all] [lang[,lang...]|all] [clip] [--check-layout]');
   const browser=await chromium.launch({executablePath,
     args:['--enable-webgl','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-gl=angle','--use-angle=d3d11']:[])],
     ignoreDefaultArgs:['--disable-gpu-compositing'],
@@ -438,13 +490,14 @@ async function main(){
   const failed=[];
   try {
     for(const format of device==='all'?['desktop','mobile']:[device]){
-      for(const locale of lang==='all'?['en','zh']:[lang]){
+      for(const lang of languages){
+        const locale=intlTag(lang);
         for(const chapter of clip?[clip]:clips){
           for(let attempt=1;attempt<=2;attempt++){
-            try {await record(browser,format,locale,chapter);break;}
+            try {await record(browser,format,lang,locale,chapter,checkLayout);break;}
             catch(error){
-              console.error(format,locale,chapter,'attempt',attempt,error.message);
-              if(attempt===2)failed.push(`${format}/${locale}/${chapter}`);
+              console.error(format,lang,chapter,'attempt',attempt,error.message);
+              if(attempt===2)failed.push(`${format}/${lang}/${chapter}`);
             }
           }
         }

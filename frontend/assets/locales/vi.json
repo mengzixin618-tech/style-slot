@@ -8,13 +8,57 @@
     "pause": "Tạm dừng",
     "replay": "Phát lại",
     "steps": [
-      "Chọn nhân vật rồi nhấn “{confirm}”.",
-      "Nhấn “{ribbon}” để mở gói trang phục.",
-      "Nhấn “{reveal}” để thử cả bộ trang phục.",
-      "Nhấn “{save}”. Bạn có thể xem lại trong “{collection}”."
+      [
+        "Chọn người mẫu",
+        "Chọn người mẫu bạn thích rồi xác nhận lựa chọn."
+      ],
+      [
+        "Mở túi phối đồ",
+        "Chọn một trong hai cách mở túi.",
+        "Kéo ruy băng sang phải",
+        "Chạm vào nút mở túi"
+      ],
+      [
+        "Lật thẻ trang phục",
+        "Lật từng thẻ hoặc chạm vào “{reveal}” để lật tất cả cùng lúc. Bạn có cơ hội trúng giải thưởng lớn!",
+        "Lật từng thẻ một",
+        "Chạm để lật tất cả cùng lúc"
+      ],
+      [
+        "Tự phối trang phục",
+        "Trong tủ đồ, bạn có thể lọc, thử hoặc tháo từng món. Xoay người mẫu để xem trang phục ở góc khác."
+      ],
+      [
+        "Xem thẻ phối đồ",
+        "Đọc nhận xét về bộ đồ rồi lưu, tải xuống hoặc chia sẻ thẻ với bạn bè."
+      ]
+    ],
+    "mediaCopy": [
+      "Đang tải video hướng dẫn…",
+      "Video hiện không khả dụng. Bạn vẫn có thể xem hình ảnh và làm theo hướng dẫn.",
+      "Thử tải lại video"
     ]
   },
   "ui": {
+    "bagLoading": "Đang tải túi mua sắm…",
+    "baseHint": "Đây là trang phục cơ bản. Hãy thử các món trong tủ đồ hoặc mở túi phối đồ.",
+    "mySaved": "Bộ đồ đã lưu",
+    "pieceCount": "{count} món",
+    "prizeDrawer": "Xem giải thưởng, tỷ lệ trúng và thể lệ",
+    "wornBadge": "Đang mặc · Chạm để tháo",
+    "wornDetails": "Các món đang mặc",
+    "clearOutfit": "Tháo tất cả",
+    "clearedOutfit": "Đã tháo tất cả các món.",
+    "drawCost": "1 lượt quay",
+    "freeRibbon": "Thử đồ miễn phí · Không giới hạn",
+    "livePreview": "Xem trước khi thử đồ",
+    "practiceRewardNote": "Phần thưởng này chỉ dành cho thử nghiệm trên thiết bị này.",
+    "requestingRound": "Đang lấy kết quả lượt này…",
+    "roundRecorded": "Kết quả đã được lưu. Hãy đồng bộ để tải trang phục mới nhất.",
+    "syncRound": "Đồng bộ trang phục",
+    "roundAwards": "Xem giải thưởng đã trúng",
+    "tagsReady": "Các thẻ đã sẵn sàng. Hãy lật từng thẻ hoặc lật tất cả cùng lúc.",
+    "grandPrizeLabel": "Giải thưởng lớn",
     "undoRemoval": "Hoàn tác",
     "singleLanguage": "Đây là ngôn ngữ duy nhất của sự kiện này.",
     "draftPoolPending": "Hãy điền giá trị giải thưởng, tồn kho và xác suất để thử rút thăm. Bạn có thể xem trước từng giải ngay bây giờ.",
