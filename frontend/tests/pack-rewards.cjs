@@ -69,7 +69,10 @@ async function main(){
     chinesePlayerUrl.searchParams.set('lang','zh');
     await player.goto(chinesePlayerUrl.href);
     await player.locator('#characters [data-character="0"]').click();await player.click('#confirm-character');
-    await player.click('#prize-drawer summary');
+    const openPool=async()=>{
+      if(!await player.locator('#prize-drawer').evaluate(drawer=>drawer.open))await player.click('#prize-drawer > summary');
+    };
+    await openPool();
     const pool=player.locator('#campaign-offers');
     await pool.locator('[data-prize]').first().waitFor();
     assert.equal(await pool.locator('[data-prize]').count(),5);
@@ -85,7 +88,7 @@ async function main(){
     await show('publish');await ops.click('#validate-draft');
     await waitText(ops,'#preview-validation','校验通过');
     await ops.click('#publish');await waitText(ops,'#ops-status','已发布');
-    await player.reload();await pool.locator('[data-prize]').first().waitFor();
+    await player.reload();await openPool();await pool.locator('[data-prize]').first().waitFor();
     const stage=player.locator('#stage');
     await player.locator('#avatar-body-size label:has(input[value="large"])').click();
     await player.waitForFunction(()=>document.querySelector('#stage').dataset.bodySize==='large');
@@ -95,7 +98,7 @@ async function main(){
     }
     const wornBefore=await stage.getAttribute('data-worn');
     const spin=player.waitForResponse(r=>r.url().endsWith('/api/game/spin'));
-    await player.click('#draw');const play=await (await spin).json();
+    await player.click('#shuffle');const play=await (await spin).json();
     assert.equal(play.reward_award.catalog_item_id,play.outfit.main_item_id);
     await player.locator('#reveal-tags').waitFor();
     const cards=player.locator('.pack-tag');
@@ -160,7 +163,7 @@ async function main(){
         await p.locator('#characters [data-character="0"]').click();await p.click('#confirm-character');
         const beforeOpen=await state();
         assert.equal(beforeOpen.invite.valid_friends,count);assert.equal(beforeOpen.chances.invite_remaining,0);
-        const opening=p.waitForResponse(r=>r.url().endsWith('/api/game/spin'));await p.click('#draw');
+        const opening=p.waitForResponse(r=>r.url().endsWith('/api/game/spin'));await p.click('#shuffle');
         assert((await opening).ok());assert.equal((await state()).invite.valid_friends,count+1);
         await p.locator('#reveal-tags').waitFor();
       }finally{
@@ -300,6 +303,7 @@ async function main(){
     const jpUrl=new URL(url);jpUrl.searchParams.set('activity_id',jp.config.activity_id);
     jpUrl.searchParams.set('lang','zh');
     await player.goto(jpUrl.href);
+    await openPool();
     await pool.locator('[data-prize=T1_PRODUCT]').waitFor();
     assert.equal(await player.locator('html').getAttribute('lang'),'ja-JP');
     assert.equal(new URL(player.url()).searchParams.get('lang'),'ja-JP');
@@ -307,7 +311,7 @@ async function main(){
     assert.equal(await pool.locator('[data-prize=T1_PRODUCT] .coupon-stock').innerText().then(s=>s.includes('25')),true);
     assert.equal((await state()).tiers[0].issued,4);
     const miss=player.waitForResponse(r=>r.url().endsWith('/api/game/spin'));
-    await player.click('#draw');
+    await player.click('#shuffle');
     assert.equal((await (await miss).json()).draw.is_win,false);
     await player.click('#reveal-tags');
     await player.locator('#roast-dialog[open]').waitFor();
@@ -319,6 +323,7 @@ async function main(){
     }});
     assert.equal((await finalDraw.json()).remaining_chances,0);
     await player.reload();
+    await openPool();
     await pool.locator('[data-prize]').first().waitFor();
     assert(await player.locator('#draw').isDisabled());
     await player.click('#prize-preview-link');
@@ -336,7 +341,7 @@ async function main(){
       assert(line.trim()&&items.length>0);
       return {line,items};
     }
-    await player.click('#draw');await player.click('#reveal-tags');
+    await player.click('#shuffle');await player.click('#reveal-tags');
     await cardContents();
     assert.equal(await modal.count(),0);
     assert.equal(await roast.locator('[data-prize]').count(),0);
@@ -351,7 +356,7 @@ async function main(){
       const choice=player.locator('#preview-tier input[value="'+id+'"]');
       await choice.click();
       assert(await choice.isChecked());
-      await player.click('#draw');
+      await player.click('#shuffle');
       assert(await choice.isDisabled());
       await player.click('#reveal-tags');
       await modal.locator('#prize-reveal [data-prize="'+id+'"]').waitFor();
@@ -431,7 +436,7 @@ async function main(){
     jpUrl.searchParams.delete('lang');jpUrl.searchParams.set('prize_preview','1');
     await player.goto(jpUrl.href);await player.locator('#preview-count').waitFor();
     assert.equal(await player.locator('html').getAttribute('lang'),'ja-JP');
-    await player.click('#draw');await player.click('#reveal-tags');
+    await player.click('#shuffle');await player.click('#reveal-tags');
     await modal.locator('.ticket-2').waitFor();
     assert.match(await modal.locator('.ticket-amount').innerText(),/^[￥¥]5,000$/);
     assert.match(await modal.locator('.ticket-minimum').innerText(),/^[￥¥]19,900以上で利用可$/);

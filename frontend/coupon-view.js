@@ -205,7 +205,7 @@ export function paintOffers(container,cfg,tiers,locale,now,{preview=false,header
     const row=couponRow({...tier,probability:disabled?0:tier.probability,availability},cfg,locale,{preview,illustrated});
     if(preview&&onPreviewAward){
       const view=element('button',campaignText(locale,'preview'));view.type='button';
-      view.setAttribute('aria-haspopup','dialog');view.onclick=()=>onPreviewAward(tier);row.append(view);
+      view.setAttribute('aria-haspopup','dialog');view.onclick=event=>onPreviewAward(tier,event.currentTarget);row.append(view);
     }
     group.append(row);
   }

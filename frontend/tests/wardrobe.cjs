@@ -245,7 +245,9 @@ module.exports = async function checkWardrobe(browser, base) {
     await inPlace(()=>undo.click());
     await assertOutfit('bottom1');
     assert.equal(await tile('bottom1').getAttribute('aria-pressed'),'true');
-    await inPlace(()=>undo.click());
+    assert(await undo.isHidden());
+    await page.click('#albumBtn');
+    await page.click('#savedList button');
     await assertOutfit('bottom1','top5');
     assert(await page.locator('#back-to-character').isVisible());
     assert(await undo.isHidden());

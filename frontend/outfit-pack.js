@@ -408,6 +408,7 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       gsap?.set([glow,flashLayer],{clearProps:'transform,opacity'});
     };
     skip.textContent=labels.skip;skip.hidden=false;
+    if(document.activeElement===view)skip.focus({preventScroll:true});
     const hand={aimX:released.aimX,aimY:released.aimY};
     const heldPull=Math.max(1,released.pull);
     const endX=released.pull>=1 ? released.x : Math.max(.30,released.x);
@@ -473,16 +474,28 @@ window.createOutfitPack = function createOutfitPack({untie, free, campaign, crea
       }
     }
     paintRibbon({...fullPose,bagFade:1});
+    const handoff=[document.body,view,skip].includes(document.activeElement);
     advanceOpening=null;skip.hidden=true;
     delete view.dataset.phase;
     view.dataset.floor='lit';
     view.dataset.state='inspect';
-    const visibleTags=tags.getBoundingClientRect();
-    if(visibleTags.bottom<0||visibleTags.top>window.innerHeight)view.scrollIntoView({block:'nearest'});
     cards.forEach(card=>card.disabled=false);
     revealButton.textContent=labels.all;revealButton.hidden=false;revealButton.disabled=false;
     const hint=document.getElementById('sweep-hint');
     hint.hidden=false;
+    labels.ready?.();
+    const headerBottom=Math.max(0,document.querySelector('header').getBoundingClientRect().bottom);
+    const modeBounds=document.querySelector('.mode-bar').getBoundingClientRect();
+    // If the tab strip has yet to reach its sticky position, account for its height after scrolling.
+    const stickyBottom=Math.max(headerBottom,modeBounds.top<=headerBottom+1?modeBounds.bottom:headerBottom+modeBounds.height);
+    const viewport=window.visualViewport;
+    const safeBottom=parseFloat(getComputedStyle(view).getPropertyValue('--safe-area-bottom'))||0;
+    const viewportBottom=(viewport?viewport.offsetTop+viewport.height:window.innerHeight)-safeBottom;
+    const tagBounds=tags.getBoundingClientRect(), buttonBounds=revealButton.getBoundingClientRect();
+    if(tagBounds.top<stickyBottom+8||tagBounds.bottom>viewportBottom||buttonBounds.bottom>viewportBottom){
+      window.scrollBy({top:view.getBoundingClientRect().top-stickyBottom-8,behavior:'instant'});
+    }
+    if(handoff)(cards[0]||revealButton).focus({preventScroll:true});
     let count=0, pending=0, lastWatch=null;
     let complete;
     const winningPrizeId=onWinningTurn?.prizeId;

@@ -106,7 +106,7 @@ async function main(){
     assert.equal(await page.locator('html').getAttribute('lang'),'fr-FR');
     await page.locator('#characters [data-character="0"]').click();
     await page.locator('#confirm-character').click();
-    await page.click('#draw');
+    await page.click('#shuffle');
     await contains('#reveal-tags','Tout retourner');
     assert.equal(await page.locator('#pack-tags .pack-tag').count(),4);
     assert.match(await page.locator('#sweep-hint').innerText(),/glissez/i);

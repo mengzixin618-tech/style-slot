@@ -72,6 +72,7 @@
   ],
   "gameplay_rules": {
     "theme": "Style Studio",
+    "onboarding": "v1",
     "share_bonus_draws": 1,
     "reels": [
       "top",

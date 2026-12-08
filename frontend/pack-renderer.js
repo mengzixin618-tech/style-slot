@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { EffectComposer } from './assets/pack-vendor/postprocessing/EffectComposer.js';
 import { RenderPass } from './assets/pack-vendor/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from './assets/pack-vendor/postprocessing/UnrealBloomPass.js';
-import { FullScreenQuad } from './assets/pack-vendor/postprocessing/Pass.js';
-import { createPackEffects, stageSpotlight, studioEnvironment } from './pack-effects.js?v=fan-2';
+import { OutputPass } from './assets/pack-vendor/postprocessing/OutputPass.js';
+import { createPackEffects, stageSpotlight, studioEnvironment } from './pack-effects.js?v=pack-recovery';
 import { createPackDisplay, tabletopY } from './pack-display.js';
 
 function texture(width, height, color = false) {
@@ -73,23 +73,23 @@ export function createPackRenderer(canvas, invalidate, model) {
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 15);
   camera.position.z = 3.4;
   camera.updateMatrixWorld();
-  const composer=new EffectComposer(renderer);
-  composer.renderToScreen=false;
-  const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), .17, .23, 2.55);
-  // Draw the bag on screen on every frame. Only the additive halo comes from
-  // the HDR target; switching bloom on cannot clear the photographed stage.
-  const haloMaterial=new THREE.MeshBasicMaterial({map:bloom.renderTargetsHorizontal[0].texture,
-    transparent:true,blending:THREE.AdditiveBlending,depthTest:false,depthWrite:false,toneMapped:false});
-  const haloQuad=new FullScreenQuad(haloMaterial);
-  composer.addPass(new RenderPass(scene,camera));
-  composer.addPass(bloom);
+  function createBloomPipeline(){
+    const composer=new EffectComposer(renderer);
+    const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.17,.23,2.55);
+    const output=new OutputPass();
+    composer.addPass(new RenderPass(scene,camera));
+    composer.addPass(bloom);
+    composer.addPass(output);
+    return {composer,bloom,output};
+  }
+  let {composer,bloom,output}=createBloomPipeline();
 
   const bag = new THREE.Group();
   scene.add(bag);
   const display = createPackDisplay(scene);
   const stage = canvas.closest('#pack-view');
 
-  const environment = studioEnvironment(renderer);
+  let environment = studioEnvironment(renderer);
   scene.environment = environment.texture;
   scene.environmentIntensity = .58;
   const key = new THREE.DirectionalLight(0xfffaf2, 2.85);
@@ -158,7 +158,10 @@ export function createPackRenderer(canvas, invalidate, model) {
   const effects=createPackEffects(scene);
   const point=new THREE.Vector3(), mouth=new THREE.Vector3(), corner=new THREE.Vector3();
   const pointer=new THREE.Vector2(), follow=new THREE.Vector2();
-  let width=0,height=0,pixelRatio=0,baseFov=34,idle=false,onScreen=true,frozen,keepDrawing=false;
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  const lowConcurrency=(navigator.hardwareConcurrency||8)<=4;
+  let width=0,height=0,pixelRatio=0,bloomRatio=0,baseFov=34,idle=false,onScreen=true,frozen,keepDrawing=false;
+  let contextLost=false;
   let floatAmount=0,lastFrame=0,postprocess=false;
   let warmed=false,warmHandle=0;
   const idleTask=window.requestIdleCallback?.bind(window)||window.setTimeout.bind(window);
@@ -168,14 +171,62 @@ export function createPackRenderer(canvas, invalidate, model) {
     if (onScreen) invalidate();
   });
   visibility.observe(canvas);
+  function resumeVisible(){
+    if(onScreen&&!document.hidden)invalidate();
+  }
+  function disposeBloomPipeline(){
+    bloom.dispose();composer.dispose();output.dispose();
+  }
+  function loseContext(event){
+    event.preventDefault();
+    if(contextLost)return;
+    contextLost=true;
+    canvas.dataset.context='lost';
+    if(warmHandle)cancelIdleTask(warmHandle);
+    warmHandle=0;
+    // Remove the GPU disposal listeners while the context is still lost. The scene
+    // keeps its CPU geometry, textures and particle state for the next context.
+    const resources=new Set([...prints,grain,backdrop]);
+    scene.traverse(object=>{
+      if(object.isInstancedMesh)object.dispose();
+      if(object.geometry)resources.add(object.geometry);
+      for(const material of [].concat(object.material||[])){
+        resources.add(material);
+        if(material.map)resources.add(material.map);
+      }
+    });
+    for(const resource of resources)resource.dispose();
+    environment.dispose();
+    disposeBloomPipeline();
+  }
+  function restoreContext(){
+    environment=studioEnvironment(renderer);
+    scene.environment=environment.texture;
+    ({composer,bloom,output}=createBloomPipeline());
+    width=0;
+    for(const map of [...prints,grain,backdrop])map.needsUpdate=true;
+    updateGeometry();
+    warmed=false;
+    delete canvas.dataset.warmed;
+    contextLost=false;
+    canvas.dataset.context='restored';
+    resumeVisible();
+  }
+  canvas.addEventListener('webglcontextlost',loseContext);
+  canvas.addEventListener('webglcontextrestored',restoreContext);
+  document.addEventListener('visibilitychange',resumeVisible);
+  reducedMotion.addEventListener('change',resumeVisible);
 
   function queueWarmup(){
-    if(warmHandle||warmed||!onScreen||stage.dataset.state&&stage.dataset.state!=='idle')return;
+    if(warmHandle||warmed||contextLost||reducedMotion.matches||!onScreen||stage.dataset.state&&stage.dataset.state!=='idle')return;
     warmHandle=idleTask(()=>{
       warmHandle=0;
-      if(!onScreen||document.hidden||stage.dataset.state&&stage.dataset.state!=='idle')return;
-      effects.prewarm(()=>composer.render());
+      if(contextLost||!onScreen||document.hidden||stage.dataset.state&&stage.dataset.state!=='idle')return;
+      composer.renderToScreen=false;
+      try{effects.prewarm(()=>composer.render());}
+      finally{composer.renderToScreen=true;}
       warmed=true;
+      canvas.dataset.warmed='true';
     });
   }
 
@@ -212,15 +263,21 @@ export function createPackRenderer(canvas, invalidate, model) {
   }
 
   function frame({ w, h, pixelsPerUnit, bagScale, angle, tilt, pose, time, top, lip }) {
-    const ratio = Math.min(1.6, devicePixelRatio || 1);
-    if (width !== w || height !== h || pixelRatio !== ratio) {
+    const reduced=reducedMotion.matches;
+    const lite=w<480||lowConcurrency||reduced;
+    const ratio=Math.min(lite?1:1.6,devicePixelRatio||1);
+    const targetBloomRatio=Math.min(ratio,lite?.75:1);
+    if (width !== w || height !== h || pixelRatio !== ratio || bloomRatio !== targetBloomRatio) {
       width = w;
       height = h;
       pixelRatio = ratio;
+      bloomRatio = targetBloomRatio;
       renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
-      composer.setPixelRatio(Math.min(ratio,1));
-      composer.setSize(w,h);
+      if(!contextLost){
+        composer.setPixelRatio(bloomRatio);
+        composer.setSize(w,h);
+      }
       baseFov = THREE.MathUtils.radToDeg(2 * Math.atan(h / (2 * 3.4 * pixelsPerUnit)));
       camera.setViewOffset(w, h, 0, h * .018, w, h);
     }
@@ -231,8 +288,9 @@ export function createPackRenderer(canvas, invalidate, model) {
     const age=pose.effectAge??Infinity;
     const flash = age < 1.2 ? 1 - THREE.MathUtils.smoothstep(age, .35, 1.2) : 0;
     // Reserve the HDR bloom for the opening light, so pulling stays readable.
-    postprocess = flash > 0 && (pose.opening > .55 || pose.light > .25);
-    bloom.strength = flash * .17;
+    postprocess = !reduced && flash > 0 && (pose.opening > .55 || pose.light > .25);
+    bloom.strength = flash * (lite?.095:.17);
+    effects.setDensity(reduced?.3:lite?.55:1);
     if(canvas.dataset.bloom!==(postprocess?'active':'idle'))canvas.dataset.bloom=postprocess?'active':'idle';
     if(pose.freeze)frozen??=time;
     else frozen=undefined;
@@ -294,13 +352,10 @@ export function createPackRenderer(canvas, invalidate, model) {
   return {
     print, triangle, updateGeometry, frame,
     draw(){
-      renderer.render(scene,camera);
-      if(postprocess){
-        composer.render();
-        renderer.setRenderTarget(null);
-        renderer.autoClear=false;
-        try{haloQuad.render(renderer);}finally{renderer.autoClear=true;}
-      }
+      if(contextLost||!onScreen||document.hidden)return;
+      // Bloom is already composited into the HDR scene. The output quad maps it to the display.
+      if(postprocess)composer.render();
+      else renderer.render(scene,camera);
       if(keepDrawing)invalidate();
       queueWarmup();
     },
@@ -315,12 +370,16 @@ export function createPackRenderer(canvas, invalidate, model) {
     clearBurst(){effects.reset();invalidate();},
     dispose() {
       visibility.disconnect();
+      canvas.removeEventListener('webglcontextlost',loseContext);
+      canvas.removeEventListener('webglcontextrestored',restoreContext);
+      document.removeEventListener('visibilitychange',resumeVisible);
+      reducedMotion.removeEventListener('change',resumeVisible);
       if(warmHandle)cancelIdleTask(warmHandle);
       for (const { geometry, mesh } of surfaces) { geometry.dispose(); mesh.material.dispose(); }
       for (const map of [...prints, grain]) map.dispose();
       seam.geometry.dispose(); seamMaterial.dispose();mouthGlow.dispose();
       effects.dispose();spotlight.dispose();display.dispose();
-      bloom.dispose();composer.dispose();haloQuad.dispose();haloMaterial.dispose();
+      disposeBloomPipeline();
       environment.dispose(); backdrop.dispose();renderer.dispose();
     },
   };

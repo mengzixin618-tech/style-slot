@@ -139,7 +139,16 @@ export function createPackEffects(scene) {
   dust.visible=false;dust.frustumCulled=false;scene.add(dust);
   const origin=new THREE.Vector3(), object=new THREE.Object3D();
   const particles=new Float32Array((foilCount+sparkCount)*8);
-  let active=false;
+  let active=false,density=1,visibleDust=dustCount;
+
+  function setDensity(value){
+    if(density===value)return;
+    density=value;
+    foil.count=Math.ceil(foilCount*value);
+    sparks.count=Math.ceil(sparkCount*value);
+    visibleDust=Math.ceil(dustCount*value);
+    dustGeometry.setDrawRange(0,visibleDust);
+  }
 
   function launch(mouth){
     origin.copy(mouth);active=true;
@@ -170,7 +179,7 @@ export function createPackEffects(scene) {
     }
     foil.visible=age<1.46;sparks.visible=age<.69;dust.visible=age<1.28||charge>.56&&seam>.006;
     if(dust.visible&&!foil.visible){
-      for(let i=0;i<dustCount;i++){
+      for(let i=0;i<visibleDust;i++){
         const angle=i*2.39996+time*.00023, phase=(i*.41421356237+time*.00029)%1;
         const radius=(.18+(i*.75487766624)%1)*(.11+phase*.45);
         dustVertices[i*3]=mouth.x+Math.cos(angle)*radius;
@@ -185,7 +194,7 @@ export function createPackEffects(scene) {
     const fade=1-THREE.MathUtils.smoothstep(age,1.02,1.46);
     if(dust.visible){
       const plume=(1-Math.exp(-1.2*age))/1.2;
-      for(let i=0;i<dustMotion.length;i+=3){
+      for(let i=0;i<visibleDust*3;i+=3){
         dustVertices[i]=origin.x+dustMotion[i]*plume+Math.sin(i+age*4)*.019;
         dustVertices[i+1]=origin.y+dustMotion[i+1]*plume-.44*age*age;
         dustVertices[i+2]=origin.z+dustMotion[i+2]*plume+.04;
@@ -193,7 +202,8 @@ export function createPackEffects(scene) {
       dustPositions.needsUpdate=true;
       dustMaterial.uniforms.fade.value=.64*(1-THREE.MathUtils.smoothstep(age,.57,1.28));
     }
-    for(let i=0,limit=foilCount+(sparks.visible?sparkCount:0);i<limit;i++){
+    for(let index=0,limit=foil.count+(sparks.visible?sparks.count:0);index<limit;index++){
+      const i=index<foil.count?index:index-foil.count+foilCount;
       const n=i*8;
       const vx=particles[n],vy=particles[n+1],vz=particles[n+2],size=particles[n+3];
       const spin=particles[n+4],roll=particles[n+5],turn=particles[n+6],offset=particles[n+7];
@@ -213,7 +223,7 @@ export function createPackEffects(scene) {
     if(sparks.visible){sparkMaterial.uniforms.fade.value=1-THREE.MathUtils.smoothstep(age,.34,.69);sparks.instanceMatrix.needsUpdate=true;}
   }
 
-  return {draw,launch,reset(){active=false;},prewarm(render){
+  return {draw,launch,setDensity,reset(){active=false;},prewarm(render){
     const meshes=[beam,foil,sparks,dust];
     const visibility=meshes.map(mesh=>mesh.visible);
     meshes.forEach(mesh=>mesh.visible=true);

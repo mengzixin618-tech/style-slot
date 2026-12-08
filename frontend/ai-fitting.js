@@ -19,7 +19,7 @@
     return response.json();
   }
   const [data,fittingAssets]=portable?[window.photoPack.catalog,window.photoPack.fittingAssets]:await Promise.all([
-    getJson(base+'catalog.json'),getJson('/assets/items.json',{cache:'no-store'}),
+    getJson(base+'catalog.json',{cache:'no-cache'}),getJson('/assets/items.json',{cache:'no-store'}),
   ]);
   const imageFile=file=>portable?window.photoPack.files[file]:base+file;
   const assetSource=path=>portable?window.photoPack.files[path]:path;
@@ -139,6 +139,10 @@
   strings.en.practiceRewardNote='This practice reward is saved on this device only.';
   strings.zh.practiceRewardNote='本次试玩奖品仅保存在当前设备。';
   Object.assign(strings.en,{singleLanguage:'This activity is available in this language only.',draftPoolPending:'Complete the amounts, stock and odds in the studio to test the draw. You can preview each prize now.'});
+  Object.assign(strings.zh,{drawCost:'消耗 1 次',freeRibbon:'免费试抽 · 不限次数',requestingRound:'正在请求本轮结果…',tagsReady:'吊牌已就绪，可以逐张或全部翻开。'});
+  Object.assign(strings.en,{drawCost:'1 draw',freeRibbon:'Free try-on · Unlimited',requestingRound:'Requesting this round’s result…',tagsReady:'Tags are ready. Reveal them individually or all at once.'});
+  Object.assign(strings.zh,{roundRecorded:'本轮结果已记录，最新款式需刷新同步。',syncRound:'刷新同步',roundAwards:'查看已获奖品'});
+  Object.assign(strings.en,{roundRecorded:'Your result was recorded. Sync to load the latest outfit.',syncRound:'Sync outfit',roundAwards:'View awarded prizes'});
   Object.assign(strings.zh,{singleLanguage:'本活动仅提供这一种语言。',draftPoolPending:'请在运营台补齐金额、库存和中奖概率后试抽。现在可以预览各档奖品。'});
   let lang=entryLocale?(entryLocale.toLowerCase().startsWith('zh')?'zh':'en'):get(scope+'language')||'zh';
   let campaignLocale=entryLocale||lang;
@@ -194,7 +198,7 @@
   let viewLooks=pilot&&!fittingLooks.length?[pilotLook]:fittingLooks,viewKeys=pilot?pilot.products:Object.keys(data.products);
   let dexKeys=pilot?pilot.products:[...productsById.values()],dexFilter='all',dexRound=null;
   let current=rolePreview(selected)||rolePreview(data.characters[0].id),filter='all',activeItem='',busy=false;
-  const removals=[];
+  let lastRemoval=null;
   let wardrobeDetailTrigger=null;
   const stage=byId('stage');
   const wardrobeSection=byId('wardrobe'), mainWornList=byId('worn-list');
@@ -233,9 +237,14 @@
   const sizeDock=()=>{byId('worn-pieces').open=!smallViewport.matches;};
   sizeDock();
   smallViewport.addEventListener('change',sizeDock);
-  new ResizeObserver(([entry])=>{
-    document.documentElement.style.setProperty('--bar-height',entry.target.offsetHeight+'px');
-  }).observe(document.querySelector('header'));
+  const header=document.querySelector('header'), modeBar=document.querySelector('.mode-bar');
+  const stickySizes=new ResizeObserver(entries=>{
+    for(const {target} of entries){
+      document.documentElement.style.setProperty(target===header?'--bar-height':'--mode-bar-height',target.offsetHeight+'px');
+    }
+  });
+  stickySizes.observe(header);
+  stickySizes.observe(modeBar);
   const avatarControls=byId('avatar-controls'), avatarReset=byId('avatar-reset');
   const turntableEntry=byId('turntable-entry');
   const bodySizeControl=byId('avatar-body-size');
@@ -261,15 +270,51 @@
     }
   }
   bodySizeControl.addEventListener('change',event=>{void selectBodySize(event.target.value);});
+  const swipeCue=byId('avatar-swipe-cue'), dragCue=byId('avatar-drag-cue');
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let stageVisible=false,cueSeen=false,cueTimer;
+  function dismissTurntableCue(){
+    cueSeen=true;
+    if(dragCue.hidden||dragCue.classList.contains('is-leaving'))return;
+    clearTimeout(cueTimer);
+    if(dragCue.contains(document.activeElement))stage.focus({preventScroll:true});
+    const hide=()=>{swipeCue.hidden=dragCue.hidden=true;};
+    if(reducedMotion.matches){hide();return;}
+    swipeCue.classList.add('is-leaving');
+    dragCue.classList.add('is-leaving');
+    byId('dismiss-avatar-cue').disabled=true;
+    cueTimer=setTimeout(hide,180);
+  }
   function updateTurntableGuide(){
     const available=stage.dataset.availableAngles;
     if(!turntable||!available)return;
     const count=available.split(' ').length;
     const message=count===1?tr('avatarFrontOnly'):count===angleManifest.angles.length?tr('avatarDrag'):
       tr('avatarAvailable').replace('{count}',count);
-    byId('avatar-drag-help').textContent=message;
+    const help=byId('avatar-drag-help');
+    if(help.textContent!==message)help.textContent=message;
+    byId('avatar-drag-caption').textContent=message;
+    if(count<2){
+      if(!dragCue.hidden)dismissTurntableCue();
+      return;
+    }
+    if(cueSeen||selected===null||!stageVisible||document.querySelector('dialog[open]')||
+       document.documentElement.hasAttribute('data-loading-language'))return;
+    cueSeen=true;
+    swipeCue.hidden=dragCue.hidden=false;
+    cueTimer=setTimeout(dismissTurntableCue,6000);
   }
   stage.addEventListener('turntablecoveragechange',updateTurntableGuide);
+  stage.addEventListener('turntableturn',dismissTurntableCue);
+  byId('dismiss-avatar-cue').onclick=dismissTurntableCue;
+  if(turntable){
+    const stageObserver=new IntersectionObserver(([entry])=>{
+      stageVisible=entry.intersectionRatio>=.5;
+      updateTurntableGuide();
+    },{threshold:.5});
+    stageObserver.observe(stage);
+    document.addEventListener('close',updateTurntableGuide,true);
+  }
   function updateTurntableEntry(){
     avatarControls.hidden=!turntable;
     if(turntable){
@@ -302,11 +347,41 @@
   };
   function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;return b;}
   function pressed(b,value){b.setAttribute('aria-pressed',String(value));return b;}
-  function status(text=''){byId('status').textContent=text;}
+  function status(text='',tone='ready'){
+    const message=byId('status');
+    message.dataset.tone=text?tone:'';
+    message.textContent=text;
+    if(tone==='loading')byId('pack-view').dataset.pending='true';
+    else delete byId('pack-view').dataset.pending;
+  }
+  const dialogOrigins=new WeakMap();
+  function openDialog(dialog,trigger=document.activeElement){
+    dialogOrigins.set(dialog,{trigger,previous:document.activeElement});
+    dialog.showModal();
+  }
+  function restoreFocus(...targets){
+    const target=targets.find(el=>el?.isConnected&&el!==document.body&&!el.matches(':disabled')&&
+      el.getClientRects().length&&getComputedStyle(el).visibility==='visible');
+    target?.focus();
+  }
+  for(const id of ['roast-dialog','prize-dialog','detail','album','dex-dialog','trophy-dialog']){
+    byId(id).addEventListener('close',event=>{
+      const dialog=event.currentTarget;
+      requestAnimationFrame(()=>{
+        const {trigger,previous}=dialogOrigins.get(dialog)||{};
+        if(dialog.open||(document.querySelector('dialog[open]')&&!trigger?.closest('dialog[open]')))return;
+        const active=document.activeElement;
+        // Keep any focus that the action has already moved to another control.
+        if(active!==document.body&&!dialog.contains(active)&&active!==trigger&&active!==previous&&
+           !active.matches(':disabled')&&active.getClientRects().length)return;
+        restoreFocus(trigger,byId('shuffle'),byId('pack-tab'));
+      });
+    });
+  }
   let pack,bagFailed=false;
   async function loadShoppingBag(){
     const [bagModel,renderer]=await Promise.all([loadPackModel(window.photoPack?.bagModel),
-      portable?null:import('./pack-renderer.js?v=fan-2').catch(error=>{
+      portable?null:import('./pack-renderer.js?v=pack-recovery').catch(error=>{
       console.warn('Could not load the Three.js bag module',error);
       return null;
     })]);
@@ -392,7 +467,7 @@
     }
   }
   function display(look,card=null,historical=false,keepRemovals=false){
-    if(!keepRemovals)removals.length=0;
+    if(!keepRemovals)dismissRemoval();
     current=look;activeCard=card;viewingHistory=historical;
     const rendering=turntable?turntable.render(look.items):wardrobe.render(look.items);
     const photoButton=byId('worn-photo');
@@ -400,14 +475,13 @@
       photoButton.dataset.item=look.items.length===1?look.items[0]:'';
     }
     photoButton.hidden=!photoButton.dataset.item;
-    const lastRemoval=removals.at(-1);
     let removalMessage='';
     if(lastRemoval){
       removalMessage=lastRemoval.key?tr('removedItem',{name:itemName(data.products[lastRemoval.key])}):tr('clearedOutfit');
     }
-    byId('removal-notice').hidden=!lastRemoval;
     byId('removal-message').textContent=removalMessage;
     byId('outfit-status').textContent=removalMessage;
+    byId('outfit-status').classList.toggle('removal-announcement',Boolean(lastRemoval));
     stage.dataset.characterId=look.model;
     stage.dataset.lookId=look.id;
     const outfitNotice=look.items.some(key=>!wardrobe.hasAsset(key))?tr('outfitPending'):'';
@@ -465,6 +539,7 @@
       pools.get(slot).push(key);
     }
     if(!pools.size)return;
+    dismissRemoval();
     const keys=[...pools.values()].map(pool=>pool[Math.floor(Math.random()*pool.length)]);
     const feedback=byId('outfit-status');
     busy=true;
@@ -484,7 +559,7 @@
     }
   }
   byId('random-outfit').onclick=handleRandomOutfit;
-  byId('worn-photo').onclick=()=>detail(byId('worn-photo').dataset.item);
+  byId('worn-photo').onclick=event=>detail(event.currentTarget.dataset.item,event.currentTarget);
   function updatePackActions(){
     byId('bag-loading').hidden=Boolean(pack);
     byId('bag-loading').textContent=tr(bagFailed?'bagFailed':'bagLoading');
@@ -500,9 +575,10 @@
     else{
       byId('shuffle').disabled=!pack||disabled;
       if(previewState)byId('draw').disabled=!pack||disabled||!previewState.ready;
-      byId('shuffle').textContent=tr(failedMode==='free'?'retryFree':previewState&&!previewState.ready?'practiceRibbon':'spin');
+      byId('shuffle').textContent=tr(previewState?.ready?'testDraw':'freeRibbon');
       pack?.setLocked(disabled);
     }
+    renderRoundRecovery();
   }
   function profileOptions(reset=false){
     const keys=['gender','shape','tone'];
@@ -557,7 +633,7 @@
     updatePackActions();
     if(firstPick&&matchMedia('(max-width:760px)').matches&&(!location.hash||location.hash==='#main'||location.hash==='#pack-view')){
       const next=byId('preview-tier-field').hidden?byId('shuffle'):byId('preview-tier-field');
-      next.scrollIntoView({block:'nearest',behavior:'instant'});
+      next.scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
   };
   byId('back-to-character').onclick=()=>restoreSelected();
@@ -572,7 +648,7 @@
     byId('source').href=p.url;byId('sku').textContent=p.sku?tr('sku')+' '+p.sku:p.id;
     document.querySelector('.photo').classList.remove('zoom');byId('zoom').textContent=tr('zoom');syncProductSave();
     byId('try').textContent=tr(current.items.includes(key)?'takeOff':'try');
-    dialog.showModal();
+    openDialog(dialog,wardrobeTrigger||document.activeElement);
   }
   byId('zoom').onclick=()=>{const on=document.querySelector('.photo').classList.toggle('zoom');byId('zoom').textContent=tr(on?'reset':'zoom');};
   function syncProductSave(){
@@ -591,24 +667,70 @@
     if(Math.abs(shift)>=1)window.scrollBy({top:shift,behavior:'instant'});
   }
   const catalogTop=()=>byId('catalog').getBoundingClientRect().top;
+  const removalNotice=byId('removal-notice'), removalDuration=5000;
+  let removalTimer,removalDeadline,removalRemaining,removalProgress,removalHovered=false;
+  function dismissRemoval(restoreTrigger=true){
+    if(!lastRemoval)return;
+    const trigger=lastRemoval.trigger;
+    const hadFocus=removalNotice.contains(document.activeElement);
+    clearTimeout(removalTimer);removalTimer=null;
+    removalProgress?.cancel();removalProgress=null;
+    lastRemoval=null;
+    removalNotice.hidden=true;
+    removalHovered=false;
+    const live=byId('outfit-status');
+    live.textContent='';
+    live.classList.remove('removal-announcement');
+    if(restoreTrigger&&hadFocus){
+      const target=trigger?.getClientRects().length&&!trigger.disabled?trigger:byId('worn-heading');
+      target.focus({preventScroll:true});
+    }
+  }
+  function syncRemovalCountdown(){
+    if(!lastRemoval)return;
+    if(removalHovered||removalNotice.contains(document.activeElement)){
+      if(removalTimer!=null){
+        removalRemaining=Math.max(0,removalDeadline-performance.now());
+        clearTimeout(removalTimer);removalTimer=null;
+      }
+      removalProgress?.pause();
+    }else if(removalTimer==null){
+      removalDeadline=performance.now()+removalRemaining;
+      removalTimer=setTimeout(dismissRemoval,removalRemaining);
+      removalProgress?.play();
+    }
+  }
+  removalNotice.onpointerenter=()=>{removalHovered=true;syncRemovalCountdown();};
+  removalNotice.onpointerleave=()=>{removalHovered=false;syncRemovalCountdown();};
+  removalNotice.addEventListener('focusin',syncRemovalCountdown);
+  removalNotice.addEventListener('focusout',()=>queueMicrotask(syncRemovalCountdown));
+  byId('dismiss-removal').onclick=()=>dismissRemoval();
   function recordRemoval(key,trigger){
     // A saved look can belong to a different character than the one being dressed.
-    removals.push({key,trigger,look:current,card:activeCard,historical:viewingHistory,
-      dressing:get(outfitKey(selected)),photo:byId('worn-photo').dataset.item});
+    lastRemoval={key,trigger,look:current,card:activeCard,historical:viewingHistory,
+      dressing:get(outfitKey(selected)),photo:byId('worn-photo').dataset.item};
+    clearTimeout(removalTimer);removalTimer=null;
+    removalProgress?.cancel();
+    removalRemaining=removalDuration;
+    removalNotice.hidden=false;
+    removalHovered=removalNotice.matches(':hover');
+    removalProgress=reducedMotion.matches?null:byId('removal-progress').animate(
+      [{transform:'scaleX(1)'},{transform:'scaleX(0)'}],
+      {duration:removalDuration,fill:'forwards'});
+    syncRemovalCountdown();
   }
   byId('undo-removal').onclick=()=>{
-    if(busy||selected===null||!removals.length)return;
-    const previous=removals.pop();
+    if(busy||selected===null||!lastRemoval)return;
+    const previous=lastRemoval;
+    dismissRemoval(false);
     const top=catalogTop();
     const browsingWardrobe=!wardrobeSection.hidden && (wardrobeSection.contains(previous.trigger)||top<0);
     set(outfitKey(selected),previous.dressing??'');
     byId('worn-photo').dataset.item=previous.photo||'';
-    display(previous.look,previous.card,previous.historical,true);
-    if(!removals.length){
-      const fallback=previous.trigger?.getClientRects().length?previous.trigger:byId('worn-heading');
-      fallback.focus({preventScroll:true});
-      byId('outfit-status').textContent=tr('outfitResult',{count:current.items.length});
-    }
+    display(previous.look,previous.card,previous.historical);
+    const fallback=previous.trigger?.getClientRects().length&&!previous.trigger.disabled?previous.trigger:byId('worn-heading');
+    fallback.focus({preventScroll:true});
+    byId('outfit-status').textContent=tr('outfitResult',{count:current.items.length});
     if(browsingWardrobe)restoreWardrobePosition(top);
   };
   function toggleWornItem(key,trigger){
@@ -686,7 +808,7 @@
   byId('albumBtn').onclick=()=>{
     if(busy)return;
     selectCollection(byId('saved-tab'));
-    byId('album').showModal();
+    openDialog(byId('album'),byId('albumBtn'));
   };
   document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
@@ -800,19 +922,23 @@
   function trophyMark(){
     return byId('trophy-mark').content.cloneNode(true);
   }
+  const trophyToast=byId('trophy-toast'), trophyToastHost=trophyToast.parentElement;
+  let trophyToastTimer;
   function showBadges(badges){
-    if(!badges.length)return Promise.resolve();
-    const toast=byId('trophy-toast'),label=document.createElement('small');
+    if(!badges.length)return;
+    const label=document.createElement('small');
     label.className='trophy-announcement-title';label.textContent=tr('badgeWon');
     byId('trophy-announcements').replaceChildren(label,...badges.map(trophy=>{
       const row=document.createElement('div');row.className='trophy-announcement';
       row.append(trophyMark(),trophyLabel(trophy));return row;
     }));
-    const parent=toast.parentElement;
-    if(byId('roast-dialog').open)byId('roast-dialog').querySelector('.roast-collection').append(toast);
-    toast.hidden=false;
-    return new Promise(resolve=>setTimeout(()=>{toast.hidden=true;parent.append(toast);resolve();},
-      matchMedia('(prefers-reduced-motion: reduce)').matches?600:1050));
+    if(byId('roast-dialog').open)byId('roast-dialog').querySelector('.roast-collection').append(trophyToast);
+    trophyToast.hidden=false;
+    clearTimeout(trophyToastTimer);
+    trophyToastTimer=setTimeout(()=>{
+      trophyToast.hidden=true;
+      trophyToastHost.append(trophyToast);
+    },matchMedia('(prefers-reduced-motion: reduce)').matches?600:1050);
   }
 
   function syncDexProgress(state=journal()){
@@ -823,7 +949,7 @@
   }
   function dexTile(key,unlocked){
     const product=data.products[key];
-    const tile=unlocked?button('',()=>detail(key)):document.createElement('div');
+    const tile=unlocked?button('',event=>detail(key,event.currentTarget)):document.createElement('div');
     const visual=document.createElement('span'),caption=document.createElement('span'),category=document.createElement('span');
     tile.className='dex-tile';tile.dataset.productId=product.id;tile.dataset.collected=String(unlocked);
     visual.className='dex-visual';caption.className='dex-caption';category.className='dex-category';
@@ -857,13 +983,13 @@
       .filter(key=>dexFilter==='all'||data.products[key].slot===dexFilter)
       .map(key=>dexTile(key,collected.has(data.products[key].id))));
   }
-  function openDex(round=null){
+  function openDex(round=null,trigger=document.activeElement){
     dexFilter='all';dexRound=round;
     renderDex();
-    byId('dex-dialog').showModal();
+    openDialog(byId('dex-dialog'),trigger);
     byId('dex-dialog').scrollTop=0;
   }
-  byId('dexBtn').onclick=()=>openDex();
+  byId('dexBtn').onclick=()=>openDex(null,byId('dexBtn'));
   byId('trophy-btn').onclick=()=>{
     byId('trophy-list').replaceChildren(...trophyProgress(journal()).map(trophy=>{
       const card=document.createElement('article'),visual=document.createElement('div'),state=document.createElement('span');
@@ -875,7 +1001,7 @@
       bar.max=trophy.target;bar.value=Math.min(trophy.count,trophy.target);bar.setAttribute('aria-label',tr(trophy.goal));
       goal.append(bar,amount);card.append(visual,state,trophyLabel(trophy),goal);return card;
     }));
-    byId('trophy-dialog').showModal();
+    openDialog(byId('trophy-dialog'),byId('trophy-btn'));
   };
   async function waitForRewardBrowse(){
     let dialog;
@@ -888,13 +1014,13 @@
     byId('history-list').replaceChildren(...entries.map(entry=>{
       const look=looks.get(entry.lookId);
       return historyButton(look,reviewFor(look,entry).title,()=>{
-        byId('album').close();display(look,entry,true);showCard();
+        byId('album').close();display(look,entry,true);showCard(false,false,byId('albumBtn'));
       });
     }));
     if(!entries.length)byId('history-list').textContent=tr('noHistory');
   }
   let shareImage,shareBusy=false;
-  function showCard(premiere=false,portraitReady=false){
+  function showCard(premiere=false,portraitReady=false,trigger=document.activeElement){
     if(!activeCard)return;
     const look=looks.get(activeCard.lookId);
     const {title,roast,tip}=reviewFor(look,activeCard);
@@ -914,7 +1040,7 @@
     byId('roast-duplicates').hidden=newIds?.length!==0;
     if(newIds?.length){
       viewNew.textContent=tr('viewNew')+' · '+newIds.length;
-      viewNew.onclick=()=>{byId('roast-dialog').close();openDex(newIds);};
+      viewNew.onclick=()=>{byId('roast-dialog').close();openDex(newIds,trigger);};
     }
     renderCardNote();
     byId('roast-invite').hidden=!(inviteForCard(activeCard)||legacyInvite(activeCard));
@@ -928,11 +1054,11 @@
       renderCardPng(look,card).then(blob=>{preview.blob=blob;}).catch(()=>{}).finally(()=>{
         if(shareImage===preview)shareButton.disabled=shareBusy;
       });
-      dialog.showModal();
+      openDialog(dialog,trigger);
       if(premiere===true)pack.presentCard(dialog);
     }
   }
-  byId('review-open').onclick=byId('show-card').onclick=()=>showCard();
+  byId('review-open').onclick=byId('show-card').onclick=event=>showCard(false,false,event.currentTarget);
 
   async function renderCardPng(look,card){
       const copy=reviewFor(look,card);
@@ -1025,14 +1151,34 @@
     }
   }
   byId('invite-friends').onclick=inviteFriends;
-  byId('share-ootd').onclick=()=>{
-    if(activeCard?.play?.activity_id===aid)showCard();
-    else if(lastPlay)byId('previous-play').click();
+  byId('share-ootd').onclick=event=>{
+    const trigger=event.currentTarget;
+    if(activeCard?.play?.activity_id===aid)showCard(false,false,trigger);
+    else if(lastPlay)showPreviousPlay(trigger);
   };
   const pendingDraw=()=>{
     const value=modeKey&&get(modeKey+'.pending');
     if(!value)return null;
     try{return JSON.parse(value);}catch{return {request_id:value,character_id:null,held_item_id:null};}
+  };
+  function renderRoundRecovery(){
+    const receipt=pendingDraw()?.confirmed;
+    const actions=byId('round-recovery');
+    actions.hidden=!receipt;
+    const sync=byId('round-sync'), awards=byId('round-awards');
+    sync.textContent=tr('syncRound');
+    sync.disabled=!pack||busy||campaignLoading||selected===null;
+    awards.textContent=tr('roundAwards');
+    awards.hidden=byId('campaign-owned').hidden;
+    if(receipt&&!busy&&!campaignLoading)status(tr('roundRecorded'),'error');
+  }
+  byId('round-sync').onclick=()=>openRound('campaign',false,true);
+  byId('round-awards').onclick=()=>{
+    const wallet=byId('campaign-owned');
+    wallet.open=true;
+    const title=byId('campaign-owned-title');
+    title.scrollIntoView({block:'center'});
+    title.focus({preventScroll:true});
   };
   function unlimitedTryOn(){
     return isDemo && campaignState?.remaining_chances===0 && !pendingDraw();
@@ -1124,7 +1270,7 @@
     }
     return content;
   }
-  function showPrize(award,preview=false,example=false,prepared,origin){
+  function showPrize(award,{preview=false,example=false,prepared,origin,trigger=document.activeElement}={}){
     const dialog=byId('prize-dialog'), content=prepared||awardContent(award,null,example);
     byId('prize-heading').textContent=example?couponsUI.campaignText(campaignLocale,'preview'):tr(preview?'previewWin':'winHeading');
     byId('prize-continue').textContent=tr(example?'close':'viewResult');
@@ -1132,7 +1278,7 @@
     target.dir=content.dir;target.lang=content.lang;
     target.replaceChildren(...content.childNodes);
     couponsUI.updateCountdowns(target,campaignLocale,Date.now()+serverOffset);
-    dialog.showModal();
+    openDialog(dialog,trigger);
     if(!example)couponsUI.revealPrize(dialog,award,origin,pack.stamp);
   }
   function previewAward(tier,look){
@@ -1196,7 +1342,7 @@
     if(!canCampaign)return;
     byId('campaign').hidden=false;const pending=pendingDraw();
     byId('draw').textContent=tr(campaignState?(pending?'recover':'draw'):'offline');
-    byId('draw').disabled=!pack||busy||campaignLoading||selected===null||Boolean(campaignState&&!pending&&
+    byId('draw').disabled=!pack||busy||campaignLoading||selected===null||Boolean(pending?.confirmed)||Boolean(campaignState&&!pending&&
       (campaignState.remaining_chances<1||campaignState.status!=='active'||campaignState.config.gameplay!=='style_slot'));
     if(campaignState){
       campaignUI.setUiLocale(campaignLocale);
@@ -1228,6 +1374,7 @@
         byId('chance').textContent='';
         byId('draw').disabled=!pack||busy||campaignLoading||!modernPool()||selected===null;
         byId('shuffle').disabled=byId('draw').disabled;
+        byId('shuffle').textContent=tr('testDraw');
         pack?.setLocked(byId('shuffle').disabled);
         byId('campaign-rules').hidden=true;
         return;
@@ -1244,7 +1391,8 @@
         byId('draw').style.backgroundColor=base;
         byId('draw').style.color=luminance>.179?'#000':'#fff';
         byId('campaign').dir=localization.isRtl(campaignLocale)?'rtl':'ltr';
-        const awards=campaignState.reward_awards||campaignState.coupon_awards||[];
+        const wallet=retainRoundAwards(campaignState,pending?.confirmed);
+        const awards=wallet.reward_awards?.length?wallet.reward_awards:wallet.coupon_awards||[];
         byId('campaign-owned').hidden=!awards.length;
         byId('campaign-owned').dir=localization.isRtl(campaignLocale)?'rtl':'ltr';
         byId('campaign-owned').lang=campaignLocale;
@@ -1274,7 +1422,9 @@
     }
     const tryOn=unlimitedTryOn();
     byId('shuffle').disabled=!pack||(tryOn?(busy||campaignLoading||selected===null):byId('draw').disabled);
-    byId('shuffle').textContent=tryOn?tr('practiceRibbon'):tr('spin');
+    const canSpend=campaignState?.status==='active'&&campaignState.remaining_chances>0&&campaignState.config.gameplay==='style_slot';
+    byId('shuffle').textContent=tryOn?tr('freeRibbon'):!campaignState||pending
+      ?byId('draw').textContent:tr('spin')+(canSpend?' · '+tr('drawCost'):'');
     pack?.setLocked(byId('shuffle').disabled);
     byId('campaign-rules').hidden=!campaignState;
     if(!campaignState||isDemo)byId('chance').textContent=campaignState
@@ -1372,16 +1522,17 @@
     byId('share').hidden=!play||!campaignState||play.activity_id!==aid;
     if(!byId('share').hidden&&!prizePreview)startShare(play);
   }
-  byId('previous-play').onclick=()=>{
+  function showPreviousPlay(trigger){
     if(busy||!lastPlay)return;
     const look=looks.get(lastPlay.photo_look);
     const card=findCard(aid+':'+lastPlay.play_id)||{
       lookId:look.id,characterId:look.model,play:{activity_id:aid,...lastPlay},copy:localCopy(look),
       copyLanguage:reviewLanguage(campaignLocale),
     };
-    display(look,card,true);showCard();
-  };
-  byId('note').onclick=showCard;
+    display(look,card,true);showCard(false,false,trigger);
+  }
+  byId('previous-play').onclick=event=>showPreviousPlay(event.currentTarget);
+  byId('note').onclick=event=>showCard(false,false,event.currentTarget);
   async function shareLook(copyLinkOnly=false){
     const card=activeCard,play=card?.play;
     if(!card||shareBusy)return;
@@ -1492,18 +1643,82 @@
     return fallback;
   }
 
-  async function openRound(mode,allowPractice=false){
+  function retainRoundAwards(state,result){
+    if(!result)return state;
+    const next={...state};
+    for(const [list,award] of [['reward_awards',result.reward_award],['coupon_awards',result.coupon_award]]){
+      if(award&&!state[list]?.some(item=>item.play_id===result.play_id)){
+        next[list]=[award,...(state[list]||[])];
+      }
+    }
+    return next;
+  }
+
+  function matchRoundLook(result,characterId,look,products){
+    if(!Array.isArray(look?.items)||(result.character_id!=null&&result.character_id!==look.model)||
+       (characterId!=null&&characterId!==look.model))return null;
+    const items=result.outfit_items;
+    return Array.isArray(items)&&items.length===look.items.length&&
+      look.items.every((key,index)=>products[key]?.id!=null&&products[key].id===items[index]?.item_id)?look:null;
+  }
+
+  async function refreshRoundCatalog(pending,allowReload){
+    const result=pending.confirmed;
+    const [catalog,activity]=await Promise.allSettled([
+      getJson(base+'catalog.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}),
+      api(campaignUI.query('/api/game/state',{user_id:uid,activity_id:aid})),
+    ]);
+    if(activity.status==='fulfilled'){
+      campaignState=retainRoundAwards(activity.value,result);
+      if(campaignState.server_now)serverOffset=Date.parse(campaignState.server_now)-Date.now();
+      await applyPool(campaignState);
+      renderChance();
+    }
+    if(catalog.status!=='fulfilled')return null;
+    const fresh=Array.isArray(catalog.value.looks)&&catalog.value.looks.find(look=>look.id===result.photo_look);
+    if(!matchRoundLook(result,pending.character_id,fresh,catalog.value.products||{}))return null;
+    if(characters.has(fresh.model)&&matchRoundLook(result,pending.character_id,fresh,data.products)){
+      looks.set(fresh.id,fresh);
+      return fresh;
+    }
+    if(allowReload||!pending.catalogReloaded){
+      const key=modeKey+'.pending';
+      const saved=JSON.stringify({...pending,catalogReloaded:true,resumeOnLoad:true});
+      set(key,saved);
+      // Keep the in-memory receipt if this browser cannot carry it across navigation.
+      try{if(localStorage.getItem(key)===saved)location.reload();}catch{}
+    }
+    return null;
+  }
+
+  function resumeRecordedRound(){
+    const pending=pendingDraw();
+    if(!pack||busy||campaignLoading||selected===null||!pending?.resumeOnLoad||document.querySelector('dialog[open]'))return;
+    set(modeKey+'.pending',JSON.stringify({...pending,resumeOnLoad:false}));
+    if(matchRoundLook(pending.confirmed,pending.character_id,looks.get(pending.confirmed.photo_look),data.products)){
+      openRound('campaign');
+    }
+  }
+
+  async function openRound(mode,allowPractice=false,syncRequested=false){
     if(!pack||busy||campaignLoading||selected===null)return;
     const pending=mode==='campaign'?pendingDraw():null;
+    if(mode!=='campaign'&&pendingDraw()?.confirmed)return;
     const candidates=eligible();
     if(!pending&&(!canCampaign||campaignState||mode==='free')&&!candidates.length){
-      pack.resetRibbon(true);status(tr('noMatch'));return;
+      pack.resetRibbon(true);status(tr('noMatch'),'error');return;
     }
+    dismissRemoval();
     if(prizePreview&&mode==='preview'&&matchMedia('(max-width:760px)').matches){
       byId('pack-view').scrollIntoView({block:'center',behavior:'instant'});
     }
+    const focused=document.activeElement;
+    const fromButton=[byId('shuffle'),byId('draw'),byId('round-sync')].includes(focused);
+    const roundTrigger=fromButton&&focused!==byId('round-sync')?focused:byId('shuffle');
     selectMode(byId('pack-tab'));
-    busy=true;updatePackActions();status(tr('opening'));
+    if(fromButton)byId('pack-view').focus({preventScroll:true});
+    busy=true;updatePackActions();
+    status(tr(mode==='free'?'opening':'requestingRound'),'loading');
     const selectedForRound=selected;
     let table,flight;
     try{
@@ -1512,35 +1727,35 @@
         if(!campaignState){await loadCampaign();status();pack.resetRibbon(true);return;}
         const payload=pending||{request_id:crypto.randomUUID(),character_id:selectedForRound,held_item_id:null,
           expected_version:campaignState.config_version,...(!isDemo&&invite?{invite_id:invite}:{})};
-        set(modeKey+'.pending',JSON.stringify(payload));
-        const result=await api('/api/game/spin',{
-          ...payload,user_id:uid,activity_id:aid,locale:campaignLocale,presentation:'ai-photo',
-        }).catch(error=>{
-          // Another local tab may have used the last draw since the ribbon was enabled.
-          if(!allowPractice||!isDemo||error.code!=='no_chances_left')throw error;
-          if(pendingDraw()?.request_id===payload.request_id)set(modeKey+'.pending','');
-          campaignState={...campaignState,remaining_chances:0};
-          renderChance();
-          return null;
-        });
+        let result=payload.confirmed;
+        if(!result){
+          set(modeKey+'.pending',JSON.stringify(payload));
+          result=await api('/api/game/spin',{
+            ...payload,user_id:uid,activity_id:aid,locale:campaignLocale,presentation:'ai-photo',
+          }).catch(error=>{
+            // Another local tab may have used the last draw since the ribbon was enabled.
+            if(!allowPractice||!isDemo||error.code!=='no_chances_left')throw error;
+            if(pendingDraw()?.request_id===payload.request_id)set(modeKey+'.pending','');
+            campaignState={...campaignState,remaining_chances:0};
+            renderChance();
+            return null;
+          });
+        }
         if(result){
-          look=looks.get(result.photo_look);
-          const resultIds=result.outfit_items?.map(item=>item.item_id);
-          if(!look||(result.character_id!=null&&result.character_id!==look.model)||
-            (payload.character_id!=null&&look.model!==payload.character_id)||
-            JSON.stringify(resultIds)!==JSON.stringify(look.items.map(key=>data.products[key].id)))throw Error(tr('failed'));
+          const receipt={...payload,confirmed:result};
+          set(modeKey+'.pending',JSON.stringify(receipt));
+          if(!payload.confirmed)campaignState={...campaignState,remaining_chances:result.remaining_chances};
+          campaignState=retainRoundAwards(campaignState,result);
+          renderChance();
+          look=matchRoundLook(result,payload.character_id,looks.get(result.photo_look),data.products);
+          if(!look&&!isDemo)look=await refreshRoundCatalog(receipt,syncRequested);
+          if(!look){pack.resetRibbon(true);return;}
           play={activity_id:aid,play_id:result.play_id,request_id:result.request_id,prize_id:result.prize_id,
             photo_look:look.id,reward:result.reward,coupon_award:result.coupon_award,reward_award:result.reward_award};
-          campaignState={...campaignState,remaining_chances:result.remaining_chances,
-            reward_awards:result.reward_award?[result.reward_award,...(campaignState.reward_awards||[])
-              .filter(award=>award.play_id!==result.play_id)]:campaignState.reward_awards,
-            coupon_awards:result.coupon_award?[result.coupon_award,...(campaignState.coupon_awards||[])
-              .filter(award=>award.play_id!==result.play_id || !award.play_id)]:campaignState.coupon_awards};
-          renderChance();
           const snapshot=campaignState;
           api(campaignUI.query('/api/game/state',{user_id:uid,activity_id:aid})).then(next=>{
             if(campaignState!==snapshot)return;
-            campaignState=next;
+            campaignState=retainRoundAwards(next,result);
             if(next.server_now)serverOffset=Date.parse(next.server_now)-Date.now();
             if(busy)renderChance();
             else updatePackActions();
@@ -1548,11 +1763,12 @@
         }
       }
       if(!play){
-        if(!candidates.length){pack.resetRibbon(true);status(tr('noMatch'));return;}
+        if(!candidates.length){pack.resetRibbon(true);status(tr('noMatch'),'error');return;}
         look=drawFrom(candidates);
       }
       const preview=mode==='preview';
       const award=preview?await drawPreviewPrize(look):playAward(play);
+      status(tr('opening'));
       const receipt=award&&awardContent(award,look);
       if(viewingHistory)restoreSelected();
       const copy=localCopy(look);
@@ -1572,7 +1788,8 @@
       const outfitReady=Promise.allSettled([...look.items.map(wardrobe.preload),turntable?.preload(look.items)]);
       let portraitReady;
       const animation=pack.animate(revealTiles(look,newProductIds),
-        {skip:tr('skip'),all:tr('flipAll'),one:tr('flipOne')},async()=>{
+        {skip:tr('skip'),all:tr('flipAll'),one:tr('flipOne'),ready:()=>status(tr('tagsReady'))},async()=>{
+          status(tr('opening'));
           await outfitReady;
           await display(look,saved?.record||record,look.model!==selected);
           const photo=byId('roast-photo');
@@ -1582,9 +1799,12 @@
         },{prizeId:award.prize_id}):null);
       if(play){
         lastPlay=play;
-        set(modeKey+'.last',JSON.stringify(lastPlay));set(modeKey+'.pending','');
+        set(modeKey+'.last',JSON.stringify(lastPlay));
+        if(pendingDraw()?.request_id===play.request_id)set(modeKey+'.pending','');
+        renderRoundRecovery();
       }
       table=await animation;
+      if(award)status();
       if(!saved){
         saved=await addCard(record,look);
         remember(look,saved.record);
@@ -1610,7 +1830,7 @@
         renderPreviewTools();
       }
       if(award){
-        showPrize(award,preview,false,receipt,flight?.rect());
+        showPrize(award,{preview,prepared:receipt,origin:flight?.rect(),trigger:roundTrigger});
         flight?.remove();
         await new Promise(resolve=>byId('prize-dialog').addEventListener('close',resolve,{once:true}));
       }
@@ -1619,24 +1839,28 @@
         const win=copyPack?.win||(isDemo?tr('win'):couponsUI.campaignText(campaignLocale,'won'));
         status(win+' · '+campaignUI.rewardName(play.reward,campaignLocale));
       }
-      showCard(Boolean(award)||!(play||preview),await portraitReady);
+      showCard(Boolean(award)||!(play||preview),await portraitReady,roundTrigger);
       if(table.clearTable){
         byId('roast-dialog').addEventListener('close',table.clearTable,{once:true});
         table=null;
       }
-      await showBadges(saved.badges);
+      showBadges(saved.badges);
     }catch(error){
       if(mode==='preview'&&error.code==='version_conflict')await loadCampaign().catch(()=>{});
-      if(mode==='campaign'&&error.status>=400&&error.status<500){
+      if(mode==='campaign'&&!pendingDraw()?.confirmed&&error.status>=400&&error.status<500){
         if(modeKey)set(modeKey+'.pending','');
         await loadCampaign().catch(()=>{});
       }
       failedMode=mode;
-      status(error.code==='no_matching_photo'?tr('noMatch'):error.message||tr('failed'));
+      status(error.code==='no_matching_photo'?tr('noMatch'):error.message||tr('failed'),'error');
     }finally{
       flight?.remove();
       table?.clearTable?.();
       busy=false;updatePackActions();
+      if(!document.querySelector('dialog[open]')&&
+         [document.body,byId('pack-view'),byId('reveal-tags'),byId('pack-tab')].includes(document.activeElement)){
+        restoreFocus(roundTrigger,byId('round-sync'),byId('pack-tab'));
+      }
     }
   }
   function updateStudioLink(){
@@ -1685,7 +1909,7 @@
       :cfg?.locales?.length?cfg.locales:['zh','en'];
   }
   function seenGuideKey(cfg){
-    return scope+'guide.'+cfg.region+'.'+cfg.activity_id+'.'+guideTools.guideVersion;
+    return scope+'guide.'+cfg.region+'.'+cfg.activity_id+'.'+guideTools.guideSeenVersion;
   }
   function openGuide(firstVisit=false){
     const cfg=guideConfig();
@@ -1696,6 +1920,7 @@
       if(!studioPreview)set(guideSeenKey,'seen');
       if(waitingForGuide&&selected===null)chooseCharacter();
       waitingForGuide=false;
+      resumeRecordedRound();
     }});
     guide.open({locale:campaignLocale,locales:languageChoices()});
   }
@@ -1715,6 +1940,7 @@
     help.hidden=!guideConfig();
     if(!help.hidden){
       help.title=guideTools.guideTitle(campaignLocale);
+      help.textContent=help.title;
       help.setAttribute('aria-label',help.title);
       guide?.update({locale:campaignLocale,locales:languageChoices()});
     }else guide?.close();
@@ -1730,9 +1956,9 @@
       const offers=byId('campaign-offers');
       offers.hidden=false;
       couponsUI.paintOffers(offers,config,tiers,campaignLocale,Date.now(),{preview:true,header:true,illustrated:false,
-        onPreviewAward:tier=>showPrize(previewAward(tier),true,true)});
+        onPreviewAward:(tier,trigger)=>showPrize(previewAward(tier),{preview:true,example:true,trigger})});
       byId('chance').textContent=ready?couponsUI.campaignText(campaignLocale,'preview'):tr('draftPoolPending');
-      byId('campaign').hidden=false;byId('draw').hidden=false;
+      byId('campaign').hidden=false;
       byId('draw').textContent=tr('testDraw');
       byId('campaign-name').textContent=config.region;
       renderPreviewTools();
@@ -1784,7 +2010,7 @@
   loadShoppingBag().catch(error=>{
     bagFailed=true;
     console.warn('Could not load the shopping bag',error);
-  }).then(updatePackActions);
+  }).then(()=>{updatePackActions();resumeRecordedRound();});
   if(studioPreview){
     previewState=read('style-slot.player-preview.'+market,null);
     if(previewState?.config?.activity_id!==studioPreview||previewState.config.region!==market)
@@ -1809,6 +2035,7 @@
     const cfg=guideConfig();
     if(cfg&&(studioPreview||!get(seenGuideKey(cfg))))openGuide(true);
     else if(selected===null)chooseCharacter();
+    else{updateTurntableGuide();resumeRecordedRound();}
   }
   window.addEventListener('storage',event=>{
     if(event.key!==scope+'journal')return;
@@ -1817,7 +2044,7 @@
   });
   byId('historyBtn').disabled=canCampaign;
   if(canCampaign){
-    loadCampaign().catch(e=>status(e.message||tr('failed'))).finally(()=>{
+    loadCampaign().catch(e=>status(e.message||tr('failed'),'error')).finally(()=>{
       campaignLoading=false;byId('historyBtn').disabled=false;finishEntry();
     }).catch(showEntryFailure);
     const refresh=async()=>{

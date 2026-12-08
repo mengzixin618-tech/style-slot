@@ -555,7 +555,10 @@ window.createShoppingBag = function createShoppingBag(canvas, createRenderer, mo
     stage.style.setProperty('--lip-left',(ax<bx?ay:by).toFixed(1)+'px');
     stage.style.setProperty('--lip-right',(ax<bx?by:ay).toFixed(1)+'px');
   }
+  let gripX,gripY;
   function placeGrip([x,y]){
+    if(gripX!==undefined&&Math.hypot(x-gripX,y-gripY)<=.5)return;
+    gripX=x;gripY=y;
     grip.style.setProperty('--grip-x',x.toFixed(2)+'px');
     grip.style.setProperty('--grip-y',y.toFixed(2)+'px');
   }

@@ -44,7 +44,7 @@
 #prize-preview-link{color:inherit;text-underline-offset:3px}
 #prize-dialog{
   --prize-ink:#734507;box-sizing:border-box;width:min(440px,calc(100vw - 28px));
-  max-height:calc(100dvh - 28px);margin:auto;padding:clamp(20px,4vw,32px);
+  max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:auto;padding:clamp(20px,4vw,32px);
   border:1px solid #dfd7c7;border-radius:22px;color:#28231d;background:#fff;
   box-shadow:0 24px 90px #2216074d;text-align:center;overscroll-behavior:contain;
 }

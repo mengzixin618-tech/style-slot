@@ -147,7 +147,7 @@ async function main(){
     assert.equal(await player.locator('#campaign-offers .coupon-row').count(),4);
     assert.match(await offer.innerText(),/10\s*€.*100\s*€.*48/s);
     const spin=player.waitForResponse(response=>response.url().endsWith('/api/game/spin'));
-    await player.click('#draw');
+    await player.click('#shuffle');
     const result=await (await spin).json();
     await player.click('#reveal-tags');
     await player.locator('#prize-dialog[open]').waitFor();
@@ -179,14 +179,16 @@ async function main(){
       await friend.locator('#characters [data-character="0"]').click();
       await friend.click('#confirm-character');
       const friendSpin=friend.waitForResponse(response=>response.url().endsWith('/api/game/spin'));
-      await friend.click('#draw');
+      await friend.click('#shuffle');
       const response=await friendSpin;
       assert.equal(response.request().postDataJSON().invite_id,invitation.invite_id);
       assert.equal((await response.json()).invite_bonus_granted,1);
     }finally{
+      await friendContext.unrouteAll({behavior:'wait'});
       await friendContext.close();
     }
     await player.reload();
+    if(!await player.locator('#prize-drawer').evaluate(drawer=>drawer.open))await player.click('#prize-drawer > summary');
     await offer.waitFor();
     await waitText(player,'#chance',String(result.remaining_chances+1));
     console.log('PASS: shared OOTD link credits the inviter only after another browser completes a draw');
@@ -195,7 +197,7 @@ async function main(){
     const wallet=player.locator('#campaign-awards [data-prize="'+winningTier.prize_id+'"]');
     await wallet.waitFor();
     assert.equal(await player.locator('#campaign-awards .coupon-row').count(),1);
-    await player.click('#draw');
+    await player.click('#shuffle');
     await player.click('#reveal-tags');
     await player.locator('#roast-dialog[open]').waitFor();
     assert.equal(await player.locator('#roast-dialog [data-prize]').count(),0);
@@ -263,16 +265,16 @@ async function main(){
       assert.match(await offers.locator('.coupon-row').last().innerText(),/£8.*£80.*48/s);
       assert.match(await offers.locator('.coupon-row').first().innerText(),/30/);
       assert.match(await offers.locator('.coupon-row').last().innerText(),/100%.*1/s);
-      const mobileLayout=await page.evaluate(()=>({
-        width:document.documentElement.scrollWidth,
-        navFits:[...document.querySelectorAll('.main-nav > *')].every(el=>{
-          const rect=el.getBoundingClientRect();
-          return rect.left>=0&&rect.right<=375;
-        }),
-      }));
+      const mobileLayout=await page.evaluate(()=>{
+        const nav=document.querySelector('.main-nav');
+        const rect=nav.getBoundingClientRect();
+        const style=getComputedStyle(nav);
+        return {width:document.documentElement.scrollWidth,navFits:rect.left>=0&&rect.right<=innerWidth,
+          navScrolls:style.overflowX==='auto'&&style.flexWrap==='nowrap'};
+      });
       assert.equal(mobileLayout.width,375);
-      assert(mobileLayout.navFits,'All localized navigation items must fit within the phone viewport.');
-      await page.locator('#draw:enabled').waitFor();
+      assert(mobileLayout.navFits&&mobileLayout.navScrolls,'The single-row navigation scrolls within the phone viewport.');
+      await page.locator('#shuffle:enabled').waitFor();
       const output=process.env.STYLE_SLOT_TEST_OUTPUT;
       if(output){
         mkdirSync(output,{recursive:true});
@@ -283,12 +285,16 @@ async function main(){
         await page.screenshot({path:path.join(output,'gb-player-prize-pool-375.png')});
       }
     }finally{
+      await mobile.unrouteAll({behavior:'wait'});
       await mobile.close();
     }
     assert.deepEqual(errors,[]);
     console.log('PASS: cross-market GBP copy preserves source activity, publishes separately, and shows localized prizes, odds and stock at 375px');
   }finally{
-    try{await browser?.close();}finally{close();}
+    try{
+      for(const context of browser?.contexts()??[])await context.unrouteAll({behavior:'wait'});
+      await browser?.close();
+    }finally{close();}
   }
 }
 

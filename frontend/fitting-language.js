@@ -4,6 +4,8 @@ const packs={
   en: {chooseCharacter:'Choose a fitting character', confirmCharacter:'Confirm character', packTitle:'Outfit pack', spin:'Pull the ribbon', flipAll:'Reveal all', save:'Save look', collection:'My looks', close:'Close', language:'Language'},
   zh: {chooseCharacter:'选择试衣角色', confirmCharacter:'确认角色', packTitle:'穿搭卡包', spin:'拉开丝带', flipAll:'一键翻开', save:'收藏造型', collection:'我的造型', close:'关闭', language:'语言'},
   fr:{
+    roundRecorded:'Votre résultat a été enregistré. Synchronisez pour charger la tenue.',syncRound:'Synchroniser la tenue',roundAwards:'Voir les lots obtenus',
+    drawCost:'1 tirage',freeRibbon:'Essayage gratuit · Illimité',requestingRound:'Récupération du résultat…',tagsReady:'Les étiquettes sont prêtes. Retournez-les une par une ou toutes ensemble.',
     copyInvite:'Copier le lien d’invitation',inviteCopied:'Lien d’invitation copié',socialHint:'Envoyez le lien sur Instagram ou Facebook. Chaque ami compte à l’ouverture de son premier pack.',localLink:'Cette adresse est locale. Utilisez l’adresse publique de la campagne pour inviter des amis.',
     enterPreview:'Tirages de test illimités',
     exitPreview:'Retour à l’activité',testDraw:'Tester le tirage',previewWin:'Lot du tirage de test',
@@ -42,6 +44,8 @@ const packs={
     views:['Face','Avant gauche','Profil gauche','Arrière gauche','Dos','Arrière droit','Profil droit','Avant droit'],
   },
   es:{
+    roundRecorded:'Tu resultado se ha guardado. Sincroniza para cargar el conjunto.',syncRound:'Sincronizar conjunto',roundAwards:'Ver premios obtenidos',
+    drawCost:'1 tirada',freeRibbon:'Prueba gratis · Ilimitada',requestingRound:'Solicitando el resultado…',tagsReady:'Ya puedes revelar las etiquetas una por una o todas a la vez.',
     copyInvite:'Copiar enlace de invitación',inviteCopied:'Enlace de invitación copiado',socialHint:'Envía el enlace por Instagram o Facebook. Cada amigo cuenta cuando abre su primer paquete.',localLink:'Esta dirección es local. Usa la dirección pública de la campaña para invitar a tus amigos.',
     enterPreview:'Sorteos de prueba ilimitados',
     exitPreview:'Volver a la actividad',testDraw:'Probar el sorteo',previewWin:'Premio de prueba',
@@ -76,6 +80,8 @@ const packs={
     views:['Frente','Frente izquierdo','Perfil izquierdo','Trasera izquierda','Espalda','Trasera derecha','Perfil derecho','Frente derecho'],
   },
   ja:{
+    roundRecorded:'結果は記録済みです。同期して最新のコーデを読み込んでください。',syncRound:'コーデを同期',roundAwards:'獲得した賞品を見る',
+    drawCost:'1回分',freeRibbon:'無料試着 · 回数無制限',requestingRound:'今回の結果を取得中…',tagsReady:'タグを1枚ずつ、またはまとめてめくれます。',
     winProgress:'本日の当選 {wins} / 2 · 残り回数：基本 {base}、シェア {share}、招待 {invite}',
     inviteProgress:'次の招待ボーナスまで {friends} / 3 人 · 本日の獲得 {bonus} / 2 回',carryBonus:'繰り越し {count} 回',
     shareLook:'コーデカードをシェア',inviteFriends:'友達を招待する',myRewards:'獲得した賞品',pointsUnit:'ポイント',redeemed:'引き換え済み（デモ）',redeemOffer:'アイテムを引き換える（デモ）',
@@ -110,6 +116,8 @@ const packs={
     views:['正面','左前','左側','左後','背面','右後','右側','右前'],
   },
   ar:{
+    roundRecorded:'تم تسجيل نتيجتك. زامن لعرض أحدث إطلالة.',syncRound:'مزامنة الإطلالة',roundAwards:'عرض الجوائز المكتسبة',
+    drawCost:'محاولة واحدة',freeRibbon:'تجربة مجانية · بلا حدود',requestingRound:'جارٍ طلب نتيجة هذه الجولة…',tagsReady:'البطاقات جاهزة. اكشفها واحدة تلو الأخرى أو كلها معًا.',
     copyInvite:'نسخ رابط الدعوة',inviteCopied:'تم نسخ رابط الدعوة',socialHint:'أرسل الرابط عبر إنستغرام أو فيسبوك. يُحتسب الصديق عند فتح أول حزمة.',localLink:'يعمل هذا العنوان على جهازك فقط. استخدم عنوان الحملة العام لدعوة الأصدقاء.',
     enterPreview:'سحوبات تجريبية غير محدودة',
     exitPreview:'العودة إلى الحملة',testDraw:'تجربة السحب',previewWin:'جائزة السحب التجريبي',

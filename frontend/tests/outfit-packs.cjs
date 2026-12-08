@@ -156,7 +156,7 @@ async function gestures(browser, mobile) {
     await choose(page, 0);
     await page.waitForFunction(() => document.querySelector('#chance').textContent.includes('2'));
     const selectedPhoto = await page.locator('#stage').getAttribute('data-look-id');
-    assert(await page.evaluate(() => document.querySelector('#shuffle').getBoundingClientRect().bottom <= innerHeight));
+    await page.waitForFunction(() => document.querySelector('#shuffle').getBoundingClientRect().bottom <= innerHeight);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await waitForFace(page, 'front');
     const input = mobile ? await context.newCDPSession(page) : null;
@@ -466,7 +466,7 @@ async function practiceQuota(browser, market, staleQuota=false) {
         await mouseSwipe(page,grip,async()=>Number(await page.locator('#pack-view').getAttribute('data-ribbon-threshold'))*1.3);
       }else{
         await page.reload();
-        await page.getByRole('button',{name:'拉开丝带 · 自由试穿'}).click();
+        await page.getByRole('button',{name:'免费试抽 · 不限次数'}).click();
       }
       await page.locator('#reveal-tags').click();
       await page.locator('#roast-dialog[open]').waitFor();
@@ -497,9 +497,71 @@ async function practiceQuota(browser, market, staleQuota=false) {
   }finally{await context.close();}
 }
 
+async function keyboardHandoff(browser){
+  for(const [width,height,lang='en',market='US'] of [[1440,900],[390,844],[320,568],[667,375],[320,568,'ar','AE']]){
+    const page=await browser.newPage({viewport:{width,height},hasTouch:width<800,reducedMotion:'reduce'});
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
+    try{
+      await page.goto(base+'/ai-fitting.html?practice=1&lang='+lang+'&market='+market);
+      await choose(page,0);
+      assert.equal(await page.locator('html').getAttribute('dir'),lang==='ar'?'rtl':'ltr');
+      await page.locator('#shuffle').press('Enter');
+      await page.locator('#reveal-tags').waitFor();
+      const state=await page.evaluate(()=>{
+        const tags=[...document.querySelectorAll('.pack-tag')];
+        const button=document.querySelector('#reveal-tags').getBoundingClientRect();
+        const stickyBottom=document.querySelector('.mode-bar').getBoundingClientRect().bottom;
+        return {
+          focus:document.activeElement===tags[0],
+          hits:tags.map(tag=>{
+            const {x,y,width,height}=tag.getBoundingClientRect();
+            return document.elementFromPoint(x+width/2,y+height/2)?.closest('.pack-tag')===tag;
+          }),
+          buttonVisible:button.top>=stickyBottom&&button.bottom<=innerHeight,
+          overflow:document.documentElement.scrollWidth>innerWidth,
+          compact:innerWidth>860||document.querySelector('header').offsetHeight+
+            document.querySelector('.mode-bar').offsetHeight<=125,
+        };
+      });
+      assert.deepEqual(state,{focus:true,hits:[true,true,true,true],buttonVisible:true,overflow:false,compact:true},width+'×'+height);
+      await page.locator('#reveal-tags').click();
+      await page.locator('#prize-dialog[open],#roast-dialog[open]').waitFor();
+      if(await page.locator('#prize-dialog[open]').count())await page.locator('#prize-continue').click();
+      await page.locator('#roast-dialog[open]').waitFor();
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(()=>document.activeElement.id==='shuffle');
+      await page.locator('#wardrobe-tab').click();
+      await page.locator('#catalog .product[aria-pressed=true]').first().click();
+      const removal=await page.evaluate(()=>{
+        const notice=document.querySelector('#removal-notice');
+        const live=document.querySelector('#outfit-status');
+        return {
+          fixed:getComputedStyle(notice).position==='fixed',
+          bottom:Math.round(innerHeight-notice.getBoundingClientRect().bottom),
+          desktopInset:innerWidth<861||Math.round(notice.getBoundingClientRect().left)===20,
+          rotationBelowStage:document.querySelector('#avatar-controls').getBoundingClientRect().top>=
+            document.querySelector('#stage').getBoundingClientRect().bottom-1,
+          announced:live.textContent===document.querySelector('#removal-message').textContent&&
+            live.getAttribute('aria-live')==='polite'&&getComputedStyle(live).display!=='none',
+          duplicates:notice.querySelectorAll('[role=status],[aria-live]').length,
+        };
+      });
+      assert.deepEqual(removal,{fixed:true,bottom:width>=861?20:14,desktopInset:true,rotationBelowStage:true,
+        announced:true,duplicates:0},width+'×'+height);
+      await page.locator('#undo-removal').click();
+      await page.locator('#removal-notice').waitFor({state:'hidden'});
+      assert.deepEqual(errors,[]);
+    }finally{await page.close();}
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_BROWSER_EXECUTABLE || undefined });
   try {
+    await keyboardHandoff(browser);
+    console.log('PASS four viewports and Arabic RTL: keyboard reveal, tag hit targets, dialog return focus and undo');
     await practiceQuota(browser,'US');
     await practiceQuota(browser,'FR',true);
     console.log('PASS zero reward draws: practice drag, button, reload and stale quota, with unchanged reward ledger and published limits');

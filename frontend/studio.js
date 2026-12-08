@@ -275,8 +275,10 @@ let previewRender=0, studioGuide;
 const missingGuideSteps=new Map();
 function showGuideCoverage(locales){
   $('guide-coverage').textContent=locales.map(code=>{
-    const key=recordingLanguage(code), missing=missingGuideSteps.get(key);
-    const status=!key?'图文引导':missing?.size?'第 '+[...missing].sort().join('、')+' 步使用图文':'四步录屏';
+    const language=recordingLanguage(code);
+    const device=matchMedia('(max-width: 760px)').matches?'mobile':'desktop';
+    const missing=missingGuideSteps.get(device+'-'+language);
+    const status=missing?.size?'第 '+[...missing].sort().join('、')+' 步部分使用图文':'五步录屏（'+(language==='zh'?'中文':'英文')+'）';
     return localeLabel(code)+' · '+status;
   }).join(' ／ ');
 }
@@ -284,8 +286,8 @@ $('guide-preview').onclick=()=>action(async()=>{
   const cfg=readFormSafely(), locales=cfg.locales;
   const locale=$('config-preview-locale').value || cfg.default_locale;
   await loadPlayerLanguage(locale);
-  studioGuide??=createGuide({fallbackNotice:'本步录屏暂不可用，玩家将看到本地化图文。',onMediaStatus:(code,step,ready)=>{
-    const key=recordingLanguage(code);
+  studioGuide??=createGuide({fallbackNotice:'这段录屏暂不可用，玩家仍可查看图文。',onMediaStatus:(code,step,ready,device)=>{
+    const key=device+'-'+recordingLanguage(code);
     const steps=missingGuideSteps.get(key)||new Set();
     if(ready)steps.delete(step+1);else steps.add(step+1);
     missingGuideSteps.set(key,steps);

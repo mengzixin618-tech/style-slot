@@ -147,7 +147,7 @@ async function run(){
           await studio.click('#close-preview');
         }
         await player.goto(href);await checkLanguage(player,locale);
-        const drawStyle=await player.locator('#draw').evaluate(el=>{
+        const drawStyle=await player.locator('#shuffle').evaluate(el=>{
           const style=getComputedStyle(el);
           return {label:el.textContent.trim(),background:style.backgroundColor,text:style.color};
         });
@@ -213,7 +213,7 @@ async function run(){
           await player.emulateMedia({reducedMotion:'no-preference'});
           await player.goto(href);await checkLanguage(player,locale);
           await player.click('#prize-drawer summary');
-          await player.click('#draw');await player.click('#reveal-tags');
+          await player.click('#shuffle');await player.click('#reveal-tags');
           const modal=player.locator('#prize-dialog[open]');
           const impression=modal.locator('.printing-sheet.ticket-2');
           assert.equal(await impression.textContent(),'II');
@@ -248,7 +248,7 @@ async function run(){
           state.plays.push({prize_id:'DEMO',created_at:'2020-01-01T00:00:00Z',request_id:'past-day'});
           state.scenario='win';localStorage.setItem(stateKey(region),JSON.stringify(state));
         },region);
-        await player.click('#draw');await player.click('#reveal-tags');
+        await player.click('#shuffle');await player.click('#reveal-tags');
         const modal=player.locator('#prize-dialog[open]');
         await modal.locator('#prize-reveal > p').waitFor();
         assert((await modal.locator('#prize-reveal > p').innerText()).trim());

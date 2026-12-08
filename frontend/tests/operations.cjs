@@ -200,7 +200,7 @@ async function main(){
     await choose(player);
     await player.click('#prize-drawer summary');
     await player.locator('.pack-panel').screenshot({path:path.join(output,'fr-player-coupons.png')});
-    await player.locator('#draw').click();
+    await player.locator('#shuffle').click();
     await waitText(player,'#reveal-tags','Tout retourner');
     const tags=player.locator('#pack-tags .pack-tag');
     assert.equal(await tags.count(),4);

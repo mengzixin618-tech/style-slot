@@ -1,35 +1,77 @@
 dialog.onboarding,.onboarding *{box-sizing:border-box}
-dialog.onboarding{width:min(760px,calc(100vw - 28px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #c9c1b5;border-radius:12px;background:#fbf9f5;color:#211f1c;overflow:auto;box-shadow:0 12px 56px #201b1440;font:15px/1.5 system-ui,sans-serif}
-.onboarding::backdrop{background:#211e1b99}
+dialog.onboarding {
+ --guide-ink:#222222;
+ --guide-line:#e5e5e5;
+ --guide-wash:#f6f6f6;
+ --guide-muted:#666666;
+ width:min(940px,calc(100vw - 32px));
+ max-width:calc(100% - 12px - env(safe-area-inset-left) - env(safe-area-inset-right));
+ max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ padding:0;border:1px solid var(--guide-line);border-radius:4px;background:#fff;color:var(--guide-ink);
+ overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.18);
+ font:15px/1.5 Inter,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+}
+.onboarding::backdrop{background:rgba(0,0,0,.55)}
 .guide-shell{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 20px}
 .guide-bar,.guide-actions{display:flex;align-items:center;gap:10px}
-.guide-bar{border-bottom:1px solid #dad4ca;padding-bottom:10px}
+.guide-bar{border-bottom:1px solid var(--guide-line);padding-bottom:10px}
 .guide-name{min-width:0;overflow-wrap:anywhere;margin-inline-end:auto;font-weight:700}
-.onboarding select{max-width:48%;min-width:0;padding:6px;color:inherit;border:1px solid #c9c1b5;border-radius:4px;background:#fff;font:inherit}
-.onboarding button{font:inherit;cursor:pointer;color:inherit;background:#fff;border:1px solid #c9c1b5;padding:6px 12px;border-radius:6px;min-height:42px;touch-action:manipulation}
-.onboarding button:focus-visible,.onboarding select:focus-visible{outline:2px solid #a35a2a;outline-offset:2px}
+.onboarding select{max-width:48%;min-width:0;padding:6px;color:inherit;border:1px solid var(--guide-line);border-radius:2px;background:#fff;font:inherit}
+.onboarding button{font:inherit;cursor:pointer;color:inherit;background:#fff;border:1px solid var(--guide-line);padding:6px 12px;border-radius:2px;min-height:42px;touch-action:manipulation}
+.onboarding :is(select,.guide-back,.guide-motion,.guide-retry):hover:not(:disabled){border-color:var(--guide-ink)}
+.onboarding button:focus-visible,.onboarding select:focus-visible{outline:2px solid var(--guide-ink);outline-offset:2px}
 .onboarding button:disabled{opacity:.45;cursor:default}
 .onboarding .guide-close{font-size:23px;line-height:1;width:42px;padding:0;border:0;background:transparent}
-.guide-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center}
+.guide-body{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,1.48fr);gap:24px;align-items:start}
 .guide-steps{display:flex;gap:5px}
-.guide-steps button{min-width:34px;padding:0 6px;background:transparent;border-color:transparent;border-bottom:3px solid #cdc6bb;border-radius:0;font-variant-numeric:tabular-nums}
-.guide-steps [aria-current=step]{border-bottom-color:#8b4828;color:#794022;font-weight:750}
-.onboarding h2{font:700 clamp(21px,3vw,32px)/1.18 system-ui,sans-serif;margin:18px 0 8px;overflow-wrap:anywhere}
+.guide-steps button{flex:1;min-width:28px;padding:0 6px;background:transparent;border-color:transparent;border-bottom:3px solid var(--guide-line);border-radius:0;color:var(--guide-muted);font-variant-numeric:tabular-nums}
+.guide-steps button:is(:hover,[aria-current=step]){border-color:transparent;border-bottom-color:#000;color:#000}
+.guide-steps [aria-current=step]{font-weight:700}
+.onboarding h2{font-size:clamp(21px,3vw,32px);font-weight:700;line-height:1.18;margin:18px 0 8px;overflow-wrap:anywhere}
 .guide-instruction{margin:0;line-height:1.55}
-.guide-media{position:relative;width:min(100%,calc(max(210px,100dvh - 200px)*4/7));aspect-ratio:4/7;justify-self:center;touch-action:pan-y;background:#f4f0e9;border-radius:6px;overflow:hidden;border:1px solid #d9d3c9}
+.guide-media{display:grid;gap:10px;justify-self:center;width:100%;min-width:0;touch-action:pan-y}
+.guide-media[data-layout=split]{
+ --clip-budget:calc(100dvh - 272px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ width:min(100%,max(240px,calc(var(--clip-budget)*.8)));
+}
+.guide-clip{min-width:0;border:1px solid var(--guide-line);border-radius:2px}
+.guide-clip-title{display:flex;gap:8px;align-items:center;min-height:28px;margin:0;padding:3px 6px;font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+.guide-clip-title span:first-child{background:#222;color:#fff;border-radius:2px;padding:2px 4px;font-variant-numeric:tabular-nums}
+.guide-clip-frame{position:relative;aspect-ratio:16/10;background:var(--guide-wash);overflow:hidden}
 .guide-media video,.guide-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .guide-poster{z-index:1;pointer-events:none}
 .onboarding [hidden]{display:none!important}
 .guide-actions{justify-content:flex-end;flex-wrap:wrap}
 .guide-actions .guide-back{margin-inline-end:auto}
-.guide-actions .guide-next{background:#25221e;border-color:#25221e;color:white}
-@media(max-width:620px){
- dialog.onboarding{width:min(440px,calc(100vw - 12px));max-height:calc(100dvh - 10px)}
+.guide-actions .guide-next{background:var(--guide-ink);border-color:var(--guide-ink);color:#fff;font-weight:700}
+.guide-actions .guide-next:hover{background:#000;border-color:#000}
+@media(max-width:760px){
+ dialog.onboarding{width:min(440px,calc(100vw - 12px));max-height:calc(100dvh - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
  .guide-shell{gap:8px;padding:8px 10px 10px}
  .guide-bar{padding-bottom:4px;gap:5px}.guide-bar select{font-size:13px}
  .guide-body{grid-template-columns:minmax(0,1fr);gap:8px}.guide-steps{gap:4px}
- .guide-steps button{flex:1;min-height:32px}
+ .guide-steps button{flex:1;min-height:40px}
  .onboarding h2{font-size:21px;margin:7px 0 3px}.guide-instruction{font-size:14px}
- .guide-media{width:min(100%,calc(max(166px,100dvh - 255px)*4/7))}.guide-actions{gap:5px}
+ .guide-media{width:min(100%,calc(max(220px,100dvh - 240px)*4/7))}
+ .guide-clip-frame{aspect-ratio:4/7}
+ .guide-media[data-layout=split]{
+   --clip-budget:calc(100dvh - 328px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+   width:min(100%,max(245px,calc(var(--clip-budget)*.55714)));
+ }
+ .guide-media[data-layout=split] .guide-clip-frame{aspect-ratio:390/350}
+ .guide-actions{position:sticky;bottom:0;z-index:3;gap:5px;background:#fff;padding-block:4px}
 }
-.guide-fallback{color:#6a5138;font-size:13px;margin:0}
+@media(max-height:450px){
+ .guide-shell{gap:8px;padding-block:8px}
+}
+.guide-fallback{color:var(--guide-muted);font-size:13px;margin:0}
+.guide-loading{position:absolute;z-index:2;inset-block-start:8px;inset-inline:8px auto;max-inline-size:calc(100% - 16px);margin:0;padding:5px 8px;border:1px solid var(--guide-line);border-radius:2px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);color:var(--guide-ink);font-size:12px;pointer-events:none}
+.guide-loading:empty{padding:0;border:0}
+.guide-loading:not(:empty)::before{content:"";display:inline-block;inline-size:6px;block-size:6px;margin-inline-end:6px;border-radius:50%;background:var(--guide-ink);vertical-align:1px}
+.guide-recovery{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:6px}
+.onboarding .guide-retry{min-height:40px}
+@media(prefers-reduced-motion:no-preference){
+ .guide-loading:not(:empty)::before{animation:guide-loading-pulse 1.4s ease-in-out infinite alternate}
+ @keyframes guide-loading-pulse{from{opacity:.45}to{opacity:1}}
+}

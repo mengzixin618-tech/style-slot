@@ -181,7 +181,9 @@ async function createAvatarTurntable(stage, manifest, assetSource, front) {
 
   function turn(frame) {
     if (!availableFrames(requestedItems, requestedSize).includes(frame)) return;
+    const changed = requested !== frame;
     requested = frame;
+    if (changed) stage.dispatchEvent(new Event('turntableturn'));
     if (requested !== index || requestedItems !== worn || stage.dataset.pendingAngle) void refresh();
   }
 

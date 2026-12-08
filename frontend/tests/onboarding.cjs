@@ -39,10 +39,10 @@ async function run() {
       const {recordingLanguage}=await import('/onboarding.js');
       return [...new Set(locales.map(recordingLanguage))];
     },locales);
-    for(const key of mediaKeys){
-      assert(key,'Every configurable market has a localized guide');
-      for(let i=1;i<=4;i++)for(const ext of ['mp4','webp']){
-        assert(statSync(path.join(__dirname,'../assets/onboarding/v1',key,i+'.'+ext)).size>0);
+    assert.deepEqual(mediaKeys.sort(),['en','zh']);
+    for(const device of ['desktop','mobile'])for(const key of mediaKeys){
+      for(const clip of ['1','2a','2b','3a','3b','4','5'])for(const ext of ['mp4','webp']){
+        assert(statSync(path.join(__dirname,'../assets/onboarding/v1',device,key,clip+'.'+ext)).size>0);
       }
     }
     const group = name=>ops.locator('#group-'+name).evaluate(d=>{d.open=true;});
@@ -50,6 +50,12 @@ async function run() {
     assert.equal(await ops.isChecked('#guide-enabled'),false);
     const baseUrl=service.base+'/ai-fitting.html?activity_id='+config.activity_id;
     const player=await desktop.newPage();observe(player);
+    const previousSeen='style-slot.ai-photo.v1.guide.FR.'+config.activity_id+'.v1';
+    await player.addInitScript(key=>{
+      localStorage.setItem(key,'seen');
+      localStorage.setItem(key+'.5step','seen');
+      localStorage.setItem(key+'.5step-v2','seen');
+    },previousSeen);
     await player.goto(baseUrl);
     await player.waitForSelector('#character-picker[open]');
     assert(await player.isHidden('#guide-entry'));
@@ -61,7 +67,48 @@ async function run() {
     };
     const guide=p=>p.locator('dialog.onboarding[open]');
     const atStep=(p,i)=>p.waitForFunction(i=>document.querySelector('.guide-steps [aria-current=step]')?.textContent===String(i),i);
-    const ready=p=>p.waitForFunction(()=>document.querySelector('.onboarding[open] video')?.readyState>=2);
+    const ready=p=>p.waitForFunction(()=>{
+      const videos=[...document.querySelectorAll('.onboarding[open] video')];
+      return videos.length&&videos.every(video=>video.readyState>=2);
+    });
+    const centeredEntry=async(page,title)=>{
+      const button=page.locator('#guide-entry');
+      assert.equal(await button.innerText(),title);
+      const geometry=await button.evaluate(el=>{
+        const range=document.createRange();range.selectNodeContents(el);
+        const text=range.getBoundingClientRect(),box=el.getBoundingClientRect();
+        const mid=(rect,axis,size)=>rect[axis]+rect[size]/2;
+        return {x:Math.abs(mid(text,'x','width')-mid(box,'x','width')),
+          y:Math.abs(mid(text,'y','height')-mid(box,'y','height')),
+          overflow:document.documentElement.scrollWidth>innerWidth,
+          sticky:document.querySelector('header').offsetHeight+document.querySelector('.mode-bar').offsetHeight,
+          width:innerWidth};
+      });
+      assert(geometry.x<=1.5&&geometry.y<=1.5,JSON.stringify(geometry));
+      assert(!geometry.overflow&&(geometry.width>760||geometry.sticky<=125),JSON.stringify(geometry));
+    };
+    const split=async(page,device,locale,step,fit=false)=>{
+      await ready(page);
+      const metrics=await guide(page).evaluate((dialog,{device,locale,step})=>{
+        const tiles=[...dialog.querySelectorAll('.guide-clip')];
+        const media=dialog.querySelector('.guide-media');
+        const clips=tiles.map(tile=>tile.dataset.clip);
+        const urls=tiles.map(tile=>tile.querySelector('.guide-poster').getAttribute('src'));
+        const ratios=tiles.map(tile=>{
+          const video=tile.querySelector('video');
+          const bounds=tile.querySelector('.guide-clip-frame').getBoundingClientRect();
+          return Math.abs(bounds.width/bounds.height-video.videoWidth/video.videoHeight)<.02;
+        });
+        return {layout:media.dataset.layout,device:media.dataset.device,clips,ratios,
+          urls:urls.every((url,i)=>url.endsWith('/'+device+'/'+locale+'/'+step+['a','b'][i]+'.webp')),
+          scroll:dialog.scrollHeight-dialog.clientHeight,
+          overflow:dialog.scrollWidth>dialog.clientWidth+1};
+      },{device,locale,step});
+      assert.equal(metrics.layout,'split');assert.equal(metrics.device,device);
+      assert.deepEqual(metrics.clips,[step+'a',step+'b']);
+      assert(metrics.urls&&metrics.ratios.every(Boolean)&&!metrics.overflow);
+      if(fit)assert(metrics.scroll<=1,'Split clips should fit vertically: '+JSON.stringify(metrics));
+    };
     const publish=async()=>{
       await group('publish');
       await ops.click('#validate-draft');
@@ -92,15 +139,41 @@ async function run() {
     assert.deepEqual(enabled.config.locales,config.locales);
     await player.goto(baseUrl);await ready(player);
     assert.equal(await guide(player).getAttribute('lang'),'fr-FR');
+    assert.equal(await guide(player).locator('.guide-steps button').count(),5);
     assert.equal(await player.locator('.onboarding video').evaluate(v=>v.paused),true);
-    await player.click('.guide-next');await ready(player);
+    await player.click('.guide-next');await split(player,'desktop','en',2,true);
+    assert.deepEqual(await player.locator('.onboarding video').evaluateAll(videos=>videos.map(v=>v.paused)),[true,true]);
     await player.click('.guide-motion');
-    await player.waitForFunction(()=>document.querySelector('.onboarding video').currentTime>.25);
+    await player.waitForFunction(()=>[...document.querySelectorAll('.onboarding video')].every(video=>video.currentTime>.25));
+    assert(await player.locator('.onboarding video').evaluateAll(([a,b])=>Math.abs(a.currentTime-b.currentTime)<.20));
+    await player.click('.guide-motion');
+    assert.deepEqual(await player.locator('.onboarding video').evaluateAll(videos=>videos.map(v=>v.paused)),[true,true]);
     await shot(player,'桌面-法语开包');
     await player.keyboard.press('ArrowRight');await atStep(player,3);
+    assert.match(await guide(player).locator('.guide-instruction').innerText(),/gros lot/);
     await player.selectOption('.guide-locales','en');await player.waitForSelector('.onboarding[lang=en]');await ready(player);
     assert.equal(await player.getAttribute('html','lang'),'en');await atStep(player,3);
+    assert.match(await guide(player).locator('.guide-instruction').innerText(),/chance to win a grand prize/);
+    assert.deepEqual(await guide(player).locator('.guide-clip-title span:last-child').allTextContents(),[
+      'Flip tags one by one','Tap “Reveal all” at once',
+    ]);
+    await centeredEntry(player,'How to play');
+    await split(player,'desktop','en',3,true);
+    const mobileRequests=[];
+    player.on('request',req=>{if(req.url().includes('/v1/mobile/en/')&&req.url().endsWith('.mp4'))mobileRequests.push(req.url());});
+    await player.setViewportSize({width:390,height:844});
+    await guide(player).locator('.guide-media[data-device=mobile]').waitFor();
+    await split(player,'mobile','en',3);
+    assert(mobileRequests.some(url=>url.endsWith('/3a.mp4'))&&mobileRequests.some(url=>url.endsWith('/3b.mp4')));
+    await player.setViewportSize({width:1280,height:800});
+    await guide(player).locator('.guide-media[data-device=desktop]').waitFor();
+    await split(player,'desktop','en',3,true);
+    await player.click('.guide-next');await atStep(player,4);await ready(player);
+    assert.match(await guide(player).locator('.guide-instruction').innerText(),/Wardrobe/);
+    await player.click('.guide-next');await atStep(player,5);await ready(player);
+    assert.match(await guide(player).locator('.guide-instruction').innerText(),/save, download or share/);
     await player.keyboard.press('Escape');await player.waitForSelector('#character-picker[open]');
+    assert.equal(await player.evaluate(key=>localStorage.getItem(key+'.5step-v3'),previousSeen),'seen');
     await player.click('[data-character="0"]');await player.click('#confirm-character');
     await player.click('#lang');await player.click('#language-dialog [data-locale="fr-FR"]');
     await player.click('#guide-entry');await ready(player);assert.equal(await guide(player).getAttribute('lang'),'fr-FR');
@@ -111,10 +184,11 @@ async function run() {
     await routeStudioApi(mobile,service.base,service.api);
     const phone=await mobile.newPage();observe(phone);
     await phone.goto(baseUrl+'&lang=zh');await ready(phone);
+    await centeredEntry(phone,'新手指引');
     await phone.waitForFunction(()=>document.querySelector('.onboarding video').currentTime>.15);
     const cdp=await mobile.newCDPSession(phone);
     const swipe=async direction=>{
-      const box=await phone.locator('.guide-media').boundingBox();
+      const box=await phone.locator('.guide-clip-frame').first().boundingBox();
       const x=box.x+box.width*(direction<0?.8:.2),y=box.y+box.height*.45;
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
       for(let dx=12;dx<=96;dx+=12){
@@ -123,22 +197,68 @@ async function run() {
       await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
     };
     await swipe(-1);
-    await atStep(phone,2);await ready(phone);
-    await phone.waitForFunction(()=>document.querySelector('.onboarding video').ended);
-    assert.equal(await phone.textContent('.guide-motion'),'重播');
+    await atStep(phone,2);await split(phone,'mobile','zh',2);
+    await phone.evaluate(()=>{
+      const videos=[...document.querySelectorAll('.onboarding video')];
+      let endedAt;
+      for(const video of videos){
+        video.addEventListener('ended',()=>{
+          if(videos.every(item=>item.ended))endedAt=performance.now();
+        },{once:true});
+        video.addEventListener('playing',()=>{
+          if(endedAt&&window.guideLoopWait==null)window.guideLoopWait=performance.now()-endedAt;
+        });
+        video.currentTime=video.duration-.18;
+      }
+    });
+    await phone.waitForFunction(()=>window.guideLoopWait!=null);
+    const wait=await phone.evaluate(()=>window.guideLoopWait);
+    assert(wait>=1150&&wait<=1700,'Unexpected loop duration: '+wait);
+    await phone.evaluate(()=>{
+      for(const video of document.querySelectorAll('.onboarding video'))video.currentTime=video.duration-.18;
+    });
+    await phone.waitForFunction(()=>[...document.querySelectorAll('.onboarding video')].every(video=>video.ended));
+    await phone.tap('.guide-motion');
+    await phone.waitForFunction(()=>[...document.querySelectorAll('.onboarding video')].every(video=>video.paused));
+    await phone.waitForTimeout(1300);
+    assert.deepEqual(await phone.locator('.onboarding video').evaluateAll(videos=>videos.map(v=>v.paused)),[true,true]);
     await phone.tap('.guide-motion');await phone.waitForFunction(()=>!document.querySelector('.onboarding video').paused);
     await shot(phone,'手机-中文开包');
     await phone.selectOption('.guide-locales','ar');await phone.waitForSelector('.onboarding[dir=rtl]');await atStep(phone,2);
-    await ready(phone);await shot(phone,'手机-阿拉伯语引导');
+    await split(phone,'mobile','en',2,true);await shot(phone,'手机-阿拉伯语引导');
     for(const size of [{width:320,height:568},{width:390,height:844}]){
       await phone.setViewportSize(size);
       assert(await phone.evaluate(()=>{const d=document.querySelector('.onboarding'),r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&d.scrollWidth<=d.clientWidth+1;}));
+      await centeredEntry(phone,'طريقة اللعب');
     }
-    await phone.route('**/assets/onboarding/v1/ar/3.mp4',r=>r.fulfill({status:404,body:''}));
+    await phone.route('**/assets/onboarding/v1/mobile/en/3a.mp4',r=>r.fulfill({status:404,body:''}));
     await swipe(1);await atStep(phone,3);
-    await phone.waitForFunction(()=>document.querySelector('.guide-motion').hidden && !document.querySelector('.guide-poster').hidden);
+    const failed=phone.locator('.guide-clip[data-clip="3a"][data-state=failed]');
+    await failed.waitFor();
+    assert(await failed.locator('.guide-poster').isVisible());
+    await phone.locator('.guide-clip[data-clip="3b"][data-state=ready]').waitFor();
+    assert(await phone.locator('.guide-motion').isEnabled());
     assert.equal(await guide(phone).getAttribute('lang'),'ar');
-    await phone.tap('.guide-next');await atStep(phone,4);await ready(phone);
+    await failed.locator('.guide-fallback').waitFor();
+    await phone.unroute('**/assets/onboarding/v1/mobile/en/3a.mp4');
+    await failed.locator('.guide-retry').tap();await split(phone,'mobile','en',3);
+
+    const stalled=[];
+    const slowChapter='**/assets/onboarding/v1/mobile/en/4.mp4';
+    await phone.route(slowChapter,route=>{stalled.push(route);});
+    const loading=phone.locator('.guide-clip[data-state=loading]');
+    await phone.tap('.guide-next');await atStep(phone,4);await loading.waitFor();
+    assert.match(await phone.locator('.guide-loading').innerText(),/الفيديو/);
+    await phone.tap('.guide-back');await atStep(phone,3);await ready(phone);
+    await phone.tap('.guide-next');await atStep(phone,4);await loading.waitFor();
+    await phone.locator('.guide-clip[data-state=failed]').waitFor({timeout:15000});
+    await phone.locator('.guide-fallback').waitFor();
+    assert(await phone.locator('.guide-poster').isVisible());
+    assert.equal(await guide(phone).getAttribute('dir'),'rtl');
+    await phone.unroute(slowChapter);
+    await Promise.all(stalled.map(route=>route.abort().catch(()=>{})));
+    await phone.tap('.guide-retry');await ready(phone);
+    await phone.tap('.guide-next');await atStep(phone,5);await ready(phone);
     await phone.tap('.guide-next');await phone.waitForSelector('#character-picker[open]');
     const unplayed=(await (await desktop.request.get(service.api+'/api/game/state?activity_id='+config.activity_id+'&user_id='+await phone.evaluate(()=>localStorage.getItem('style-slot.player.v1')))).json());
     assert.equal(unplayed.used_chances,0);
@@ -152,7 +272,7 @@ async function run() {
     assert(rollback.ok(),await rollback.text());
     assert.equal((await state()).config.gameplay_rules.onboarding,'v1');
     assert.deepEqual(errors,[]);
-    console.log('PASS studio draft, locale preview, publish/disable, desktop, touch, RTL, reduced motion, replay and missing media');
+    console.log(`PASS five guide steps, seen-key upgrade, centered navigation, split loop (${Math.round(wait)} ms) and pause, studio publish, breakpoints, RTL, reduced motion, timeout and independent retries`);
   } finally {await browser?.close();service.close();}
 }
 run().catch(error=>{console.error(error);process.exitCode=1;});

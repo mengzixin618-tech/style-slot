@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-loading-language><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f6"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=undo-removal"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"><link rel="stylesheet" href="./onboarding.css"></head>
+<html lang="zh-CN" data-loading-language><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=fitting-controls"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"><link rel="stylesheet" href="./onboarding.css"></head>
 <body><header><div class="bar">
   <div class="masthead"><a class="brand" href="#main">SHEIN STYLE</a><h1 lang="en" dir="ltr">#SHEINtrend Room</h1></div>
   <a id="studio-return" href="./studio.html" hidden>← <span data-i="campaignStudio"></span></a>
@@ -7,13 +7,15 @@
     <button id="dexBtn" aria-haspopup="dialog"><span data-i="dex">穿搭图鉴</span><b id="dex-nav-progress"></b></button>
     <button id="trophy-btn" aria-haspopup="dialog" data-i="trophyRoom">奖杯柜</button>
     <button id="albumBtn" aria-haspopup="dialog"><span data-i="collection">我的造型</span><b id="count">0</b></button>
-    <button type="button" id="guide-entry" aria-haspopup="dialog" hidden>?</button>
+    <button type="button" id="guide-entry" aria-haspopup="dialog" hidden>新手指引</button>
     <button id="lang" aria-label="中文 / English">EN</button>
   </nav>
 </div>
 <div id="removal-notice" hidden>
-  <span id="removal-message" role="status"></span>
-  <button id="undo-removal" type="button" data-i="undoRemoval" aria-describedby="removal-message">撤回</button>
+  <span id="removal-message"></span>
+  <button id="undo-removal" type="button" data-i="undoRemoval">撤回</button>
+  <button id="dismiss-removal" type="button" data-label="close" aria-label="关闭">×</button>
+  <span id="removal-progress" aria-hidden="true"></span>
 </div>
 </header>
 <aside id="entry-notice" aria-live="polite"><span id="entry-message">正在载入试衣间…</span> <a id="entry-retry" href="">重新加载</a></aside>
@@ -59,12 +61,20 @@
       <img class="layer-outerwear" data-slot="hat" alt="" draggable="false">
       <img src="/assets/front-hair.png" class="layer-front-hair" alt="" draggable="false">
     </div>
+    <div id="avatar-swipe-cue" aria-hidden="true" hidden>
+      <svg viewBox="0 0 28 16" fill="none"><path d="M25 8H4m6-6L4 8l6 6"/></svg>
+      <svg viewBox="0 0 28 16" fill="none"><path d="M3 8h21m-6-6 6 6-6 6"/></svg>
+    </div>
+  </div>
+  <div id="avatar-drag-cue" hidden>
+    <span id="avatar-drag-caption" aria-hidden="true"></span>
+    <button id="dismiss-avatar-cue" type="button" data-label="close" aria-label="关闭">×</button>
   </div>
   <div id="avatar-controls" hidden>
     <button id="avatar-left" type="button" data-label="avatarLeft">←</button>
     <output id="avatar-angle" aria-live="polite">0°</output>
     <button id="avatar-right" type="button" data-label="avatarRight">→</button>
-    <span id="avatar-drag-help" data-i="avatarDrag">左右拖动模特</span>
+    <span id="avatar-drag-help" aria-live="polite">左右拖动模特</span>
   </div>
   </div>
   <section class="outfit-dock" aria-labelledby="worn-heading">
@@ -107,9 +117,14 @@
   <p id="bag-loading" role="status" data-i="bagLoading">正在载入购物袋…</p>
   <div class="pack-controls"><button id="pack-left" type="button" disabled data-label="turnLeft">↶</button><small id="pack-help" data-i="packHelp">拖袋身旋转 · 向右拉带尾</small><button id="pack-right" type="button" disabled data-label="turnRight">↷</button></div>
   <div class="pack-actions"><button class="primary" id="shuffle" disabled data-i="spin">拉开丝带</button><button id="reveal-tags" type="button" class="primary" hidden></button><button id="skip-pack" type="button" hidden data-i="skip">跳过动画</button><button id="pack-mute" type="button" hidden data-i="packMute" aria-pressed="false">静音</button></div>
+  <p id="status" role="status"></p>
+  <div class="round-recovery" id="round-recovery" hidden>
+    <button type="button" id="round-sync"></button>
+    <button type="button" id="round-awards" aria-controls="campaign-owned"></button>
+  </div>
   </div>
   <div class="campaign-panel">
-  <div id="campaign" hidden><small id="campaign-name" dir="auto"></small><button id="draw" disabled></button><output id="chance"></output></div>
+  <div id="campaign" hidden><small id="campaign-name" dir="auto"></small><button id="draw" hidden disabled></button><output id="chance"></output></div>
   <div id="prize-preview-tools" hidden>
     <output id="preview-count" hidden></output>
     <a id="prize-preview-link" href="?prize_preview=1">不限次试抽</a>
@@ -119,7 +134,7 @@
     <button id="share-ootd" type="button" disabled></button> <button id="invite-friends" type="button"></button><input id="invite-link" readonly hidden aria-label="Invitation link">
   </section>
   <details id="campaign-owned" hidden><summary id="campaign-owned-title"></summary><div id="campaign-awards"></div></details>
-  <p id="status" role="status"></p></div>
+  </div>
   <article id="review-summary" hidden><strong id="review-title"></strong><p id="review-line"></p><button id="review-open" data-i="roastCard"></button></article>
   <details id="prize-drawer" class="prize-drawer"><summary data-i="prizeDrawer"></summary>
     <section id="campaign-offers" hidden aria-label="Campaign rewards"></section>
@@ -184,11 +199,11 @@
 <script src="./assets/pack-vendor/gsap.min.js" defer></script>
 <script src="./assets/pack-vendor/CustomEase.min.js" defer></script>
 <script src="./pack-model.js?v=atelier-bow-1" defer></script>
-<script src="./shopping-bag.js?v=fan-2" defer></script>
+<script src="./shopping-bag.js?v=pack-recovery" defer></script>
 <script src="./pack-audio.js?v=grand-cue" defer></script>
 <script src="./pack-win-effects.js?v=grand-cue" defer></script>
-<script src="./outfit-pack.js?v=grand-cue" defer></script>
+<script src="./outfit-pack.js?v=pack-layout" defer></script>
 <script src="./avatar-body.js?v=coverage-1" defer></script>
 <script src="./paper-doll.js?v=shoe-cutout-1" defer></script>
-<script src="./avatar-turntable.js?v=flat-collar-1" defer></script>
-<script src="./ai-fitting.js?v=paged-guide" defer></script></body></html>
+<script src="./avatar-turntable.js?v=fitting-controls" defer></script>
+<script src="./ai-fitting.js?v=fitting-controls" defer></script></body></html>
