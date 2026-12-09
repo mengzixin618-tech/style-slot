@@ -59,7 +59,6 @@
       "locales": [
         "ja"
       ],
-      "default_locale": "ja",
       "limits.reset_period": "none",
       "tiers.length": 2,
       "gameplay_rules.checkin_days_required": 7,
@@ -83,7 +82,6 @@
       "time_window.end",
       "limits.per_user_draws",
       "locales",
-      "default_locale",
       "limits.reset_period",
       "gameplay_rules.checkin_days_required",
       "tiers[0].reward.type",
@@ -133,7 +131,6 @@
       "locales": [
         "pt"
       ],
-      "default_locale": "pt",
       "limits.per_user_wins": null,
       "time_window.timezone": "America/Sao_Paulo",
       "tiers.length": 1,
@@ -155,7 +152,6 @@
       "time_window.end",
       "limits.per_user_draws",
       "locales",
-      "default_locale",
       "limits.per_user_wins",
       "time_window.timezone",
       "gameplay_rules.group_size",
@@ -176,7 +172,6 @@
       "locales": [
         "en"
       ],
-      "default_locale": "en",
       "limits.reset_period": "none",
       "limits.per_user_wins": null,
       "time_window.timezone": "Australia/Sydney",
@@ -193,7 +188,6 @@
       "time_window.end",
       "limits.per_user_draws",
       "locales",
-      "default_locale",
       "limits.reset_period",
       "limits.per_user_wins",
       "time_window.timezone",
@@ -210,7 +204,6 @@
       "locales": [
         "en"
       ],
-      "default_locale": "en",
       "limits.reset_period": "none",
       "gameplay_rules.invite_required": 3,
       "tiers[0].reward.type": "coupon",
@@ -230,7 +223,6 @@
       "time_window.end",
       "limits.per_user_draws",
       "locales",
-      "default_locale",
       "limits.reset_period",
       "gameplay_rules.invite_required",
       "tiers[0].reward.type",
@@ -249,7 +241,6 @@
       "locales": [
         "en"
       ],
-      "default_locale": "en",
       "limits.reset_period": "none",
       "limits.per_user_wins": null,
       "tiers.length": 2,
@@ -272,7 +263,6 @@
       "time_window.end",
       "limits.per_user_draws",
       "locales",
-      "default_locale",
       "limits.reset_period",
       "limits.per_user_wins",
       "gameplay_rules.share_bonus_draws",
@@ -294,7 +284,6 @@
       "locales": [
         "es"
       ],
-      "default_locale": "es",
       "limits.reset_period": "daily",
       "limits.per_user_wins": 1,
       "tiers.length": 3,
@@ -321,7 +310,6 @@
       "time_window.end",
       "limits.per_user_draws",
       "locales",
-      "default_locale",
       "limits.reset_period",
       "limits.per_user_wins",
       "tiers[0].reward.type",
@@ -344,14 +332,61 @@
       "tiers[0].stock_total": {
         "delta": 30
       }
-    }
+    },
+    "required": [
+      "tiers[*].probability",
+      "time_window.timezone",
+      "default_locale",
+      "tiers[*].stock_total"
+    ],
+    "explicit": [
+      "region",
+      "gameplay",
+      "time_window.start",
+      "time_window.end",
+      "limits.per_user_draws",
+      "locales",
+      "limits.reset_period",
+      "limits.per_user_wins",
+      "tiers[0].reward.type",
+      "tiers[0].reward.value",
+      "tiers[0].reward.currency",
+      "tiers[1].reward.type",
+      "tiers[1].reward.value",
+      "tiers[1].reward.currency",
+      "tiers[2].reward.type",
+      "tiers[3].reward.type",
+      "tiers[3].reward.value",
+      "tiers[0].stock_total"
+    ]
   },
   "M02": {
     "base": "G07",
     "status": "modified",
     "targets": {
       "limits.per_user_draws": 2
-    }
+    },
+    "required": [
+      "tiers[*].probability",
+      "time_window.timezone"
+    ],
+    "explicit": [
+      "region",
+      "gameplay",
+      "time_window.start",
+      "time_window.end",
+      "limits.per_user_draws",
+      "locales",
+      "limits.reset_period",
+      "limits.per_user_wins",
+      "gameplay_rules.share_bonus_draws",
+      "tiers[0].reward.type",
+      "tiers[0].reward.value",
+      "tiers[0].reward.currency",
+      "tiers[0].stock_total",
+      "tiers[1].reward.type",
+      "tiers[1].stock_total"
+    ]
   },
   "M03": {
     "base": "G01",
@@ -365,7 +400,32 @@
         "ar",
         "en"
       ]
-    }
+    },
+    "required": [
+      "tiers[*].probability",
+      "time_window.timezone",
+      "default_locale",
+      "tiers[*].stock_total"
+    ],
+    "explicit": [
+      "region",
+      "gameplay",
+      "time_window.start",
+      "time_window.end",
+      "limits.per_user_draws",
+      "locales",
+      "limits.reset_period",
+      "limits.per_user_wins",
+      "tiers[0].reward.type",
+      "tiers[0].reward.value",
+      "tiers[0].reward.currency",
+      "tiers[1].reward.type",
+      "tiers[1].reward.value",
+      "tiers[1].reward.currency",
+      "tiers[2].reward.type",
+      "tiers[3].reward.type",
+      "tiers[3].reward.value"
+    ]
   },
   "M04": {
     "base": "G05",
@@ -376,7 +436,23 @@
       "time_window.start": "12-01",
       "time_window.end": "12-07",
       "time_window.timezone": "Europe/Dublin"
-    }
+    },
+    "required": [
+      "tiers[*].probability",
+      "tiers[*].reward"
+    ],
+    "explicit": [
+      "region",
+      "gameplay",
+      "time_window.start",
+      "time_window.end",
+      "limits.per_user_draws",
+      "locales",
+      "limits.reset_period",
+      "limits.per_user_wins",
+      "time_window.timezone",
+      "tiers[*].stock_total"
+    ]
   },
   "X01": {
     "status": "blocked",

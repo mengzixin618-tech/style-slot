@@ -33,7 +33,6 @@
 - `time_window.end` = `"12-12"`
 - `limits.per_user_draws` = `1`
 - `locales` = `["ja"]`
-- `default_locale` = `"ja"`
 - `limits.reset_period` = `"none"`
 - `tiers.length` = `2`
 - `gameplay_rules.checkin_days_required` = `7`
@@ -69,7 +68,6 @@
 - `time_window.end` = `"12-07"`
 - `limits.per_user_draws` = `1`
 - `locales` = `["pt"]`
-- `default_locale` = `"pt"`
 - `limits.per_user_wins` = `null`
 - `time_window.timezone` = `"America/Sao_Paulo"`
 - `tiers.length` = `1`
@@ -90,7 +88,6 @@
 - `time_window.end` = `"06-21"`
 - `limits.per_user_draws` = `5`
 - `locales` = `["en"]`
-- `default_locale` = `"en"`
 - `limits.reset_period` = `"none"`
 - `limits.per_user_wins` = `null`
 - `time_window.timezone` = `"Australia/Sydney"`
@@ -106,7 +103,6 @@
 - `time_window.end` = `"12-31"`
 - `limits.per_user_draws` = `1`
 - `locales` = `["en"]`
-- `default_locale` = `"en"`
 - `limits.reset_period` = `"none"`
 - `gameplay_rules.invite_required` = `3`
 - `tiers[0].reward.type` = `"coupon"`
@@ -124,7 +120,6 @@
 - `time_window.end` = `"12-10"`
 - `limits.per_user_draws` = `1`
 - `locales` = `["en"]`
-- `default_locale` = `"en"`
 - `limits.reset_period` = `"none"`
 - `limits.per_user_wins` = `null`
 - `tiers.length` = `2`
@@ -146,7 +141,6 @@
 - `time_window.end` = `"08-20"`
 - `limits.per_user_draws` = `1`
 - `locales` = `["es"]`
-- `default_locale` = `"es"`
 - `limits.reset_period` = `"daily"`
 - `limits.per_user_wins` = `1`
 - `tiers.length` = `3`
@@ -188,5 +182,5 @@
 
 {"status":"clarification_required","issue":["region","ambiguous"]}
 
-单语言需求按唯一可用默认语言推导。G03 和 G05 点了奖品和库存但未写名次，按 1.4 不逐位置计入 AI-01；明说的奖品库存可额外按无序集合核验。G06 仅举一项奖品但未写档数，不计长度。G04 未说重置周期，只要求声明补全。G07 的题数不是标准键。X01 按协议 3.4 可仅拦截，团队另要求给可执行追问。M 的币种逐个应用于 coupon / product，追加以该次基准库存为起点。
+单语言只明说了 locales。默认语言唯一性由 AI-02 核对，避免对同一信息重复计分。M 类继承基准的补全要求。G03 和 G05 点了奖品和库存但未写名次，按 1.4 不逐位置计入 AI-01；明说的奖品库存可额外按无序集合核验。G06 仅举一项奖品但未写档数，不计长度。G04 未说重置周期，只要求声明补全。G07 的题数不是标准键。X01 按协议 3.4 可仅拦截，团队另要求给可执行追问。M 的币种逐个应用于 coupon / product，追加以该次基准库存为起点。
 
