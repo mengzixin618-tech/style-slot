@@ -34,7 +34,7 @@
         },
         "i18n": {
           "es": {
-            "name": "Cupón de 100 pesos"
+            "name": "Cupón de 100 MXN"
           }
         },
         "display": {
@@ -53,7 +53,7 @@
         },
         "i18n": {
           "es": {
-            "name": "Cupón de 30 pesos"
+            "name": "Cupón de 30 MXN"
           }
         },
         "display": {
@@ -83,22 +83,22 @@
     "no_prize": {
       "i18n": {
         "es": {
-          "text": "¡Casi lo logras! Vuelve a intentarlo en la próxima oportunidad."
+          "text": "Esta vez no hubo premio, ¡inténtalo de nuevo!"
         }
       }
     },
     "copy": {
       "es": {
-        "title": "¡Sorpresa de Regreso a Clases!",
-        "subtitle": "Abre tu caja misteriosa y descubre tu premio",
-        "cta": "Abrir mi caja",
+        "title": "Caja Misteriosa de Regreso a Clases",
+        "subtitle": "Abre tu caja y descubre tu sorpresa",
+        "cta": "Abrir caja",
         "rules": "Participa durante el periodo del evento según el límite de intentos."
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -110,7 +110,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",

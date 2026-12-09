@@ -180,7 +180,9 @@ class AIEngineTest(unittest.TestCase):
         with patch.object(llm, "_dispatch", return_value={"mode": "modified", "limits_patch": {"per_user_draws": 2}}):
             modified = adapter.modify({"input_text": "正在进行中，把每人基础参与机会从 1 次改为 2 次。",
                                        "base_config": base, "in_progress": True}, llm_client=llm)
-        self.assertEqual(modified["changes"], [{"path": "limits.per_user_draws", "before": 1, "after": 2}])
+        self.assertIn({"path": "limits.per_user_draws", "before": 1, "after": 2}, modified["changes"])
+        self.assertIn("source_prompt", [change["path"] for change in modified["changes"]])
+        self.assertEqual(modified["changes"], compute_config_changes(base, modified["config"]))
         self.assertEqual(modified["config"]["copy"], base["copy"])
         self.assertIn("基础可参与 2 次", modified["summary"])
 
@@ -350,7 +352,7 @@ class AIEngineTest(unittest.TestCase):
         cfg = gen["config"]
         self.assertEqual(cfg["region"], "AU")
         self.assertEqual(cfg["time_window"]["start"], "2026-06-15T00:00:00+10:00")
-        self.assertEqual([a["path"] for a in cfg["assumptions"]], ["tiers[*].probability"])
+        self.assertEqual([a["path"] for a in cfg["assumptions"]], ["tiers[*].reward", "tiers[*].probability"])
         self.assertTrue(validate_config(cfg)["passed"])
         self.assertIn("澳大利亚站", gen["summary"])
         self.assertEqual(export_minimal_config(cfg)["per_user_draws"], 5)
@@ -368,7 +370,8 @@ class AIEngineTest(unittest.TestCase):
             llm_client=llm,
         )
         self.assertEqual(mod["status"], "modified")
-        self.assertEqual(mod["changes"], [{"path": "tiers[0].stock_total", "before": 300, "after": 330}])
+        self.assertIn({"path": "tiers[0].stock_total", "before": 300, "after": 330}, mod["changes"])
+        self.assertEqual(mod["changes"], compute_config_changes(cfg, mod["config"]))
 
         # Unsafe hot update (changing reset_period while in_progress=True) is blocked
         unsafe = adapter.modify(

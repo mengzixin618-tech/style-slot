@@ -34,7 +34,7 @@
         },
         "i18n": {
           "pt": {
-            "name": "Cupom de Aniversário"
+            "name": "Cupom de BRL 100"
           }
         },
         "display": {
@@ -50,22 +50,22 @@
     "no_prize": {
       "i18n": {
         "pt": {
-          "text": "Não foi dessa vez, mas continue participando e convide mais amigos!"
+          "text": "Não foi desta vez, fique de olho nas próximas oportunidades."
         }
       }
     },
     "copy": {
       "pt": {
-        "title": "Aniversário de Ouro: Monte seu Grupo e Ganhe",
-        "subtitle": "Convide amigos, forme um grupo de 3 e concorra a cupons de R$ 100",
-        "cta": "Formar Grupo",
+        "title": "Aniversário de comemoração",
+        "subtitle": "Monte seu grupo de 3 e participe",
+        "cta": "Participar agora",
         "rules": "Participe dentro do período do evento para concorrer a cupons limitados."
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -77,7 +77,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",

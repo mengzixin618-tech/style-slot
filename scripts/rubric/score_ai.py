@@ -177,8 +177,9 @@ def copy_checks(cfg):
             if types and reward["type"] not in types:
                 yield path, reward["type"], s
         else:
-            for m in re.finditer(r"(?:(USD|EUR|GBP|BRL|SGD|MXN|AUD|JPY|SAR|[$£€])\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(USD|EUR|GBP|BRL|SGD|MXN|AUD|JPY|SAR|积分|points?\b|puntos\b|ポイント))", s, re.I):
+            for m in re.finditer(r"(?:(USD|EUR|GBP|BRL|SGD|MXN|AUD|JPY|SAR|R\$|A\$|S\$|MX\$|[$£€])\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(USD|EUR|GBP|BRL|SGD|MXN|AUD|JPY|SAR|积分|points?\b|puntos\b|ポイント))", s, re.I):
                 unit = (m[1] or m[4]).upper()
+                unit = {"R$":"BRL","A$":"AUD","S$":"SGD","MX$":"MXN"}.get(unit,unit)
                 relevant = [r for r in rewards if r.get("currency") == unit or
                             unit in "$£€" and r.get("currency") in {"$": ("USD","AUD","MXN","SGD","CAD"), "£": ("GBP",), "€": ("EUR",)}[unit] or
                             unit not in currency_codes | {"$", "£", "€"} and r["type"] == "points"]
@@ -295,7 +296,7 @@ def evaluate(tid, out, spec, base=None):
 
 def snapshot_rows(root, tid, cfg):
     rows=[]
-    before,after=[read(root/"stats_snapshots"/f"{tid}_{side}.json") for side in ("before","after")]
+    before,after=[read(root/"stats_snapshots"/f"{tid}_{side}.json").get("stats",{}) for side in ("before","after")]
     def check(p,e,a,ok):
         rows.append(("OPS-05",tid,p,e,a,bool(ok)))
     for k in ("total_draws","unique_users"):

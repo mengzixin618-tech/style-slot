@@ -34,7 +34,7 @@
         },
         "i18n": {
           "en": {
-            "name": "£20 New Year Coupon"
+            "name": "GBP 20 coupon"
           }
         },
         "display": {
@@ -49,22 +49,22 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "Thanks for joining! Keep inviting friends for more chances to win."
+          "text": "No prize this time. Better luck next time!"
         }
       }
     },
     "copy": {
       "en": {
-        "title": "New Year Countdown: Invite Friends, Win Rewards",
-        "subtitle": "Invite friends to help and unlock your New Year surprise",
-        "cta": "Invite Friends to Help",
+        "title": "New Year Countdown",
+        "subtitle": "Invite friends to unlock your draw",
+        "cta": "Invite Friends",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -76,7 +76,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",

@@ -35,10 +35,10 @@
         },
         "i18n": {
           "ar": {
-            "name": "قسيمة 50 دولار"
+            "name": "قسيمة بقيمة 50 USD"
           },
           "en": {
-            "name": "50 USD Coupon"
+            "name": "USD 50 coupon"
           }
         },
         "display": {
@@ -57,10 +57,10 @@
         },
         "i18n": {
           "ar": {
-            "name": "قسيمة 15 دولار"
+            "name": "قسيمة بقيمة 15 USD"
           },
           "en": {
-            "name": "15 USD Coupon"
+            "name": "USD 15 coupon"
           }
         },
         "display": {
@@ -81,7 +81,7 @@
             "name": "شحن مجاني"
           },
           "en": {
-            "name": "Free Shipping"
+            "name": "Free shipping"
           }
         },
         "display": {
@@ -102,7 +102,7 @@
             "name": "100 نقطة"
           },
           "en": {
-            "name": "100 Points"
+            "name": "100 points"
           }
         },
         "display": {
@@ -114,31 +114,31 @@
     "no_prize": {
       "i18n": {
         "ar": {
-          "text": "حظ أوفر في المرة القادمة! استمر في التسوق واستمتع بالعروض."
+          "text": "حظ أوفر في المرة القادمة"
         },
         "en": {
-          "text": "Better luck next time! Keep shopping and enjoy the deals."
+          "text": "Better luck next time"
         }
       }
     },
     "copy": {
       "ar": {
         "title": "عجلة الحظ لتخفيضات نهاية العام",
-        "subtitle": "أدر العجلة واربح جوائز رائعة",
+        "subtitle": "جرّب حظك واحصل على مكافآت حصرية",
         "cta": "أدر العجلة",
         "rules": "شارك خلال فترة الفعالية لفرصة الفوز بجوائز محدودة الكمية."
       },
       "en": {
         "title": "Year-End Mega Sale Lucky Wheel",
-        "subtitle": "Spin the wheel and win amazing prizes",
+        "subtitle": "Spin to win exclusive rewards",
         "cta": "Spin Now",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": true,
@@ -150,7 +150,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",

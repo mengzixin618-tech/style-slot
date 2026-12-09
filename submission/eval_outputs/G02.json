@@ -34,7 +34,7 @@
         },
         "i18n": {
           "ja": {
-            "name": "指定商品1円購入"
+            "name": "1 JPY 指定商品購入権"
           }
         },
         "display": {
@@ -52,7 +52,7 @@
         },
         "i18n": {
           "ja": {
-            "name": "500ポイント"
+            "name": "500 ポイント"
           }
         },
         "display": {
@@ -67,22 +67,22 @@
     "no_prize": {
       "i18n": {
         "ja": {
-          "text": "残念ながら今回ははずれです。またのご参加をお待ちしております！"
+          "text": "今回は当選しませんでした。またのご参加をお待ちしています。"
         }
       }
     },
     "copy": {
       "ja": {
-        "title": "7日間チェックインで抽選チャンス！",
-        "subtitle": "毎日チェックインして、豪華賞品を当てよう",
+        "title": "毎日チェックインして抽選チャンスをGET",
+        "subtitle": "7日間連続チェックインで抽選に参加できます",
         "cta": "今すぐチェックイン",
         "rules": "開催期間中に条件を達成すると抽選に参加できます。"
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -94,7 +94,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",

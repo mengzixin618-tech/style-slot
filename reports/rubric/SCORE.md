@@ -7,29 +7,15 @@
 | 项目 | 通过/计数 | 估分 |
 |---|---:|---:|
 | AI-01 | 122/122 | 12.00/12 |
-| AI-02 | 11/12 | 3.67/4 |
-| AI-03 | 6/8 | 1.50/2 |
-| AI-04 | 0/4 | 0.00/5 |
-| AI-05 | 1/2 | 1.00/2 |
+| AI-02 | 12/12 | 4.00/4 |
+| AI-03 | 8/8 | 2.00/2 |
+| AI-04 | 4/4 | 5.00/5 |
+| AI-05 | 2/2 | 2.00/2 |
 
-合计 18.17/25。
+合计 25.00/25。
 
 ## 失分和快照缺口
 
-- AI-03 · eval_outputs/G03.json · tiers[*].reward · 期望 "每个字段均声明" · 实际 ["default_locale", "tiers[*].probability"]
-- AI-02 · eval_outputs/G04.json · copy.pt.subtitle · 期望 "奖池中的币种与数值" · 实际 "$ 100"
-- AI-03 · eval_outputs/G05.json · tiers[*].reward · 期望 "每个字段均声明" · 实际 ["tiers[*].probability"]
-- AI-04 · eval_outputs/M01.json · assumptions[3].value · 期望 "changes 中声明" · 实际 null
-- AI-04 · eval_outputs/M01.json · source_prompt · 期望 "changes 中声明" · 实际 null
-- AI-04 · eval_outputs/M02.json · source_prompt · 期望 "changes 中声明" · 实际 null
-- AI-04 · eval_outputs/M03.json · source_prompt · 期望 "changes 中声明" · 实际 null
-- AI-04 · eval_outputs/M04.json · source_prompt · 期望 "changes 中声明" · 实际 null
-- AI-05 · eval_outputs/X01.json · questions · 期望 "非空追问（团队要求）" · 实际 []
-- OPS-05 · stats_snapshots/M02_before/after.json · total_draws · 期望 null · 实际 null
-- OPS-05 · stats_snapshots/M02_before/after.json · unique_users · 期望 null · 实际 null
-- OPS-05 · stats_snapshots/M02_before/after.json · before.total_draws · 期望 ">=100" · 实际 null
-- OPS-05 · stats_snapshots/M02_before/after.json · issued · 期望 {} · 实际 {}
-- OPS-05 · stats_snapshots/M02_before/after.json · stock_total · 期望 {"T1_COUPON_30": 200, "T2_FREESHIP": 1000} · 实际 {}
 
 ## 生成类逐槽位核对
 

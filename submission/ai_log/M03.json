@@ -3,9 +3,9 @@
   "input_text": "把 G01 的中东转盘复制一份给沙特阿拉伯站，币种换成沙特里亚尔，时间和次数保持不变，阿拉伯语和英语。",
   "calls": [
     {
-      "called_at": "2026-12-09T13:39:00+08:00",
+      "called_at": "2026-12-09T13:44:46+08:00",
       "model": "deepseek-flash",
-      "raw_output": "{\n  \"mode\": \"reused\",\n  \"target_region\": \"SA\",\n  \"new_activity_id\": \"g01_sa_wheel_2026\",\n  \"locales_patch\": null,\n  \"default_locale_patch\": null,\n  \"time_patch\": {\n    \"start_date\": null,\n    \"end_date\": null,\n    \"timezone_hint\": null\n  },\n  \"limits_patch\": {\n    \"per_user_draws\": null,\n    \"per_user_wins\": null,\n    \"reset_period\": null\n  },\n  \"gameplay_rules_patch\": {},\n  \"tier_patches\": [\n    {\n      \"index\": 0,\n      \"stock_set\": null,\n      \"stock_delta\": null,\n      \"probability_set\": null,\n      \"reward_value_set\": null,\n      \"reward_type_set\": null\n    },\n    {\n      \"index\": 1,\n      \"stock_set\": null,\n      \"stock_delta\": null,\n      \"probability_set\": null,\n      \"reward_value_set\": null,\n      \"reward_type_set\": null\n    },\n    {\n      \"index\": 2,\n      \"stock_set\": null,\n      \"stock_delta\": null,\n      \"probability_set\": null,\n      \"reward_value_set\": null,\n      \"reward_type_set\": null\n    },\n    {\n      \"index\": 3,\n      \"stock_set\": null,\n      \"stock_delta\": null,\n      \"probability_set\": null,\n      \"reward_value_set\": null,\n      \"reward_type_set\": null\n    }\n  ],\n  \"copy_patch\": {},\n  \"theme_patch\": {},\n  \"newly_explicit_paths\": [\n    \"region\",\n    \"tiers[*].reward.currency\"\n  ],\n  \"issues\": [],\n  \"questions\": []\n}"
+      "raw_output": "{\"mode\":\"reused\",\"target_region\":\"SA\",\"locales_patch\":[\"ar\",\"en\"],\"default_locale_patch\":\"ar\",\"time_patch\":{\"start_date\":\"2026-11-20\",\"end_date\":\"2026-12-05\",\"timezone_hint\":\"Asia/Riyadh\"},\"limits_patch\":{\"per_user_draws\":3,\"per_user_wins\":1,\"reset_period\":\"none\"},\"newly_explicit_paths\":[\"region\",\"locales\",\"time_window\",\"limits\"]}"
     }
   ],
   "validation": {
@@ -13,5 +13,5 @@
     "errors": []
   },
   "output_file": "eval_outputs/M03.json",
-  "output_sha256": "db4fc092398aa3931524b7c11f48b10e2a6ac182bdb2176845965b62056f72d5"
+  "output_sha256": "e91569d553f28b5ab8ca97a1034c96f26a79cde91e74fe7ac6c08210d0f0c279"
 }

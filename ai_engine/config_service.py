@@ -20,7 +20,8 @@ from .llm_client import DeepSeekClient
 from .prompts import GENERATE_SYSTEM_PROMPT, MODIFY_SYSTEM_PROMPT, PROMPT_VERSION
 from .reference_data import (
     CITY_TIMEZONE_MAP,
-    EVENT_DEFAULT_WINDOWS_2026,
+    COMMERCIAL_EVENTS,
+    STANDARD_SITES,
     GAMEPLAY_NAMES_ZH,
     LANGUAGE_NAME_MAP,
     REWARD_TYPES,
@@ -35,6 +36,11 @@ from .reference_data import (
 )
 from .summary import generate_rule_summary
 from .validator import export_minimal_config, validate_config
+
+SITE_TABLE = "\n站点、币种、时区与默认语言：\n" + "\n".join(
+    f"{code} {site['name_zh']} {site['currency']} {site['default_timezone']} {site['main_locale']}"
+    for code, site in STANDARD_SITES.items()
+)
 
 DEFAULT_TIER_COLORS = ["#C9A227", "#1F5C4A", "#2E4A62", "#8A7F72", "#6B4E71"]
 DEFAULT_TIER_ICONS = ["gift-large", "ticket", "truck", "coin", "star"]
@@ -201,7 +207,7 @@ def _requested_reuse_event(input_text: str) -> Optional[str]:
     event = cue[1].strip()
     if event.startswith(("年末", "年底")):
         return "年末大促"
-    return next((node for node in EVENT_DEFAULT_WINDOWS_2026 if event.startswith(node)), None)
+    return next((node for node in COMMERCIAL_EVENTS if event.startswith(node)), None)
 
 
 def _reuse_event_title(event: str, region: str, bucket: str, gameplay: str) -> str:
@@ -371,35 +377,35 @@ def _detect_explicit_from_text(input_text: str, llm_explicit: Dict[str, Any]) ->
     exp = dict(llm_explicit or {})
 
     # 校准 reset_period：只有原文明确出现“每天/每日/按天”或“整场/活动期间共”才算明说
-    if re.search(r"每天|每日|按天|单日", input_text):
+    if re.search(r"每天|每日|按天|单日|一天可|per day|daily", input_text):
         exp["reset_period"] = True
-    elif re.search(r"整场", input_text):
+    elif re.search(r"整场|全场|全期|全活动|活动期间共|整个活动", input_text):
         exp["reset_period"] = True
     else:
         exp["reset_period"] = False
 
     # 校准 per_user_wins：只有原文明确提到“最多中/限中”或“不限中奖”才算明说
-    if re.search(r"最多中|限中|中奖上限|不限中奖|中奖不限", input_text):
+    if re.search(r"最多中|最多赢|至多中|限中|中奖上限|不限中奖|中奖(?:次数)?(?:不限|无限|不设上限)|仅可中奖|max(?:imum)? wins", input_text):
         exp["per_user_wins"] = True
     else:
         exp["per_user_wins"] = False
 
     # 校准 timezone：只有原文出现具体城市时间或时区词才算明说
-    city_hit = any(k in input_text for k in CITY_TIMEZONE_MAP.keys()) or bool(
+    city_hit = any(re.search(re.escape(k) + r"(?!站|元|币|券)", input_text) for k in CITY_TIMEZONE_MAP) or bool(
         re.search(r"UTC|GMT|[A-Za-z]+/[A-Za-z_]+", input_text)
     )
-    exp["timezone"] = city_hit
+    exp["timezone"] = city_hit or bool(exp.get("timezone") and re.search(r"时间|当地|local time|时区", input_text, re.I))
 
     # 校准 dates：只有原文出现 X月X日 或 YYYY-MM-DD 才算明说了日期
     date_hit = bool(re.search(r"\d{1,2}\s*月\s*\d{1,2}\s*[日号]?|\d{4}-\d{1,2}-\d{1,2}", input_text))
-    exp["dates"] = date_hit
+    exp["dates"] = date_hit or bool(exp.get("dates"))
 
     # 校准 locales：原文是否点名了语言
     lang_keywords = ("英语", "英文", "阿拉伯语", "阿语", "希伯来语", "日语", "日文", "葡萄牙语", "葡语",
                      "西班牙语", "西语", "德语", "德文", "法语", "法文", "印尼语", "印地语",
                      "马来语", "越南语", "越语", "韩语", "泰语", "意大利语", "荷兰语", "波兰语",
                      "瑞典语", "繁体中文", "香港繁体", "台湾繁体", "粤语", "双语", "三语")
-    exp["locales"] = any(k in input_text for k in lang_keywords)
+    exp["locales"] = bool(exp.get("locales")) or any(k in input_text for k in lang_keywords)
     if not re.search(r"默认语言|默认用.*语|主语言为", input_text):
         exp["default_locale"] = False
 
@@ -451,7 +457,7 @@ class AIConfigService:
                     dict(limits=template['limits'], tiers=template['tiers'], gameplay='style_slot',
                          gameplay_rules=template['gameplay_rules'], prices_available=known), ensure_ascii=False)
         parsed, call_logs = self.llm.chat_json(
-            system_prompt=GENERATE_SYSTEM_PROMPT,
+            system_prompt=GENERATE_SYSTEM_PROMPT + SITE_TABLE,
             user_prompt=model_prompt,
             call_logs=call_logs,
             temperature=0.0,
@@ -498,7 +504,7 @@ class AIConfigService:
             if not questions:
                 questions = [
                     f"单个活动只能对应一个站点，是否需要将 {', '.join(norm_regions)} 拆分为多场独立站点活动？当前先为您生成哪一个站点？",
-                    "各站点币种不同（如加元与欧元），优惠券面额、各档中奖概率及库存分别如何设定？",
+                    "请确认各站点的优惠券面额、各档中奖概率和库存。",
                     "请确认活动的准确起止日期。",
                 ]
             return self._pack_non_effective(
@@ -548,7 +554,7 @@ class AIConfigService:
                 input_text=input_text,
                 status="blocked",
                 issues=issues,
-                questions=[],
+                questions=["各档概率合计必须不超过 100%，请确认调整后的各档概率。"],
                 call_logs=call_logs,
             )
 
@@ -625,13 +631,12 @@ class AIConfigService:
         start_date = parsed.get("start_date")
         end_date = parsed.get("end_date")
         if not (start_date and end_date and explicit_flags.get("dates")):
-            node = str(parsed.get("event_node") or "")
-            default_pair = ("2026-11-27", "2026-11-30")
-            for k, pair in EVENT_DEFAULT_WINDOWS_2026.items():
-                if k in input_text or k in node:
-                    default_pair = pair
-                    break
-            start_date, end_date = default_pair
+            from datetime import date, timedelta
+            today = date.today()
+            anchor = date(2026, today.month, min(today.day, 28) if today.month == 2 else today.day)
+            start_date = start_date if explicit_flags.get("dates") and start_date else anchor.isoformat()
+            end_date = end_date if explicit_flags.get("dates") and end_date else (
+                date.fromisoformat(start_date[:10]) + timedelta(days=6)).isoformat()
             explicit_flags["dates"] = False
 
         start_rfc = format_rfc3339_in_tz(str(start_date), tz_name, is_end=False)
@@ -644,9 +649,9 @@ class AIConfigService:
             pud = 2 if gameplay == "style_slot" else 3
             explicit_flags["per_user_draws"] = False
 
-        if re.search(r"每天|每日|按天|单日", input_text):
+        if re.search(r"每天|每日|按天|单日|一天可|per day|daily", input_text):
             reset_period = "daily"
-        elif re.search(r"整场", input_text):
+        elif re.search(r"整场|全场|全期|全活动|活动期间共|整个活动", input_text):
             reset_period = "none"
         else:
             reset_period = raw_lim.get("reset_period") if raw_lim.get("reset_period") in ("none", "daily") else "none"
@@ -696,9 +701,7 @@ class AIConfigService:
         # 6. 奖品档位 tiers
         if not raw_tiers:
             raw_tiers = [
-                {"reward": {"type": "coupon", "value": 50, "min_spend": 150}, "probability": None, "stock_total": None},
-                {"reward": {"type": "coupon", "value": 15, "min_spend": 50}, "probability": None, "stock_total": None},
-                {"reward": {"type": "free_shipping", "value": 1}, "probability": None, "stock_total": None},
+                {"reward": {"type": "points", "value": 25}, "probability": None, "stock_total": None},
             ]
             explicit_flags["tiers_reward"] = False
             explicit_flags["tiers_probability"] = False
@@ -755,7 +758,7 @@ class AIConfigService:
             tier_i18n: Dict[str, Dict[str, str]] = {}
             for loc in locales:
                 custom_name = name_map_in.get(loc) or name_map_in.get(loc.split("-")[0])
-                if isinstance(custom_name, str) and custom_name.strip():
+                if rtype == "gift" and isinstance(custom_name, str) and custom_name.strip():
                     tier_i18n[loc] = {"name": custom_name.strip()}
                 else:
                     tier_i18n[loc] = {"name": _format_i18n_prize_name(rtype, rval, reward_obj.get("currency"), loc)}
@@ -772,6 +775,9 @@ class AIConfigService:
                 },
             })
 
+        order_words = r"从高到低|由高到低|高至低|依次|头奖|首奖|二等奖|最高档|最高一档|高档|低档|first prize|descending"
+        if len(tiers) > 1 and not re.search(order_words, input_text, re.I):
+            explicit_flags["tier_order_assumed"] = True
         if any_prob_missing:
             explicit_flags["tiers_probability"] = False
         if any_stock_missing:
@@ -932,7 +938,7 @@ class AIConfigService:
                                  + "\n请求采用该模板复制时，返回 reused 和目标站点。程序逐档应用模板，"
                                    "无需在 tier_patches 重写这些数值。请按要求翻译文案。")
         patch, call_logs = self.llm.chat_json(
-            system_prompt=MODIFY_SYSTEM_PROMPT,
+            system_prompt=MODIFY_SYSTEM_PROMPT + SITE_TABLE,
             user_prompt=user_msg,
             call_logs=call_logs,
             temperature=0.0,
@@ -972,7 +978,7 @@ class AIConfigService:
 
         new_cfg = copy.deepcopy(base_config)
         new_cfg["source_prompt"] = input_text
-        newly_explicit: Set[str] = set(patch.get("newly_explicit_paths") or [])
+        newly_explicit: Set[str] = set()
 
         # 判断是否跨站点复用
         target_reg_raw = patch.get("target_region")
@@ -1104,10 +1110,10 @@ class AIConfigService:
         e_date_p = t_patch.get("end_date")
         tz_hint_p = t_patch.get("timezone_hint")
 
-        keep_time_unchanged = (
-            bool(re.search(r"(?<![^\s，,。；;、])时间(?:和次数|与次数|窗口)?(?:保持)?不变", input_text))
-            and not (s_date_p or e_date_p)
-        )
+        keep_time_unchanged = bool(re.search(
+            r"(?:时间|起止时刻|档期)(?:和次数|与次数|窗口)?(?:严格|仍然|保持|原样|全部|照旧|不动|保留|不变)*"
+            r"(?:不变|不动|保留|照旧)|(?:沿用|保留)(?:原有|原|全部)?(?:时间|起止时刻|档期)",
+            input_text)) and not re.search(r"\d+\s*月\s*\d+", input_text)
         cur_tw = new_cfg["time_window"]
         cur_start_local = cur_tw["start"][:19]
         cur_end_local = cur_tw["end"][:19]
@@ -1135,7 +1141,7 @@ class AIConfigService:
                     "timezone": new_tz,
                 }
         elif is_reuse and target_region:
-            # 即使“时间保持不变”，若新站点默认时区与原时区相同（如 MENA -> SA 同为 Asia/Riyadh），完全不动；
+            # 即使“时间保持不变”，若新站点默认时区与原时区相同，完全不动；
             # 若原时区在目标单时区国家不适用且明确指定了目标站，保持原值以严格遵守“时间保持不变”
             pass
 

@@ -34,7 +34,7 @@
         },
         "i18n": {
           "en": {
-            "name": "50 USD Coupon"
+            "name": "USD 50 coupon"
           }
         },
         "display": {
@@ -53,7 +53,7 @@
         },
         "i18n": {
           "en": {
-            "name": "10 USD Coupon"
+            "name": "USD 10 coupon"
           }
         },
         "display": {
@@ -71,7 +71,7 @@
         },
         "i18n": {
           "en": {
-            "name": "Free Shipping Coupon"
+            "name": "Free shipping"
           }
         },
         "display": {
@@ -83,22 +83,22 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "No prize this time, but thanks for playing! Come back for more chances."
+          "text": "No luck this time. Try again tomorrow!"
         }
       }
     },
     "copy": {
       "en": {
-        "title": "Black Friday Scratch & Win",
-        "subtitle": "Scratch to reveal your Black Friday reward!",
+        "title": "Black Friday Scratch Card",
+        "subtitle": "Scratch and win instant rewards",
         "cta": "Scratch Now",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -110,7 +110,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",
@@ -126,9 +126,9 @@
     },
     "assumptions": [
       {
-        "path": "default_locale",
-        "value": "en",
-        "reason": "需求未指定活动语言，按站点主语言默认补全"
+        "path": "tiers[*].reward",
+        "value": "50 USD 优惠券 / 10 USD 优惠券 / 免邮权益",
+        "reason": "需求列出了奖品但未指明全部先后顺序，按同类型面值从高到低排列"
       },
       {
         "path": "tiers[*].probability",

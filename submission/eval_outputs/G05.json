@@ -34,7 +34,7 @@
         },
         "i18n": {
           "en": {
-            "name": "A$10 Coupon"
+            "name": "AUD 10 coupon"
           }
         },
         "display": {
@@ -52,7 +52,7 @@
         },
         "i18n": {
           "en": {
-            "name": "Free Shipping Voucher"
+            "name": "Free shipping"
           }
         },
         "display": {
@@ -64,22 +64,22 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "No luck this time — try again with your next spin!"
+          "text": "Better luck next time!"
         }
       }
     },
     "copy": {
       "en": {
-        "title": "Mid-Year Clearance Lucky Wheel",
-        "subtitle": "Spin the wheel for a chance to win instant rewards!",
+        "title": "Mid-Year Clearance Spin & Win",
+        "subtitle": "Spin the wheel for a chance to win coupons and free shipping",
         "cta": "Spin Now",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -91,7 +91,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",
@@ -106,6 +106,11 @@
       "terms_url": "https://example.com/terms/o4-promo"
     },
     "assumptions": [
+      {
+        "path": "tiers[*].reward",
+        "value": "10 AUD 优惠券 / 免邮权益",
+        "reason": "需求列出了奖品但未指明全部先后顺序，按同类型面值从高到低排列"
+      },
       {
         "path": "tiers[*].probability",
         "value": "0.05 / 0.25",

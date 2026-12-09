@@ -3,9 +3,9 @@
   "input_text": "G01 的中东转盘头奖库存再追加 30 份，其他不变。",
   "calls": [
     {
-      "called_at": "2026-12-09T13:39:00+08:00",
+      "called_at": "2026-12-09T13:44:46+08:00",
       "model": "deepseek-flash",
-      "raw_output": "{\n  \"mode\": \"modified\",\n  \"target_region\": null,\n  \"new_activity_id\": null,\n  \"locales_patch\": null,\n  \"default_locale_patch\": null,\n  \"time_patch\": {\n    \"start_date\": null,\n    \"end_date\": null,\n    \"timezone_hint\": null\n  },\n  \"limits_patch\": {\n    \"per_user_draws\": null,\n    \"per_user_wins\": null,\n    \"reset_period\": null\n  },\n  \"gameplay_rules_patch\": {},\n  \"tier_patches\": [\n    {\n      \"index\": 0,\n      \"stock_set\": null,\n      \"stock_delta\": 30,\n      \"probability_set\": null,\n      \"reward_value_set\": null,\n      \"reward_type_set\": null\n    }\n  ],\n  \"copy_patch\": {},\n  \"theme_patch\": {},\n  \"newly_explicit_paths\": [\"tiers[0].stock_total\"],\n  \"issues\": [],\n  \"questions\": []\n}"
+      "raw_output": "{\"mode\":\"modified\",\"tier_patches\":[{\"index\":0,\"stock_delta\":30}],\"newly_explicit_paths\":[\"tiers[0].stock_total\"]}"
     }
   ],
   "validation": {
@@ -13,5 +13,5 @@
     "errors": []
   },
   "output_file": "eval_outputs/M01.json",
-  "output_sha256": "f71aa8ca2344ff71a140241cd31a87db9d58de906bf80929f944a82384310bb7"
+  "output_sha256": "0981019a74a0e36ff14096ab8c0b33e1ca8bd2dc212188e28836d72b96f2e776"
 }

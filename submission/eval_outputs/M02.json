@@ -35,7 +35,7 @@
         },
         "i18n": {
           "en": {
-            "name": "S$30 Style Coupon"
+            "name": "SGD 30 coupon"
           }
         },
         "display": {
@@ -53,7 +53,7 @@
         },
         "i18n": {
           "en": {
-            "name": "Free Shipping Voucher"
+            "name": "Free shipping"
           }
         },
         "display": {
@@ -68,22 +68,22 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "No prize this time, but your style score is amazing! Come back for more chances."
+          "text": "No prize this time, try again next time!"
         }
       }
     },
     "copy": {
       "en": {
-        "title": "Style Quiz: Find Your Perfect Look",
+        "title": "Member Day Style Quiz",
         "subtitle": "Answer 5 styling questions to unlock the draw.",
-        "cta": "Start the Quiz",
+        "cta": "Start Quiz",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -95,7 +95,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",
@@ -123,6 +123,11 @@
     ]
   },
   "changes": [
+    {
+      "path": "source_prompt",
+      "before": "新加坡站会员日做一个导购测试，答完 5 道穿搭题后抽一次奖，分享结果额外再抽 1 次，奖品分两档从高到低：30 新加坡元券 200 张、免邮 1000 张，每人整场限 1 次基础参与机会，不限中奖次数，活动 12 月 8 日至 12 月 10 日，英语。",
+      "after": "G07 新加坡导购测试正在进行中，现在把每人基础参与机会从 1 次改为 2 次。"
+    },
     {
       "path": "limits.per_user_draws",
       "before": 1,

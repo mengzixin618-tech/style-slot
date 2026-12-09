@@ -85,6 +85,11 @@ STANDARD_SITES: Dict[str, Dict[str, Any]] = {
     "ZA": {"region": "ZA", "name_zh": "南非站", "currency": "ZAR", "main_locale": "en", "locales": ["en"], "default_timezone": "Africa/Johannesburg", "multi_timezone": False, "aliases": []},
 }
 
+# Event markets use the same offline ISO currency and IANA timezone table as the prize engine.
+with (REPO_ROOT / "configs" / "sites.csv").open(encoding="utf-8-sig", newline="") as site_file:
+    for row in csv.DictReader(site_file):
+        STANDARD_SITES[row["region"]].update(currency=row["currency"], default_timezone=row["default_timezone"])
+
 SITE_NAME_ALIASES: Dict[str, str] = {
     "阿联酋": "AE", "阿联酋站": "AE", "UAE": "AE",
     "澳大利亚": "AU", "澳大利亚站": "AU", "澳洲": "AU", "澳洲站": "AU",
@@ -189,23 +194,8 @@ LANGUAGE_NAME_MAP: Dict[str, str] = {
     "香港繁体": "zh-HK", "粤语": "zh-HK", "zh-hk": "zh-HK",
 }
 
-EVENT_DEFAULT_WINDOWS_2026: Dict[str, Tuple[str, str]] = {
-    "双11": ("2026-11-09", "2026-11-11"),
-    "双 11": ("2026-11-09", "2026-11-11"),
-    "黑五": ("2026-11-27", "2026-11-30"),
-    "黑色星期五": ("2026-11-27", "2026-11-30"),
-    "网一": ("2026-11-30", "2026-12-01"),
-    "双12": ("2026-12-10", "2026-12-12"),
-    "双 12": ("2026-12-10", "2026-12-12"),
-    "新年倒计时": ("2026-12-26", "2026-12-31"),
-    "年末大促": ("2026-11-20", "2026-12-05"),
-    "周年庆": ("2026-12-01", "2026-12-07"),
-    "会员日": ("2026-12-08", "2026-12-10"),
-    "返校季": ("2026-08-10", "2026-08-20"),
-    "年中清仓": ("2026-06-15", "2026-06-21"),
-    "夏季大促": ("2026-06-24", "2026-07-21"),
-    "黄金周": ("2026-04-29", "2026-05-05"),
-}
+COMMERCIAL_EVENTS = ("双11", "双 11", "黑五", "黑色星期五", "网一", "双12", "双 12", "新年倒计时",
+                     "年末大促", "周年庆", "会员日", "返校季", "年中清仓", "夏季大促", "黄金周")
 
 # Verified 2026 commercial retail calendar (strictly neutral commercial nodes, no religious holidays)
 VERIFIED_MARKET_EVENTS: Dict[str, List[Dict[str, Any]]] = {

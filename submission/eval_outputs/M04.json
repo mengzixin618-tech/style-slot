@@ -5,7 +5,7 @@
   "base_task": "G05",
   "config": {
     "schema_version": "1.3",
-    "activity_id": "g05_ie_wheel_2026_yearend",
+    "activity_id": "g05_ie_wheel_2026",
     "source_prompt": "把 G05 的澳大利亚转盘复制一份给爱尔兰站用于年末大促，币种换成欧元，时间从 12 月 1 日到 12 月 7 日，都柏林时间，其余配置不变。",
     "gameplay": "wheel",
     "region": "IE",
@@ -53,7 +53,7 @@
         },
         "i18n": {
           "en": {
-            "name": "Free Shipping Voucher"
+            "name": "Free shipping"
           }
         },
         "display": {
@@ -65,7 +65,7 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "No luck this time — try again with your next spin!"
+          "text": "Better luck next time!"
         }
       }
     },
@@ -78,9 +78,9 @@
       }
     },
     "theme": {
-      "style": "festive-bold",
+      "style": "festive-modern",
       "primary": "#1F4E78",
-      "secondary": "#D97706",
+      "secondary": "#C9A227",
       "background": "#FFFBF5",
       "text": "#1B1B1B",
       "rtl": false,
@@ -92,7 +92,7 @@
     },
     "ai": {
       "generated_by": "style-slot-ai-config-engine",
-      "prompt_version": "v1.3.1",
+      "prompt_version": "v1.3.2",
       "editable_fields": [
         "tiers",
         "limits",
@@ -108,6 +108,11 @@
     },
     "assumptions": [
       {
+        "path": "tiers[*].reward",
+        "value": "10 EUR 优惠券 / 免邮权益",
+        "reason": "需求列出了奖品但未指明全部先后顺序，按同类型面值从高到低排列"
+      },
+      {
         "path": "tiers[*].probability",
         "value": "0.05 / 0.25",
         "reason": "需求未指定各档中奖概率，按档位稀缺度与库存比例合理分配，合计 0.3"
@@ -118,7 +123,12 @@
     {
       "path": "activity_id",
       "before": "g05_au_wheel_2026",
-      "after": "g05_ie_wheel_2026_yearend"
+      "after": "g05_ie_wheel_2026"
+    },
+    {
+      "path": "source_prompt",
+      "before": "澳大利亚站年中清仓做一个转盘活动，奖品分两档：10 澳元券 300 张、免邮 1500 张，每人整场 5 次机会，不限中奖次数，活动从 6 月 15 日到 6 月 21 日，悉尼时间，英语。",
+      "after": "把 G05 的澳大利亚转盘复制一份给爱尔兰站用于年末大促，币种换成欧元，时间从 12 月 1 日到 12 月 7 日，都柏林时间，其余配置不变。"
     },
     {
       "path": "region",
@@ -147,18 +157,23 @@
     },
     {
       "path": "tiers[0].i18n.en.name",
-      "before": "A$10 Coupon",
+      "before": "AUD 10 coupon",
       "after": "EUR 10 coupon"
     },
     {
       "path": "copy.en.title",
-      "before": "Mid-Year Clearance Lucky Wheel",
+      "before": "Mid-Year Clearance Spin & Win",
       "after": "Year-End Lucky Wheel"
     },
     {
       "path": "copy.en.subtitle",
-      "before": "Spin the wheel for a chance to win instant rewards!",
+      "before": "Spin the wheel for a chance to win coupons and free shipping",
       "after": "Join now and test your luck!"
+    },
+    {
+      "path": "assumptions[0].value",
+      "before": "10 AUD 优惠券 / 免邮权益",
+      "after": "10 EUR 优惠券 / 免邮权益"
     }
   ],
   "manual_edits": [],

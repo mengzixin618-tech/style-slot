@@ -13,15 +13,6 @@ from .reference_data import REWARD_NAMES_ZH
 
 TOKEN_RE = re.compile(r"([^.\[\]]+)|\[(\d+)\]")
 
-# 不参与业务差异对比（changes）的元信息字段
-DIFF_IGNORED_TOP_KEYS: Set[str] = {
-    "schema_version",
-    "source_prompt",
-    "assumptions",
-    "ai",
-}
-
-
 def get_by_path(obj: Any, path: str):
     cur = obj
     for key, idx in TOKEN_RE.findall(path):
@@ -51,8 +42,6 @@ def compute_config_changes(base_cfg: Dict[str, Any], new_cfg: Dict[str, Any]) ->
         if isinstance(a, dict) and isinstance(b, dict):
             all_keys = list(dict.fromkeys(list(a.keys()) + list(b.keys())))
             for k in all_keys:
-                if not prefix and k in DIFF_IGNORED_TOP_KEYS:
-                    continue
                 sub_path = f"{prefix}.{k}" if prefix else k
                 in_a, in_b = k in a, k in b
                 if in_a and in_b:
@@ -252,7 +241,7 @@ def sync_assumptions_after_modify(
 ) -> List[Dict[str, str]]:
     """
     M 类修改/跨站复用后，同步更新沿用的 assumptions（config_schema.md 1.3 节最后一条）：
-    - 若本次修改指令已明确指定了某个原本由系统补全的字段（如 M04 明确给出了新日期和都柏林时区），移除旧补全声明；
+    - 若本次修改指令已明确指定了某个原本由系统补全的字段，移除旧补全声明；
     - 若仍属补全字段但受本次修改联动影响（如库存追加、币种切换、时区切换），将 value 更新为当前配置的最新实际值。
     """
     synced: List[Dict[str, str]] = []

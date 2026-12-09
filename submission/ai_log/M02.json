@@ -3,9 +3,9 @@
   "input_text": "G07 新加坡导购测试正在进行中，现在把每人基础参与机会从 1 次改为 2 次。",
   "calls": [
     {
-      "called_at": "2026-12-09T13:39:00+08:00",
+      "called_at": "2026-12-09T13:44:46+08:00",
       "model": "deepseek-flash",
-      "raw_output": "{\"mode\": \"modified\", \"target_region\": null, \"new_activity_id\": null, \"locales_patch\": null, \"default_locale_patch\": null, \"time_patch\": {\"start_date\": null, \"end_date\": null, \"timezone_hint\": null}, \"limits_patch\": {\"per_user_draws\": 2, \"per_user_wins\": null, \"reset_period\": null}, \"gameplay_rules_patch\": {}, \"tier_patches\": [], \"copy_patch\": {}, \"theme_patch\": {}, \"newly_explicit_paths\": [\"limits.per_user_draws\"], \"issues\": [], \"questions\": []}"
+      "raw_output": "{\"mode\":\"modified\",\"limits_patch\":{\"per_user_draws\":2},\"newly_explicit_paths\":[\"limits.per_user_draws\"]}"
     }
   ],
   "validation": {
@@ -13,5 +13,5 @@
     "errors": []
   },
   "output_file": "eval_outputs/M02.json",
-  "output_sha256": "ce30409a48f79f3ad6d27f68b4769eeb06b3a2e9baa3da272cd64b1550ebd4a1"
+  "output_sha256": "a07fd6ee1feefb0d429d4fa1a3269c0d0f22fbde85213691ac97e1c4f599146e"
 }
