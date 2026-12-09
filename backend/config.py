@@ -89,6 +89,8 @@ def validate(raw, full=False, *, allow_legacy_timezone=False):
         raise ValueError('gameplay_rules 必须是对象')
     if 'onboarding' in rules and rules['onboarding'] != 'v1':
         raise ValueError('gameplay_rules.onboarding 必须是支持的引导版本 v1')
+    if 'show_campaign_title' in rules and type(rules['show_campaign_title']) is not bool:
+        raise ValueError('gameplay_rules.show_campaign_title 必须是布尔值')
     for k, low in {'group_size': 2, 'leader_bonus_draws': 0, 'share_bonus_draws': 0,
                    'checkin_days_required': 1, 'invite_required': 1}.items():
         if k in rules and not integer(rules[k], low):

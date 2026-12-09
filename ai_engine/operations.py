@@ -310,7 +310,7 @@ def retain_manual(config, details, before, prior, fields):
                      ('audience','audience'),('audience','target_note')]:
         if flag in fields and key in prior:
             details[key]=copy.deepcopy(prior[key])
-    for flag,key in [('products','product_pool'),('special','share_bonus_draws'),('language','onboarding')]:
+    for flag,key in [('products','product_pool'),('special','share_bonus_draws'),('language','onboarding'),('copy','show_campaign_title')]:
         if flag in fields:
             config['gameplay_rules'].pop(key,None)
             if key in before.get('gameplay_rules',{}):
@@ -643,7 +643,7 @@ def _compose(body, now=None, market_template=None):
             details.update(event_id=selected,node_confirmed=True,culture_intent=None)
             if flags.get('time') in ('default','suggested','missing'):
                 config['time_window'].update(start='',end='');flags['time']='suggested'
-            if flags.get('copy') in ('default','suggested','missing'):
+            if flags.get('copy') in ('default','suggested','missing') and not config.get('gameplay_rules',{}).get('show_campaign_title'):
                 config['copy']=localized_copy(profile,selected);flags['copy']='suggested'
             flags['node']='specified'
             if config.get('gameplay_rules', {}).get('prize_system') != 'v1.1' and flags.get('rewards') in ('suggested','default') and flags.get('coupons')!='specified':
@@ -668,6 +668,7 @@ def _compose(body, now=None, market_template=None):
             # Continue the selected site's draft, including any local prices the operator entered.
             for key in ('tiers','limits','gameplay_rules'):
                 config[key]=copy.deepcopy(before[key])
+            config['gameplay_rules'].pop('show_campaign_title',None)
             details['coupons']=copy.deepcopy(prior.get('coupons',{}))
         if intent=='generate' and body.get('baseline') and isinstance(before,dict) and before.get('gameplay')=='style_slot' and before.get('region')==code and isinstance(manual,list):
             fields=[key for key in manual if isinstance(key,str)]

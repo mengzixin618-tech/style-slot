@@ -33,9 +33,9 @@ export function createPreviewService(market, photoCatalog,{fiveTier=false}={}){
     const config={...cfg,limits:{...cfg.limits,per_user_draws:settings.dailyLimit},gameplay_rules:{...cfg.gameplay_rules,theme:settings.title}};
     const remaining=Math.max(0,settings.dailyLimit+bonus-plays.length);
     const practiceProgress=fiveTier?{
-      wins:{used:plays.filter(p=>p.prize_id).length},
-      invite:{daily_limit:3,bonus_draws_remaining_today:3,pending_bonus_draws:0},
+      invite:{daily_limit:3,bonus_draws_issued_today:0,bonus_draws_remaining_today:3,pending_bonus_draws:0},
       chances:{base_remaining:Math.max(0,settings.dailyLimit-plays.length),share_remaining:Math.min(bonus,remaining),invite_remaining:0},
+      share_bonus_awarded_today:Boolean(bonus),
     }:{};
     return {activity_id:cfg.activity_id,config_version:settings.version,config,used_chances:plays.length,bonus_chances:bonus,
       remaining_chances:remaining,status:'active',collection,...practiceProgress,

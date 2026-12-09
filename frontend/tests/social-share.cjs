@@ -8,8 +8,8 @@ const path=require('node:path');
 const shareLocales=['zh','en','zh-hant','fr','es','de','ar','he','ja','ko','pt','pt-PT','it','nl','pl','sv','id','ms','th','hi','fil','vi'];
 const shareKeys=['shareTo','boostLinkLabel','copyInvite','inviteCopied','socialHint','localLink',
   'previewInviteHint','sharedInstagram','sharedWhatsapp','sharedFacebook','generateInvitePlaceholder','inviteFriends','shareMore',
-  'shareEarn','shareEarnHint','shareEarned','inviteDrawsLeft','invitePerFriend','inviteLimit',
-  'shareAwarded','shareNeedsPlay','sharePreviewOnly','shareIncomplete','shareRewardFailed','shareInactive'];
+  'shareEarn','shareEarnHint','shareEarned','inviteDrawsEarned','invitePerFriend','inviteLimit','packProgress',
+  'shareAwarded','shareNeedsPlay','sharePreviewOnly','previewShareBonus','shareIncomplete','shareRewardFailed','shareInactive'];
 const sampledLocales=['fr-FR','ja-JP','ar-SA','de-DE','pt-BR','pt-PT','zh-Hant-TW','ko-KR'];
 function checkShareLocales(){
   const root=path.join(__dirname,'..');
@@ -58,6 +58,67 @@ async function addFixtureLocales(context,api,id){
   });
 }
 
+function interceptSocial(){
+  window.openedSocial=[];
+  window.open=(url,target)=>{
+    if(url!=='about:blank')throw Error('Expected a blank tab before sharing');
+    if(window.blockSocial)return null;
+    const tab={opener:window,closed:false,close(){this.closed=true;},document:{body:{append(){}}}};
+    tab.document.createElement=()=>({click(){window.openedSocial.push([this.href,target,this.referrerPolicy,tab.opener]);}});
+    return tab;
+  };
+  Object.defineProperty(navigator,'share',{value:undefined,configurable:true});
+}
+
+async function checkInviteShareBonus(browser,base,api,id){
+  for(const platform of ['instagram','whatsapp','facebook']){
+    const uid='first-invite-share-'+platform;
+    const context=await browser.newContext({reducedMotion:'reduce'});
+    try{
+      const play=await context.request.post(api+'/api/game/spin',{data:{
+        activity_id:id,user_id:uid,request_id:'initial-pack',
+      }});
+      assert(play.ok(),await play.text());
+      const state=async()=>await (await context.request.get(api+'/api/game/state?'+new URLSearchParams({activity_id:id,user_id:uid}))).json();
+      const before=await state();
+      await routeStudioApi(context,base,api);
+      await context.addInitScript(interceptSocial);
+      await context.addInitScript(uid=>{
+        localStorage.setItem('style-slot.player.v1',uid);
+        Object.defineProperty(navigator.clipboard,'writeText',{
+          value:()=>Promise.reject(new DOMException('Clipboard blocked','NotAllowedError')),
+        });
+      },uid);
+      const page=await context.newPage();
+      await page.goto(base+'/ai-fitting.html?'+new URLSearchParams({activity_id:id,lang:'en-US'}));
+      await page.locator('#characters [data-character="0"]').click();
+      await page.click('#confirm-character');
+      await page.click('#invite-friends');
+      const button=page.locator('#pack-share-'+platform),feedback=page.locator('#pack-social-status');
+      assert.match(await page.locator('#pack-share-reward').innerText(),/first time today/);
+      if(platform==='whatsapp'){
+        await page.evaluate(()=>{window.blockSocial=true;});
+        await button.click();await page.waitForFunction(()=>document.querySelector('#pack-social-status').textContent.includes('Share unfinished'));
+        assert.equal((await state()).remaining_chances,before.remaining_chances);
+        await page.evaluate(()=>{window.blockSocial=false;});
+      }
+      const claim=page.waitForResponse(res=>res.url().endsWith('/api/game/share/claim'));
+      await button.click();assert.equal((await (await claim).json()).bonus_draws_awarded,1);
+      await page.waitForFunction(()=>document.querySelector('#pack-social-status').textContent.includes('+1 draw added'));
+      assert.equal((await state()).remaining_chances,before.remaining_chances+1);
+      assert.match(await page.locator('#pack-wins').innerText(),/Packs opened today: 1 · .*1 share/);
+      assert.equal(await page.locator('#invite-quota').innerText(),'0/3');
+      const repeat=page.waitForResponse(res=>res.url().endsWith('/api/game/share/claim'));
+      await button.click();assert.equal((await (await repeat).json()).bonus_draws_awarded,0);
+      await page.waitForFunction(()=>document.querySelector('#pack-social-status').textContent.includes('bonus has been earned'));
+      assert.equal((await state()).remaining_chances,before.remaining_chances+1);
+    }finally{
+      await context.unrouteAll({behavior:'ignoreErrors'});await context.close();
+    }
+  }
+  console.log('PASS each invite platform awards once even with clipboard blocked; blocked pop-up alone awards nothing');
+}
+
 async function main(){
   const dictionaries=checkShareLocales();
   const service=await startStudioService();
@@ -75,6 +136,8 @@ async function main(){
     const {config,details}=await post('/api/admin/studio/compose',{
       intent:'generate',market:'US',prize_system:'v1.1',input_text:'年末穿搭',
     });
+    const {title,subtitle}=require('../../configs/style_slot_v11.json').copy.en;
+    Object.assign(config.copy[config.default_locale],{title,subtitle});
     config.time_window={start:'2026-12-01T00:00',end:'2026-12-31T23:59',timezone:'America/New_York'};
     delete config.gameplay_rules.onboarding;
     details.node_confirmed=true;
@@ -92,11 +155,7 @@ async function main(){
       await routeStudioApi(context,base,api);
       if(name==='live')await addFixtureLocales(context,api,id);
       await context.grantPermissions(['clipboard-read','clipboard-write'],{origin:base});
-      await context.addInitScript(() => {
-        window.openedSocial=[];
-        window.open=(...args)=>{window.openedSocial.push(args);return null;};
-        Object.defineProperty(navigator,'share',{value:undefined,configurable:true});
-      });
+      await context.addInitScript(interceptSocial);
       if(name==='studio')await context.addInitScript(({config,coupons})=>{
         localStorage.setItem('style-slot.player-preview.US',JSON.stringify({config,coupons}));
       },{config,coupons:details.coupons});
@@ -106,6 +165,7 @@ async function main(){
       await page.goto(base+'/ai-fitting.html?'+new URLSearchParams(params));
       await page.locator('#characters [data-character="0"]').click();
       await page.click('#confirm-character');
+      assert.equal(await page.locator('#draft-campaign-copy').isVisible(),false);
       if(name==='live'||name==='preview'){
         await drawerState(page,'pack-social-drawer',false);
         if(name==='live')await page.emulateMedia({reducedMotion:'no-preference'});
@@ -122,9 +182,23 @@ async function main(){
           assert(await page.locator('#pack-share-'+platform).isVisible());
         assert(await page.locator('#pack-copy-invite').isVisible());
         if(name==='live'){
-          assert.equal(await page.locator('#invite-quota').innerText(),'3/3');
+          assert.equal(await page.locator('#invite-quota').innerText(),'0/3');
           await page.click('#pack-share-whatsapp');
           await page.waitForFunction(()=>document.querySelector('#pack-social-status').textContent.includes('Open a campaign pack'));
+          await page.evaluate(()=>{window.openedSocial.length=0;});
+        }
+        if(name==='preview'){
+          const claims=[];
+          page.on('request',req=>{if(req.url().includes('/api/game/share/'))claims.push(req.url());});
+          assert.match(await page.locator('#pack-share-reward').innerText(),/\+0/);
+          for(const platform of ['instagram','whatsapp','facebook']){
+            await page.locator('#pack-share-'+platform).click();
+            await page.locator('#pack-share-'+platform+':enabled').waitFor();
+            assert.match(await page.locator('#pack-share-reward').innerText(),/\+1/);
+            assert.match(await page.locator('#pack-social-status').innerText(),/Simulated share reward on this page: \+1/);
+            assert.match(await page.locator('#pack-social-status').innerText(),/Preview shares leave live draws unchanged/);
+          }
+          assert.deepEqual(claims,[]);
           await page.evaluate(()=>{window.openedSocial.length=0;});
         }
         await page.click('#invite-friends');
@@ -138,7 +212,7 @@ async function main(){
       await page.click('#reveal-tags');
       await viewOutfitCard(page);
       const dialog=page.locator('#roast-dialog');
-      assert.equal(await dialog.locator('#roast-share-reward').isVisible(),name==='live');
+      assert.equal(await dialog.locator('#roast-share-reward').isVisible(),name==='live'||name==='preview');
       await drawerState(page,'roast-social-drawer',false);
       await dialog.locator('#roast-share').click();
       await drawerState(page,'roast-social-drawer',true);
@@ -181,9 +255,10 @@ async function main(){
         }else if(name==='preview'||name==='studio'){
           assert.match(await dialog.locator('#roast-share-status').innerText(),/Preview shares/);
         }
-        const [href,target,features]=await page.evaluate(()=>window.openedSocial.at(-1));
+        const [href,target,referrerPolicy,opener]=await page.evaluate(()=>window.openedSocial.at(-1));
         assert.equal(target,'_blank');
-        assert.equal(features,'noopener,noreferrer');
+        assert.equal(referrerPolicy,'no-referrer');
+        assert.equal(opener,null);
         const destination=new URL(href);
         if(platform==='whatsapp'){
           assert.equal(destination.hostname,'wa.me');
@@ -201,7 +276,7 @@ async function main(){
       assert.match((await download).suggestedFilename(),/-outfit\.png$/);
       await page.locator('#share-instagram:enabled').waitFor();
       assert.deepEqual(await page.evaluate(()=>window.openedSocial.at(-1)),
-        ['https://www.instagram.com/','_blank','noopener,noreferrer']);
+        ['https://www.instagram.com/','_blank','no-referrer',null]);
       assert.match(await clipboard(),/#SHEINtrend/);
       assert((await clipboard()).endsWith('\n'+url.href));
       if(name==='preview'){
@@ -250,7 +325,7 @@ async function main(){
           const key=locale==='pt-PT'?locale:locale.startsWith('zh-Hant')?'zh-hant':locale.split('-')[0];
           assert.equal(await dialog.locator('#roast-share-status').textContent(),'');
           assert.equal(await dialog.locator('[data-i=shareMore]').innerText(),dictionaries.get(key).shareMore);
-          assert.equal(await page.locator('#invite-quota-label').textContent(),dictionaries.get(key).inviteDrawsLeft);
+          assert.equal(await page.locator('#invite-quota-label').textContent(),dictionaries.get(key).inviteDrawsEarned);
           assert.equal(await page.locator('#invite-next').textContent(),dictionaries.get(key).invitePerFriend);
           assert.equal(await dialog.locator('#roast-social-title').innerText(),dictionaries.get(key).shareTo);
           const caption=await dialog.locator('#roast-line').innerText();
@@ -282,6 +357,7 @@ async function main(){
       await context.close();
       console.log('PASS',name,'social links, PNG, clipboard and layout');
     }
+    await checkInviteShareBonus(browser,base,api,id);
   }finally{
     if(browser)await Promise.all(browser.contexts().map(context=>context.unrouteAll({behavior:'ignoreErrors'})));
     await browser?.close();

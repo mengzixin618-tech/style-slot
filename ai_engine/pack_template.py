@@ -34,7 +34,7 @@ def apply_pack_template(config, market_template=None):
     cfg.update(gameplay='style_slot', limits=seed['limits'])
     cfg['time_window']['timezone'] = site['default_timezone']
     cfg['gameplay_rules'] = {**seed['gameplay_rules'], **{k:v for k,v in cfg.get('gameplay_rules', {}).items()
-                             if k in ('product_pool', 'theme', 'onboarding')}}
+                             if k in ('product_pool', 'theme', 'onboarding', 'show_campaign_title')}}
     if market_template and (market_template.get('region') != site['region'] or any(
             t['reward'].get('currency') != site['currency'] for t in market_template['tiers']
             if t['reward']['type'] in ('product','coupon'))):

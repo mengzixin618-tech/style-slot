@@ -76,6 +76,10 @@ async function main(){
     await openPool();
     const pool=player.locator('#campaign-offers');
     await pool.locator('[data-prize]').first().waitFor();
+    await waitText(player,'#pack-wins','Packs opened today: 0');
+    await waitText(player,'#invite-quota','0/3');
+    assert.equal(await player.locator('.invite-segments [data-earned]').count(),0);
+    assert.equal(await player.locator('#prize-preview-link').isVisible(),false);
     assert.equal(await pool.locator('[data-prize]').count(),5);
     assert.equal(await pool.locator('.reward-ticket').count(),0);
     assert.match(await pool.locator('[data-prize=T2_GOLD]').innerText(),/\$50[\s\S]+199/);
@@ -179,13 +183,14 @@ async function main(){
         assert.equal(after.invite.valid_friends,count+1);
         assert.equal(after.chances.invite_remaining,count+1);
         await p.locator('#reveal-tags').waitFor();
-        if(count===1){
-          await player.reload();
-          await waitText(player,'#invite-quota','1/3');
+        await player.reload();
+        await waitText(player,'#invite-quota',String(count+1)+'/3');
+        await waitText(player,'#pack-wins','Packs opened today: 1');
+        assert.equal(await player.locator('.invite-segments > span').count(),3);
+        assert.equal(await player.locator('.invite-segments [data-earned]').count(),count+1);
+        if(count<2){
           assert.match(await player.locator('#invite-next').innerText(),/\+1/);
           assert.doesNotMatch(await player.locator('#invite-next').innerText(),/\d\/\d/);
-          assert.equal(await player.locator('.invite-segments > span').count(),3);
-          assert.equal(await player.locator('.invite-segments [data-remaining]').count(),1);
         }
       }finally{
         await friend.unrouteAll({behavior:'wait'});
@@ -193,8 +198,6 @@ async function main(){
       }
     }
     assert.equal((await state()).chances.invite_remaining,3);
-    await player.reload();await waitText(player,'#invite-quota','0/3');
-    assert.equal(await player.locator('.invite-segments [data-remaining]').count(),0);
     for(const width of [375,1280]){
       await player.setViewportSize({width,height:850});
       const dimensions=await player.evaluate(()=>{
@@ -361,8 +364,11 @@ async function main(){
     await openPool();
     await pool.locator('[data-prize]').first().waitFor();
     assert(await player.locator('#draw').isDisabled());
-    await player.click('#prize-preview-link');
+    assert.equal(await player.locator('#prize-preview-link').isVisible(),false);
+    const testUrl=new URL(player.url());testUrl.searchParams.set('prize_preview','1');
+    await player.goto(testUrl.href);
     await player.locator('#preview-count').waitFor();
+    assert.equal(await player.locator('#prize-preview-link').isVisible(),true);
     const stats=async()=>context.request.get(api+'/api/admin/activities/stats?activity_id='+jp.config.activity_id,{headers:admin}).then(r=>r.json());
     const before=await stats();
     let spinRequests=0;

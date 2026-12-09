@@ -117,8 +117,7 @@ async function main(){
     await frame.locator('#pack-rotation[data-renderer]').waitFor();
     await frame.locator('#campaign-offers').waitFor();
     assert.equal(await frame.locator('#character-picker[open]').count(),0);
-    assert.equal(await frame.locator('#draft-campaign-title').textContent(),edited.config.copy['fr-FR'].title);
-    assert.equal(await frame.locator('#draft-campaign-subtitle').textContent(),edited.config.copy['fr-FR'].subtitle);
+    assert(await frame.locator('#draft-campaign-copy').isHidden());
     assert.equal(await frame.locator('#draw').textContent(),edited.config.copy['fr-FR'].cta);
     assert.equal(await frame.locator('html').evaluate(root=>root.style.getPropertyValue('--draft-primary')),edited.details.visual.primary);
     assert.match(await frame.locator('#campaign-rules').textContent(),/2/);
