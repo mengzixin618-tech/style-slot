@@ -3,6 +3,8 @@ import json
 import uuid
 from urllib.parse import urlencode
 
+INVITE_DAILY_LIMIT = 3
+
 
 class PackLedger:
     tables = ('pack_links', 'pack_friends', 'pack_days', 'pack_shares', 'pack_awards')
@@ -16,12 +18,19 @@ class PackLedger:
                 PRIMARY KEY(activity,friend));
             CREATE INDEX IF NOT EXISTS pack_friends_owner ON pack_friends(activity,owner,first_play);
             CREATE TABLE IF NOT EXISTS pack_days(activity TEXT, uid TEXT, period TEXT, invites INTEGER DEFAULT 0,
-                share_used INTEGER DEFAULT 0, PRIMARY KEY(activity,uid,period));
+                share_used INTEGER DEFAULT 0, invite_friends INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(activity,uid,period));
             CREATE TABLE IF NOT EXISTS pack_shares(token TEXT PRIMARY KEY, activity TEXT, uid TEXT, period TEXT,
                 play_id TEXT, expires REAL, request TEXT, response TEXT, UNIQUE(activity,uid,request));
             CREATE TABLE IF NOT EXISTS pack_awards(activity TEXT, uid TEXT, play_id TEXT PRIMARY KEY, snapshot TEXT);
             CREATE INDEX IF NOT EXISTS pack_wallet ON pack_awards(activity,uid);
         """)
+
+    def upgrade_invites(self):
+        columns = {row['name'] for row in self.db.execute('PRAGMA table_info(pack_days)')}
+        if 'invite_friends' not in columns:
+            self.db.execute('ALTER TABLE pack_days ADD COLUMN invite_friends INTEGER NOT NULL DEFAULT 0')
+            # A previous grant already covered three friends. Credit only the unawarded friends under the new rule.
+            self.db.execute('UPDATE pack_days SET invite_friends=invites*3 WHERE invites>0')
 
     def link(self, aid, owner):
         row = self.db.execute('SELECT code FROM pack_links WHERE activity=? AND owner=?', (aid, owner)).fetchone()
@@ -50,18 +59,20 @@ class PackLedger:
     def settle(self, aid, uid, period, active=True):
         count = self.db.execute('SELECT COUNT(first_play) FROM pack_friends WHERE activity=? AND owner=?',
                                 (aid, uid)).fetchone()[0]
-        total, today = self.db.execute('''SELECT COALESCE(SUM(invites),0),
+        covered, today = self.db.execute('''SELECT COALESCE(SUM(invite_friends),0),
             COALESCE(SUM(CASE WHEN period=? THEN invites ELSE 0 END),0)
             FROM pack_days WHERE activity=? AND uid=?''', (period, aid, uid)).fetchone()
-        groups = count // 3
-        grant = min(groups-total, 2-today) if active else 0
+        pending = max(0, count-covered)
+        remaining = max(0, INVITE_DAILY_LIMIT-today)
+        grant = min(pending, remaining) if active else 0
         if grant:
-            self.db.execute('''INSERT INTO pack_days(activity,uid,period,invites) VALUES(?,?,?,?)
-                ON CONFLICT(activity,uid,period) DO UPDATE SET invites=invites+excluded.invites''', (aid, uid, period, grant))
+            self.db.execute('''INSERT INTO pack_days(activity,uid,period,invites,invite_friends) VALUES(?,?,?,?,?)
+                ON CONFLICT(activity,uid,period) DO UPDATE SET invites=invites+excluded.invites,
+                    invite_friends=invite_friends+excluded.invite_friends''', (aid, uid, period, grant, grant))
             self.add_bonus(aid, uid, period, grant)
-        return dict(valid_friends=count, completed_groups=groups, friends_to_next_reward=3-count%3,
-                    next_reward_after=3, bonus_draws_issued_today=today+grant, bonus_draws_remaining_today=2-today-grant,
-                    pending_bonus_draws=groups-total-grant)
+        return dict(valid_friends=count, completed_groups=count, friends_to_next_reward=1, next_reward_after=1,
+                    daily_limit=INVITE_DAILY_LIMIT, bonus_draws_issued_today=today+grant,
+                    bonus_draws_remaining_today=remaining-grant, pending_bonus_draws=pending-grant)
 
     def finish_friend(self, aid, friend, period, play_id):
         row = self.db.execute('SELECT owner FROM pack_friends WHERE activity=? AND friend=? AND first_play IS NULL',
@@ -81,7 +92,7 @@ class PackLedger:
         share = counter['shared'] - (row[0] if row else 0)
         extra = counter['bonus'] - counter['bonus_used']
         return dict(base_remaining=base, share_remaining=share, invite_remaining=extra-share,
-                    total_remaining=base+extra, daily_max=5)
+                    total_remaining=base+extra, daily_max=3+INVITE_DAILY_LIMIT)
 
     def use_share(self, aid, uid, period):
         self.db.execute('''INSERT INTO pack_days(activity,uid,period,share_used) VALUES(?,?,?,1)

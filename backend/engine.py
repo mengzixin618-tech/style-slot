@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 from .merchandise import Merchandise
 from .pack_ledger import PackLedger
-from .prize_pool import five_tier, issuance, validate_pool
+from .prize_pool import five_tier, issuance, upgrade_invite_rules, validate_pool
 from .config import validate, diff
 from .catalog import commentary, locale_bucket
 from .coupons import normalize_schedule, validate_details, expired, award_for
@@ -60,6 +60,7 @@ class Engine:
         self.catalog, self.clock = catalog, clock or (lambda: datetime.now(timezone.utc))
         self.rng = random.SystemRandom()
         with self.transaction():
+            self.pack.upgrade_invites()
             columns = {row['name'] for row in self.db.execute('PRAGMA table_info(counters)')}
             if 'bonus_used' not in columns:
                 self.db.execute('ALTER TABLE counters ADD COLUMN bonus_used INTEGER DEFAULT 0')
@@ -99,7 +100,7 @@ class Engine:
         row = self.db.execute('SELECT * FROM activities WHERE id=?', (activity_id,)).fetchone()
         if row is None:
             raise APIError(404, 'activity_not_found')
-        return row, self.merchandise.read_config(json.loads(row['config']))
+        return row, upgrade_invite_rules(self.merchandise.read_config(json.loads(row['config'])))
 
     def period(self, config, now=None):
         return (now or self.clock()).astimezone(ZoneInfo(config['time_window']['timezone'])).date().isoformat() if config['limits']['reset_period'] == 'daily' else 'all'
@@ -108,7 +109,7 @@ class Engine:
         cfg = validate(raw, full=True, allow_legacy_timezone=allow_legacy_timezone)
         self.merchandise.validate(cfg)
         if five_tier(cfg):
-            validate_pool(cfg)
+            validate_pool(upgrade_invite_rules(cfg))
         return cfg
 
     def details(self, activity_id, version):
@@ -443,6 +444,7 @@ class Engine:
             if modern:
                 awards = self.pack.wallet(row['id'], uid)
                 extra.update(chances=self.pack.chances(row['id'], uid, period, u, base_left),
+                             share_bonus_awarded_today=bool(u['shared']),
                              wins=dict(daily_limit=2, used=u['wins'], remaining=2-u['wins']),
                              region=c['region'], currency=c['tiers'][0]['reward']['currency'], reward_awards=awards,
                              points_balance=sum(a['reward']['value'] for a in awards if a['reward']['type']=='points'
@@ -502,13 +504,20 @@ class Engine:
                 raise APIError(409, status)
             return dict(status=status)
 
-    def share_start(self, aid, uid, play_id):
+    def share_start(self, aid, uid, play_id=None):
         user_id(uid)
-        user_id(play_id)
+        if play_id is not None:
+            user_id(play_id)
         with self.transaction():
             now = self.clock()
             cfg = self._pack_activity(aid, now)
             aid = cfg['activity_id']
+            if play_id is None:
+                play = self.db.execute('''SELECT play_id FROM plays WHERE activity=? AND uid=? AND play_id IS NOT NULL
+                    ORDER BY rowid DESC LIMIT 1''', (aid, uid)).fetchone()
+                if not play:
+                    raise APIError(409, 'share_play_required')
+                play_id = play[0]
             if not self.db.execute('SELECT 1 FROM plays WHERE activity=? AND uid=? AND play_id=?',
                                    (aid, uid, play_id)).fetchone():
                 raise APIError(404, 'play_not_found')

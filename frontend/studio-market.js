@@ -1,12 +1,14 @@
 import {$,element,query,request} from './client.js';
 
 export const evidenceStatus={
-  verified_date:'已核验的具体日期',typical_window:'常见窗口',needs_review:'待核验',background:'文化背景',
+  verified_date:'已核验的具体日期',calculated_date:'按日历规则计算',typical_window:'常见窗口',needs_review:'待核验',background:'文化背景',
   official_rule:'官方来源',research_window:'研究资料',business_unconfirmed:'内部规范，待业务确认',
   needs_local_review:'待当地核验',competition_only:'比赛范围',documented:'需求依据',
 };
 export function nodeTime(event){
-  return event.start_date?event.start_date+(event.end_date===event.start_date?'':' 至 '+event.end_date):event.window||'日期待核验';
+  if(!event.start_date)return event.window||'日期待核验';
+  const window=event.start_date+(event.end_date===event.start_date?'':' 至 '+event.end_date);
+  return event.node_date&&event.end_date!==event.start_date?event.node_date+'（排期 '+window+'）':window;
 }
 export function sourceList(container,entries=[]){
   const list=element('ul',undefined,'evidence-list');
@@ -32,6 +34,9 @@ export function marketOptionLabel(profile){
 
 export function fillMarketOverview(data,onSelect){
   const profiles=new Map(data.markets.map(profile=>[profile.region,profile]));
+  const documentList=$('knowledge-documents');
+  const showDocuments=(documents=[])=>documentList.replaceChildren(...documents.map(name=>element('li',name)));
+  showDocuments(data.documents);
   const buttons=$('market-counts'), results=$('market-count-list');
   const render=(key='all')=>{
     const value=$('market-filter').value.trim().toLowerCase();
@@ -68,6 +73,7 @@ export function fillMarketOverview(data,onSelect){
     const box=$('knowledge-results');
     try{
       const result=await request(query('/api/admin/market-knowledge',params));
+      showDocuments(result.documents);
       box.replaceChildren(element('p',result.entries.length+' 条资料'));
       sourceList(box,result.entries.slice(0,60));
     }catch(error){box.textContent=error.message;}
@@ -83,8 +89,20 @@ export async function marketDetail(profile){
       [profile.default_locale,profile.locales.join(' / '),profile.currency,profile.default_timezone].join(' · '):
       '研究聚合入口，配置活动时请指定具体国家。'+(profile.members?' '+profile.members.join(' / '):'')),
     element('p',profile.notes),element('p',profile.culture));
-  for(const href of profile.sources){
-    const a=element('a',new URL(href).hostname);a.href=href;a.target='_blank';a.rel='noopener noreferrer';box.append(a,' ');
+  if(profile.demo){
+    const play=element('a','打开'+profile.site_name+'站试玩 ↗','market-practice-link');
+    play.href=query('./ai-fitting.html',{practice:1,practice_ui:'v11',market:profile.region,lang:profile.default_locale});
+    play.target='_blank';play.rel='noopener noreferrer';
+    box.append(play,element('p','本机模拟五档奖池与五步引导。试玩奖品和次数保存在当前浏览器。','muted'));
+  }
+  if(profile.sources.length){
+    const sources=element('div',undefined,'market-source-links');
+    sources.append(element('span','市场资料来源'));
+    for(const href of profile.sources){
+      const a=element('a',new URL(href).hostname+' ↗');
+      a.href=href;a.target='_blank';a.rel='noopener noreferrer';sources.append(a);
+    }
+    box.append(sources);
   }
   const evidence=element('details');evidence.open=true;evidence.append(element('summary','全年节点与注意事项'));
   const list=element('ul');

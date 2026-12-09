@@ -2,6 +2,7 @@
 from datetime import timedelta
 
 from ai_engine.pack_template import pack_site
+from .pack_ledger import INVITE_DAILY_LIMIT
 
 
 TIER_TYPES = {
@@ -14,17 +15,27 @@ def five_tier(config):
     return config.get('gameplay_rules', {}).get('prize_system') == 'v1.1'
 
 
+def upgrade_invite_rules(config):
+    if five_tier(config):
+        rules = config['gameplay_rules']
+        bonus = rules.get('invite_bonus')
+        if rules.get('invite_required') == 3 and isinstance(bonus, dict) and bonus.get('max_bonus_draws_per_day') == 2:
+            rules['invite_required'] = 1
+            bonus['max_bonus_draws_per_day'] = INVITE_DAILY_LIMIT
+    return config
+
+
 def validate_pool(config):
     rules = config['gameplay_rules']
     if config['gameplay'] != 'style_slot' or config['limits'] != {
             'per_user_draws': 2, 'per_user_wins': 2, 'reset_period': 'daily'}:
         raise ValueError('五档奖池须使用穿搭开包、每日两次基础机会和每日两次中奖上限。')
     bonus = rules.get('invite_bonus')
-    if (rules.get('share_bonus_draws') != 1 or rules.get('invite_required') != 3
+    if (rules.get('share_bonus_draws') != 1 or rules.get('invite_required') != 1
             or not isinstance(bonus, dict) or type(bonus.get('bonus_draws')) is not int
-            or bonus.get('bonus_draws') != 1 or bonus.get('max_bonus_draws_per_day') != 2
+            or bonus.get('bonus_draws') != 1 or bonus.get('max_bonus_draws_per_day') != INVITE_DAILY_LIMIT
             or bonus.get('carry_over') is not True or bonus.get('count_after') != 'friend_first_pack_open'):
-        raise ValueError('每天首次分享加一次，每三名好友首次开包加一次，每日最多两次，多余助力结转。')
+        raise ValueError('每天首次分享加一次，每位受邀好友首次开包加一次，每日最多三次助力，多余助力结转。')
     disabled = rules.get('disabled_prizes', [])
     if not isinstance(disabled, list) or not all(isinstance(pid,str) and pid in TIER_TYPES for pid in disabled) or len(set(disabled)) != len(disabled):
         raise ValueError('停发名单须使用有效且不重复的五档奖品编号。')

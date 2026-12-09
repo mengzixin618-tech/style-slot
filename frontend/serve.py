@@ -52,7 +52,7 @@ class FrontHandler(SimpleHTTPRequestHandler):
                 return str(asset)
         return super().translate_path(url)
 
-    def do_GET(self):
+    def _serve_public(self, send):
         # Only serve frontend assets, including when this file is copied into a merged repository.
         path = unquote(urlsplit(self.path).path)
         if path == "/" and self.home:
@@ -77,10 +77,13 @@ class FrontHandler(SimpleHTTPRequestHandler):
         if path != "/" and not allowed():
             self.send_error(404)
             return
-        super().do_GET()
+        send()
+
+    def do_GET(self):
+        self._serve_public(super().do_GET)
 
     def do_HEAD(self):
-        self.send_error(405)
+        self._serve_public(super().do_HEAD)
 
     def log_message(self, *_):
         pass

@@ -17,7 +17,9 @@ module.exports=async function checkUI({base,ctx,player,text}){
   assert.equal(await offers.locator('.coupon-demo').count(),1);
   assert.equal(await offers.locator('.coupon-row').count(),1);
   assert.match(await offers.locator('.coupon-stock').innerText(),/20/);
-  await player.click('#shuffle');await text(player,'#shuffle','重试');
+  await player.click('#shuffle');
+  await player.locator('#status[data-tone="error"]').waitFor();
+  assert(await player.locator('#shuffle').isEnabled());
   await player.click('#shuffle');
   await player.locator('#reveal-tags').waitFor();
   assert(await offers.isVisible());

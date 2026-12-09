@@ -8,6 +8,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+from urllib.parse import urlencode
 
 from backend.catalog import Catalog
 from backend.config import validate
@@ -335,6 +336,14 @@ class EngineTest(unittest.TestCase):
                 il_body = json.load(resp)
             self.assertEqual(il_body['market']['currency'], 'ILS')
             self.assertTrue(il_body['market']['rtl'])
+            admin = {'X-Admin-Token': 'test-admin'}
+            params = urlencode({'market': 'FR', 'type': 'product', 'q': '每日中奖次数'})
+            with urlopen(Request(base + '/api/admin/market-knowledge?' + params, headers=admin)) as resp:
+                evidence = json.load(resp)
+            title = 'Style_Slot_奖池系统_PRD_V1.1_开发执行版.docx'
+            self.assertIn(title, evidence['documents'])
+            self.assertEqual(evidence['entries'][0]['doc_title'], title)
+            self.assertIn('§2.4', evidence['entries'][0]['source'])
         finally:
             srv.shutdown(); srv.server_close(); thread.join()
 

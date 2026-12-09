@@ -7,9 +7,13 @@ const {startStudioService,routeStudioApi}=require('./studio-service.cjs');
 const prompt='给法国站做一个年末穿搭抽奖，页面用法语。奖池放两档模拟券：满50欧减5欧，满80欧减10欧。第一档领取后24小时有效，第二档领取后72小时有效。';
 const edit='只把第二档改为 48 小时';
 const fixtureSummary='法国年末穿搭，两档模拟券对应不同消费门槛。';
+const scheduleQuestion='黑五的建议排期是错的吧';
+const scheduleFollowup='那黑五是多少';
+const answerSummary='法国站下一次黑五是 2027-11-26，本轮建议按巴黎时间安排。';
 
 async function startFixture(){
   let calls=0;
+  const questions=[];
   const server=http.createServer(async (request,response)=>{
     response.setHeader('Content-Type','application/json');
     if(request.method!=='POST'||request.url!=='/chat/completions'||request.headers.authorization!=='Bearer studio-fixture'){
@@ -25,6 +29,11 @@ async function startFixture(){
       response.writeHead(503).end(JSON.stringify({error:{message:'fixture provider unavailable'}}));
       return;
     }
+    if([scheduleQuestion,scheduleFollowup].includes(incoming.input)){
+      questions.push(incoming);
+      response.end(JSON.stringify({choices:[{message:{content:JSON.stringify({summary:answerSummary})}}]}));
+      return;
+    }
     const result={
       summary:fixtureSummary,
       copy:{'fr-FR':{title:'L’atelier de fin d’année'}},
@@ -34,7 +43,7 @@ async function startFixture(){
   });
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
-  return {url:'http://127.0.0.1:'+server.address().port,calls:()=>calls,close:()=>server.close()};
+  return {url:'http://127.0.0.1:'+server.address().port,calls:()=>calls,questions,close:()=>server.close()};
 }
 
 async function main(){
@@ -84,6 +93,19 @@ async function main(){
     assert.deepEqual(modified.config.tiers,generated.config.tiers);
     assert.deepEqual(Object.values(modified.details.coupons).map(coupon=>coupon.validity.hours),[24,48]);
     assert.equal(await page.locator('#model-state').getAttribute('data-state'),fixture?'failed':'used');
+    if(fixture){
+      const first=await send(scheduleQuestion);
+      assert.equal(first.status,'answered');
+      assert.equal(first.model_summary,answerSummary);
+      const reply=page.locator('#ai-output .assistant-message').last();
+      assert.equal(await reply.locator(':scope > p').first().textContent(),answerSummary);
+      const second=await send(scheduleFollowup);
+      assert.equal(second.model_summary,answerSummary);
+      assert.equal(fixture.questions[1].calendar_facts.black_friday.next_date,'2027-11-26');
+      assert.deepEqual(fixture.questions[1].history.slice(-2),[
+        {role:'user',content:scheduleQuestion},{role:'assistant',content:answerSummary},
+      ]);
+    }
 
     for(const group of ['time','rewards','publish']){
       await page.locator('#group-'+group).evaluate(section=>{section.open=true;});
@@ -111,7 +133,7 @@ async function main(){
     assert.deepEqual(playerState.tiers.map(tier=>[tier.reward.value,tier.reward.currency,tier.terms.validity.hours]),[
       [5,'EUR',24],[10,'EUR',48],
     ]);
-    if(fixture)assert.equal(fixture.calls(),2);
+    if(fixture)assert.equal(fixture.calls(),4);
     assert.deepEqual(errors,[]);
     console.log(live
       ? 'PASS: Studio used the configured model, made the targeted edit, and published the validated draft'

@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const {startStudioService,routeStudioApi}=require('./studio-service.cjs');
+const {startStudioService,routeStudioApi,dismissAutomaticGuide}=require('./studio-service.cjs');
 
 async function run(){
   const service=await startStudioService();
@@ -22,6 +22,7 @@ async function run(){
       const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
       try{
         await routeStudioApi(context,service.base,service.api);
+        await dismissAutomaticGuide(context);
         const page=await context.newPage();
         const errors=[];
         page.on('pageerror',error=>errors.push(error.message));

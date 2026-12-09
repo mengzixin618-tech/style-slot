@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const {startStudioService,routeStudioApi}=require('./studio-service.cjs');
+const {startStudioService,routeStudioApi,dismissAutomaticGuide}=require('./studio-service.cjs');
 
 const navigation={
   fr:'Cabine',en:'Fitting room',ar:'غرفة القياس',es:'Probador',ja:'試着室',zh:'试衣间','zh-hant':'試衣間',
@@ -40,6 +40,20 @@ async function checkLanguage(page,locale){
   }
 }
 
+async function checkInviteLanguage(page,locale){
+  await page.waitForFunction(expected=>{
+    const input=document.querySelector('#invite-link');
+    return input.value&&new URL(input.value).searchParams.get('lang')===expected;
+  },locale);
+  assert.equal(await page.locator('#invite-link').getAttribute('dir'),'ltr');
+  const key=locale==='pt-PT'?locale:locale.startsWith('zh-Hant')?'zh-hant':locale.split('-')[0];
+  if(['en','zh'].includes(key))return;
+  const {ui}=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/locales',key+'.json'),'utf8'));
+  assert.equal(await page.locator('#invite-quota-label').textContent(),ui.inviteDrawsLeft,locale+' invite quota');
+  assert.equal(await page.locator('#invite-next').textContent(),ui.invitePerFriend,locale+' invite rule');
+  assert.equal(await page.locator('#pack-copy-invite').textContent(),ui.copyInvite,locale+' copy invite');
+}
+
 async function run(){
   const service=await startStudioService();
   let browser;
@@ -47,6 +61,7 @@ async function run(){
     browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_BROWSER_EXECUTABLE,headless:true});
     const context=await browser.newContext({viewport:{width:1180,height:850},reducedMotion:'reduce'});
     await routeStudioApi(context,service.base,service.api);
+    await dismissAutomaticGuide(context);
     await context.route('https://**',r=>r.abort());
     const headers={'X-Admin-Token':service.token};
     const request=async(method,route,data)=>{
@@ -153,7 +168,10 @@ async function run(){
         });
         assert(drawStyle.label&&drawStyle.text!==drawStyle.background,region+' draw label and contrast');
         assert.equal(await player.locator('#campaign-offers').getAttribute('lang'),locale);
-        if(priceSites.has(region))assert.equal(await player.locator('#campaign-offers [data-prize]').count(),5);
+        if(priceSites.has(region)){
+          assert.equal(await player.locator('#campaign-offers [data-prize]').count(),5);
+          await checkInviteLanguage(player,locale);
+        }
         assert.equal(await player.locator('#campaign-name').isVisible(),true);
         if(await player.locator('#character-picker').evaluate(el=>el.open)){
           await player.locator('#characters [data-character="0"]').click();await player.click('#confirm-character');
@@ -202,6 +220,7 @@ async function run(){
         for(const loc of site.locales.slice(1)){
           await player.click('#lang');await player.locator('#language-dialog [data-locale="'+loc+'"]').click();
           await checkLanguage(player,loc);secondary++;
+          if(priceSites.has(region))await checkInviteLanguage(player,loc);
         }
         if(site.locales.length===1){
           await player.click('#lang');

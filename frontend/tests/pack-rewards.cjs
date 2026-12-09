@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const {startStudioService,routeStudioApi}=require('./studio-service.cjs');
+const {startStudioService,routeStudioApi,dismissAutomaticGuide}=require('./studio-service.cjs');
 
 async function main(){
   const liveModel = process.argv.includes('--live');
@@ -15,6 +15,7 @@ async function main(){
     const errors=[];
     context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
     await routeStudioApi(context,base,api);
+    await dismissAutomaticGuide(context);
     await context.route('https://**',route=>route.abort());
     const ops=await context.newPage();
     const show=id=>ops.locator('#group-'+id).evaluate(e=>e.open=true);
@@ -128,13 +129,21 @@ async function main(){
     const settled=await state();
     assert.deepEqual(settled.reward_awards.map(award=>award.play_id),[play.play_id]);
     assert.equal(settled.tiers.find(t=>t.prize_id===play.prize_id).issued,1);
+    assert.match(await player.locator('#roast-share-label').innerText(),/\+1/);
     console.log('PASS: published player rotates in large size, equips only after the fourth card, awards one prize');
-    await player.click('#roast-share');await player.waitForFunction(()=>!document.querySelector('#roast-share').disabled);
+    await player.click('#roast-share');
+    await player.click('#roast-copy-invite');
+    await player.waitForFunction(()=>!document.querySelector('#roast-copy-invite').disabled);
+    assert.equal((await state()).share_bonus_awarded_today,false);
+    await player.click('#share-native');await player.waitForFunction(()=>!document.querySelector('#share-native').disabled);
     assert.equal((await state()).chances.share_remaining,0);
     await player.evaluate(()=>Object.defineProperty(navigator,'share',{value:undefined,configurable:true}));
     const claim=player.waitForResponse(r=>r.url().endsWith('/api/game/share/claim'));
-    await player.click('#roast-share');assert.equal((await (await claim).json()).bonus_draws_awarded,1);
-    await player.waitForFunction(()=>!document.querySelector('#roast-share').disabled);
+    await player.click('#share-native');assert.equal((await (await claim).json()).bonus_draws_awarded,1);
+    await player.waitForFunction(()=>!document.querySelector('#share-native').disabled);
+    assert.match(await player.locator('#roast-share-reward').innerText(),/已领取|has been earned/);
+    assert.match(await player.locator('#roast-share-status').innerText(),/\+1[^·]+·/);
+    assert.doesNotMatch(await player.locator('#roast-share-label').innerText(),/\+1/);
     await player.evaluate(()=>{
       Object.defineProperty(navigator,'canShare',{value:()=>true,configurable:true});
       Object.defineProperty(navigator,'share',{value:async data=>{
@@ -144,7 +153,7 @@ async function main(){
       },configurable:true});
     });
     const again=player.waitForResponse(r=>r.url().endsWith('/api/game/share/claim'));
-    await player.click('#roast-share');assert.equal((await (await again).json()).bonus_draws_awarded,0);
+    await player.click('#share-native');assert.equal((await (await again).json()).bonus_draws_awarded,0);
     assert.doesNotMatch(await player.evaluate(()=>navigator.clipboard.readText()),/https?:\/\//);
     const native=await player.evaluate(()=>window.testShared);
     assert.equal(native.url,undefined);assert(native.text);assert.equal(native.file,'image/png');
@@ -158,21 +167,47 @@ async function main(){
     assert.equal(link.searchParams.get('activity_id'),play.activity_id);assert(link.searchParams.get('invite'));
     for(let count=0;count<3;count++){
       const friend=await browser.newContext({reducedMotion:'reduce'});await routeStudioApi(friend,base,api);
+      await dismissAutomaticGuide(friend);
       try{
         const p=await friend.newPage();await p.goto(link.href);
         await p.locator('#characters [data-character="0"]').click();await p.click('#confirm-character');
         const beforeOpen=await state();
-        assert.equal(beforeOpen.invite.valid_friends,count);assert.equal(beforeOpen.chances.invite_remaining,0);
+        assert.equal(beforeOpen.invite.valid_friends,count);assert.equal(beforeOpen.chances.invite_remaining,count);
         const opening=p.waitForResponse(r=>r.url().endsWith('/api/game/spin'));await p.click('#shuffle');
-        assert((await opening).ok());assert.equal((await state()).invite.valid_friends,count+1);
+        assert((await opening).ok());
+        const after=await state();
+        assert.equal(after.invite.valid_friends,count+1);
+        assert.equal(after.chances.invite_remaining,count+1);
         await p.locator('#reveal-tags').waitFor();
+        if(count===1){
+          await player.reload();
+          await waitText(player,'#invite-quota','1/3');
+          assert.match(await player.locator('#invite-next').innerText(),/\+1/);
+          assert.doesNotMatch(await player.locator('#invite-next').innerText(),/\d\/\d/);
+          assert.equal(await player.locator('.invite-segments > span').count(),3);
+          assert.equal(await player.locator('.invite-segments [data-remaining]').count(),1);
+        }
       }finally{
         await friend.unrouteAll({behavior:'wait'});
         await friend.close();
       }
     }
-    assert.equal((await state()).chances.invite_remaining,1);
-    await player.reload();await waitText(player,'#invite-progress','1 / 2');
+    assert.equal((await state()).chances.invite_remaining,3);
+    await player.reload();await waitText(player,'#invite-quota','0/3');
+    assert.equal(await player.locator('.invite-segments [data-remaining]').count(),0);
+    for(const width of [375,1280]){
+      await player.setViewportSize({width,height:850});
+      const dimensions=await player.evaluate(()=>{
+        const boxes=['#share-ootd','#invite-progress','#invite-friends'].map(id=>document.querySelector(id).getBoundingClientRect());
+        return {tops:boxes.map(box=>box.top),bottoms:boxes.map(box=>box.bottom),heights:boxes.map(box=>box.height),
+          fits:boxes.every(box=>box.width>0&&box.left>=0&&box.right<=innerWidth)};
+      });
+      const aligned=values=>Math.max(...values)-Math.min(...values)<=1;
+      const first=width===375?1:0;
+      assert(dimensions.fits&&aligned(dimensions.tops.slice(first))&&aligned(dimensions.bottoms.slice(first)),JSON.stringify(dimensions));
+      assert(dimensions.heights.every(height=>height>=44),JSON.stringify(dimensions));
+    }
+    await player.setViewportSize({width:375,height:850});
     await player.click('#campaign-owned summary');
     const redeem=player.waitForResponse(r=>r.url().endsWith('/api/game/rewards/redeem'));
     await player.locator('#campaign-awards button').click();
@@ -242,7 +277,7 @@ async function main(){
     assert.equal(await productPrice.inputValue(),'123');
     await waitText(ops,'#market-setup-status','待补 9 项');
     await productPrice.fill('124');
-    await waitText(ops,'#workspace-player','进入日本站试玩');
+    await waitText(ops,'#workspace-player','预览日本站草稿');
     await ops.click('#workspace-player');
     await ops.locator('#studio-return').waitFor();
     assert.equal(new URL(ops.url()).searchParams.get('studio_preview'),jpId);
@@ -400,6 +435,7 @@ async function main(){
     if(output)await player.screenshot({path:path.join(output,'silver-win-desktop.png')});
     await modal.locator('#prize-continue').click();
     const winningCard=await cardContents();
+    await roast.locator('#roast-share').click();
     await roast.locator('#roast-copy-invite').click();
     await waitText(player,'#roast-share-status','招待リンクをコピーしました');
     const previewLink=new URL(await player.evaluate(()=>navigator.clipboard.readText()));
@@ -420,8 +456,12 @@ async function main(){
     if(output)await roast.screenshot({path:path.join(output,'silver-outfit-card.png')});
     assert.match(await player.locator('#preview-count').innerText(),/1\D+1/);
     await roast.locator('.close').click();
-    await player.reload();await player.click('#albumBtn');await player.click('#historyBtn');
-    await player.locator('#history-list button').first().click();
+    await player.reload();await player.locator('#preview-count').waitFor();
+    await player.click('#albumBtn');await player.click('#historyBtn');
+    await player.locator('#history-list button').first().click({timeout:10000}).catch(async error=>{
+      const history=await player.locator('#history-list').textContent();
+      throw new Error('Preview history: '+history+'; browser errors: '+errors.join(', '),{cause:error});
+    });
     assert.deepEqual(await cardContents(),winningCard);
     assert.equal(await roast.locator('[data-prize], .reward-ticket').count(),0);
     assert.equal(await modal.count(),0);
@@ -435,6 +475,7 @@ async function main(){
     await player.setViewportSize({width:375,height:812});
     jpUrl.searchParams.delete('lang');jpUrl.searchParams.set('prize_preview','1');
     await player.goto(jpUrl.href);await player.locator('#preview-count').waitFor();
+    await player.locator('html[lang="ja-JP"]:not([data-loading-language])').waitFor({state:'attached'});
     assert.equal(await player.locator('html').getAttribute('lang'),'ja-JP');
     await player.click('#shuffle');await player.click('#reveal-tags');
     await modal.locator('.ticket-2').waitFor();

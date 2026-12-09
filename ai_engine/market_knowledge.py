@@ -27,24 +27,28 @@ SPECIAL = {'MX': ['E1','E9'], 'FR': ['E2'], 'JP': ['E3','H3'], 'CL': ['E4','E5']
 FR_PRICE = 'https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/annonces-de-reduction-de-prix-ce-que-vous-devez-savoir'
 FR_BF = 'https://www.economie.gouv.fr/dgccrf/actualites-dgccrf/black-friday-attention-aux-bonnes-affaires-financees-credit'
 NODES = [
-    ('year_end', '年末穿搭', r'年末|mellandagsrea|fin d.année|year.end|年末年始', '通常在 12 月'),
-    ('black_friday', '黑五', r'黑五|black friday|11月购物季|BFCM', '通常在 11 月'),
-    ('cyber_monday', '网一', r'网一|Cyber Monday', '通常在 11 月末或 12 月初'),
-    ('double_11', '双11', r'双\s*11|11\.11', '通常在 11 月'),
-    ('double_12', '双12', r'双\s*12|12\.12', '通常在 12 月'),
+    ('year_end', '年末穿搭', r'年末|mellandagsrea|fin d.année|year.end|年末年始', '每年 12 月 31 日，建议在 12 月内排期'),
+    ('black_friday', '黑五', r'黑五|black friday|11月购物季|BFCM', '11 月第四个星期四的次日'),
+    ('cyber_monday', '网一', r'网一|Cyber Monday', '黑五后的星期一'),
+    ('double_11', '双11', r'双\s*11|11\.11', '每年 11 月 11 日'),
+    ('double_12', '双12', r'双\s*12|12\.12', '每年 12 月 12 日'),
     ('school', '返校季', r'返校|rentrée', None), ('season', '换季衣橱', r'换季', None),
     ('mid_year', '年中活动', r'年中|EOFY|财年末', '常见于 6 月前后'),
     ('member', '会员日', r'会员日', None), ('anniversary', '周年庆', r'周年庆', None),
-    ('boxing', 'Boxing Day', r'Boxing Day', '通常在 12 月'),
+    ('boxing', 'Boxing Day', r'Boxing Day|节礼日', '每年 12 月 26 日'),
     ('new_life', '新生活穿搭', r'新生活|初卖', None),
     ('buen_fin', 'Buen Fin', r'Buen Fin', None), ('hot_sale', 'HOT SALE', r'HOT SALE', None),
-    ('cyberday', 'CyberDay', r'CyberDay', None), ('harbolnas', 'Harbolnas', r'Harbolnas', '常见于 12 月'),
+    ('cyberday', 'CyberDay', r'CyberDay', None), ('harbolnas', 'Harbolnas', r'Harbolnas', '每年 12 月 12 日'),
     ('festa', 'K-Sale Festa', r'K-Sale Festa', None),
     ('online_friday', 'Online Friday', r'Online Friday', None),
     ('soldes', 'Soldes', r'soldes', None), ('saldi', 'Saldi', r'saldi', None),
     ('rebajas', 'Rebajas', r'rebajas', None), ('consumer_day', '消费者日', r'消费者日', None),
     ('summer', '夏日出游', r'夏日出游|夏季|热带', None),
 ]
+EVENT_ALIASES = {'black_friday_2026':'black_friday', 'boxing_2026':'boxing'}
+CALENDAR_RULES = {key:(label,window) for key,label,_,window in NODES if key in (
+    'year_end','black_friday','cyber_monday','double_11','double_12','boxing','harbolnas')}
+CALENDAR_RULES.update(valentine=('情人节','每年 2 月 14 日'), christmas=('圣诞','每年 12 月 25 日'))
 RESTRICTED_THEME = re.compile(r'圣诞|耶诞|no[eë]l|christmas|复活节|easter|斋月|ramadan|\beid\b|开斋|春节|农历新年|国庆|hanukkah|黄金周', re.I)
 FR_WORDS = re.compile(r'\b(?:promotions?|sales?)\b', re.I)
 
@@ -116,6 +120,12 @@ def overview():
     profiles['AU']['events'].append(event('boxing_2026','Boxing Day（新南威尔士）','澳大利亚 Fair Work',
         year=2026,review_status='verified_date',start_date='2026-12-26',end_date='2026-12-26',
         source_url='https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays'))
+    for code, archived, canonical in [('FR','black_friday_2026','black_friday'), ('AU','boxing_2026','boxing')]:
+        events = profiles[code]['events']
+        historical = next(row for row in events if row['event_id']==archived)
+        if not any(row['event_id']==canonical for row in events):
+            label, window = CALENDAR_RULES[canonical]
+            events.append(event(canonical,label,historical['source'],window,source_url=historical['source_url']))
     profiles['CN'] = dict(region='CN',site_name='中国大陆',configurable=True,local_test=True,demo=False,
                           research_id=None,sources=[],default_locale='zh-CN',locales=['zh-CN','en-GB'],
                           currency='CNY',default_timezone='Asia/Shanghai',rtl=False,source='项目本机测试配置',

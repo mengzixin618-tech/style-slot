@@ -38,18 +38,29 @@ function localInput(value,zone){
 }
 export function renderCampaignFields(config,details,profile,draft,onNode){
   const c=config, d=details||{currency:profile?.currency}, tw=c.time_window;
-  const events=[...new Map([...(draft?.recommendations||[]),...(profile?.events||[])].map(e=>[e.event_id,e])).values()];
+  const historicalNodes={black_friday_2026:'black_friday',boxing_2026:'boxing'};
+  const selected=historicalNodes[d.event_id]||d.event_id;
+  const events=[...new Map([...(profile?.events||[]),...(draft?.recommendations||[])]
+    .filter(event=>!Object.hasOwn(historicalNodes,event.event_id))
+    .map(event=>[event.event_id,event])).values()];
   const nodes=Object.fromEntries(events.map(event=>[event.event_id,event.event_name_zh]));
   if(d.culture_intent){nodes.year_end??='年末穿搭';nodes.season??='换季衣橱';}
-  if(d.event_id&&!nodes[d.event_id])nodes[d.event_id]=({valentine:'情人节',summer:'夏日出游',season:'换季衣橱',year_end:'年末穿搭'})[d.event_id]||d.event_id;
-  const nodeField=field('活动节点','event-id',d.event_id,'',{ '':'待补充',...nodes});
+  if(selected&&!nodes[selected])nodes[selected]=({valentine:'情人节',summer:'夏日出游',season:'换季衣橱',year_end:'年末穿搭'})[selected]||selected;
+  const nodeField=field('活动节点','event-id',selected,'',{ '':'待补充',...nodes});
   const nodeSelect=nodeField.querySelector('select');
   nodeSelect.onchange=()=>onNode(nodeSelect.value);
   const confirmation=element('label',' 已确认节点与比赛适用性');
   const check=element('input');check.type='checkbox';check.name='node-confirmed';check.checked=Boolean(d.node_confirmed);
   confirmation.prepend(check);
-  const audience=field('投放范围','audience',d.audience||'all','',{all:'本站全部用户',segment:'指定人群（未接入 CRM）'});
-  const target=field('目标用户与使用场景','target-note',d.target_note);
+  const audience=field('投放范围','audience',d.audience||'all','',{all:'本站全部用户',segment:'指定人群（仅存草稿）'});
+  const target=field('目标用户与使用场景（运营备注）','target-note',d.target_note);
+  const audienceHelp=element('p','当前可发布到本站全部用户。指定人群可记入草稿，接入会员分组后才能发布。','muted');
+  audienceHelp.id='audience-help';
+  audience.querySelector('select').setAttribute('aria-describedby',audienceHelp.id);
+  const crm=element('details',undefined,'audience-crm');
+  crm.append(element('summary','什么是 CRM 人群包？'),
+    element('p','CRM 是客户关系管理系统。人群包是按会员条件筛出的一组用户，例如近 30 天未下单的会员。','muted'),
+    element('p','接入需要提供会员分组和可验证的会员 ID。运营选定分组后，活动服务在参与和抽奖时核验资格。上方的运营备注只用于描述目标人群。','muted'));
   const visuals=d.visual||{};
   const timeField=field('开始日期与当地时间','start',localInput(tw.start,tw.timezone),'datetime-local');
   const endField=field('停止抽奖日期与当地时间','end',localInput(tw.end,tw.timezone),'datetime-local');
@@ -70,7 +81,10 @@ export function renderCampaignFields(config,details,profile,draft,onNode){
   const meta=element('p',original?'运营原始节点：'+original:'可在市场资料中查阅文化背景与来源。','muted');
   const rules=element('div',undefined,'special-rules');
   rules.append(field('分享加次','share_bonus_draws',c.gameplay_rules?.share_bonus_draws??(details?1:0),'number'));
-  if(c.gameplay_rules?.prize_system==='v1.1')rules.append(element('p','每天首次成功分享加 1 次。每 3 位好友首次开包加 1 次，每天最多 2 次，剩余助力结转。','muted'));
+  if(c.gameplay_rules?.prize_system==='v1.1'){
+    input(rules,'share_bonus_draws').readOnly=true;
+    rules.append(element('p','每天首次成功分享加 1 次。每位受邀好友首次开包加 1 次，每天最多获得 3 次助力，剩余助力结转。','muted'));
+  }
   else rules.append(element('p','好友完成邀请链接中的首次抽取后，可按当前活动配置增加机会。','muted'));
   const eventDetails=element('details');eventDetails.append(element('summary','查看本站节点与出处'));
   for(const event of events){
@@ -78,7 +92,8 @@ export function renderCampaignFields(config,details,profile,draft,onNode){
     if(event.source_url){const link=element('a','查看来源 ↗');link.href=event.source_url;link.target='_blank';link.rel='noopener noreferrer';line.append(' ',link);}
     eventDetails.append(line);
   }
-  $('fields-audience').replaceChildren(element('p',[c.region,d.currency,'CRM 人群包未接入'].filter(Boolean).join(' · '),'market-meta'),group(audience,target));
+  $('fields-audience').replaceChildren(element('p',[c.region,d.currency].filter(Boolean).join(' · '),'market-meta'),
+    group(audience,target),audienceHelp,crm);
   $('fields-node').replaceChildren(group(nodeField,field('节点日期（与排期分开）','node-date',d.node_date,'date')),confirmation,meta,eventDetails);
   $('fields-time').replaceChildren(group(timeField,endField,field('活动时区','timezone',tw.timezone)),schedule);
   $('fields-limits').replaceChildren(field(c.gameplay_rules?.prize_system==='v1.1'?'每人每日中奖上限':'每人最多中奖次数（留空不限）','win-limit',c.limits.per_user_wins,'number'));

@@ -95,8 +95,24 @@ $('pool-import').onclick=()=>{
     if(!p||Object.keys(p).some(k=>!['photo','metadata'].includes(k)))throw Error('清单字段无效。');
     if(!Array.isArray(p.photo)||p.photo.some(id=>!products.some(item=>item.id===id))||new Set(p.photo).size!==p.photo.length)throw Error('请提供有效且无重复编号的 photo 商品清单。');
     if(p.metadata!=null&&(typeof p.metadata!=='object'||Array.isArray(p.metadata)))throw Error('商品资料格式无效。');
-    for(const m of Object.values(p.metadata||{})){
-      if(!m||typeof m!=='object'||(m.markets!==undefined&&(!Array.isArray(m.markets)||m.markets.some(v=>typeof v!=='string')))|| (m.season!==undefined&&typeof m.season!=='string'))throw Error('商品市场、季节等资料格式无效。');
+    for(const [id,m] of Object.entries(p.metadata||{})){
+      if(!products.some(item=>item.id===id)||!m||typeof m!=='object'||Array.isArray(m)||
+        Object.keys(m).some(key=>!['markets','season','price_usd','available'].includes(key))){
+        throw Error('未知商品或不支持的资料字段：'+id);
+      }
+      if(m.markets!==undefined&&(!Array.isArray(m.markets)||m.markets.length>100||
+        m.markets.some(code=>typeof code!=='string'||!code.length||code.length>12))){
+        throw Error(id+' 的市场须为站点代码列表。');
+      }
+      if(m.season!==undefined&&(typeof m.season!=='string'||m.season.length>40)){
+        throw Error(id+' 的季节格式无效。');
+      }
+      if(m.price_usd!==undefined&&(!Number.isFinite(m.price_usd)||m.price_usd<0||m.price_usd>10000000)){
+        throw Error(id+' 的美元价格无效。');
+      }
+      if(m.available!==undefined&&typeof m.available!=='boolean'){
+        throw Error(id+' 的可售状态必须为 true 或 false。');
+      }
     }
     selected=new Set(p.photo);metadata=p.metadata||{};changed();$('pool-message').textContent='已应用到草稿，校验通过后可发布。';
   }catch(e){$('pool-message').textContent=e.message;}

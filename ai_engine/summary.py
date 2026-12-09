@@ -46,7 +46,7 @@ def generate_rule_summary(cfg: Dict[str, Any]) -> str:
     if not pack and "invite_required" in rules:
         extra_clauses.append(f"邀请满 {rules['invite_required']} 位好友助力解锁抽奖")
     if pack:
-        extra_clauses.append("每日首次成功分享加1次，每3名好友首次开包加1次，每天最多2次助力，多余助力结转")
+        extra_clauses.append("每日首次成功分享加1次，每位好友首次开包加1次，每天最多3次助力，多余助力结转")
     elif rules.get("share_bonus_draws", 0) > 0:
         extra_clauses.append(f"分享活动结果可额外获得 {rules['share_bonus_draws']} 次机会")
 

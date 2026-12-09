@@ -69,4 +69,13 @@ async function routeStudioApi(context,base,api){
   });
 }
 
-module.exports={startStudioService,routeStudioApi};
+async function dismissAutomaticGuide(context){
+  await context.addInitScript(()=>{
+    if(!location.pathname.endsWith('/ai-fitting.html')||new URL(location.href).searchParams.has('embed_preview'))return;
+    const dismiss=()=>document.querySelector('dialog.onboarding[open] .guide-close')?.click();
+    new MutationObserver(dismiss).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});
+    dismiss();
+  });
+}
+
+module.exports={startStudioService,routeStudioApi,dismissAutomaticGuide};

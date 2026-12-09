@@ -165,11 +165,13 @@ class Handler(BaseHTTPRequestHandler):
                 result = {'markets': list_all() if list_all else []}
             elif method == 'GET' and path == '/api/admin/market-research':
                 from ai_engine.market_knowledge import overview
-                result=overview()
+                from ai_engine.rag import documents
+                result={**overview(),'documents':documents()}
             elif method == 'GET' and path == '/api/admin/market-knowledge':
-                from ai_engine.market_knowledge import search
-                result={'entries':search(query.get('market'),query.get('language'),query.get('node'),
-                                         query.get('year'),query.get('type'),query.get('q',''))}
+                from ai_engine.rag import documents, search_entries
+                result={'entries':search_entries(query.get('market'),query.get('language'),query.get('node'),
+                                                 query.get('year'),query.get('type'),query.get('q','')),
+                        'documents':documents()}
             elif method == 'POST' and path == '/api/admin/studio/compose':
                 from ai_engine.operations import compose
                 from ai_engine.studio_assistant import assist

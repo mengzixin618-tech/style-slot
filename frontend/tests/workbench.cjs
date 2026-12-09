@@ -3,25 +3,34 @@ const {viewOutfitCard}=require('./inspect-tags.cjs');
 const {mkdirSync}=require('node:fs');
 const path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {startStudioService,routeStudioApi,dismissAutomaticGuide}=require('./studio-service.cjs');
 
-const original=process.env.STYLE_SLOT_LEGACY_URL||'http://127.0.0.1:5174/demo.html#studio';
 const output=path.resolve(process.env.STYLE_SLOT_TEST_OUTPUT||'output/ops-acceptance');
 
 async function main(){
   mkdirSync(output,{recursive:true});
+  const service=process.env.STYLE_SLOT_LEGACY_URL?null:await startStudioService();
+  const original=process.env.STYLE_SLOT_LEGACY_URL||service.base+'/studio.html';
   const browser=await chromium.launch({executablePath:process.env.PLAYWRIGHT_BROWSER_EXECUTABLE,headless:true});
   try{
     const context=await browser.newContext({viewport:{width:1440,height:1100},reducedMotion:'reduce'});
+    if(service)await routeStudioApi(context,service.base,service.api);
+    await dismissAutomaticGuide(context);
     const page=await context.newPage();
     page.setDefaultTimeout(14000);
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
+    page.on('console',message=>{
+      if(message.type()==='error'&&message.location().url.includes('ai-fitting'))errors.push(message.text());
+    });
     const contains=(selector,text)=>page.waitForFunction(([s,t])=>document.querySelector(s)?.textContent.includes(t),[selector,text]);
     async function send(prompt){
       await page.fill('#prompt',prompt);
       const response=page.waitForResponse(r=>r.url().endsWith('/api/admin/studio/compose')&&r.request().postDataJSON().input_text===prompt);
       await page.locator('#ai-form button').click();
-      const reply=await response;
+      const reply=await response.catch(async error=>{
+        throw new Error(error.message+' · '+await page.locator('#ops-status').textContent());
+      });
       assert(reply.ok(),await reply.text());
       await page.waitForFunction(()=>!document.querySelector('#workspace').inert);
       return reply.json();
@@ -30,9 +39,28 @@ async function main(){
     await page.waitForURL('**/studio.html');
     const workbench=page.url();
     assert.equal(await page.locator('text=模拟一句话修改').count(),0);
-    await page.fill('#token',process.env.STYLE_SLOT_ADMIN_TOKEN);
+    await page.fill('#token',service?.token||process.env.STYLE_SLOT_ADMIN_TOKEN);
     await page.click('#auth button');
     await contains('#market-list','法国');
+    await page.waitForFunction(()=>!document.querySelector('#workspace').hidden&&!document.querySelector('#workspace').inert);
+    await page.selectOption('#target-market','AE');
+    await contains('#connection','AE ·');
+    await page.waitForFunction(()=>!document.querySelector('#workspace').inert);
+    assert.equal(await page.locator('#preview-frame').getAttribute('src'),null);
+    await page.click('#open-preview');
+    const frame=page.frameLocator('#preview-frame');
+    const embedded=frame.locator('html:not([data-loading-language])');
+    await embedded.waitFor();
+    const arabic=(await page.locator('#preview-lang option').evaluateAll(options=>options.map(option=>option.value))).find(locale=>locale.startsWith('ar'));
+    assert(arabic);
+    const english=(await page.locator('#preview-lang option').evaluateAll(options=>options.map(option=>option.value))).find(locale=>locale.startsWith('en'));
+    await page.locator('#preview-lang').selectOption(english);
+    await frame.locator('html[dir="ltr"]:not([data-loading-language])').waitFor();
+    await page.locator('#preview-lang').selectOption(arabic);
+    await frame.locator('html[dir="rtl"]:not([data-loading-language])').waitFor();
+    assert.equal(await embedded.getAttribute('lang'),arabic);
+    await page.click('#close-preview');
+    await page.waitForFunction(()=>!document.getElementById('preview-frame').hasAttribute('src'));
     const groups=await page.locator('#edit [data-group]').evaluateAll(nodes=>nodes.map(node=>node.dataset.group));
     assert(!groups.includes('gameplay'));
     assert(groups.includes('special'));
@@ -43,6 +71,9 @@ async function main(){
     assert(prompt.y+prompt.height<=1100);
     await page.selectOption('#target-market','FR');
     await contains('#preview','目标站点预览');
+    await page.waitForFunction(()=>!document.querySelector('#workspace').inert);
+    await page.locator('#group-operation').evaluate(group=>group.open=true);
+    await page.selectOption('#intent','generate');
     const result=await send('我想做法国市场圣诞节活动');
     assert.equal(result.config.region,'FR');
     assert.equal(result.config.default_locale,'fr-FR');
@@ -79,17 +110,42 @@ async function main(){
     assert.equal(await page.locator('#selected-coupons [name=hours]').nth(1).inputValue(),'48');
     await page.click('#open-preview');
     assert(await page.locator('#preview-dialog').isVisible());
+    assert.match(await page.locator('#preview-frame').getAttribute('src'),/\/ai-fitting\.html\?.*embed_preview=1/);
+    await frame.locator('html[lang="fr-FR"]:not([data-loading-language])').waitFor();
+    await frame.locator('#stage[data-character-id]').waitFor();
+    await frame.locator('#pack-view').waitFor();
+    await frame.locator('#pack-rotation[data-renderer]').waitFor();
+    await frame.locator('#campaign-offers').waitFor();
+    assert.equal(await frame.locator('#character-picker[open]').count(),0);
+    assert.equal(await frame.locator('#draft-campaign-title').textContent(),edited.config.copy['fr-FR'].title);
+    assert.equal(await frame.locator('#draft-campaign-subtitle').textContent(),edited.config.copy['fr-FR'].subtitle);
+    assert.equal(await frame.locator('#draw').textContent(),edited.config.copy['fr-FR'].cta);
+    assert.equal(await frame.locator('html').evaluate(root=>root.style.getPropertyValue('--draft-primary')),edited.details.visual.primary);
+    assert.match(await frame.locator('#campaign-rules').textContent(),/2/);
+    const layout=()=>frame.locator('.layout').evaluate(node=>({
+      viewport:[innerWidth,innerHeight], columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,
+    }));
+    assert.deepEqual(await layout(),{viewport:[1280,820],columns:2});
+    await page.click('#preview-device-mobile');
+    assert.deepEqual(await layout(),{viewport:[390,844],columns:1});
+    await page.click('#preview-device-desktop');
+    assert.deepEqual(await layout(),{viewport:[1280,820],columns:2});
+    await page.locator('.preview-audit-details > summary').click();
     await contains('#preview','Tout retourner');
     await contains('#preview','48');
     assert.equal(await page.locator('#preview-prizes .coupon-row').count(),2);
     await page.locator('#preview-lang').selectOption('en-GB');
+    await frame.locator('html[lang="en-GB"]:not([data-loading-language])').waitFor();
     await contains('#preview','Reveal all');
     await page.locator('#preview-lang').selectOption('fr-FR');
+    await frame.locator('html[lang="fr-FR"]:not([data-loading-language])').waitFor();
+    await frame.locator('#pack-rotation[data-renderer]').waitFor();
     await page.locator('#preview-dialog').screenshot({path:path.join(output,'fr-workbench-preview.png')});
     await page.click('#close-preview');
     await page.selectOption('[name=event-id]','season');
     await contains('#ops-status','已同步');
-    const now=Date.now();
+    const clock=service&&await context.request.get(service.api+'/api/game/state?user_id=workbench-clock').then(response=>response.json());
+    const now=clock?Date.parse(clock.server_now):Date.now();
     const local=stamp=>new Date(stamp).toLocaleString('sv-SE',{timeZone:'Europe/Paris'}).replace(' ','T').slice(0,16);
     await page.locator('#group-time > summary').click();
     await page.fill('[name=start]',local(now-86400000));
@@ -117,6 +173,6 @@ async function main(){
     await viewOutfitCard(page);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({original,workbench,published,model:result.model,output}));
-  }finally{await browser.close();}
+  }finally{await browser.close();service?.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

@@ -2654,10 +2654,10 @@ export function formatRules(cfg, locale, {practice = false} = {}) {
   if(cfg.gameplay_rules?.prize_system==='v1.1'){
     const language=locale.toLowerCase().split('-')[0];
     const text={
-      zh:'每日基础 2 次，首次成功分享加 1 次。每 3 名好友首次开包加 1 次助力，每天最多加 2 次。每天最多开包 5 次、中奖 2 次。',
-      fr:'2 ouvertures par jour, +1 au premier partage et +1 pour 3 amis qui ouvrent leur premier paquet (maximum 2 bonus amis). Limite de 5 ouvertures et 2 gains par jour.',
-      ja:'毎日2回。初回シェアで1回、友達3人の初開封ごとに1回（1日2回まで）追加。1日最大5回開封、当選は2回まで。',
-      en:'2 daily packs. First completed share adds 1. Every 3 friends opening their first pack adds 1, up to 2 invite bonuses per day. Open up to 5 packs and win up to 2 prizes daily.',
+      zh:"每日基础 2 次，首次完成分享加 1 次。每位受邀好友首次开包加 1 次，每日最多 3 次助力。每日最多开包 6 次、中奖 2 次。",
+      fr:"2 ouvertures par jour. Le premier partage ajoute 1 ouverture. Chaque ami invité qui ouvre son premier sac ajoute 1 ouverture, jusqu’à 3 bonus par jour. Maximum quotidien : 6 ouvertures et 2 gains.",
+      ja:"基本は毎日2回。初回シェアで1回、招待した友達1人の初開封で1回（1日3回まで）追加。1日最大6回開封でき、当選は2回までです。",
+      en:"2 base packs daily. First completed share adds 1. Each invited friend’s first pack adds 1, up to 3 invite draws daily. Open up to 6 packs and win up to 2 prizes per day.",
     };
     return (playerLanguage(locale)?.rewards?.packRules||text[language]||text.en)+' · '+t(locale,'ruleResetTz',{tz:cfg.time_window.timezone});
   }

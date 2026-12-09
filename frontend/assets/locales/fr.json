@@ -40,6 +40,30 @@
     ]
   },
   "ui": {
+    "shareEarn": "Partager le look · +1 tirage",
+    "shareEarnHint": "Le premier partage du jour donne droit à 1 tirage.",
+    "shareEarned": "Bonus de partage du jour obtenu.",
+    "inviteDrawsLeft": "Tirages à gagner aujourd’hui",
+    "invitePerFriend": "+1 tirage par ami ouvrant son premier sac",
+    "shareAwarded": "+1 tirage crédité · {total} restants",
+    "shareNeedsPlay": "Ouvrez un sac de la campagne pour bénéficier du bonus de partage.",
+    "sharePreviewOnly": "Le partage en aperçu conserve le solde des tirages réels.",
+    "shareIncomplete": "Partage incomplet · Solde inchangé.",
+    "shareRewardFailed": "Bonus de partage non confirmé. Réessayez.",
+    "shareInactive": "Le bonus de partage est disponible pendant la campagne.",
+    "inviteLimit": "Limite du jour atteinte · Le surplus est reporté",
+    "shareMore": "Partager ou enregistrer la carte",
+    "shareTo": "Partager sur",
+    "boostLinkLabel": "Lien pour inviter des amis",
+    "socialHint": "Partagez sur Instagram, WhatsApp ou Facebook. Vos amis comptent après leur premier pack.",
+    "localLink": "Adresse de test locale. Utilisez l’adresse publique sur Instagram, WhatsApp ou Facebook.",
+    "previewInviteHint": "Exemple de prévisualisation. Le lien personnel qui comptabilise les invitations est créé après publication.",
+    "sharedInstagram": "PNG téléchargé, légende et lien copiés. Collez-les dans une publication ou un message Instagram.",
+    "sharedWhatsapp": "Légende et lien copiés.",
+    "sharedFacebook": "Légende et lien copiés.",
+    "generateInvitePlaceholder": "Copiez pour créer votre lien personnel",
+    "copyInvite": "Copier le lien d’invitation",
+    "inviteCopied": "Lien d’invitation copié",
     "winHeading": "Vous avez gagné !",
     "viewResult": "Voir la carte du look",
     "bagLoading": "Chargement du sac…",
@@ -124,7 +148,7 @@
     "lookbook": "Carnet de looks"
   },
   "rewards": {
-    "packRules": "2 ouvertures par jour. Le premier partage réussi donne 1 ouverture supplémentaire. Chaque groupe de 3 amis invités qui ouvrent leur premier sac vous en donne 1 autre, dans la limite de 2 bonus d’invitation par jour. Maximum : 5 ouvertures et 2 gains par jour."
+    "packRules": "2 ouvertures par jour. Le premier partage ajoute 1 ouverture. Chaque ami invité qui ouvre son premier sac ajoute 1 ouverture, jusqu’à 3 bonus par jour. Maximum quotidien : 6 ouvertures et 2 gains."
   },
   "looks": {
     "Afternoon in colour": "Un après-midi en couleurs"

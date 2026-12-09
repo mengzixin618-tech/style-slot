@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const {mkdirSync} = require('node:fs');
 const path = require('node:path');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const {startStudioService,routeStudioApi} = require('./studio-service.cjs');
+const {startStudioService,routeStudioApi,dismissAutomaticGuide} = require('./studio-service.cjs');
 
 const generate = '给法国站做一个年末穿搭抽奖，页面用法语。每天每人两次。奖池放两档模拟券：满 50 欧减 5 欧，满 80 欧减 10 欧。第一档领取后 24 小时有效，第二档领取后 72 小时有效。';
 
@@ -38,6 +38,7 @@ async function main(){
     });
     await context.route('https://**',route=>route.abort());
     await routeStudioApi(context,base,api);
+    await dismissAutomaticGuide(context);
 
     const ops=await context.newPage();
     const group=id=>ops.locator('#group-'+id).evaluate(group=>{group.open=true;});
@@ -162,6 +163,7 @@ async function main(){
     assert.equal(await player.locator('#roast-dialog [data-prize]').count(),0);
 
     const invitationResponse=player.waitForResponse(response=>response.url().endsWith('/api/game/share'));
+    await player.click('#roast-share');
     await player.click('#roast-copy-invite');
     const invitation=await (await invitationResponse).json();
     assert.equal(invitation.granted,0);
@@ -174,6 +176,7 @@ async function main(){
     const friendContext=await browser.newContext({reducedMotion:'reduce'});
     try{
       await routeStudioApi(friendContext,base,api);
+      await dismissAutomaticGuide(friendContext);
       const friend=await friendContext.newPage();
       await friend.goto(inviteUrl.href);
       await friend.locator('#characters [data-character="0"]').click();
@@ -253,6 +256,7 @@ async function main(){
     mobile.on('page',page=>page.on('pageerror',error=>errors.push(error.message)));
     try{
       await routeStudioApi(mobile,base,api);
+      await dismissAutomaticGuide(mobile);
       const page=await mobile.newPage();
       await page.goto(await ops.locator('#look-link').getAttribute('href'));
       await page.locator('#characters [data-character="0"]').click();

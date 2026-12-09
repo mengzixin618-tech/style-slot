@@ -65,9 +65,11 @@ export function inspectPrizeConfig(config, details, {issuedByPrize, liveConfig, 
     const rules=config.gameplay_rules;
     if(config.gameplay!=='style_slot'||config.limits?.per_user_draws!==2||config.limits?.per_user_wins!==2||config.limits?.reset_period!=='daily')
       report('limits','五档奖池须每天两次基础机会、两次中奖上限。');
-    if(rules.share_bonus_draws!==1||rules.invite_required!==3||rules.invite_bonus?.bonus_draws!==1||
-      rules.invite_bonus?.max_bonus_draws_per_day!==2||rules.invite_bonus?.carry_over!==true||rules.invite_bonus?.count_after!=='friend_first_pack_open')
-      report('gameplay_rules','每天首次分享加一次，每三名有效好友加一次，助力每天最多两次并结转。');
+    const inviteLimit=rules.invite_bonus?.max_bonus_draws_per_day;
+    const inviteRule=rules.invite_required===1&&inviteLimit===3||rules.invite_required===3&&inviteLimit===2;
+    if(rules.share_bonus_draws!==1||!inviteRule||rules.invite_bonus?.bonus_draws!==1||
+      rules.invite_bonus?.carry_over!==true||rules.invite_bonus?.count_after!=='friend_first_pack_open')
+      report('gameplay_rules','每天首次分享加一次，每位有效好友加一次，助力每天最多三次并结转。');
     const ids=['T1_PRODUCT','T2_GOLD','T3_SILVER','T4_FREESHIP','T5_POINTS'];
     const types=['product','coupon','coupon','free_shipping','points'];
     if(tiers.length!==5||tiers.some((tier,i)=>tier?.prize_id!==ids[i]||tier?.reward?.type!==types[i]))

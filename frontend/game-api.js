@@ -14,10 +14,10 @@ export function photoCandidates(catalog, characterId, heldItemId){
   return catalog.looks.filter(look=>(characterId==null||look.model===characterId)
     &&(heldItemId==null||look.items.some(key=>catalog.products[key].id===heldItemId)));
 }
-export function readState(region){
-  const data=JSON.parse(localStorage.getItem(stateKey(region))||'{}');
+export function readState(region,key=stateKey(region)){
+  const data=JSON.parse(localStorage.getItem(key)||'{}');
   if(!data.versions?.length){
-    const legacy=region==='US'?JSON.parse(localStorage.getItem('style-slot.mock.v1')||'{}'):{};
+    const legacy=region==='US'&&key===stateKey(region)?JSON.parse(localStorage.getItem('style-slot.mock.v1')||'{}'):{};
     data.versions=legacy.versions?.length?legacy.versions:[defaults];
   }
   data.versions=data.versions.map(version=>/^style slot$/i.test(version.title)?{...version,title:defaults.title}:version);

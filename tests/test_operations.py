@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import Mock
 
 from ai_engine.market_knowledge import market, overview, search
-from ai_engine.operations import compose, upcoming
+from ai_engine.operations import calendar_window, compose, suggested_schedule, upcoming
 from ai_engine.studio_assistant import assist
 from ai_engine.llm_client import LLMProviderError
 from backend.catalog import Catalog
@@ -23,6 +23,199 @@ class OperationsTest(unittest.TestCase):
         default = json.loads((ROOT / 'configs/style_slot.json').read_text(encoding='utf-8'))
         self.engine = Engine(':memory:', default, Catalog(), clock=lambda: self.now)
         self.addCleanup(self.engine.db.close)
+
+    def test_commercial_calendar(self):
+        for year,day in ((2024,29),(2025,28),(2026,27),(2027,26),(2028,24)):
+            with self.subTest(year=year):
+                self.assertEqual(str(calendar_window('black_friday',year)[0]),f'{year}-11-{day}')
+        now=datetime(2026,12,8,12,tzinfo=timezone.utc)
+        for node,start,end in (
+            ('black_friday','2027-11-26','2027-11-29'),
+            ('black_friday_2026','2027-11-26','2027-11-29'),
+            ('cyber_monday','2027-11-29','2027-11-30'),
+            ('double_11','2027-11-09','2027-11-11'),
+            ('double_12','2026-12-10','2026-12-12'),
+            ('harbolnas','2026-12-10','2026-12-12'),
+            ('boxing','2026-12-26','2026-12-31'),
+            ('boxing_2026','2026-12-26','2026-12-31'),
+            ('valentine','2027-02-10','2027-02-14'),
+            ('year_end','2026-12-09','2026-12-15'),
+        ):
+            with self.subTest(node=node):
+                self.assertEqual(suggested_schedule(market('FR'),node,now),dict(start=start+'T09:00',end=end+'T21:00'))
+        self.assertEqual(str(calendar_window('cyber_monday',2026)[0]),'2026-11-30')
+        self.assertIsNone(suggested_schedule(market('FR'),'christmas',now))
+        # 23:30 UTC is already December 11 in Paris.
+        late=datetime(2026,12,10,23,30,tzinfo=timezone.utc)
+        self.assertEqual(suggested_schedule(market('FR'),'double_12',late)['start'],'2026-12-12T09:00')
+        draft=compose({'market':'FR','input_text':'黑五穿搭','node':'black_friday_2026'},now)
+        self.assertEqual(draft['details']['event_id'],'black_friday')
+        self.assertEqual(draft['details']['node_date'],'2027-11-26')
+        self.assertEqual(draft['schedule'],dict(start='2027-11-26T09:00',end='2027-11-29T21:00'))
+        _, nodes = upcoming(market('FR'),datetime(2026,11,25,12,tzinfo=timezone.utc))
+        self.assertNotIn('black_friday_2026',[item['event_id'] for item in nodes])
+        black_friday=next(item for item in nodes if item['event_id']=='black_friday')
+        self.assertEqual((black_friday['node_date'],black_friday['end_date']),('2026-11-27','2026-11-30'))
+
+    def test_rag_answers_prd_and_market_questions_in_editor(self):
+        draft=compose({'market':'FR','input_text':'法国站黑五穿搭活动'},self.now)
+        for intent in ('generate','modify'):
+            for question,expected in (
+                ('每天最多能中奖几次？总开包上限是多少？',('§2.1','§2.4','5','2次')),
+                ('墨西哥站有哪些本地节日活动？',('Buen Fin','市场研究 第2节 · 表3')),
+            ):
+                with self.subTest(intent=intent,question=question):
+                    body={**draft,'intent':intent,'input_text':question}
+                    reply=compose(body,self.now)
+                    self.assertEqual(reply['status'],'answered')
+                    self.assertEqual(reply['rag_coverage'],'grounded')
+                    self.assertNotIn('config',reply)
+                    self.assertIsNone(reply['schedule'])
+                    for value in expected:
+                        self.assertIn(value,reply['summary'])
+        reply=compose({'input_text':'每天最多中奖几次？'},self.now)
+        self.assertIn('§2.4',reply['summary'])
+
+    def test_rag_missing_and_assistant_citation_validation(self):
+        body={'market':'FR','intent':'generate','input_text':'巴西站金券面额是多少？'}
+        client=Mock(is_configured=True,model='test-model')
+        client.chat_json.return_value=({'summary':'巴西站金券面额是 R$200。'},[])
+        reply=assist(compose(body,self.now),body,client)
+        self.assertEqual(reply['rag_coverage'],'partial_needs_supplement')
+        self.assertIn('本币奖品价格表',reply['summary'])
+        self.assertNotIn('R$200',reply['summary'])
+        self.assertNotIn('model_summary',reply)
+        prompt,payload=client.chat_json.call_args.args
+        payload=json.loads(payload)
+        self.assertIn('不得猜测或按汇率换算',prompt)
+        self.assertEqual(payload['rag_coverage'],'partial_needs_supplement')
+        self.assertTrue(payload['rag_hits'])
+        self.assertIn('§4.2',payload['rag_hits'][0]['section'])
+
+        body['input_text']='每天最多中奖几次？'
+        reply=compose(body,self.now)
+        source=reply['rag_citations'][0]
+        for text in ('每天最多中奖2次。',f'每天最多中奖999次。来源：{source}'):
+            client.chat_json.return_value=({'summary':text},[])
+            self.assertNotIn('model_summary',assist(reply,body,client))
+        text=f'每天最多中奖2次。来源：{source}'
+        client.chat_json.return_value=({'summary':text},[])
+        self.assertEqual(assist(reply,body,client)['model_summary'],text)
+
+    def test_schedule_questions_and_reviewed_edits(self):
+        now=datetime(2026,12,8,12,tzinfo=timezone.utc)
+        body={**compose({'market':'FR','input_text':'黑五穿搭'},now),'intent':'modify'}
+        body['config']['time_window'].update(start='2027-11-01T09:00',end='2027-11-07T21:00')
+        for text in ('黑五的建议排期是错的吧','那黑五是多少','2027年黑五几号'):
+            reply=compose({**body,'input_text':text},now)
+            self.assertEqual(reply['status'],'answered')
+            self.assertNotIn('config',reply)
+            self.assertNotIn('没有可应用的字段变化',reply['summary'])
+            for value in ('2026-11-27','2027-11-26','2027-11-29T21:00','2027-11-01T09:00'):
+                self.assertIn(value,reply['summary'])
+        self.assertEqual(compose({**body,'input_text':'法国站要注意什么法规'},now)['status'],'answered')
+        for text in ('把排期改成正确的黑五时间','采用建议排期','活动时间改为 2027-11-26 到 2027-11-29'):
+            reply=compose({**body,'input_text':text},now)
+            self.assertEqual(reply['status'],'draft',text)
+            self.assertTrue(reply['review_required'],text)
+            self.assertEqual(reply['details']['node_date'],'2027-11-26')
+            self.assertEqual(reply['provenance']['time'],'specified')
+            self.assertEqual(reply['config']['time_window'],{
+                'start':'2027-11-26T09:00','end':'2027-11-29T21:00','timezone':'Europe/Paris'})
+        self.assertEqual(compose({**body,'input_text':'活动时间改为 2027-11-29 到 2027-11-26'},now)['status'],
+                         'clarification_required')
+
+    def test_studio_model_receives_calendar_and_history(self):
+        now=datetime(2026,12,8,12,tzinfo=timezone.utc)
+        body={**compose({'market':'FR','input_text':'黑五穿搭'},now),'intent':'modify',
+              'input_text':'那黑五是多少','history':[{'role':'assistant','content':'上一次回复'}]}
+        client=Mock(is_configured=True,model='local-test')
+        client.chat_json.return_value=({'summary':'法国站的下一次黑五在 2027-11-26。'},[])
+        reply=assist(compose(body,now),body,client)
+        context=json.loads(client.chat_json.call_args.args[1])
+        self.assertEqual(reply['model_summary'],'法国站的下一次黑五在 2027-11-26。')
+        self.assertEqual(context['local_today'],'2026-12-08')
+        self.assertEqual(context['calendar_facts']['black_friday']['next_date'],'2027-11-26')
+        self.assertEqual(context['suggested_schedule'],reply['schedule'])
+        self.assertEqual(context['current_draft'],body['config'])
+        self.assertEqual(context['previous_draft'],body['config'])
+        self.assertEqual(context['history'],body['history'])
+        self.assertEqual(client.chat_json.call_args.kwargs,{'timeout_s':12,'max_tokens':750})
+
+    def test_chat_only_preserves_drafts_in_both_modes(self):
+        baseline=compose({'market':'FR','input_text':''},self.now)
+        self.assertEqual(baseline['status'],'draft')
+        original=copy.deepcopy(baseline)
+        for intent in ('generate','modify'):
+            for text in ('咕咕咕','你好','你是谁','哈哈','123','测试','你能做什么'):
+                with self.subTest(intent=intent,text=text):
+                    result=compose({**baseline,'intent':intent,'input_text':text},self.now)
+                    self.assertEqual(result['status'],'answered')
+                    self.assertIs(result['chat_only'],True)
+                    self.assertNotIn('没有可应用的字段变化',result['summary'])
+                    self.assertTrue({'config','sources','recommendations','schedule'}.isdisjoint(result))
+        self.assertEqual(baseline,original)
+        confirmation=compose({**baseline,'intent':'modify','input_text':'好的'},self.now)
+        self.assertEqual(confirmation['status'],'clarification_required')
+        self.assertIn('没有可应用的字段变化',confirmation['questions'][0])
+        self.assertTrue({'config','sources','recommendations'}.isdisjoint(confirmation))
+        self.assertEqual(compose({'market':'FR','input_text':'最近想做个活动'},self.now)['status'],'draft')
+
+    def test_generate_answers_calendar_and_compliance_questions(self):
+        now=datetime(2026,12,8,12,tzinfo=timezone.utc)
+        for question in ('黑五是多少','黑五是几号','法国站有什么法规'):
+            with self.subTest(question=question):
+                result=compose({'market':'FR','intent':'generate','input_text':question},now)
+                self.assertEqual(result['status'],'answered')
+                self.assertNotIn('config',result)
+                self.assertNotIn('chat_only',result)
+                if '黑五' in question:
+                    self.assertEqual(result['node_date'],'2027-11-26')
+                    self.assertIn('2027-11-26',result['summary'])
+                else:
+                    self.assertTrue(any(row['type']=='law' for row in result['sources']))
+
+    def test_modify_routes_explicit_cross_market_create_and_copy(self):
+        baseline=compose({'market':'US','input_text':'年末穿搭开包'},self.now)
+        original=copy.deepcopy(baseline)
+        body={**baseline,'intent':'modify'}
+        french=compose({**body,'input_text':'我想做法国圣诞节市场活动'},self.now)
+        self.assertEqual((french['status'],french['effective_intent']),('draft','generate'))
+        self.assertFalse(french['review_required'])
+        self.assertNotEqual(french['config']['activity_id'],baseline['config']['activity_id'])
+        self.assertEqual((french['config']['region'],french['config']['default_locale']),('FR','fr-FR'))
+        self.assertEqual((french['details']['event_id'],french['details']['currency']),('year_end','EUR'))
+        self.assertFalse(french['details']['node_confirmed'])
+        self.assertTrue(any('圣诞' in message for message in french['questions']))
+        black_friday=compose({**body,'input_text':'给法国站做一个黑五活动'},self.now)
+        self.assertEqual(black_friday['details']['event_id'],'black_friday')
+        japan=compose({**body,'input_text':'新建日本站年末穿搭'},self.now)
+        self.assertEqual(japan['config']['region'],'JP')
+        copied=compose({**body,'input_text':'把美国站活动复制到日本站'},self.now)
+        self.assertEqual((copied['status'],copied['effective_intent']),('draft','reuse'))
+        self.assertEqual(copied['config']['region'],'JP')
+        self.assertEqual(copied['details']['currency'],'JPY')
+        edit=compose({**body,'input_text':'法国站第二档库存改为500张'},self.now)
+        self.assertEqual(edit['status'],'clarification_required')
+        self.assertNotIn('config',edit)
+        self.assertIn('跨市场请使用复制活动',edit['questions'][0])
+        self.assertEqual(baseline,original)
+
+    def test_studio_chat_and_clarification_use_separate_prompts(self):
+        baseline=compose({'market':'FR','input_text':''},self.now)
+        client=Mock(is_configured=True,model='local-test')
+        client.chat_json.return_value=({'summary':'我在，法国站的草稿已保留。'},[])
+        for text,marker in (('咕咕咕','一条聊天消息'),('库存改为500张','依据 questions')):
+            body={**baseline,'intent':'modify','input_text':text}
+            result=assist(compose(body,self.now),body,client)
+            prompt,payload=client.chat_json.call_args.args
+            self.assertIn(marker,prompt)
+            self.assertNotIn('修改轮次仅解释本轮变动',prompt)
+            self.assertEqual(json.loads(payload)['site_name'],'法国')
+            self.assertIn('model_summary',result)
+            self.assertTrue({'config','sources','recommendations'}.isdisjoint(result))
+        client.chat_json.return_value=({'summary':'本轮为修改说明：草稿与上一版完全一致。'},[])
+        self.assertNotIn('model_summary',assist(compose(body,self.now),body,client))
 
     def test_studio_keeps_friend_assistance_inside_outfit_activities(self):
         draft=compose({'market':'US','input_text':'年末穿搭开袋，好友助力'},self.now)

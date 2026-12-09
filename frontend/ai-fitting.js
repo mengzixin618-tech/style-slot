@@ -3,9 +3,12 @@
   const byId=id=>document.getElementById(id);
   const url=new URL(location.href), portable=Boolean(window.photoPack);
   const studioPreview=!portable && !url.searchParams.has('activity_id') && url.searchParams.get('studio_preview');
+  const embeddedStudio=Boolean(studioPreview&&url.searchParams.get('embed_preview')==='1');
   const localPlayer=!portable&&['localhost','127.0.0.1','[::1]'].includes(url.hostname);
   const prizePreview=localPlayer&&url.searchParams.get('prize_preview')==='1';
-  const practice=url.searchParams.get('practice')==='1' && !url.searchParams.has('activity_id');
+  const practice=url.searchParams.get('practice')==='1' && (!url.searchParams.has('activity_id')||
+    url.searchParams.get('demo')==='1'&&url.searchParams.get('activity_id')==='demo-'+(url.searchParams.get('market')||'US'));
+  const fiveTierPractice=practice&&url.searchParams.get('practice_ui')==='v11';
   // Older preview links have their own saved outfits and character.
   const legacyWardrobe=url.searchParams.get('style')==='sticker';
   if(!portable && !practice && url.searchParams.get('demo')==='1' &&
@@ -119,22 +122,45 @@
     winProgress:'今日中奖 {wins} / 2 · 剩余基础 {base}、分享 {share}、助力 {invite}',
     inviteProgress:'下一次助力 {friends} / 3 · 今日获得 {bonus} / 2',carryBonus:'待结转 {count}',shareLook:'分享我的造型卡',inviteFriends:'邀请好友开包',
     myRewards:'我的奖包',pointsUnit:'积分',redeemed:'已模拟兑换',redeemOffer:'模拟兑换主件',
-    copyInvite:'复制助力链接',inviteCopied:'已复制助力链接',socialHint:'可以把链接发到 Instagram 私信或 Facebook。好友首次开包后计入助力。',localLink:'当前链接仅供本机测试。通过 Instagram 或 Facebook 邀请手机好友时，请使用公开活动网址。',
+    copyInvite:'复制助力链接',inviteCopied:'已复制助力链接',socialHint:"可将链接发到 Instagram、WhatsApp 或 Facebook。好友首次开包后计入助力。",localLink:"本机地址仅供测试，请用公开活动网址在 Instagram、WhatsApp 或 Facebook 邀请好友。",
     previewChances:'不限次数 · 按奖池概率抽取',previewCount:'本页试抽 {draws} 次 · 中奖 {wins} 次'});
   Object.assign(strings.en,{enterPreview:'Unlimited test draws',exitPreview:'Return to campaign',testDraw:'Test draw',previewWin:'Test draw reward',winHeading:'You won!',
     winProgress:'Wins today {wins} / 2 · Packs left: {base} base, {share} share, {invite} invite',
     inviteProgress:'Next invite bonus {friends} / 3 · Awarded today {bonus} / 2',carryBonus:'Carried forward {count}',shareLook:'Share my look card',inviteFriends:'Invite friends',
     myRewards:'My rewards',pointsUnit:'points',redeemed:'Demo offer redeemed',redeemOffer:'Redeem demo offer',
-    copyInvite:'Copy invite link',inviteCopied:'Invite link copied',socialHint:'Send the link in an Instagram message or on Facebook. A friend counts after opening their first pack.',localLink:'This link works on this device only. Use the public campaign URL to invite friends on Instagram or Facebook.',
+    copyInvite:'Copy invite link',inviteCopied:'Invite link copied',socialHint:"Share on Instagram, WhatsApp or Facebook. Friends count after opening their first pack.",localLink:"This is a local test address. Use the public campaign URL to invite friends on Instagram, WhatsApp or Facebook.",
     previewChances:'Unlimited draws at the published odds',previewCount:'This page: {draws} draws · {wins} wins'});
-  function get(k){try{return localStorage.getItem(k)??ram.get(k);}catch{return ram.get(k);}}
-  function set(k,v){ram.set(k,v);try{localStorage.setItem(k,v);}catch{/* Storage may be disabled in local files. */}}
+  function get(k){
+    if(embeddedStudio)return ram.get(k)??null;
+    try{return localStorage.getItem(k)??ram.get(k);}catch{return ram.get(k);}
+  }
+  function set(k,v){ram.set(k,v);if(embeddedStudio)return;try{localStorage.setItem(k,v);}catch{/* Storage may be disabled in local files. */}}
   const scope=pilot?'style-slot.ai-photo.v1.turntable.':'style-slot.ai-photo.v1.';
   const fittingScope=legacyWardrobe?scope+'sticker.':scope;
   const entryLocale=url.searchParams.get('lang');
   strings.en.lookbook='Lookbook';strings.zh.lookbook='造型手册';
   Object.assign(strings.zh,{pieceSaved:'已收藏单品',savePiece:'收藏单品',campaignStudio:'运营工作台',practiceSite:'本机练习 · {site}',language:'语言',close:'关闭',copyLinkBelow:'复制下方邀请链接'});
   Object.assign(strings.en,{pieceSaved:'Piece saved',savePiece:'Save piece',campaignStudio:'Campaign studio',practiceSite:'Local practice · {site}',language:'Language',close:'Close',copyLinkBelow:'Copy the invite link below'});
+  Object.assign(strings.zh,{
+    shareMore:"系统分享 / 保存图文",
+    shareTo:"分享到社媒",
+    boostLinkLabel:"好友助力链接",
+    previewInviteHint:"预览示例链接；活动发布后将自动生成可计次的专属邀请码。",
+    sharedInstagram:"造型卡已下载，文案和链接已复制。可粘贴到 Instagram 帖子或私信。",
+    sharedWhatsapp:"文案和助力链接已复制。",
+    sharedFacebook:"文案和助力链接已复制。",
+    generateInvitePlaceholder:"点击复制按钮生成专属链接",
+  });
+  Object.assign(strings.en,{
+    shareMore:"System share / save card",
+    shareTo:"Share to",
+    boostLinkLabel:"Friend boost link",
+    previewInviteHint:"Preview example. A personal invite link that counts toward rewards is generated after publication.",
+    sharedInstagram:"PNG downloaded and caption and link copied. Paste them into an Instagram post or message.",
+    sharedWhatsapp:"Caption and boost link copied.",
+    sharedFacebook:"Caption and boost link copied.",
+    generateInvitePlaceholder:"Use Copy invite link to generate your link",
+  });
   let requestedLocale=entryLocale;
   strings.en.practiceRewardNote='This practice reward is saved on this device only.';
   strings.zh.practiceRewardNote='本次试玩奖品仅保存在当前设备。';
@@ -144,6 +170,34 @@
   Object.assign(strings.zh,{roundRecorded:'本轮结果已记录，最新款式需刷新同步。',syncRound:'刷新同步',roundAwards:'查看已获奖品'});
   Object.assign(strings.en,{roundRecorded:'Your result was recorded. Sync to load the latest outfit.',syncRound:'Sync outfit',roundAwards:'View awarded prizes'});
   Object.assign(strings.zh,{singleLanguage:'本活动仅提供这一种语言。',draftPoolPending:'请在运营台补齐金额、库存和中奖概率后试抽。现在可以预览各档奖品。'});
+  Object.assign(strings.zh, {
+    shareEarn:"分享造型卡 · +1 次抽奖",
+    shareEarnHint:"今日首次分享造型卡可得 1 次抽奖。",
+    shareEarned:"今日分享奖励已领取。",
+    inviteDrawsLeft:"助力抽奖 · 今日还可得",
+    invitePerFriend:"每位好友首次开包 +1 次",
+    shareAwarded:"+1 次抽奖已到账 · 剩余 {total} 次",
+    shareNeedsPlay:"先开一个活动卡包，即可领取首次分享奖励。",
+    sharePreviewOnly:"这是试抽分享，正式抽奖次数保持原值。",
+    shareIncomplete:"分享未完成，次数保持原值。",
+    shareRewardFailed:"分享奖励暂未确认，请重试。",
+    shareInactive:"请在活动开放期间完成分享。",
+    inviteLimit:"今日已达上限 · 后续助力可结转",
+  });
+  Object.assign(strings.en, {
+    shareEarn:"Share look · +1 draw",
+    shareEarnHint:"Share your look for the first time today to earn 1 draw.",
+    shareEarned:"Today’s share bonus has been earned.",
+    inviteDrawsLeft:"Invite draws you can still earn",
+    invitePerFriend:"Each friend's first pack earns +1 draw",
+    shareAwarded:"+1 draw added · {total} draws left",
+    shareNeedsPlay:"Open a campaign pack to qualify for the share bonus.",
+    sharePreviewOnly:"Preview shares leave live draws unchanged.",
+    shareIncomplete:"Share unfinished · Draw balance unchanged.",
+    shareRewardFailed:"Could not confirm the share bonus. Try again.",
+    shareInactive:"The share bonus is available while the campaign is open.",
+    inviteLimit:"Today’s limit reached · Extra progress carries over",
+  });
   let lang=entryLocale?(entryLocale.toLowerCase().startsWith('zh')?'zh':'en'):get(scope+'language')||'zh';
   let campaignLocale=entryLocale||lang;
   if(!strings[lang])lang='zh';
@@ -1020,6 +1074,21 @@
     if(!entries.length)byId('history-list').textContent=tr('noHistory');
   }
   let shareImage,shareBusy=false;
+  function setShareDrawer(trigger,open){
+    const drawer=byId(trigger.getAttribute('aria-controls'));
+    const inner=drawer.firstElementChild;
+    if(!open&&inner.contains(document.activeElement)&&!trigger.disabled)trigger.focus();
+    trigger.setAttribute('aria-expanded',String(open));
+    drawer.dataset.open=String(open);
+    inner.inert=!open;
+  }
+  for(const id of ['roast-share','invite-friends']){
+    const trigger=byId(id);
+    trigger.onclick=()=>setShareDrawer(trigger,trigger.getAttribute('aria-expanded')!=='true');
+  }
+  byId('roast-dialog').addEventListener('close',()=>{
+    if(!byId('roast-dialog').open)setShareDrawer(byId('roast-share'),false);
+  });
   function showCard(premiere=false,portraitReady=false,trigger=document.activeElement){
     if(!activeCard)return;
     const look=looks.get(activeCard.lookId);
@@ -1043,19 +1112,21 @@
       viewNew.onclick=()=>{byId('roast-dialog').close();openDex(newIds,trigger);};
     }
     renderCardNote();
-    byId('roast-invite').hidden=!(inviteForCard(activeCard)||legacyInvite(activeCard));
-    byId('roast-invite-hint').textContent=tr(localPlayer?'localLink':'socialHint');
+    renderSocialInvite(activeCard);
     const dialog=byId('roast-dialog');
-    if(!dialog.open){
-      const card=activeCard, shareButton=byId('roast-share'), feedback=byId('roast-share-status');
+    if(!dialog.open||shareImage?.card!==activeCard){
+      setShareDrawer(byId('roast-share'),false);
+      const card=activeCard, shareButton=byId('share-native'), instagram=byId('share-instagram'), feedback=byId('roast-share-status');
       feedback.hidden=true;
-      const preview={card,blob:null};shareImage=preview;
-      shareButton.disabled=true;
+      const preview={card,locale:campaignLocale,blob:null};shareImage=preview;
+      shareButton.disabled=instagram.disabled=true;
       renderCardPng(look,card).then(blob=>{preview.blob=blob;}).catch(()=>{}).finally(()=>{
-        if(shareImage===preview)shareButton.disabled=shareBusy;
+        if(shareImage===preview)shareButton.disabled=instagram.disabled=shareBusy;
       });
-      openDialog(dialog,trigger);
-      if(premiere===true)pack.presentCard(dialog);
+      if(!dialog.open){
+        openDialog(dialog,trigger);
+        if(premiere===true)pack.presentCard(dialog);
+      }
     }
   }
   byId('review-open').onclick=byId('show-card').onclick=event=>showCard(false,false,event.currentTarget);
@@ -1103,7 +1174,7 @@
   async function exportCard(){
     try{
       const look=current,card=activeCard;
-      const blob=(shareImage?.card===card && shareImage.blob)||await renderCardPng(look,card);
+      const blob=cardShareBlob(card)||await renderCardPng(look,card);
       downloadPng(blob,look.id+'-outfit.png');status(tr('savedCard'));
     }catch{status(tr('failed'));}
   }
@@ -1116,6 +1187,7 @@
   const isDemo=practice;
   const invite=url.searchParams.get('invite');
   let invitationUrl='', preparedShare=null;
+  let legacyInviteUrl=null;
   const modernPool=()=>!isDemo&&campaignState?.config.gameplay_rules?.prize_system==='v1.1';
   function inviteForCard(card){
     return modernPool()&&campaignState.status==='active'&&
@@ -1125,32 +1197,113 @@
     return !isDemo&&!modernPool()&&card?.play&&card.play.activity_id===aid&&campaignState?.config.gameplay_rules?.share_bonus_draws;
   }
   const inviteNotice=message=>localPlayer?message+' '+tr('localLink'):message;
+  const inviteLimit=()=>campaignState?.invite?.daily_limit??campaignState?.config.gameplay_rules.invite_bonus?.max_bonus_draws_per_day;
+  function inviteFraction(invite){
+    const number=new Intl.NumberFormat(campaignLocale).format;
+    return number(invite.bonus_draws_remaining_today)+'/'+number(inviteLimit());
+  }
+  function previewInviteUrl(){
+    const link=new URL(portable?'http://127.0.0.1:5173/ai-fitting.html':location.href);
+    link.search='';link.hash='';
+    link.searchParams.set('activity_id',aid||previewState?.config?.activity_id||studioPreview||url.searchParams.get('activity_id')||'demo-'+market);
+    link.searchParams.set('lang',campaignLocale);
+    if(isDemo||!canCampaign&&!studioPreview){
+      link.searchParams.set('demo','1');link.searchParams.set('practice','1');link.searchParams.set('market',market);
+      if(fiveTierPractice)link.searchParams.set('practice_ui','v11');
+    }
+    return link.href;
+  }
+  async function generateLegacyInvite(card){
+    const link=new URL(campaignUI.activityUrl(aid,campaignLocale));
+    const result=await api('/api/game/share',{user_id:uid,activity_id:aid,play_id:card.play.play_id});
+    if(result?.invite_id){
+      link.searchParams.set('invite',result.invite_id);
+      legacyInviteUrl={playId:card.play.play_id,url:link.href};
+    }
+    return link.href;
+  }
+  function renderSocialInvite(card){
+    const field=byId('roast-invite-url'),progress=byId('roast-invite-progress');
+    const invitation=inviteForCard(card),legacy=legacyInvite(card);
+    const cached=legacy&&legacyInviteUrl?.playId===card.play.play_id?new URL(legacyInviteUrl.url):null;
+    if(cached)cached.searchParams.set('lang',campaignLocale);
+    field.value=invitation||(legacy?cached?.href||'':previewInviteUrl());
+    field.placeholder=legacy?tr('generateInvitePlaceholder'):'';
+    byId('roast-invite-hint').textContent=invitation||legacy?inviteNotice(tr('socialHint')):tr('previewInviteHint');
+    progress.hidden=!(invitation&&campaignState?.invite);
+    if(!progress.hidden)progress.textContent='\u2066'+inviteFraction(campaignState.invite)+'\u2069 · '+tr('inviteDrawsLeft');
+    const shareReward=byId('roast-share-reward');
+    const awarded=campaignState?.share_bonus_awarded_today;
+    const eligible=modernPool()&&!prizePreview&&campaignState.status==='active'&&card?.play?.activity_id===aid&&
+      typeof awarded==='boolean';
+    shareReward.hidden=!eligible;
+    shareReward.textContent=eligible?tr(awarded?'shareEarned':'shareEarnHint'):'';
+    byId('roast-share-label').textContent=tr(eligible&&!awarded?'shareEarn':'shareLook');
+  }
+  for(const id of ['invite-link','roast-invite-url'])byId(id).onclick=event=>event.currentTarget.select();
   function startShare(play){
-    if(!play||!modernPool()||campaignState.status!=='active')return null;
-    if(preparedShare?.id===play.play_id&&preparedShare.until>Date.now())return preparedShare;
-    const task={id:play.play_id,until:Date.now()+540000};
-    task.ready=api('/api/game/share/start',{activity_id:aid,user_id:uid,play_id:play.play_id})
-      .catch(()=>{if(preparedShare===task)preparedShare=null;return null;});
+    if(prizePreview||!modernPool()||campaignState.status!=='active')return null;
+    const id=play?.play_id??null;
+    if(preparedShare?.id===id&&preparedShare.until>Date.now())return preparedShare;
+    const task={id,until:Date.now()+540000};
+    task.ready=api('/api/game/share/start',{activity_id:aid,user_id:uid,play_id:id})
+      .catch(error=>{
+        if(preparedShare===task)preparedShare=null;
+        return {error:error.code||'share_failed'};
+      });
     preparedShare=task;return task;
   }
   async function finishShare(claim){
     const result=await api('/api/game/share/claim',claim);
     set(modeKey+'.shareClaim','');
-    campaignState=await api(campaignUI.query('/api/game/state',{user_id:uid,activity_id:aid}));
+    campaignState=await api(campaignUI.query('/api/game/state',{user_id:uid,activity_id:aid})).catch(()=>({
+      ...campaignState,remaining_chances:result.total_remaining,share_bonus_awarded_today:true,
+      chances:{...campaignState.chances,...result},
+    }));
     renderChance();return result;
   }
-  async function inviteFriends(){
-    if(!invitationUrl)return;
-    try{
-      if(navigator.share){await navigator.share({url:invitationUrl});return;}
-      await navigator.clipboard.writeText(invitationUrl);status(inviteNotice(tr('inviteCopied')));
-    }catch(error){
-      if(error.name==='AbortError')return;
-      const field=byId('invite-link');field.hidden=false;field.value=invitationUrl;field.select();
-      if(localPlayer)status(tr('localLink'));
-    }
+  function shareRewardText(added,total){
+    return added?tr('shareAwarded',{total:new Intl.NumberFormat(campaignLocale).format(total)}):tr('shareEarned');
   }
-  byId('invite-friends').onclick=inviteFriends;
+  async function rewardSharedLook(play,task){
+    if(prizePreview||studioPreview||!canCampaign)return tr('sharePreviewOnly');
+    if(task){
+      const completedTask=await task.ready;
+      if(!completedTask.share_token){
+        const code=completedTask.error;
+        return tr(code==='share_play_required'||code==='play_not_found'?'shareNeedsPlay':
+          code==='activity_not_open'?'shareInactive':'shareRewardFailed');
+      }
+      const claim={share_token:completedTask.share_token,request_id:crypto.randomUUID()};
+      set(modeKey+'.shareClaim',JSON.stringify(claim));
+      const result=await finishShare(claim);
+      preparedShare=null;
+      return shareRewardText(result.bonus_draws_awarded,campaignState.remaining_chances);
+    }
+    if(isDemo&&play?.activity_id===aid){
+      const result=await api('/api/game/share',{user_id:uid,activity_id:aid,play_id:play.play_id});
+      campaignState=fiveTierPractice?await api(campaignUI.query('/api/game/state',{activity_id:aid,user_id:uid})):
+        {...campaignState,remaining_chances:result.remaining_chances};
+      renderChance();
+      return shareRewardText(result.granted,campaignState.remaining_chances);
+    }
+    if(modernPool()||isDemo)return tr(campaignState.status==='active'?'shareNeedsPlay':'shareInactive');
+    return '';
+  }
+  async function copyPackInvite(){
+    if(!invitationUrl)return;
+    const shareLocale=campaignLocale;
+    const field=byId('invite-link');
+    field.focus();field.select();
+    let message;
+    try{
+      await navigator.clipboard.writeText(invitationUrl);message=tr('inviteCopied');
+    }catch{
+      message=tr('copyLinkBelow');
+    }
+    if(shareLocale===campaignLocale)shareFeedback(byId('pack-social-status'),inviteNotice(message));
+  }
+  byId('pack-copy-invite').onclick=copyPackInvite;
   byId('share-ootd').onclick=event=>{
     const trigger=event.currentTarget;
     if(activeCard?.play?.activity_id===aid)showCard(false,false,trigger);
@@ -1337,6 +1490,22 @@
     byId('pack-badge').textContent=remaining!=null&&!prizePreview&&!unlimitedTryOn()?String(remaining):
       tr(selected===null||busy||campaignLoading?'packWaiting':'packReady');
   }
+  function renderPackInvite(invite){
+    const progress=byId('invite-progress');
+    progress.hidden=prizePreview||campaignState.status!=='active';
+    const carry=byId('pack-invite-carry');
+    carry.hidden=progress.hidden||!invite.pending_bonus_draws;
+    if(progress.hidden)return;
+    const number=new Intl.NumberFormat(campaignLocale).format;
+    const remaining=invite.bonus_draws_remaining_today;
+    byId('invite-quota').textContent=inviteFraction(invite);
+    byId('invite-quota-label').textContent=tr('inviteDrawsLeft');
+    byId('invite-next').textContent=tr(remaining?'invitePerFriend':'inviteLimit');
+    progress.querySelectorAll('.invite-segments span').forEach((segment,index)=>{
+      segment.toggleAttribute('data-remaining',index<remaining);
+    });
+    if(!carry.hidden)carry.textContent=tr('carryBonus',{count:number(invite.pending_bonus_draws)});
+  }
   function renderChance(){
     renderPackBadge();
     if(!canCampaign)return;
@@ -1356,18 +1525,23 @@
       byId('campaign-rules').textContent=campaignUI.rules(cfg,campaignLocale,{practice:isDemo});
       renderRewardPreview();
       renderPreviewTools();
-      byId('pack-progress').hidden=!modernPool();
-      if(modernPool()){
+      if(fiveTierPractice)paintCampaignIdentity(cfg,campaignState.campaign_details?.visual);
+      const showPackProgress=modernPool()||fiveTierPractice;
+      byId('pack-progress').hidden=!showPackProgress;
+      if(showPackProgress){
         const {wins,invite,chances}=campaignState;
         byId('pack-wins').hidden=prizePreview;
         byId('pack-wins').textContent=tr('winProgress',{wins:wins.used,base:chances.base_remaining,share:chances.share_remaining,invite:chances.invite_remaining});
-        byId('invite-progress').textContent=tr('inviteProgress',{friends:invite.valid_friends%3,bonus:invite.bonus_draws_issued_today})+
-          (invite.pending_bonus_draws?' · '+tr('carryBonus',{count:invite.pending_bonus_draws}):'');
+        renderPackInvite(invite);
         byId('share-ootd').hidden=prizePreview;
         byId('share-ootd').textContent=tr('shareLook');
         byId('share-ootd').disabled=busy||!(activeCard?.play?.activity_id===aid||lastPlay);
-        byId('invite-friends').textContent=tr('inviteFriends');
-        byId('invite-friends').disabled=!invitationUrl||campaignState.status!=='active';
+        const inviteButton=byId('invite-friends');
+        inviteButton.disabled=!invitationUrl||campaignState.status!=='active';
+        if(inviteButton.disabled)setShareDrawer(inviteButton,false);
+        byId('pack-practice-invite-hint').hidden=!fiveTierPractice;
+        byId('invite-link').value=invitationUrl;
+        if(byId('roast-dialog').open)renderSocialInvite(activeCard);
       }
       if(prizePreview){
         byId('draw').textContent=tr('testDraw');
@@ -1381,15 +1555,9 @@
       }
       if(!isDemo){
         const text=key=>localization.t(campaignLocale,key);
+        paintCampaignIdentity(cfg,campaignState.campaign_details?.visual);
         byId('draw').textContent=pending?text('recoverBtn'):(copy?.cta||text('defaultCta'));
         byId('chance').textContent=text('remainingPrefix')+new Intl.NumberFormat(campaignLocale).format(campaignState.remaining_chances)+text('remainingSuffix');
-        const visual=campaignState.campaign_details?.visual;
-        const base=/^#[0-9a-f]{6}$/i.test(visual?.primary)?visual.primary:'#191919';
-        const rgb=base.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
-          .map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
-        const luminance=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
-        byId('draw').style.backgroundColor=base;
-        byId('draw').style.color=luminance>.179?'#000':'#fff';
         byId('campaign').dir=localization.isRtl(campaignLocale)?'rtl':'ltr';
         const wallet=retainRoundAwards(campaignState,pending?.confirmed);
         const awards=wallet.reward_awards?.length?wallet.reward_awards:wallet.coupon_awards||[];
@@ -1433,6 +1601,7 @@
   function playAward(play){
     return play?.reward_award||play?.coupon_award||(play?.reward&&{
       reward:play.reward,prize_id:play.prize_id,simulated:isDemo,
+      pack_reward:fiveTierPractice,
     });
   }
   function renderCardNote(){
@@ -1473,9 +1642,9 @@
       import('./client.js'),import('./coupon-view.js'),import('./i18n.js'),import('./fitting-language.js')]);
     const {request,query}=campaignUI;campaignUI.setUiLocale(campaignLocale);
     if(isDemo){
-      const {createPreviewService,markets}=await import('./store-demo.js');
+      const {createPreviewService,markets}=await import('./store-demo.js?v=invite-three');
       if(!Object.hasOwn(markets,market))throw Error('该站点没有独立练习模板，请打开已发布活动。');
-      api=createPreviewService(market,data);
+      api=createPreviewService(market,data,{fiveTier:fiveTierPractice});
     }
     else {
       api=request;
@@ -1484,12 +1653,13 @@
     campaignState=await api(query('/api/game/state',{user_id:uid,activity_id:aid,market:aid?null:url.searchParams.get('market')}));
     if(campaignState.server_now)serverOffset=Date.parse(campaignState.server_now)-Date.now();
     aid=campaignState.activity_id;
-    modeKey=scope+uid+'.'+aid;
+    modeKey=scope+uid+'.'+aid+(fiveTierPractice?'.v11':'');
     invitationUrl='';
     const cached=read(modeKey+'.last',null);
     if(looks.has(cached?.photo_look))lastPlay=cached;
     if(pendingDraw())failedMode='campaign';
     await applyPool(campaignState);
+    if(fiveTierPractice)invitationUrl=previewInviteUrl();
     if(modernPool()&&campaignState.status==='active'){
       if(!prizePreview&&invite)await api('/api/game/invite/accept',{activity_id:aid,friend_user_id:uid,invite_code:invite}).catch(error=>{
         if(!['already_played','already_bound','invalid_invite'].includes(error.code))throw error;
@@ -1533,39 +1703,40 @@
   }
   byId('previous-play').onclick=event=>showPreviousPlay(event.currentTarget);
   byId('note').onclick=event=>showCard(false,false,event.currentTarget);
+  function cardShareBlob(card){
+    return shareImage?.card===card&&shareImage?.locale===campaignLocale?shareImage.blob:null;
+  }
   async function shareLook(copyLinkOnly=false){
     const card=activeCard,play=card?.play;
     if(!card||shareBusy)return;
     const look=looks.get(card.lookId),copy=reviewFor(look,card);
     const caption=[copy.title,copy.roast,copy.tip].filter(Boolean).join('\n');
+    const shareLocale=campaignLocale;
     const feedback=byId('roast-share-status');
     const report=message=>{
-      feedback.textContent=message;feedback.hidden=false;status(message);
+      if(shareLocale!==campaignLocale)return false;
+      feedback.textContent=message;feedback.hidden=false;status(message);return true;
     };
-    const buttons=[byId('share'),byId('roast-share'),byId('roast-copy-invite')];
+    const buttons=[byId('share'),byId('share-native'),byId('roast-copy-invite')];
     shareBusy=true;buttons.forEach(button=>button.disabled=true);
     try{
       const name=look.id+'-outfit.png';
       const campaignPlay=play&&campaignState&&play.activity_id===aid;
       let shareUrl=inviteForCard(card);
-      const shareTask=campaignPlay&&shareUrl&&!prizePreview?startShare(play):null;
-      if(copyLinkOnly&&legacyInvite(card)){
-        const link=new URL(campaignUI.activityUrl(aid,campaignLocale));
-        if(campaignState.config.gameplay_rules?.share_bonus_draws){
-          const result=await api('/api/game/share',{user_id:uid,activity_id:aid,play_id:play.play_id}).catch(()=>null);
-          if(result?.invite_id)link.searchParams.set('invite',result.invite_id);
-        }
-        shareUrl=link.href;
+      const shareTask=campaignPlay&&!copyLinkOnly?startShare(play):null;
+      if(copyLinkOnly){
+        shareUrl=legacyInvite(card)?await generateLegacyInvite(card):(shareUrl||previewInviteUrl());
+        if(activeCard===card)renderSocialInvite(card);
       }
       if(copyLinkOnly&&!shareUrl)return;
-      const blob=copyLinkOnly?null:((shareImage?.card===card&&shareImage.blob)||await renderCardPng(look,card));
+      const blob=copyLinkOnly?null:(cardShareBlob(card)||await renderCardPng(look,card));
       const shareData=blob&&{title:copy.title,text:caption,files:[new File([blob],name,{type:'image/png'})]};
       let shared=false,copied=false;
       if(shareData&&navigator.share&&(!navigator.canShare||navigator.canShare(shareData))){
         try{
           await navigator.share(shareData);
           shared=true;
-        }catch(error){if(error.name==='AbortError')return;}
+        }catch(error){if(error.name==='AbortError'){report(tr('shareIncomplete'));return;}}
       }
       let message=tr('sharedLook');
       if(!shared){
@@ -1577,8 +1748,7 @@
         }catch{/* Keep the link accessible when clipboard access is unavailable. */}
         if(blob)downloadPng(blob,name);
         message=copyLinkOnly?inviteNotice(tr(copied?'inviteCopied':'copyLinkBelow')):(copied?tr('copied')+' · ':'')+tr('shareDownload');
-        report(message);
-        if(copyLinkOnly&&!copied){
+        if(report(message)&&copyLinkOnly&&!copied){
           const link=document.createElement('a');
           link.href=shareUrl;link.textContent=shareUrl;
           feedback.append(' ',link);
@@ -1586,24 +1756,103 @@
       }else{
         report(message);
       }
-      const completedTask=shareTask&&(shared||copied)&&await shareTask.ready;
-      if(completedTask){
-        const claim={share_token:completedTask.share_token,request_id:crypto.randomUUID()};
-        set(modeKey+'.shareClaim',JSON.stringify(claim));
-        const reward=await finishShare(claim);
-        if(reward.bonus_draws_awarded)report(message+' · '+tr('bonus')+' +1');
-        preparedShare=null;
+      if(!copyLinkOnly){
+        const update=shared||copied?await rewardSharedLook(play,shareTask):tr('shareIncomplete');
+        if(update)report(message+' · '+update);
       }
-      if(campaignPlay&&isDemo&&(shared||copied)){
-        const result=await api('/api/game/share',{user_id:uid,activity_id:aid,play_id:play.play_id});
-        campaignState={...campaignState,remaining_chances:result.remaining_chances};renderChance();
-        if(result.granted)report(message+' · '+tr('bonus')+' +'+result.granted);
-      }
-    }catch(e){if(e.name!=='AbortError')report(e.message||tr('failed'));}
+    }catch(e){if(e.name!=='AbortError')report(tr('shareRewardFailed'));}
     finally{shareBusy=false;buttons.forEach(button=>button.disabled=false);}
   }
-  byId('share').onclick=byId('roast-share').onclick=()=>shareLook();
+  byId('share').onclick=byId('share-native').onclick=()=>shareLook();
   byId('roast-copy-invite').onclick=()=>shareLook(true);
+
+  const socialPlatforms={instagram:'Instagram',whatsapp:'WhatsApp',facebook:'Facebook'};
+  function socialDestination(network,caption,link){
+    if(network==='instagram')return 'https://www.instagram.com/';
+    if(network==='whatsapp')return 'https://wa.me/?'+new URLSearchParams({text:caption+'\n'+link});
+    return 'https://www.facebook.com/sharer/sharer.php?'+new URLSearchParams({u:link,quote:caption});
+  }
+  function shareFeedback(output,message,destination,network,manualCaption){
+    output.textContent=message;
+    output.hidden=false;
+    if(destination){
+      const link=document.createElement('a');
+      link.href=destination;link.target='_blank';link.rel='noopener noreferrer';
+      link.textContent=socialPlatforms[network];
+      output.append(' ',link);
+    }
+    if(manualCaption){
+      const field=document.createElement('textarea');
+      field.readOnly=true;field.value=manualCaption;field.dir='auto';field.rows=3;
+      field.setAttribute('aria-label',tr('copyLinkBelow'));
+      output.append(field);
+      field.focus();field.select();
+    }
+  }
+  async function shareOnSocial(network,panel){
+    if(shareBusy)return;
+    const fromPack=panel===byId('pack-social-panel');
+    const play=fromPack?lastPlay:activeCard?.play;
+    const card=fromPack?(play&&findCard(aid+':'+play.play_id)):activeCard;
+    const look=looks.get(card?.lookId||play?.photo_look);
+    const copy=look&&(reviewFor(look,card)||localCopy(look));
+    const caption=[copy?.title,copy?.roast,copy?.tip,'#SHEINtrend'].filter(Boolean).join('\n');
+    const shareLocale=campaignLocale;
+    const output=byId(fromPack?'pack-social-status':'roast-share-status');
+    const report=(...args)=>{
+      if(shareLocale===campaignLocale)shareFeedback(output,...args);
+    };
+    const campaignPlay=play&&campaignState&&play.activity_id===aid;
+    const shareTask=campaignPlay||fromPack?startShare(play):null;
+    const legacy=legacyInvite(card);
+    const buttons=[...panel.querySelectorAll('[data-social]')];
+    if(!fromPack)buttons.push(byId('share-native'),byId('roast-copy-invite'));
+    const filename=look?.id+'-outfit.png';
+    const cached=cardShareBlob(card);
+    let link=fromPack?invitationUrl:(inviteForCard(card)||previewInviteUrl());
+    let destination='',pendingTab=null,shared=false,copied=false,message='',manualCaption='';
+    shareBusy=true;buttons.forEach(button=>button.disabled=true);
+    try{
+      if(network==='instagram'&&cached&&!legacy&&matchMedia('(pointer: coarse)').matches&&navigator.share){
+        const data={text:caption+'\n'+link,files:[new File([cached],filename,{type:'image/png'})]};
+        if(navigator.canShare?.(data)){
+          try{await navigator.share(data);shared=true;}
+          catch(error){if(error.name==='AbortError'){report(tr('shareIncomplete'));return;}}
+        }
+      }
+      if(!shared){
+        if(legacy){
+          // Reserve the tab while the click still has user activation.
+          pendingTab=window.open('about:blank','_blank');
+          if(pendingTab)pendingTab.opener=null;
+          link=await generateLegacyInvite(card);
+          if(activeCard===card)renderSocialInvite(card);
+        }
+        destination=socialDestination(network,caption,link);
+        const text=caption+'\n'+link;
+        const clipboard=navigator.clipboard?.writeText(text).then(()=>true,()=>false);
+        if(pendingTab&&!pendingTab.closed){
+          const anchor=pendingTab.document.createElement('a');
+          anchor.href=destination;anchor.referrerPolicy='no-referrer';
+          pendingTab.document.body.append(anchor);anchor.click();
+        }else if(!legacy)window.open(destination,'_blank','noopener,noreferrer');
+        copied=Boolean(await clipboard);
+        if(network==='instagram'&&look)downloadPng(cached||await renderCardPng(look,card),filename);
+        const completed={instagram:look?'sharedInstagram':'copied',whatsapp:'sharedWhatsapp',facebook:'sharedFacebook'};
+        message=copied?tr(completed[network]):tr(network==='instagram'&&look?'shareDownload':'copyLinkBelow');
+        if(!copied)manualCaption=text;
+      }else message=tr('sharedLook');
+      report(message,destination,network,manualCaption);
+      const update=shared||copied?await rewardSharedLook(play,shareTask):tr('shareIncomplete');
+      if(update)report(message+' · '+update,destination,network,manualCaption);
+    }catch(error){
+      if(pendingTab&&!destination)pendingTab.close();
+      report([message,tr('shareRewardFailed')].filter(Boolean).join(' · '),destination,network,manualCaption);
+    }finally{shareBusy=false;buttons.forEach(button=>button.disabled=false);}
+  }
+  for(const button of document.querySelectorAll('[data-social]')){
+    button.onclick=()=>shareOnSocial(button.dataset.social,button.closest('#roast-social-panel,#pack-social-panel'));
+  }
 
   function revealTiles(look,newProductIds){
     const slots=Object.fromEntries(look.items.map(key=>[data.products[key].slot,key]));
@@ -1864,6 +2113,7 @@
     }
   }
   function updateStudioLink(){
+    if(embeddedStudio)return;
     if(portable){
       const entry=byId('studio-entry'),note=byId('studio-service-note');
       entry.href='http://127.0.0.1:5173/studio.html';
@@ -1877,12 +2127,13 @@
       game.href=liveUrl.href;game.textContent=lang==='zh'?'离线试衣 · 进入已发布活动抽奖 ↗':'Offline fitting · Open the published draw ↗';
       return;
     }
-    const demo=isDemo;
+    const demo=isDemo&&!fiveTierPractice;
     byId('studio-entry').textContent=tr('campaignStudio');
     const entry=new URL(demo?'./demo.html#studio':'./studio.html',url);
     const activity=aid||url.searchParams.get('activity_id');
     if(demo){entry.searchParams.set('market',market);entry.searchParams.set('practice','1');}
-    if(!demo && activity)entry.searchParams.set('activity_id',activity);
+    if(fiveTierPractice)entry.searchParams.set('market',market);
+    else if(!demo && activity)entry.searchParams.set('activity_id',activity);
     if(studioPreview){
       entry.searchParams.set('market',market);
       entry.searchParams.set('resume_preview',studioPreview);
@@ -1902,6 +2153,43 @@
   function guideConfig(){
     const config=(previewState||campaignState)?.config;
     return guideTools && config?.gameplay_rules?.onboarding===guideTools.guideVersion ? config : null;
+  }
+  function paintCampaignIdentity(config,visual){
+    const copy=campaignUI.pickCampaignCopy(config,campaignLocale)||{};
+    const root=document.documentElement;
+    root.dataset.campaignTheme='';
+    for(const [name,key] of Object.entries({'--draft-primary':'primary','--line':'secondary','--wash':'background','--stage':'background','--ink':'text'})){
+      const color=visual?.[key];
+      if(/^#[0-9a-f]{6}$/i.test(color||''))root.style.setProperty(name,color);
+      else root.style.removeProperty(name);
+    }
+    if(/^#[0-9a-f]{6}$/i.test(visual?.primary||'')){
+      const channel=visual.primary.slice(1).match(/../g).map(value=>parseInt(value,16)/255)
+        .map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);
+      const luminance=channel[0]*.2126+channel[1]*.7152+channel[2]*.0722;
+      root.style.setProperty('--draft-cta-text',luminance>.179?'#000':'#fff');
+    }else root.style.removeProperty('--draft-cta-text');
+    byId('draft-campaign-copy').hidden=false;
+    byId('draft-campaign-title').textContent=campaignUI.title(config,campaignLocale);
+    byId('draft-campaign-subtitle').textContent=copy.subtitle||localization.t(campaignLocale,'defaultSubtitle');
+    return copy;
+  }
+  function paintStudioCampaign(){
+    const {config,details,tiers,ready}=previewState;
+    document.documentElement.dataset.studioPreview='';
+    const copy=paintCampaignIdentity(config,details?.visual);
+    const offers=byId('campaign-offers');
+    offers.hidden=false;
+    couponsUI.paintOffers(offers,config,tiers,campaignLocale,Date.now(),{preview:true,header:true,illustrated:false,
+      onPreviewAward:(tier,trigger)=>showPrize(previewAward(tier),{preview:true,example:true,trigger})});
+    byId('chance').textContent=ready?couponsUI.campaignText(campaignLocale,'preview'):tr('draftPoolPending');
+    byId('campaign').hidden=false;
+    byId('draw').hidden=false;
+    byId('draw').textContent=copy.cta||tr('testDraw');
+    byId('campaign-name').textContent=config.region;
+    byId('campaign-rules').hidden=false;
+    byId('campaign-rules').textContent=campaignUI.rules(config,campaignLocale);
+    renderPreviewTools();
   }
   function languageChoices(){
     const cfg=(previewState||campaignState)?.config;
@@ -1945,25 +2233,15 @@
       help.setAttribute('aria-label',help.title);
       guide?.update({locale:campaignLocale,locales:languageChoices()});
     }else guide?.close();
-    byId('invite-link').setAttribute('aria-label',tr('inviteFriends'));
+    byId('invite-link').setAttribute('aria-label',tr('boostLinkLabel'));
+    if(byId('roast-dialog').open)renderSocialInvite(activeCard);
     if(live){
       document.title=localization.t(campaignLocale,'pageTitle');
       campaignUI?.setUiLocale(campaignLocale);
       byId('pack-tags').setAttribute('aria-label',tr('packContents'));
       if(couponsUI)byId('campaign-offers').setAttribute('aria-label',couponsUI.campaignText(campaignLocale,'offers'));
     }
-    if(previewState){
-      const {config,tiers,ready}=previewState;
-      const offers=byId('campaign-offers');
-      offers.hidden=false;
-      couponsUI.paintOffers(offers,config,tiers,campaignLocale,Date.now(),{preview:true,header:true,illustrated:false,
-        onPreviewAward:(tier,trigger)=>showPrize(previewAward(tier),{preview:true,example:true,trigger})});
-      byId('chance').textContent=ready?couponsUI.campaignText(campaignLocale,'preview'):tr('draftPoolPending');
-      byId('campaign').hidden=false;
-      byId('draw').textContent=tr('testDraw');
-      byId('campaign-name').textContent=config.region;
-      renderPreviewTools();
-    }
+    if(previewState)paintStudioCampaign();
     byId('intro').textContent=viewKeys.length+' '+tr('intro')+'  /  '+viewLooks.length+' '+tr('sets');
     byId('paper-doll').setAttribute('aria-label',tr('previewLabel'));
     display(current,activeCard,viewingHistory,true);renderCatalog();updatePackActions();
@@ -1974,9 +2252,18 @@
   async function changeLanguage(locale){
     try{await localization?.loadPlayerLanguage(locale);}
     catch{status(tr('failed'));return false;}
+    const cardFeedback=byId('roast-share-status');
+    const statusMessage=byId('status').textContent;
+    if(statusMessage&&statusMessage===cardFeedback.firstChild?.textContent)status();
+    for(const output of [cardFeedback,byId('pack-social-status')]){
+      output.hidden=true;output.replaceChildren();
+    }
     campaignLocale=requestedLocale=locale;lang=locale.startsWith('zh')?'zh':'en';
     if(invitationUrl){
       const link=new URL(invitationUrl);link.searchParams.set('lang',locale);invitationUrl=link.href;
+    }
+    if(legacyInviteUrl){
+      const link=new URL(legacyInviteUrl.url);link.searchParams.set('lang',locale);legacyInviteUrl.url=link.href;
     }
     if(!portable){const here=new URL(location.href);here.searchParams.set('lang',locale);history.replaceState(null,'',here);}
     set(scope+'language',lang);translate();return true;
@@ -2013,11 +2300,12 @@
     console.warn('Could not load the shopping bag',error);
   }).then(()=>{updatePackActions();resumeRecordedRound();});
   if(studioPreview){
-    previewState=read('style-slot.player-preview.'+market,null);
+    previewState=embeddedStudio?JSON.parse(sessionStorage.getItem('style-slot.player-embed.'+market)):read('style-slot.player-preview.'+market,null);
     if(previewState?.config?.activity_id!==studioPreview||previewState.config.region!==market)
       throw new Error('请回到运营工作台，重新打开这个站点的草稿预览。');
     const prizeConfig=await import('./prize-config.js');
-    [localization,fittingLanguage,couponsUI]=await Promise.all([import('./i18n.js'),import('./fitting-language.js'),import('./coupon-view.js')]);
+    [localization,fittingLanguage,couponsUI,campaignUI]=await Promise.all([
+      import('./i18n.js'),import('./fitting-language.js'),import('./coupon-view.js'),import('./client.js')]);
     previewState.tiers=previewState.config.tiers.map(tier=>({...tier,terms:previewState.coupons?.[tier.prize_id]}));
     previewState.ready=prizeConfig.inspectPrizeConfig(previewState.config,null).complete;
     await applyPool({config:previewState.config,config_version:1});
@@ -2031,10 +2319,15 @@
   await selectBodySize(get(bodySizeKey));
   bodySizeControl.hidden=false;
   function finishEntry(){
-    restoreSelected();translate();
+    if(embeddedStudio){
+      const initial=eligible().find(look=>look.model===selected)||viewLooks[0];
+      selected=initial?.model??data.characters[0].id;
+      display(initial||rolePreview(selected));
+    }else restoreSelected();
+    translate();
     document.documentElement.removeAttribute('data-loading-language');
     const cfg=guideConfig();
-    if(cfg&&(studioPreview||!get(seenGuideKey(cfg))))openGuide(true);
+    if(cfg&&!embeddedStudio&&(studioPreview||!get(seenGuideKey(cfg))))openGuide(true);
     else if(selected===null)chooseCharacter();
     else{updateTurntableGuide();resumeRecordedRound();}
   }

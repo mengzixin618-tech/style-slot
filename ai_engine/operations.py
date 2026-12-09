@@ -6,10 +6,13 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-from .market_knowledge import market, overview, search, NODES, FR_WORDS, RESTRICTED_THEME
+from .market_knowledge import (
+    market, overview, search, NODES, CALENDAR_RULES, EVENT_ALIASES, FR_WORDS, RESTRICTED_THEME,
+)
 from .pack_template import apply_pack_template, pack_site, requested as pack_requested
 from .reference_data import mentioned_regions
 from .market_copy import template as market_copy_template
+from . import rag
 
 SIMULATED = {
     'FR': [(50,5),(65,8)], 'US': [(40,5),(75,10)], 'MX': [(500,50),(800,100)],
@@ -111,17 +114,75 @@ def candidates(profile,node=None):
             for i,(minimum,value) in enumerate(pairs)]
 
 
+def calendar_window(node, year, today=None):
+    """Return the node date and campaign bounds for one edition."""
+    node=EVENT_ALIASES.get(node,node)
+    if node in ('black_friday','cyber_monday'):
+        nov=date(year,11,1)
+        friday=nov+timedelta(days=(3-nov.weekday())%7+22)
+        monday=friday+timedelta(days=3)
+        return (friday,friday,monday) if node=='black_friday' else (monday,monday,monday+timedelta(days=1))
+    if node in ('double_12','harbolnas'):
+        start,end=date(year,12,10),date(year,12,12)
+        if today and today.year==year:
+            start=max(start,today+timedelta(days=1))
+        return end,start,end
+    if node=='year_end':
+        end=date(year,12,31)
+        if today and today.year==year and today.month==12:
+            start=min(today+timedelta(days=1),end)
+            return end,start,min(start+timedelta(days=6),end)
+        return end,date(year,12,15),end
+    fixed={'double_11':(11,11,9,11), 'boxing':(12,26,26,31),
+           'valentine':(2,14,10,14), 'christmas':(12,25,25,25)}
+    if node in fixed:
+        month,day,start,end=fixed[node]
+        return date(year,month,day),date(year,month,start),date(year,month,end)
+    return None
+
+
+def next_window(node,today):
+    window=calendar_window(node,today.year,today)
+    if window and (window[2]<today or window[1]>window[2]):
+        return calendar_window(node,today.year+1)
+    return window
+
+
+def dated_schedule(window):
+    _,start,end=window
+    return {'start':start.isoformat()+'T09:00','end':end.isoformat()+'T21:00'}
+
+
+def calendar_facts(today):
+    facts={}
+    for key,(label,rule) in CALENDAR_RULES.items():
+        current=calendar_window(key,today.year)
+        upcoming=next_window(key,today)
+        facts[key]=dict(label=label,rule=rule,current_year_date=current[0].isoformat(),
+                        current_year_window_ended=current[2]<today,
+                        next_date=upcoming[0].isoformat(),
+                        schedule=dated_schedule(upcoming) if key!='christmas' else None)
+    return facts
+
+
 def upcoming(profile,now):
     today=now.astimezone(ZoneInfo(profile['default_timezone'])).date()
     nodes=[*profile['events']]
-    if profile['region'] in ('US','MX','JP','SG','AU'):
+    if profile['region'] in ('US','MX','JP','SG','AU') and not any(item['event_id']=='valentine' for item in nodes):
         nodes.append(dict(event_id='valentine',event_name_zh='情人节',window='通常在 2 月 14 日',
                           review_status='typical_window',source='PRD V1.1 表6；独立约会场景建议',
                           source_url='https://www.timeanddate.com/holidays/fun/valentines-day',event_type='culture'))
     ordered=[]
     for item in nodes:
         key=item['event_id']
-        if item.get('start_date'):
+        if key in EVENT_ALIASES:
+            continue
+        window=next_window(key,today)
+        if window:
+            node_date,start,end=window
+            item=dict(item,year=node_date.year,node_date=node_date.isoformat(),start_date=start.isoformat(),end_date=end.isoformat(),
+                      window=CALENDAR_RULES[key][1],review_status='calculated_date')
+        elif item.get('start_date'):
             start,end=date.fromisoformat(item['start_date']),date.fromisoformat(item['end_date'])
             if end<today:
                 continue
@@ -165,9 +226,14 @@ def motif(text):
 
 def suggested_schedule(profile,node,now):
     today=now.astimezone(ZoneInfo(profile['default_timezone'])).date()
+    window=next_window(node,today)
+    if window:
+        return dated_schedule(window) if node!='christmas' else None
     item=next((event for event in profile['events'] if event['event_id']==node),None)
     if item and item.get('start_date'):
-        start=max(date.fromisoformat(item['start_date']),today+timedelta(days=1))
+        if date.fromisoformat(item['end_date'])<today:
+            return None
+        start=max(date.fromisoformat(item['start_date']),today)
     else:
         month=re.search(r'(\d+)\s*月',(item or {}).get('window') or '')
         start=today+timedelta(days=1)
@@ -272,11 +338,177 @@ def clarify(message):
     return {'status':'clarification_required','questions':[message]}
 
 
+NO_EDIT='没有可应用的字段变化。请写明要修改的配置项和目标值。'
+ACKNOWLEDGEMENT=re.compile(r'(?:嗯+|好(?:的|了)?|可以|收到|谢谢|继续|确认|OK)[！!。\s]*',re.I)
+CAMPAIGN_INTENT=re.compile(
+    r'站点|市场|活动|抽奖|穿搭|开袋|开包|奖池|五档|模拟券|优惠券|满\s*\d|排期|时间|语言|'
+    r'法语|英语|中文|日语|阿语|西语|每人|每天|整场|次数|库存|概率|助力|分享|新建|创建|生成|'
+    r'做一个|做个|策划|方案|配置|草稿|上线|发布|主题|风格|商品|选品|v1\.1|'
+    r'\b(?:campaign|activity|draw|outfit|pack|coupon|prize|schedule|promo)\b',re.I
+)
+EDIT_INTENT=re.compile(r'改|调整|修正|设为|设成|替换|增加|减少|补充|追加|关闭|启用|奖品|奖励|面额|有效期|领取后|小时|截止|失效|背景')
+CREATE_CAMPAIGN=re.compile(r'新建|创建|想做|做个|做一个|给.+做|策划|生成|\b(?:create|build|plan)\b',re.I)
+COPY_CAMPAIGN=re.compile(r'复制|复用|克隆|\b(?:copy|clone|reuse)\b',re.I)
+FIELD_EDIT=re.compile(
+    r'(?:修改|改为|改成|调整|增加|减少|追加|设为|换成).{0,12}(?:奖档|库存|概率|券|面额|排期|时间|标题|文案)|'
+    r'(?:奖档|库存|概率|券|面额|排期|时间|标题|文案).{0,12}(?:修改|改为|改成|调整|增加|减少|追加|设为|换成)'
+)
+LAW_QUERY=re.compile(r'法规|法律|合规|监管|许可|Soldes|降价|最低价|\bsales?\b|\bpromotions?\b',re.I)
+QUESTION=re.compile(r'[?？]|几[月号日次档个种张]|哪[一几]?[天年日]|哪些|什么|何时|多少|对[吗么]|对不对|错[了的吗吧]|不对|有误|有问题|不准确|是否|会不会|怎么|如何|要注意|能否|可以吗|规则是|查一下|查下|请问|请解释|请说明')
+KNOWLEDGE_TOPIC=re.compile(r'PRD|奖[池档品励]|开[包袋]|抽奖|中奖|次数|上限|档位|主件|金券|银券|免邮|积分|\bT[1-5]\b|1\s*元购|预算|成本|异常|库存|顺延|助力|邀请|分享|节日|购物季|本地化|公告|\b(?:Buen Fin|Saldi|EOFY|K[ -]?Sale Festa|HOT SALE|CyberDay|Online Friday)\b',re.I)
+CALENDAR_QUESTION=re.compile(r'日期|排期|活动时间|节点|几[月号日]|何时|什么时候|哪[一天日]')
+NEGATED_EDIT=re.compile(r'不要|别改|保持不变|不要动')
+SCHEDULE_EDIT=re.compile(r'采用(?:此|当前|上述)?建议排期|(?:改|调整|修正|设[为置]|换).{0,12}(?:排期|活动时间|黑五|网一)|(?:排期|活动时间).{0,12}(?:改|调整|修正|设[为置]|换)')
+DATE_VALUE=r'\d{4}[-年]\d{1,2}[-月]\d{1,2}(?:日)?(?:[T ]\d{1,2}:\d{2})?'
+DATE_RANGE=re.compile(fr'({DATE_VALUE})\s*(?:到|至|→|–|—|~|～|-)\s*({DATE_VALUE})')
+
+
+def asks_question(body,text):
+    return bool(QUESTION.search(text) and not NEGATED_EDIT.search(text) and
+                (motif(text) or LAW_QUERY.search(text) or KNOWLEDGE_TOPIC.search(text) or CALENDAR_QUESTION.search(text) or
+                 re.match(r'^(?:那|所以|那么)',text) and referenced_node(body,text,body.get('details') or {})))
+
+
+def chat_reply(body):
+    profile=market(body.get('market') or (body.get('config') or {}).get('region'))
+    site=profile['site_name'] if profile else '法国'
+    return {
+        'status':'answered','chat_only':True,
+        'summary':f'我在，当前配置已保留。你可以说「给{site}站做一个黑五穿搭活动」，也可以问我节点日期、排期和当地法规。',
+    }
+
+
+def referenced_node(body,text,prior):
+    node=motif(text)
+    if node:
+        return node
+    history=body.get('history')
+    if isinstance(history,list):
+        for turn in reversed(history[-8:]):
+            if not isinstance(turn,dict) or turn.get('role')!='user':
+                continue
+            content=turn.get('content')
+            if isinstance(content,str) and (node:=motif(content)):
+                return node
+    node=body.get('node') or prior.get('event_id')
+    return EVENT_ALIASES.get(node,node)
+
+
+def same_schedule(window,schedule,zone):
+    try:
+        local=[]
+        for field in ('start','end'):
+            value=datetime.fromisoformat(window[field])
+            source_zone=window.get('timezone') or zone
+            if value.tzinfo is None:
+                value=value.replace(tzinfo=ZoneInfo(source_zone))
+            local.append(value.astimezone(ZoneInfo(zone)).isoformat(timespec='minutes')[:16])
+        return local==[schedule['start'],schedule['end']]
+    except (ValueError,KeyError,TypeError):
+        return False
+
+
+def answer_question(body,text,profile,today,nodes,hits,before,prior):
+    node=motif(text)
+    if not node and not (KNOWLEDGE_TOPIC.search(text) or rag.MARKET_QUERY.search(text)) and (
+            CALENDAR_QUESTION.search(text) or re.match(r'^(?:那|所以|那么)',text)):
+        node=referenced_node(body,text,prior)
+    if rag.UNVERIFIED_EVENT.search(text) or KNOWLEDGE_TOPIC.search(text) and not CALENDAR_QUESTION.search(text):
+        node=None
+    facts=calendar_facts(today)
+    fact=facts.get(node) if profile else None
+    law=LAW_QUERY.search(text)
+    kinds={'internal','law','competition'} if law else {'market','commercial','culture','source'}
+    matched=[item for item in hits if item['type'] in kinds]
+    official_rules=[item for item in matched if item['type']=='law' and item['review_status']=='official_rule']
+    date_needs_notice=rag.UNVERIFIED_EVENT.search(text) and rag.DATE_QUERY.search(text)
+    evidence=rag.retrieve(text,profile['region'] if profile else body.get('market'),
+                          calendar_grounded=bool(fact or law and official_rules and not date_needs_notice))
+    passages=evidence['rag_hits']
+    missing=evidence['missing_notice']
+    schedule=None
+    cited=[]
+    if missing:
+        summary=missing
+        matched=[]
+        fact=None
+        node=None
+    elif law and official_rules:
+        summary=' '.join(f'{item["text"]}（来源：{item["source"]}）' for item in official_rules)
+    elif fact:
+        matched.sort(key=lambda item:not item['id'].split(':',1)[1].startswith(node))
+        schedule=fact['schedule']
+        year=re.search(r'(?<!\d)([1-9]\d{3})\s*年',text)
+        edition=calendar_window(node,int(year[1])) if year else None
+        prefix=f'{year[1]} 年{fact["label"]}是 {edition[0]}。' if edition else ''
+        if edition:
+            fact['requested_date']=edition[0].isoformat()
+        if fact['current_year_window_ended']:
+            prefix+=f'今年{fact["label"]}（{fact["current_year_date"]}）及其排期已过。'
+        edition_label='本届' if fact['next_date']<today.isoformat() else '下一次'
+        summary=f'{prefix}{edition_label}{fact["label"]}是 {fact["next_date"]}，计算规则为{fact["rule"]}。'
+        if schedule:
+            window=(before or {}).get('time_window') or {}
+            start,end=window.get('start'),window.get('end')
+            summary+=f'建议按 {profile["default_timezone"]} 排期 {schedule["start"]} → {schedule["end"]}。'
+            if start and end:
+                matches=same_schedule(window,schedule,profile['default_timezone'])
+                summary+=f'当前草稿为 {start} → {end}，'+('与建议一致。' if matches else '与建议不同。')
+            elif start or end:
+                summary+=f'当前草稿为 {start or "未填写"} → {end or "未填写"}，排期尚未填完整。'
+            else:
+                summary+='当前草稿尚待填写起止时间。'
+        elif node=='christmas':
+            summary+='圣诞仅作为文化背景，比赛可采用年末穿搭。'
+    else:
+        cited=rag.answer_passages(passages)
+        summary='\n\n'.join(f'{excerpt}\n（来源：{item["source"]}）' for item,excerpt in cited)
+        matched=[]
+        if not summary:
+            summary='当前知识库未找到足以回答的资料。请补充相关 PRD、已核验配置或官方公告。'
+            evidence.update(rag_coverage='missing',missing_notice=summary)
+    sources=[*passages,*matched][:8]
+    citations=list(dict.fromkeys(item['doc_title'] if item['market'] and item['doc_title']!=rag.MARKET_TITLE
+                                 else item['source'] for item,_ in cited))
+    return dict(status='answered',summary=summary,sources=sources,recommendations=nodes if fact else [],schedule=schedule,
+                node_date=fact['next_date'] if fact and schedule else None,calendar_facts=facts,
+                requested_node=node,rag_citations=citations,**evidence)
+
+
+def entered_schedule(text):
+    pair=DATE_RANGE.search(text)
+    if not pair:
+        return None
+    values=[]
+    for value,hour in zip(pair.groups(),(9,21)):
+        match=re.fullmatch(r'(\d{4})[-年](\d{1,2})[-月](\d{1,2})(?:日)?(?:[T ](\d{1,2}):(\d{2}))?',value)
+        y,m,d,h,minute=match.groups()
+        values.append(datetime(int(y),int(m),int(d),int(h) if h else hour,int(minute or 0)).isoformat(timespec='minutes'))
+    if values[0]>=values[1]:
+        raise ValueError('end must follow start')
+    return dict(zip(('start','end'),values))
+
+
 def compose(body, now=None, market_template=None):
+    now=now or datetime.now(timezone.utc)
     result=_compose(body,now,market_template)
     if (body.get('intent')=='modify' and body.get('input_text','').strip() and result.get('config')==body.get('config') and
             (result.get('details') or {})==(body.get('details') or {}) and result.get('config')):
-        return clarify('没有可应用的字段变化。请写明要修改的配置项和目标值。')
+        result=clarify(NO_EDIT)
+    before=body.get('config') or {}
+    code=(result.get('config') or {}).get('region') or result.get('market') or body.get('market') or before.get('region')
+    profile=market(code)
+    zone=profile.get('default_timezone') if profile else None
+    today=now.astimezone(ZoneInfo(zone) if zone else timezone.utc).date()
+    result.setdefault('local_today',today.isoformat())
+    result.setdefault('calendar_facts',calendar_facts(today))
+    if profile:
+        result.update(market=code,site_name=profile['site_name'],currency=profile.get('currency'),timezone=zone)
+        if profile['configurable'] and result['status']=='clarification_required':
+            prior=body.get('details') or {}
+            node=referenced_node(body,body.get('input_text',''),prior)
+            if node in CALENDAR_RULES:
+                result.setdefault('schedule',suggested_schedule(profile,node,now))
     return result
 
 
@@ -285,10 +517,30 @@ def _compose(body, now=None, market_template=None):
     text=body.get('input_text','').strip()
     intent=body.get('intent','generate')
     before=body.get('config')
+    if intent in ('generate','modify') and asks_question(body,text):
+        intent='ask'
+    markets=mentioned_regions(text)
+    if intent=='modify' and isinstance(before,dict):
+        source=before.get('region')
+        targets=[region for region in markets if region!=source] or (
+            [match] if (match:=identify(text,exclude=source)) else [])
+        if len(targets)==1:
+            if TIER_NUMBER.search(text) or FIELD_EDIT.search(text):
+                return clarify('跨市场请使用复制活动，以重新匹配币种和规则。')
+            if not NEGATED_EDIT.search(text) and not QUESTION.search(text):
+                if COPY_CAMPAIGN.search(text):
+                    intent='reuse'
+                elif CREATE_CAMPAIGN.search(text) and len(markets)<=1:
+                    intent='generate'
+    if intent in ('generate','reuse','modify') and ACKNOWLEDGEMENT.fullmatch(text):
+        return clarify(NO_EDIT if intent=='modify' else '请说明要创建或调整的活动内容。当前配置已保留。')
+    if text and intent in ('generate','modify'):
+        activity_intent=CAMPAIGN_INTENT.search(text) or motif(text) or markets or identify(text)
+        edit_intent=intent=='modify' and (EDIT_INTENT.search(text) or TIER_NUMBER.search(text) or NEGATED_EDIT.search(text))
+        if not (activity_intent or edit_intent):
+            return chat_reply(body)
     if intent in ('reuse','modify','node') and isinstance(before,dict) and before.get('gameplay')!='style_slot':
         return clarify('运营台仅支持穿搭开袋，请选择穿搭活动。')
-    if text and intent in ('generate','reuse') and re.fullmatch(r'(?:嗯+|好(?:的|了)?|可以|收到|谢谢|继续|确认|OK)[！!。\s]*',text,re.I):
-        return clarify('请说明要创建或调整的活动内容。当前配置已保留。')
     if intent=='generate' and isinstance(before,dict) and re.match(r'(?:只(?:改|把)|把第|修改第|调整第|第.{1,3}档.*改)',text):
         return clarify('当前操作为新建活动，请切换到修改活动后指定要调整的字段。')
     if intent=='modify':
@@ -333,34 +585,36 @@ def _compose(body, now=None, market_template=None):
     flags=copy.deepcopy(body.get('provenance') or {})
     # The source and destination can both appear in a copy request.
     source_region = (before or {}).get('region') if intent == 'reuse' else None
-    markets=mentioned_regions(text)
     destinations=[region for region in markets if region!=source_region]
     if intent!='ask' and len(destinations)>1:
         return clarify('每个活动只对应一个站点。请先选择一个目标站点，再为其他站点分别创建活动。')
     explicit=destinations[0] if destinations else identify(text, exclude=source_region)
     code=explicit or body.get('market') or (before or {}).get('region')
     profile=market(code)
+    if intent=='ask' and (not profile or not profile['configurable']):
+        today=upcoming(profile,now)[0] if profile else now.date()
+        return {**answer_question(body,text,profile,today,[],[],before,prior),'market':code,'local_today':today.isoformat()}
     if not profile or not profile['configurable']:
         return {'status':'clarification_required','questions':['请先选择一个具体国家站点；聚合入口需要细分。']}
     today,nodes=upcoming(profile,now)
     hits=search(code, query=text)
     canonical=motif(text)
     if intent=='ask':
-        law=any(word in text.lower() for word in ('注意','法规','合规','soldes','sale','promotion','许可','降价'))
-        kinds={'internal','law','competition'} if law else {'market','commercial','culture','source'}
-        matched=[item for item in hits if item['type'] in kinds][:8]
-        return {'status':'answered','summary':f'{profile["site_name"]} · 当地 {today.isoformat()}，以下是适用的资料与核验状态。',
-                'sources':matched,'recommendations':nodes}
+        return {**answer_question(body,text,profile,today,nodes,hits,before,prior),'market':code,'local_today':today.isoformat()}
     questions=[];issues=[]
     if re.search(r'奖品翻倍|奖励翻倍|券翻倍',text):
         return {'status':'clarification_required','questions':['请确认翻倍的是指定奖档的面额、库存还是概率。当前草稿已保留。']}
     if '%' in text and re.search(r'折扣券|打折|%\s*off',text,re.I):
         return {'status':'clarification_required','questions':['当前券协议为固定金额券，请给出面额或选择其他官方奖励类型。']}
-    node=body.get('node') or canonical
+    edit_schedule=intent=='modify' and bool(SCHEDULE_EDIT.search(text))
+    node=body.get('node') or (referenced_node(body,text,prior) if edit_schedule else canonical)
+    node=EVENT_ALIASES.get(node,node)
     changing_node=intent=='node'
     editing=intent in ('modify','node') and isinstance(before,dict)
     if editing and code!=before.get('region'):
-        return {'status':'clarification_required','questions':['跨市场请使用复制活动，以重新匹配币种和规则。']}
+        if TIER_NUMBER.search(text) or FIELD_EDIT.search(text):
+            return clarify('跨市场请使用复制活动，以重新匹配币种和规则。')
+        return clarify('请说明要在目标站点新建活动，还是复制当前活动。')
     unsupported=set()
     if node in ('christmas','restricted') or node and 'soldes' in node:
         blocked_node=node
@@ -370,12 +624,13 @@ def _compose(body, now=None, market_template=None):
         node='year_end'
     selected=node or ('summer' if intent=='reuse' and code=='AU' else
                       prior.get('event_id') if editing else (nodes[0]['event_id'] if nodes else 'year_end'))
+    selected=EVENT_ALIASES.get(selected,selected)
     if selected in ('christmas','restricted') or 'soldes' in str(selected):
         questions.append('此节点需复核。已建议使用年末穿搭，确认前不可发布。')
         selected='year_end'
         unsupported.add('candidate')
     available={event['event_id'] for event in profile['events']}
-    if selected not in available|{'year_end','season','valentine','summer'}:
+    if selected not in available|CALENDAR_RULES.keys()|{'season','summer'}:
         questions.append('当地资料未覆盖这个节点的具体排期，请补充来源。')
         selected=None
         unsupported.add('unknown')
@@ -383,7 +638,8 @@ def _compose(body, now=None, market_template=None):
         config=copy.deepcopy(before);details=copy.deepcopy(prior)
         if not details:
             details={'currency':profile['currency'],'audience':'all','target_note':'','coupons':{}}
-        if changing_node or (canonical and re.search(r'(?:改|换|切换|选择).{0,6}(?:节点|主题)|(?:节点|主题).{0,6}(?:改|换|设)',text)):
+        changing_node=changing_node or bool(canonical and re.search(r'(?:改|换|切换|选择).{0,6}(?:节点|主题)|(?:节点|主题).{0,6}(?:改|换|设)',text))
+        if changing_node:
             details.update(event_id=selected,node_confirmed=True,culture_intent=None)
             if flags.get('time') in ('default','suggested','missing'):
                 config['time_window'].update(start='',end='');flags['time']='suggested'
@@ -398,10 +654,8 @@ def _compose(body, now=None, market_template=None):
                     source_prompt=text,region=code,locales=profile['locales'],default_locale=profile['default_locale'],
                     gameplay='style_slot',time_window=dict(start='',end='',timezone=profile['default_timezone']),
                     limits=copy.deepcopy((before or {}).get('limits',{})) if intent=='reuse' else {},
-                    tiers=tiers,gameplay_rules={'share_bonus_draws':1},
+                    tiers=tiers,gameplay_rules={'share_bonus_draws':1,'onboarding':'v1'},
                     copy=localized_copy(profile,selected),compliance={'show_probabilities':True},assumptions=[])
-        if intent=='reuse' and 'onboarding' in (before or {}).get('gameplay_rules',{}):
-            config['gameplay_rules']['onboarding']=before['gameplay_rules']['onboarding']
         config['limits']={'per_user_draws':1,'per_user_wins':1,'reset_period':'daily',**config['limits']}
         details=dict(currency=profile['currency'],coupons=terms,event_id=selected,node_confirmed=bool(node and not unsupported),
                      culture_intent='情人节' if selected=='valentine' else ','.join(sorted(unsupported)) or None,
@@ -520,11 +774,33 @@ def _compose(body, now=None, market_template=None):
         approved = market_template(code) if market_template else None
         details['coupons'], known = apply_pack_template(config, approved)
         flags.update(limits='specified', special='specified', rewards='suggested', coupons='suggested' if known else 'missing')
+    if not editing and before and 'onboarding' not in before.get('gameplay_rules',{}) and (
+            intent=='reuse' or intent=='generate' and body.get('baseline') and before.get('region')==code
+            and isinstance(body.get('manual_fields'),list) and 'language' in body['manual_fields']):
+        config['gameplay_rules'].pop('onboarding',None)
     if not editing and config.get('gameplay_rules',{}).get('prize_system')=='v1.1' and any(
             tier['reward'].get('value') is None or (tier['reward']['type']=='coupon' and tier['reward'].get('min_spend') is None)
             for tier in config['tiers']):
         questions.append(f"请补充 {code} 站的 {details['currency']} 主件到手价、金银券面额和各自最低消费，并填写当地五档库存。")
     schedule=suggested_schedule(profile,selected,now)
+    window=next_window(selected,today)
+    if edit_schedule:
+        try:
+            entered=entered_schedule(text)
+        except ValueError:
+            return clarify('请核对日期与时间，结束时间必须晚于开始时间。')
+        if not entered and (not schedule or unsupported or not (selected and (canonical or '建议排期' in text))):
+            return clarify('请明确要采用的节点建议，或填写活动开始和结束时间。')
+        config['time_window'].update(entered or schedule)
+        if not entered:
+            config['time_window']['timezone']=profile['default_timezone']
+        flags['time']='specified'
+        if selected and details.get('event_id')!=selected:
+            details.update(event_id=selected,node_confirmed=bool(canonical),culture_intent=None)
+            flags['node']='specified'
+        if window:
+            edition=calendar_window(selected,int(entered['start'][:4])) if entered else window
+            details['node_date']=edition[0].isoformat()
     if not config['time_window'].get('start') or not config['time_window'].get('end'):
         questions.append('活动起止尚待确认，可采用建议排期或手动填写。')
     if any(tier['stock_total'] is None or tier['probability'] is None for tier in config['tiers']):
@@ -544,9 +820,9 @@ def _compose(body, now=None, market_template=None):
         details['culture_intent']='情人节'
     selected_sources=[item for item in hits if item['type'] in ('internal','competition','law','product') or
                       item['id'].endswith(':'+str(selected)) or item['id'].endswith(':'+str(canonical))]
-    if changing_node or not editing:
+    if (changing_node or not editing) and not edit_schedule:
         selected_event=next((entry for entry in profile['events'] if entry['event_id']==selected),{})
-        details['node_date']=selected_event.get('start_date')
+        details['node_date']=window[0].isoformat() if window else selected_event.get('start_date')
     node_label=next((entry['event_name_zh'] for entry in profile['events'] if entry['event_id']==selected),selected or '待选节点')
     if editing and issues:
         return clarify('；'.join(issue['message'] for issue in issues))
@@ -555,7 +831,7 @@ def _compose(body, now=None, market_template=None):
         returned_details=body.get('details')
     else:
         returned_details=details
-    return dict(status='draft',review_required=intent=='modify' and not direct_edit(text),config=config,details=returned_details,provenance=flags,sources=selected_sources[:12],
+    return dict(status='draft',effective_intent=intent,review_required=intent=='modify' and (edit_schedule or not direct_edit(text)),config=config,details=returned_details,provenance=flags,sources=selected_sources[:12],
                 recommendations=nodes,candidates=candidates(profile,selected),schedule=schedule,questions=questions,issues=issues,
                 summary=f'为{profile["site_name"]}准备了「{node_label}」穿搭开袋草稿，默认 {config["default_locale"]}。',
                 suggestions=group_suggestions(config,details,flags,node_label),

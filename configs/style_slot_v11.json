@@ -83,10 +83,10 @@
     "ootd_card": true,
     "style_collection": true,
     "prize_system": "v1.1",
-    "invite_required": 3,
+    "invite_required": 1,
     "invite_bonus": {
       "bonus_draws": 1,
-      "max_bonus_draws_per_day": 2,
+      "max_bonus_draws_per_day": 3,
       "carry_over": true,
       "count_after": "friend_first_pack_open"
     }

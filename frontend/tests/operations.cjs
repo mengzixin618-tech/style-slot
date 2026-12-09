@@ -3,7 +3,7 @@ const {viewOutfitCard} = require('./inspect-tags.cjs');
 const {mkdirSync} = require('node:fs');
 const path = require('node:path');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
-const {startStudioService,routeStudioApi} = require('./studio-service.cjs');
+const {startStudioService,routeStudioApi,dismissAutomaticGuide} = require('./studio-service.cjs');
 
 const output = path.resolve(process.env.STYLE_SLOT_TEST_OUTPUT || 'output/ops-acceptance');
 const fullPrompt = '给法国站做一个年末穿搭抽奖，页面用法语。奖池放两档模拟券：满 50 欧减 5 欧，满 80 欧减 10 欧。第一档领取后 24 小时有效，第二档领取后 72 小时有效。用户抽之前就要能看到这两种券。';
@@ -24,6 +24,7 @@ async function main(){
     mkdirSync(output,{recursive:true});
     const context = await browser.newContext({viewport:{width:1440,height:1024},reducedMotion:'reduce'});
     await routeStudioApi(context,base,api);
+    await dismissAutomaticGuide(context);
     const admin={headers:{'X-Admin-Token':token}};
     const adminUrl=api+'/api/admin/activities';
     const anonymous=await context.request.get(adminUrl);
@@ -74,6 +75,16 @@ async function main(){
     for(const scope of ['research','configurable','demo']){
       assert.equal(await ops.locator('#market-counts [data-scope="'+scope+'"] strong').textContent(),String(research[scope].length));
     }
+    const prd='Style_Slot_奖池系统_PRD_V1.1_开发执行版.docx';
+    await waitText(ops,'#knowledge-documents',prd);
+    await ops.locator('#knowledge-form').evaluate(form=>{
+      for(let node=form.parentElement;node;node=node.parentElement){
+        if(node instanceof HTMLDetailsElement)node.open=true;
+      }
+    });
+    await ops.fill('#knowledge-form [name=q]','每日中奖次数');
+    await ops.click('#search-knowledge');
+    await waitText(ops,'#knowledge-results',prd+' · §2.4 每日中奖次数');
     await ops.selectOption('#target-market','FR');
     await waitText(ops,'#preview','目标站点预览');
     assert.equal(await ops.inputValue('#preview-lang'),'fr-FR');
@@ -104,6 +115,17 @@ async function main(){
       const narrow=await submit('只把第二档改为 48 小时');
       assert.deepEqual(narrow.config.tiers,long.config.tiers);
       assert.deepEqual(Object.values(narrow.details.coupons).map(x=>x.validity.hours),[24,48]);
+      const calendar=await submit('黑五的建议排期是错的吧');
+      assert.equal(calendar.status,'answered');
+      assert.equal(calendar.config,undefined);
+      assert.equal(calendar.node_date,calendar.calendar_facts.black_friday.next_date);
+      await waitText(ops,'#ops-status','AI 运营助手已回复。');
+      await ops.locator('#ai-output .assistant-message').last().getByRole('button',{name:'采用建议排期'}).click();
+      await waitText(ops,'#ops-status','已采用建议排期');
+      assert.equal(await ops.locator('[name=start]').inputValue(),calendar.schedule.start);
+      assert.equal(await ops.locator('[name=end]').inputValue(),calendar.schedule.end);
+      assert.equal(await ops.locator('[name=node-date]').inputValue(),calendar.node_date);
+      assert.equal(await ops.locator('[name=event-id] option[value=black_friday_2026]').count(),0);
       await ops.selectOption('#intent','generate');
     }
     const short=await submit('我想做年末穿搭活动，带好友助力');
@@ -132,6 +154,17 @@ async function main(){
     assert.deepEqual(await fieldValues('hours'),['24','72']);
     await ops.locator('#draft-section').screenshot({path:path.join(output,'fr-first-draft.png')});
     await ops.locator('#prize-inputs').screenshot({path:path.join(output,'fr-first-draft-coupons.png')});
+    const beforeChat=await ops.inputValue('#json');
+    for(const intent of ['generate','modify']){
+      await ops.selectOption('#intent',intent);
+      const chat=await submit('咕咕咕');
+      assert.equal(chat.status,'answered');
+      assert.equal(chat.chat_only,true);
+      assert.equal(chat.config,undefined);
+      assert.equal(chat.sources,undefined);
+      assert.equal(await ops.inputValue('#intent'),intent);
+      assert.equal(await ops.inputValue('#json'),beforeChat);
+    }
     const modified=await submit('每天每人两次，第二档改成满 80 欧减 10 欧，领取后 48 小时过期');
     assert.equal(modified.config.limits.per_user_draws,2);
     assert.deepEqual(modified.config.tiers[0],short.config.tiers[0]);
@@ -189,16 +222,16 @@ async function main(){
     assert.equal(await player.locator('html').getAttribute('lang'),'fr-FR');
     const offers=player.locator('#campaign-offers .coupon-row');
     assert.equal(await offers.count(),2);
-    assert.match(await offers.nth(0).innerText(),/5\s*€.*50\s*€/s);
-    assert.match(await offers.nth(1).innerText(),/10\s*€.*80\s*€/s);
-    assert.match(await offers.nth(0).innerText(),/24/);
-    assert.match(await offers.nth(1).innerText(),/48/);
     const choose = async page=>{
       await page.locator('#characters [data-character="0"]').click();
       await page.locator('#confirm-character').click();
     };
     await choose(player);
     await player.click('#prize-drawer summary');
+    assert.match(await offers.nth(0).innerText(),/5\s*€.*50\s*€/s);
+    assert.match(await offers.nth(1).innerText(),/10\s*€.*80\s*€/s);
+    assert.match(await offers.nth(0).innerText(),/24/);
+    assert.match(await offers.nth(1).innerText(),/48/);
     await player.locator('.pack-panel').screenshot({path:path.join(output,'fr-player-coupons.png')});
     await player.locator('#shuffle').click();
     await waitText(player,'#reveal-tags','Tout retourner');
@@ -218,6 +251,7 @@ async function main(){
     await waitText(player,'#trophy-list','Premier look');
     const mobiles=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
     await routeStudioApi(mobiles,base,api);
+    await dismissAutomaticGuide(mobiles);
     const mobile=await mobiles.newPage();
     await mobile.goto(playerUrl);
     await waitText(mobile,'#campaign-offers','48');

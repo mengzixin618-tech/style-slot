@@ -40,6 +40,31 @@
     ]
   },
   "ui": {
+    "shareEarn": "コーデを共有 · 抽選 +1 回",
+    "shareEarnHint": "今日初めてコーデを共有すると抽選が1回増えます。",
+    "shareEarned": "本日のシェアボーナスは獲得済みです。",
+    "inviteDrawsLeft": "今日あと獲得できる招待抽選",
+    "invitePerFriend": "友達1人の初開封で抽選 +1 回",
+    "shareAwarded": "抽選が1回増えました · 残り {total} 回",
+    "shareNeedsPlay": "活動のパックを開くと、シェアボーナスの対象になります。",
+    "sharePreviewOnly": "プレビューでシェアしても本番の抽選回数は変わりません。",
+    "shareIncomplete": "シェア未完了 · 抽選回数はそのままです。",
+    "shareRewardFailed": "シェアボーナスを確認できませんでした。もう一度お試しください。",
+    "shareInactive": "シェアボーナスは開催期間中に獲得できます。",
+    "inviteLimit": "本日の上限に到達 · 追加分は繰り越し",
+    "shareMore": "共有・カードを保存",
+    "shareTo": "シェア先",
+    "boostLinkLabel": "友達招待リンク",
+    "socialHint": "Instagram、WhatsApp、Facebookでシェアできます。友達が初めてパックを開くとカウントされます。",
+    "localLink": "このアドレスはテスト用です。Instagram、WhatsApp、Facebookでは公開URLを使ってください。",
+    "previewInviteHint": "プレビュー用のリンクです。公開後に招待を集計できる専用リンクが生成されます。",
+    "sharedInstagram": "PNGを保存し、文面とリンクをコピーしました。Instagramの投稿やDMに貼り付けられます。",
+    "sharedWhatsapp": "文面とリンクをコピーしました。",
+    "sharedFacebook": "文面とリンクをコピーしました。",
+    "generateInvitePlaceholder": "コピーを押して専用リンクを生成",
+    "copyInvite": "招待リンクをコピー",
+    "inviteCopied": "招待リンクをコピーしました",
+    "inviteFriends": "友達を招待する",
     "winHeading": "当選おめでとうございます！",
     "viewResult": "コーデカードを見る",
     "bagLoading": "ショッピングバッグを読み込み中…",
@@ -124,7 +149,7 @@
     "lookbook": "ルックブック"
   },
   "rewards": {
-    "packRules": "毎日2回。初回シェアで1回、招待した友達3人が初めて開封するごとに1回（1日2回まで）追加。1日最大5回開封でき、当選は2回までです。"
+    "packRules": "基本は毎日2回。初回シェアで1回、招待した友達1人の初開封で1回（1日3回まで）追加。1日最大6回開封でき、当選は2回までです。"
   },
   "looks": {
     "Afternoon in colour": "彩りの午後"

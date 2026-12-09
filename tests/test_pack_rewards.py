@@ -1,4 +1,6 @@
 import json
+import sqlite3
+import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
@@ -50,12 +52,13 @@ class PackRewardsTest(unittest.TestCase):
 
     def test_allowances_daily_wins_rollover_and_first_friend_binding(self):
         first = self.play('owner')
+        self.assertFalse(self.engine.state('owner')['share_bonus_awarded_today'])
         self.assertEqual(self.share('owner', first)['bonus_draws_awarded'], 1)
         code = self.engine.invite_link(self.aid, 'owner')['invite_code']
         other = self.engine.invite_link(self.aid, 'other')['invite_code']
         with self.assertRaises(APIError):
             self.engine.invite_accept(self.aid, 'owner', code)
-        for i in range(9):
+        for i in range(4):
             uid = 'friend'+str(i)
             self.engine.invite_accept(self.aid, uid, code)
             with self.assertRaises(APIError):
@@ -63,9 +66,11 @@ class PackRewardsTest(unittest.TestCase):
             self.assertEqual(self.engine.state('owner')['invite']['valid_friends'], i)
             self.play(uid)
             self.play(uid)
+            invite = self.engine.state('owner')['invite']
+            self.assertEqual(invite['bonus_draws_issued_today'], min(i+1,3))
         self.assertEqual(self.engine.state('owner')['chances'], dict(base_remaining=1, share_remaining=1,
-                         invite_remaining=2, total_remaining=4, daily_max=5))
-        for i, source in enumerate(['base', 'share', 'invite', 'invite']):
+                         invite_remaining=3, total_remaining=5, daily_max=6))
+        for i, source in enumerate(['base', 'share', 'invite', 'invite', 'invite']):
             result = self.play('owner', str(i))
             self.assertEqual(result['chance_type'], source)
             self.assertEqual(result['draw']['is_win'], i==0)
@@ -74,14 +79,52 @@ class PackRewardsTest(unittest.TestCase):
         with self.assertRaises(APIError) as error:
             self.play('owner', 'six')
         self.assertEqual(error.exception.status, 429)
+        self.assertTrue(self.engine.state('owner')['share_bonus_awarded_today'])
         self.assertEqual(self.engine.state('owner')['invite']['pending_bonus_draws'], 1)
         self.now += timedelta(minutes=1)
         next_day = self.engine.state('owner')
+        self.assertFalse(next_day['share_bonus_awarded_today'])
         self.assertEqual(next_day['chances']['total_remaining'], 3)
         self.assertEqual(next_day['invite']['pending_bonus_draws'], 0)
         self.assertEqual(next_day['wins']['used'], 0)
         self.assertTrue(self.play('owner', 'tomorrow')['draw']['is_win'])
         self.assertEqual(self.engine.state('owner')['chances']['invite_remaining'], 1)
+
+    def test_published_legacy_invites_upgrade_without_crediting_paid_friends_again(self):
+        cfg = deepcopy(self.cfg)
+        cfg['gameplay_rules']['invite_required'] = 3
+        cfg['gameplay_rules']['invite_bonus']['max_bonus_draws_per_day'] = 2
+        with tempfile.TemporaryDirectory() as directory:
+            database = Path(directory) / 'existing.sqlite3'
+            with sqlite3.connect(database) as db:
+                db.executescript('''CREATE TABLE pack_days(activity TEXT, uid TEXT, period TEXT, invites INTEGER DEFAULT 0,
+                    share_used INTEGER DEFAULT 0, PRIMARY KEY(activity,uid,period));''')
+                db.execute("INSERT INTO pack_days VALUES(?, 'owner', '2026-12-05', 1, 0)", (self.aid,))
+            db.close()
+            engine = Engine(database, cfg, Catalog(), clock=lambda: self.now)
+            try:
+                with engine.transaction():
+                    engine.db.execute('UPDATE activities SET config=? WHERE id=?', (json.dumps(cfg), self.aid))
+                    engine.pack.add_bonus(self.aid, 'owner', '2026-12-05', 1)
+                    engine.db.executemany("INSERT INTO pack_friends VALUES(?,?, 'owner', ?)",
+                                          [(self.aid, f'friend{i}', f'play{i}') for i in range(4)])
+                state = engine.state('owner')
+                self.assertEqual(state['config']['gameplay_rules']['invite_required'], 1)
+                self.assertEqual(state['invite']['daily_limit'], 3)
+                self.assertEqual(state['invite']['bonus_draws_issued_today'], 2)
+                self.assertEqual(state['chances']['invite_remaining'], 2)
+                self.assertEqual(engine.state('owner')['chances']['invite_remaining'], 2)
+            finally:
+                engine.db.close()
+
+    def test_invite_panel_share_looks_up_the_last_play_when_the_browser_has_no_copy(self):
+        with self.assertRaises(APIError) as error:
+            self.engine.share_start(self.aid, 'owner')
+        self.assertEqual(error.exception.body['error'], 'share_play_required')
+        self.play('owner')
+        task = self.engine.share_start(self.aid, 'owner')
+        self.assertEqual(self.engine.share_claim(task['share_token'], 'panel-share')['bonus_draws_awarded'], 1)
+        self.assertTrue(self.engine.state('owner')['share_bonus_awarded_today'])
 
     def test_share_expiry_duplicates_and_late_invites(self):
         own = self.play('owner')
@@ -254,7 +297,7 @@ class PackRewardsTest(unittest.TestCase):
         for edit in [lambda c:c['tiers'].pop(),lambda c:c['tiers'][1]['reward'].update(min_spend=50),
                      lambda c:c['limits'].update(per_user_wins=1),lambda c:c['limits'].update(per_user_draws=4),
                      lambda c:c['gameplay_rules'].update(share_bonus_draws=2),
-                     lambda c:c['gameplay_rules']['invite_bonus'].update(max_bonus_draws_per_day=3),
+                     lambda c:c['gameplay_rules']['invite_bonus'].update(max_bonus_draws_per_day=2),
                      lambda c:c['gameplay_rules'].update(product_pool={'photo':[]}),
                      lambda c:c['tiers'][0]['reward'].update(currency='EUR')]:
             cfg=deepcopy(self.cfg);edit(cfg)

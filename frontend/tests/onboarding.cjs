@@ -15,6 +15,7 @@ async function run() {
     await routeStudioApi(desktop,service.base,service.api);
     const admin = {headers:{'X-Admin-Token':service.token}};
     const config = (await (await desktop.request.get(service.api+'/api/admin/activities',admin)).json()).config;
+    assert.equal(config.gameplay_rules.onboarding,'v1');
     Object.assign(config,{activity_id:'guide_fr_test',region:'FR',locales:['fr-FR','en','ar','zh','ja-JP'],default_locale:'fr-FR'});
     config.time_window={start:'2026-12-01T00:00:00+01:00',end:'2026-12-31T23:59:00+01:00',timezone:'Europe/Paris'};
     for(const tier of config.tiers) if(tier.reward.currency) tier.reward.currency='EUR';
@@ -59,7 +60,7 @@ async function run() {
     }
     const group = name=>ops.locator('#group-'+name).evaluate(d=>{d.open=true;});
     await group('language');
-    assert.equal(await ops.isChecked('#guide-enabled'),false);
+    assert.equal(await ops.isChecked('#guide-enabled'),true);
     const baseUrl=service.base+'/ai-fitting.html?activity_id='+config.activity_id;
     const player=await desktop.newPage();observe(player);
     const previousSeen='style-slot.ai-photo.v1.guide.FR.'+config.activity_id+'.v1';
@@ -68,10 +69,6 @@ async function run() {
       localStorage.setItem(key+'.5step','seen');
       localStorage.setItem(key+'.5step-v2','seen');
     },previousSeen);
-    await player.goto(baseUrl);
-    await player.waitForSelector('#character-picker[open]');
-    assert(await player.isHidden('#guide-entry'));
-
     const shot=async(page,name)=>{
       if(!process.env.STYLE_SLOT_GUIDE_OUTPUT)return;
       mkdirSync(process.env.STYLE_SLOT_GUIDE_OUTPUT,{recursive:true});
@@ -128,7 +125,9 @@ async function run() {
       await ops.click('#publish');
       await ops.waitForFunction(()=>!document.querySelector('#workspace').inert&&document.querySelector('#ops-status').textContent.includes('已发布'));
     };
-    await ops.check('#guide-enabled');
+    await player.goto(baseUrl);
+    await ready(player);
+    assert.equal(await guide(player).locator('.guide-steps button').count(),5);
     await ops.click('#save-top');
     await ops.waitForFunction(()=>!document.querySelector('#workspace').inert);
     await ops.uncheck('#guide-enabled');
@@ -149,7 +148,6 @@ async function run() {
     await ops.click('.guide-close');
     const draftUrl=await ops.locator('#full-preview').getAttribute('href');
     await player.goto(draftUrl);await ready(player);assert.equal(await guide(player).getAttribute('lang'),'ar');
-    await publish();
     const state=async()=>(await desktop.request.get(service.api+'/api/game/state?activity_id='+config.activity_id+'&user_id=qa')).json();
     const enabled=await state();
     assert.equal(enabled.config.gameplay_rules.onboarding,'v1');
@@ -284,10 +282,10 @@ async function run() {
     await phone.reload();await phone.waitForSelector('#character-picker[open]');
     assert(await phone.isHidden('#guide-entry'));assert.equal(await guide(phone).count(),0);
     const disabled=await state();assert.equal(disabled.config.gameplay_rules.onboarding,undefined);
-    const rollback=await desktop.request.post(service.api+'/api/admin/activities/rollback',{...admin,
-      data:{activity_id:config.activity_id,version:enabled.config_version,expected_version:disabled.config_version}});
-    assert(rollback.ok(),await rollback.text());
+    await group('language');await ops.check('#guide-enabled');await publish();
     assert.equal((await state()).config.gameplay_rules.onboarding,'v1');
+    await phone.evaluate(key=>localStorage.removeItem(key+'.5step-v3'),previousSeen);
+    await phone.reload();await ready(phone);assert.equal(await guide(phone).locator('.guide-steps button').count(),5);
 
     const prompts=[
       ['法国','法语','FR','fr',1280,/Choisir/],
@@ -306,10 +304,12 @@ async function run() {
       assert(response.ok(),await response.text());
       const {config:composed}=await response.json();
       assert.equal(composed.region,region);
+      assert.equal(composed.gameplay_rules.onboarding,'v1');
       const locale=composed.default_locale;
       assert.equal(locale.split('-')[0],key);
       await ops.waitForFunction(locale=>!document.querySelector('#workspace').inert&&document.querySelector('#config-preview-locale').value===locale,locale);
       await group('language');
+      assert(await ops.isChecked('#guide-enabled'));
       const device=width<760?'mobile':'desktop';
       await Promise.all([
         ops.waitForRequest(request=>request.method()==='GET'&&request.url().endsWith('/v1/'+device+'/'+key+'/1.mp4')),

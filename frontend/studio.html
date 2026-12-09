@@ -7,7 +7,7 @@
   <link rel="icon" href="data:,">
   <title>SHEIN STYLE · 运营工作台</title>
   <script>if(location.protocol==='file:')location.replace('http://127.0.0.1:5173/studio.html'+location.search);</script>
-  <link rel="stylesheet" href="./studio.css?v=market-navigation">
+  <link rel="stylesheet" href="./studio.css?v=studio-practice">
 <link rel="stylesheet" href="./prize-tickets.css"><link rel="stylesheet" href="./onboarding.css"></head>
 <body>
   <header class="bar"><div class="wrap head">
@@ -15,7 +15,7 @@
     <nav aria-label="页面"><a href="./studio.html" aria-current="page">运营工作台</a><a id="game-link" href="./">玩家活动 ↗</a></nav>
   </div></header>
   <main class="wrap">
-    <div class="intro"><h1>运营工作台</h1><div class="connection-bar"><p id="connection">正式活动 · 需要管理令牌</p><a id="workspace-player" href="./ai-fitting.html" hidden>进入玩家活动</a></div></div>
+    <div class="intro"><h1>运营工作台</h1><div class="connection-bar"><p id="connection">正式活动 · 需要管理令牌</p><a id="workspace-player" href="./ai-fitting.html" hidden>进入正式活动</a><a id="published-player" href="./ai-fitting.html" target="_blank" rel="noopener" hidden>打开当前已发布活动 ↗</a></div></div>
     <div class="ops-entry">
       <a class="lookbook" id="look-link" href="./ai-fitting.html?live=1">
         <div class="lookbook-frames"><img src="./assets/ai-wardrobe/look34-0.webp" alt="红白条纹穿搭正面"><img src="./assets/ai-wardrobe/look38-0.webp" alt="另一位模特的红白条纹穿搭正面"></div>
@@ -58,8 +58,10 @@
         <div class="fields"><label>筛选站点<input id="market-filter" type="search" placeholder="名称、代码、语言或币种"></label><label>范围<select id="market-scope"><option value="all">全部</option><option value="research">研究覆盖</option><option value="configurable">可配置</option><option value="demo">试玩</option></select></label></div>
         <div id="market-list" class="market-list"></div><div id="research-detail"></div>
         <details><summary>检索知识库</summary>
+          <h3>已索引文档</h3><ul id="knowledge-documents"></ul>
+          <p id="knowledge-add-help" class="muted">补充资料时，请将 .docx、.md 或 .txt 文件放入运行服务的项目目录 <code>docs/knowledge/</code>，再点「搜索资料」刷新列表。没有目录权限时，请由服务管理员代加。</p>
           <div id="knowledge-form" class="knowledge-form">
-            <div class="fields"><label>市场<input name="market" placeholder="FR"></label><label>语言<input name="language" placeholder="fr-FR"></label><label>节点<input name="node" placeholder="年末"></label><label>年份<input name="year" type="number" min="1900" max="2200"></label>
+            <div class="fields"><label>关键词<input name="q" type="search" placeholder="例如 每日中奖次数"></label><label>市场<input name="market" placeholder="FR"></label><label>语言<input name="language" placeholder="fr-FR"></label><label>节点<input name="node" placeholder="年末"></label><label>年份<input name="year" type="number" min="1900" max="2200"></label>
               <label>规则类型<select name="type"><option value="">全部</option><option value="commercial">商业节点</option><option value="culture">文化背景</option><option value="competition">比赛限制</option><option value="internal">内部规范</option><option value="law">当地规则</option><option value="product">产品要求</option></select></label>
             </div><button id="search-knowledge" type="button">搜索资料</button>
           </div>
@@ -143,12 +145,32 @@
         </aside>
       </div>
       <dialog id="preview-dialog" aria-labelledby="preview-heading">
-        <div class="dialog-bar"><h2 id="preview-heading" tabindex="-1">玩家预览</h2><button type="button" id="close-preview" aria-label="关闭预览">关闭</button></div>
-        <p id="preview-validation"></p><p><a id="full-preview" href="./ai-fitting.html">打开当前草稿的完整试衣间 ↗</a></p><div id="preview"></div><div id="diff"></div>
+        <div class="preview-toolbar">
+          <div><h2 id="preview-heading" tabindex="-1">玩家预览</h2><p id="preview-validation" aria-live="polite"></p></div>
+          <div class="preview-device-switch" role="group" aria-label="预览设备">
+            <button type="button" id="preview-device-desktop" aria-pressed="false">电脑端</button>
+            <button type="button" id="preview-device-mobile" aria-pressed="false">移动端</button>
+          </div>
+          <div class="preview-toolbar-actions">
+            <select id="preview-lang" aria-label="预览语言"></select>
+            <p><a id="full-preview" href="./ai-fitting.html" target="_blank" rel="noopener">新窗口打开完整试衣间 ↗</a></p>
+            <button type="button" id="close-preview" aria-label="关闭预览">关闭</button>
+          </div>
+        </div>
+        <div class="preview-viewport" id="preview-viewport">
+          <div class="preview-frame-shell" id="preview-frame-shell">
+            <iframe id="preview-frame" title="玩家试衣间实时预览"></iframe>
+          </div>
+        </div>
+        <details class="preview-audit-details">
+          <summary>配置核对明细（奖池、多语文案与选品）</summary>
+          <div id="preview"></div>
+        </details>
+        <div id="diff"></div>
         <button id="publish" class="primary" disabled>确认发布</button><p id="published-link"></p>
       </dialog>
     </div>
   </main>
   <footer class="wrap"><b>SHEIN STYLE</b></footer>
-  <script type="module" src="./studio.js?v=paged-guide"></script>
+  <script type="module" src="./studio.js?v=invite-three"></script>
 </body></html>

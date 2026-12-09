@@ -30,8 +30,6 @@ def apply_pack_template(config, market_template=None):
     if not site:
         raise ValueError('请先选择有站点资料的市场。')
     seed = json.loads((Path(__file__).resolve().parents[1] / 'configs/style_slot_v11.json').read_text(encoding='utf-8'))
-    # Keep onboarding opt-in when generating a new prize-pool draft.
-    seed['gameplay_rules'].pop('onboarding', None)
     cfg = config
     cfg.update(gameplay='style_slot', limits=seed['limits'])
     cfg['time_window']['timezone'] = site['default_timezone']

@@ -1,5 +1,6 @@
 const {inspectTags} = require('./inspect-tags.cjs');
 // Run from the repository with Playwright.
+const {dismissAutomaticGuide}=require('./studio-service.cjs');
 const assert = require('node:assert/strict');
 const {spawn} = require('node:child_process');
 const {randomUUID} = require('node:crypto');
@@ -42,6 +43,7 @@ async function main(){
     browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_BROWSER_EXECUTABLE||undefined,
       args:[]});
     const ctx=await browser.newContext({viewport:{width:375,height:812},reducedMotion:'reduce'});
+    await dismissAutomaticGuide(ctx);
     await require('./wardrobe.cjs')(browser,base);
     const errors=[];
     ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
