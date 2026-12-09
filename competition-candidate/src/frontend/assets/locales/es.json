@@ -155,7 +155,10 @@
     "language": "Idioma",
     "baseOutfit": "Outfit base",
     "yourOutfit": "Tu outfit",
-    "lookbook": "Catálogo de looks"
+    "lookbook": "Catálogo de looks",
+    "reviewTitle": "Giro de Caja Sorpresa",
+    "reviewRoast": "Por separado, «{top}» y «{shoes}» son favoritos indiscutibles; verlos caer juntos en el mismo paquete sorpresa primero desconcierta un segundo y luego saca una risa cómplice.",
+    "reviewTip": "En cuanto lo miras dos veces, la paleta de tonos encaja de maravilla y logra que «{top}» con «{shoes}» se vea inesperadamente redondo."
   },
   "rewards": {
     "packRules": "Tienes 2 aperturas al día. El primer envío añade 1 apertura. Cada amigo invitado que abre su primer paquete te da 1 más, hasta 3 al día. Máximo diario: 6 aperturas y 2 premios."

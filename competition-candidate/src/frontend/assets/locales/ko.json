@@ -254,9 +254,9 @@
     "language": "언어",
     "baseOutfit": "기초 의상",
     "yourOutfit": "당신의 의상",
-    "reviewTitle": "신발이 말을 한다",
-    "reviewRoast": "{top}는 조용한 산책을 준비했고. {shoes}는 이미 식탁을 예약했습니다.",
-    "reviewTip": "{top}와 {shoes}가 룩을 이끌어. 낮에 단일 중립 악세사리를 추가하세요.",
+    "reviewTitle": "뜻밖의 랜덤박스 동석",
+    "reviewRoast": "따로 보면 둘 다 옷장 속 효자템인 「{top}」 그리고 「{shoes}」, 이 둘이 한 팩에서 같이 나올 줄이야—첫눈엔 멈칫하고 두 번째엔 웃음이 터지네요.",
+    "reviewTip": "다시 한 번 찬찬히 보면 전체 색감 합이 은근히 잘 맞아떨어져서 「{top}」 옆의 「{shoes}」 배치가 볼수록 은근히 매력적이에요.",
     "lookbook": "룩북",
     "close": "닫기"
   },

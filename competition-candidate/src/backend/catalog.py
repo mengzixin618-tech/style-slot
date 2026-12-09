@@ -73,14 +73,20 @@ PRESET_LABELS = {
     'pt': 'Nota de estilo predefinida',
     'ar': 'تعليق إطلالة افتراضي',
     'he': 'הערת סטייל מובנית',
+    'pt-pt': 'Nota de estilo predefinida',
+    'hi': 'प्रीसेट स्टाइल नोट',
+    'fil': 'Nakatakdang tala sa porma',
 }
 
 
 def locale_bucket(locale):
     low = (locale or 'zh').strip().lower().replace('_', '-')
-    if low in ('zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'):
+    if low in ('zh-tw', 'zh-hk', 'zh-mo', 'zh-hant') or low.startswith('zh-hant-'):
         return 'zh-hant'
-    return low.split('-')[0] or 'zh'
+    if low == 'pt-pt' or low.startswith('pt-pt-'):
+        return 'pt-pt'
+    base = low.split('-')[0] or 'zh'
+    return 'fil' if base == 'tl' else base
 
 
 def commentary(items, locale='zh'):
@@ -196,6 +202,24 @@ def commentary(items, locale='zh'):
             'title': 'Look Monocromo' if same_tone else 'Contraste Creativo',
             'commentary': f"{t_name} marca el ritmo, {b_name} {'mantiene la misma gama' if same_tone else 'aporta un contraste equilibrado'} y {s_name} remata el conjunto.",
             'share': f"Mi look con {s_name} — ¿qué calzado combinarías tú?",
+        },
+        'pt-pt': {
+            'mood': 'Mix Urbano',
+            'title': 'Conjunto Monocromático' if same_tone else 'Contraste de Estilo',
+            'commentary': f"{t_name} marca o tom, {b_name} {'mantém a mesma paleta' if same_tone else 'cria um contraste equilibrado'} e {s_name} remata o conjunto.",
+            'share': f"O meu conjunto com {s_name} — que calçado escolherias?",
+        },
+        'hi': {
+            'mood': 'स्ट्रीट मिक्स',
+            'title': 'मोनोक्रोम लुक' if same_tone else 'कॉन्ट्रास्ट स्टाइल',
+            'commentary': f"{t_name} लुक की शुरुआत करता है, {b_name} {'उसी रंग-पैलेट को आगे बढ़ाता है' if same_tone else 'संतुलित कॉन्ट्रास्ट जोड़ता है'} और {s_name} पूरे लुक को पूरा करता है।",
+            'share': f"{s_name} के साथ मेरा आज का लुक — आप कौन-से जूते चुनते?",
+        },
+        'fil': {
+            'mood': 'Street Mix',
+            'title': 'Monochrome na Porma' if same_tone else 'Contrast Mix',
+            'commentary': f"Nagbibigay-tono ang {t_name}, {'pinananatili ang iisang kulay ng' if same_tone else 'nagdadagdag ng preskong contrast ang'} {b_name}, at kinukumpleto ng {s_name} ang porma.",
+            'share': f"Ang porma ko ngayon kasama ang {s_name} — anong sapatos ang pipiliin mo?",
         },
         'pt': {
             'mood': 'Mix Urbano',

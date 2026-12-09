@@ -254,9 +254,9 @@
     "language": "Język",
     "baseOutfit": "Podstawa odzież",
     "yourOutfit": "Twoja odzież",
-    "reviewTitle": "Obuwie decyduje o wszystkim",
-    "reviewRoast": "{top} gotowy do spokojnej wycieczki. {shoes} już zarezerwował stolik.",
-    "reviewTip": "Pozwól, że {top} i {shoes} prowadzą look. Dodaj pojedynczy neutralny akcesorium na dzień.",
+    "reviewTitle": "Zwrot Akcji z Paczki",
+    "reviewRoast": "Osobno „{top}” oraz „{shoes}” to pewniaki z szafy, ale wylosowanie ich w jednym pakiecie najpierw wywołuje zdziwienie, a sekundę później szczery uśmiech.",
+    "reviewTip": "Już po chwili widać, że paleta barw świetnie trzyma całość w ryzach, dzięki czemu duet „{top}” i „{shoes}” wygląda zaskakująco spójnie.",
     "lookbook": "Katalog stylizacji",
     "close": "Zamknij"
   },

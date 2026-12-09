@@ -191,7 +191,8 @@ LANGUAGE_NAME_MAP: Dict[str, str] = {
     "泰语": "th", "th": "th",
     "中文": "zh", "简体中文": "zh", "汉语": "zh", "zh": "zh", "zh-cn": "zh",
     "繁体中文": "zh-TW", "台湾繁体": "zh-TW", "zh-tw": "zh-TW",
-    "香港繁体": "zh-HK", "粤语": "zh-HK", "zh-hk": "zh-HK",
+    "香港繁体": "zh-HK", "粤语": "zh-HK", "zh-hk": "zh-HK", "zh-hant": "zh-TW",
+    "菲律宾语": "fil", "他加禄语": "fil", "fil": "fil", "fil-ph": "fil", "tl": "fil",
 }
 
 COMMERCIAL_EVENTS = ("双11", "双 11", "黑五", "黑色星期五", "网一", "双12", "双 12", "新年倒计时",

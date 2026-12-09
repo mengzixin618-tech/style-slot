@@ -180,20 +180,49 @@ DEFAULT_LOCALE_COPY: Dict[str, Dict[str, str]] = {
         "rules": "ההשתתפות בתוקף במהלך תקופת המבצע ועד גמר המלאי.",
         "no_prize": "לא זכיתם הפעם — כרטיס הלוק נשמר, נסו שוב!",
     },
+    "pt-pt": {
+        "title": "Desafio Especial de Grande Promoção",
+        "subtitle": "Participa agora e descobre o teu conjunto!",
+        "cta": "Jogar agora",
+        "rules": "Participa durante o período da campanha até esgotar o stock de prémios.",
+        "no_prize": "Não foi desta vez — tenta novamente ou partilha o teu conjunto!",
+    },
+    "hi": {
+        "title": "मेगा सेल स्टाइल चैलेंज",
+        "subtitle": "अभी भाग लें और सीमित उपहार जीतें!",
+        "cta": "अभी खेलें",
+        "rules": "अभियान अवधि के दौरान स्टॉक रहने तक भाग लें।",
+        "no_prize": "इस बार इनाम नहीं मिला — फिर से कोशिश करें या अपना लुक शेयर करें!",
+    },
+    "fil": {
+        "title": "Hamon sa Porma ng Mega Sale",
+        "subtitle": "Sumali na at tuklasin ang iyong regalo!",
+        "cta": "Maglaro na",
+        "rules": "Sumali sa loob ng panahon ng kampanya habang may natitirang premyo.",
+        "no_prize": "Hindi pinalad ngayon — subukan muli o ibahagi ang iyong porma!",
+    },
 }
 
 YEAR_END_TITLES = {
     "ar": "فعالية نهاية العام", "de": "Jahresend-Gewinnspiel", "en": "Year-End Style Draw",
-    "es": "Sorteo de fin de año", "fr": "Tirage de fin d’année", "ja": "年末抽選キャンペーン",
-    "pt": "Sorteio de fim de ano", "zh": "年末穿搭抽奖", "zh-hant": "年末穿搭抽獎",
+    "es": "Sorteo de fin de año", "fil": "Bunutan ng Porma sa Pagtatapos ng Taon", "fr": "Tirage de fin d’année",
+    "he": "הגרלת סטייל סוף שנה", "hi": "ईयर-एंड स्टाइल लकी ड्रॉ", "id": "Undian Gaya Akhir Tahun",
+    "it": "Estrazione Stile di Fine Anno", "ja": "年末抽選キャンペーン", "ko": "연말 스타일 럭키 드로우",
+    "ms": "Cabutan Gaya Akhir Tahun", "nl": "Eindejaars Stijlloting", "pl": "Losowanie Stylu na Koniec Roku",
+    "pt": "Sorteio de fim de ano", "pt-pt": "Sorteio de Fim de Ano", "sv": "Årsskiftets Stildragning",
+    "th": "ลุ้นโชคสไตล์ส่งท้ายปี", "vi": "Vòng Quay Phong Cách Cuối Năm",
+    "zh": "年末穿搭抽奖", "zh-hant": "年末穿搭抽獎",
 }
 
 
 def _locale_bucket(locale: str) -> str:
     low = (locale or "en").strip().lower().replace("_", "-")
-    if low in ("zh-tw", "zh-hk", "zh-mo", "zh-hant"):
+    if low in ("zh-tw", "zh-hk", "zh-mo", "zh-hant") or low.startswith("zh-hant-"):
         return "zh-hant"
-    return low.split("-")[0] or "en"
+    if low == "pt-pt" or low.startswith("pt-pt-"):
+        return "pt-pt"
+    base = low.split("-")[0] or "en"
+    return "fil" if base == "tl" else base
 
 
 def _is_rtl_locale(locale: str) -> bool:

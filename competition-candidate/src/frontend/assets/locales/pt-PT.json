@@ -254,9 +254,9 @@
     "language": "Idioma",
     "baseOutfit": "Modelo base",
     "yourOutfit": "Seu look",
-    "reviewTitle": "As botas têm a última palavra",
-    "reviewRoast": "{top} está pronta para um passeio tranquilo. {shoes} já reservou uma mesa.",
-    "reviewTip": "Deixe que {top} e {shoes} liderem o look. Adicione um único acessório neutro para o dia.",
+    "reviewTitle": "Surpresa do Sorteio",
+    "reviewRoast": "Vistos à parte, «{top}» e «{shoes}» são peças bem fáceis de gostar; vê-los sair juntos no mesmo saco surpresa faz estranhar no primeiro segundo e sorrir logo a seguir.",
+    "reviewTip": "Ao segundo olhar, a harmonia de tons segura o conjunto e torna a combinação de «{top}» com «{shoes}» inesperadamente equilibrada.",
     "lookbook": "Guia de looks",
     "close": "Fechar"
   },

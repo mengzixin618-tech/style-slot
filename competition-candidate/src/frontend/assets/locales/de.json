@@ -254,9 +254,9 @@
     "language": "Sprache",
     "baseOutfit": "Grundausstattung",
     "yourOutfit": "Deine Ausstattung",
-    "reviewTitle": "Die Schuhe haben das letzte Wort",
-    "reviewRoast": "{top} ist bereit für einen ruhigen Spaziergang. {shoes} hat schon einen Tisch gebucht.",
-    "reviewTip": "Lasst {top} und {shoes} das Aussehen leiten. Füge einen einzelnen neutralen Accessoire für den Tag hinzu.",
+    "reviewTitle": "Blind-Box-Plot-Twist",
+    "reviewRoast": "Einzeln sind „{top}“ und „{shoes}“ echte Lieblingsstücke; dass die Überraschungsbox beide ins selbe Outfit wirft, sorgt erst für verdutztes Blinzeln und dann für ein breites Grinsen.",
+    "reviewTip": "Auf den zweiten Blick merkt man, wie die Farbstimmung passt erstaunlich rund zusammen, sodass „{top}“ und „{shoes}“ überraschend stimmig aussehen.",
     "lookbook": "Lookbook",
     "close": "Schließen"
   },

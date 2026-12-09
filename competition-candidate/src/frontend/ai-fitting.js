@@ -868,41 +868,70 @@
   };
   document.querySelectorAll('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 
+  function scenarioForLook(look){
+    const pieces=look.items.map(key=>data.products[key]).filter(Boolean);
+    const tags=new Set(pieces.flatMap(piece=>piece.tags||[]));
+    const colors=new Set(pieces.map(piece=>piece.color).filter(Boolean));
+    const hasWarmTopAndBreezyShoes=look.items.some(key=>['top1','top4','top6','top9','top10','top15','dress2','dress13'].includes(key))&&
+      look.items.some(key=>['shoes0','shoes6','shoes15'].includes(key));
+    const seed=Number(look.id.replace(/\D+/g,''))||0;
+    if(hasWarmTopAndBreezyShoes)return seed%2===0?0:3;
+    if(colors.size>=3||tags.has('撞色')||tags.has('运动')||tags.has('印花'))return seed%2===0?2:1;
+    return [1,2,3][seed%3];
+  }
+  const COPY_VERSION=2;
   function localCopy(look){
     if(look===pilotLook){
       return lang==='zh'
-        ? {title:lookName(look),roast:'手包最后到场，出镜倒很准时。',tip:'转到侧面和背面，看看裙摆和包带如何落在身上。'}
-        : {title:lookName(look),roast:'The bag arrived last and still made the shot.',tip:'Turn to the side and back to see how the skirt and bag hang.'};
+        ? {title:lookName(look),roast:'手包最后到场，抢镜倒是一秒没耽误。',tip:'转到侧面和背面，看看裙摆和包带同框的灵动弧度。'}
+        : {title:lookName(look),roast:'The bag showed up last and still stole the frame right on cue.',tip:'Turn to the side and back to see how the skirt and strap play off each other.'};
     }
-    const main=data.products[look.items.find(key=>['top','dress'].includes(data.products[key].slot))];
-    const shoe=data.products[look.items.find(key=>data.products[key].slot==='shoes')];
-    const accent=data.products[look.items.find(key=>['bottom','acc'].includes(data.products[key].slot))]||shoe;
-    const a=itemName(main),b=itemName(shoe),c=itemName(accent);
-    const localized=fittingLanguage?.localizedReview(campaignLocale,a,b);
+    const main=data.products[look.items.find(key=>['top','dress'].includes(data.products[key].slot))||look.items[0]];
+    const shoe=data.products[look.items.find(key=>data.products[key].slot==='shoes')||look.items[1]||look.items[0]];
+    const accentKey=look.items.find(key=>['bottom','acc','socks'].includes(data.products[key].slot)&&data.products[key]!==main&&data.products[key]!==shoe);
+    const accent=accentKey?data.products[accentKey]:null;
+    const a=itemName(main),b=itemName(shoe),c=accent?itemName(accent):'';
+    const index=scenarioForLook(look);
+    const hasAccent=Boolean(c);
+    const localized=fittingLanguage?.localizedReview(campaignLocale,a,b,c,index);
     if(localized)return {...localized,title:lookName(look)+' · '+localized.title};
-    const index=Number(look.id.slice(4))%3;
     if(lang==='zh'){
+      const bridge=hasAccent?`搭配「${c}」恰好稳稳接住了戏，`:'整体色调其实相当合拍，';
       return {
-        title:look.title.zh+' · '+['临时出街组','鞋先出发','衣橱对台戏'][index],
+        title:look.title.zh+' · '+['各过各的季节','奇妙同框现场','谁也不让谁组','新衣都要出场'][index],
         roast:[
-          `「${a}」刚说要低调，「${b}」已经替整套订了靠窗位。`,
-          `「${a}」还在选场合，「${b}」已经把周末行程排满了。`,
-          `「${a}」像写好了穿搭提案，「${b}」负责在最后一页盖章。`,
+          `看着上半身的「${a}」已经在认真换季，再低头看看脚上的「${b}」还留在悠闲假日——全身上下像没对过剧本一样各演各的，看着真有点哭笑不得。`,
+          `单看「${a}」和「${b}」明明都是衣柜里的好脾气单品，谁能想到有一天它俩会被抽进同一套里——第一眼看着愣了一下，第二眼忍不住笑出声。`,
+          `这身最逗的地方在于每件单品都挺有主见：「${a}」想走自己的主场路线，「${b}」偏要跳出来抢个镜头，凑一块儿热闹得让人直乐。`,
+          `这搭配像极了刚拆完新衣服时的我们——既舍不得放下刚看上的「${a}」，又非要同一天把喜欢的「${b}」一起穿出门，看着镜子自己都觉得好笑。`,
         ][index],
-        tip:`用${shoe.color}色「${b}」呼应${main.color}色「${a}」的明暗，${accent!==shoe?`「${c}」保留${accent.color}色过渡，`:''}出街时选低饱和的其他配件更容易让这两件做主角。`,
+        tip:[
+          `偏偏${bridge}让「${a}」和「${b}」同框一点不违和，反而穿出了不按套路出牌的自在灵气。`,
+          `好在${bridge}仔细看一会儿，「${a}」配「${b}」居然越看越有种意料之外的顺眼。`,
+          `妙就妙在${bridge}既留住了「${a}」原本的质感，又没辜负「${b}」这份鲜活劲儿。`,
+          `没想到贪心一回还真搭成了：${bridge}让「${a}」和「${b}」凑在一起不仅不乱，还挺有个人风格。`,
+        ][index],
       };
     }
+    const enBridge=hasAccent?`adding the ${c} ties the whole vibe together so `:`the palette clicks right into place so `;
     return {
-      title:look.title.en+' / '+['Window Seat','Shoes First','Wardrobe Debate'][index],
+      title:look.title.en+' · '+['Two Weather Apps','Plot-Twist Pairing','Scene-Stealer Clash','Fresh-Haul Fever'][index],
       roast:[
-        `The ${a} said “keep it quiet”; the ${b} already booked the window seat.`,
-        `The ${a} is still picking a venue; the ${b} filled the whole weekend.`,
-        `The ${a} wrote the brief, and the ${b} came to sign off on it.`,
+        `Up top, the ${a} is already dressed for a crisp season shift, while the ${b} are still on carefree holiday time—like two halves of an outfit that never compared notes.`,
+        `On their own, the ${a} and the ${b} are easy wardrobe favorites; pulling them into the exact same blind-box look is a plot twist that makes you blink once and grin twice.`,
+        `Every piece here showed up with main-character energy: the ${a} wants to set the mood, the ${b} jump right in to steal the frame, and neither one is backing down.`,
+        `This has peak fresh-unboxing energy—refusing to leave the ${a} on the hanger while insisting on debuting the ${b} on the exact same day, and laughing at yourself in the mirror.`,
       ][index],
-      tip:`Give the ${a} and ${b} room to play off one another; ${accent!==shoe?`let the ${c} bridge the two pieces and `:''}keep any extra accessories in muted tones for a daytime look.`,
+      tip:[
+        `Funny enough, ${enBridge}the ${a} and the ${b} pull off an off-script mix that looks effortlessly cool.`,
+        `Give it a second look and ${enBridge}pairing the ${a} with the ${b} turns out to be unexpectedly easy on the eyes.`,
+        `Best part is, ${enBridge}the ${a} keeps all its polish without dimming a single bit of the spark from the ${b}.`,
+        `Being a little greedy actually paid off: ${enBridge}wearing the ${a} alongside the ${b} feels playful, cohesive, and totally your own.`,
+      ][index],
     };
   }
-  const reviewLanguage=locale=>locale?.toLowerCase().split('-')[0];
+  const reviewLanguage=locale=>localization?.siteLanguageKey(locale)||
+    (/^zh-(?:tw|hk|mo|hant)(?:-|$)/i.test(locale||'')?'zh-hant':/^pt[-_]pt$/i.test(locale||'')?'pt-PT':locale?.toLowerCase().split('-')[0]);
   function olderReviewLanguage(copy){
     const content=[copy.title,copy.roast,copy.tip].filter(Boolean).join(' ');
     if(/[\u3040-\u30ff]/u.test(content))return 'ja';
@@ -911,16 +940,16 @@
     for(const locale of ['fr','es']){
       if(fittingLanguage?.localizedReview(locale,'','')?.title===copy.title)return locale;
     }
-    if(/(?:Window Seat|Shoes First|Wardrobe Debate)$/.test(copy.title))return 'en';
+    if(/(?:Window Seat|Shoes First|Wardrobe Debate|Two Weather Apps|Plot-Twist Pairing|Scene-Stealer Clash|Fresh-Haul Fever)$/.test(copy.title))return 'en';
   }
   function reviewFor(look,card){
     if(!card)return null;
+    if(card.copySource!=='ai'&&card.copyVersion!==COPY_VERSION)return localCopy(look);
     const saved=card.copy && Object.fromEntries(Object.entries(card.copy).map(([key,value])=>
       [key,localization?.displayBrand(value) ?? value]));
     if(!saved||(card.copyLanguage||olderReviewLanguage(saved))!==reviewLanguage(campaignLocale))return localCopy(look);
     const locale=localization?.siteLanguageKey(campaignLocale)||campaignLocale;
     if(card.copyLocale)return card.copyLocale===locale?saved:localCopy(look);
-    // Older practice cards only stored the rendered text. Rebuild it from their outfit.
     if(!card.play?.outfit_items?.length||locale==='zh-hant'||locale==='pt-PT')return localCopy(look);
     for(const item of card.play.outfit_items){
       const product=data.products[item.photo_key||productsById.get(item.item_id)];
@@ -1743,7 +1772,8 @@
     const look=looks.get(lastPlay.photo_look);
     const card=findCard(aid+':'+lastPlay.play_id)||{
       lookId:look.id,characterId:look.model,play:{activity_id:aid,...lastPlay},copy:localCopy(look),
-      copyLanguage:reviewLanguage(campaignLocale),
+      copyVersion:COPY_VERSION,copyLanguage:reviewLanguage(campaignLocale),
+      copyLocale:localization?.siteLanguageKey(campaignLocale)||campaignLocale,
     };
     display(look,card,true);showCard(false,false,trigger);
   }
@@ -2073,7 +2103,7 @@
       const commentary=play?campaignCopy(play,look,copy,notesController):Promise.resolve(copy);
       const record={
         id:play?play.activity_id+':'+play.play_id:crypto.randomUUID(),
-        lookId:look.id,characterId:look.model,play,practiceOnly:isDemo&&!play,copy,copyLanguage:reviewLanguage(campaignLocale),
+        lookId:look.id,characterId:look.model,play,practiceOnly:isDemo&&!play,copy,copyVersion:COPY_VERSION,copyLanguage:reviewLanguage(campaignLocale),
         copyLocale:localization?.siteLanguageKey(campaignLocale)||campaignLocale,
         ...(preview?{previewActivity:aid,previewMiss:!award}:{}),
       };
@@ -2111,9 +2141,9 @@
       if(finishedCopy!==copy){
         await serializedJournal(()=>{
           const state=journal(),entry=state.entries.find(item=>item.id===saved.record.id);
-          if(entry){entry.copy=finishedCopy;persistJournal(state);}
+          if(entry){entry.copy=finishedCopy;entry.copySource='ai';entry.copyVersion=COPY_VERSION;persistJournal(state);}
         });
-        saved.record.copy=finishedCopy;
+        saved.record.copy=finishedCopy;saved.record.copySource='ai';saved.record.copyVersion=COPY_VERSION;
         byId('lookTitle').textContent=byId('review-title').textContent=finishedCopy.title;
         byId('review-line').textContent=finishedCopy.roast;
       }

@@ -146,7 +146,10 @@
     "language": "Langue",
     "baseOutfit": "Tenue de base",
     "yourOutfit": "Votre tenue",
-    "lookbook": "Carnet de looks"
+    "lookbook": "Carnet de looks",
+    "reviewTitle": "Duo Surprise au Tirage",
+    "reviewRoast": "Pris séparément, « {top} » et « {shoes} » sont deux valeurs sûres du dressing ; les voir réunis par un tirage surprise fait d’abord écarquiller les yeux avant de faire sourire.",
+    "reviewTip": "Au deuxième coup d’œil, la palette de couleurs tombe pile juste et rend ce duo entre « {top} » et « {shoes} » étonnamment naturel."
   },
   "rewards": {
     "packRules": "2 ouvertures par jour. Le premier partage ajoute 1 ouverture. Chaque ami invité qui ouvre son premier sac ajoute 1 ouverture, jusqu’à 3 bonus par jour. Maximum quotidien : 6 ouvertures et 2 gains."
