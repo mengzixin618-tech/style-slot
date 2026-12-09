@@ -49,7 +49,7 @@ async function checkInviteLanguage(page,locale){
   const key=locale==='pt-PT'?locale:locale.startsWith('zh-Hant')?'zh-hant':locale.split('-')[0];
   if(['en','zh'].includes(key))return;
   const {ui}=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/locales',key+'.json'),'utf8'));
-  assert.equal(await page.locator('#invite-quota-label').textContent(),ui.inviteDrawsLeft,locale+' invite quota');
+  assert.equal(await page.locator('#invite-quota-label').textContent(),ui.inviteDrawsEarned,locale+' invite quota');
   assert.equal(await page.locator('#invite-next').textContent(),ui.invitePerFriend,locale+' invite rule');
   assert.equal(await page.locator('#pack-copy-invite').textContent(),ui.copyInvite,locale+' copy invite');
 }
@@ -162,6 +162,7 @@ async function run(){
           await studio.click('#close-preview');
         }
         await player.goto(href);await checkLanguage(player,locale);
+        assert(await player.locator('#draft-campaign-copy').isHidden(),region+' automatic heading');
         const drawStyle=await player.locator('#shuffle').evaluate(el=>{
           const style=getComputedStyle(el);
           return {label:el.textContent.trim(),background:style.backgroundColor,text:style.color};

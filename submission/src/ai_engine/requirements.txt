@@ -1,3 +1,0 @@
-# Runtime uses Python standard library (urllib.request, json, zoneinfo).
-# tzdata provides IANA timezone data on Windows platforms.
-tzdata>=2026.1

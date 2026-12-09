@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Mở túi thời trang bí ẩn",
+      "action": "Chọn nhân vật, mở túi rồi lật các thẻ để nhận phiếu nhận xét về bộ đồ của bạn.",
+      "chance": "Giải thưởng có thể trúng",
+      "product": "Mua món đồ với giá {amount}"
+    },
     "title": "Cách chơi",
     "back": "Quay lại",
     "next": "Tiếp theo",
@@ -238,12 +244,9 @@
     "shareTo": "Chia sẻ qua",
     "boostLinkLabel": "Liên kết mời bạn bè",
     "previewInviteHint": "Liên kết xem trước. Sau khi công bố, hệ thống sẽ tạo liên kết cá nhân để tính lượt mời.",
-    "sharedInstagram": "Đã tải PNG và sao chép nội dung cùng liên kết. Dán vào bài đăng hoặc tin nhắn trên Instagram.",
-    "sharedWhatsapp": "Đã sao chép nội dung và liên kết.",
-    "sharedFacebook": "Đã sao chép nội dung và liên kết.",
     "generateInvitePlaceholder": "Nhấn sao chép để tạo liên kết cá nhân",
-    "socialHint": "Chia sẻ qua Instagram, WhatsApp hoặc Facebook. Bạn bè được tính sau khi mở gói đầu tiên.",
-    "localLink": "Địa chỉ thử nghiệm cục bộ. Hãy dùng URL công khai trên Instagram, WhatsApp hoặc Facebook.",
+    "socialHint": "Bạn bè được tính sau khi mở gói đầu tiên.",
+    "localLink": "Địa chỉ thử nghiệm cục bộ. Hãy dùng liên kết công khai của chiến dịch để mời bạn bè.",
     "previewChances": "Vô số lần quay với tỷ lệ công bố",
     "previewCount": "Trang này: {draws} lần quay · {wins} lần thắng",
     "pieceSaved": "Đã lưu mẫu",

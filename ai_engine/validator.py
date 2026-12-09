@@ -241,6 +241,8 @@ def validate_config(cfg: Any) -> Dict[str, Any]:
         else:
             if 'onboarding' in rules and rules['onboarding'] != 'v1':
                 add_err('gameplay_rules.onboarding', '不支持的新手引导版本')
+            if 'show_campaign_title' in rules and type(rules['show_campaign_title']) is not bool:
+                add_err('gameplay_rules.show_campaign_title', '必须是布尔值')
             for rk, min_v in RULE_MIN_VALUES.items():
                 if rk in rules and (not is_int(rules[rk]) or rules[rk] < min_v):
                     add_err(f"gameplay_rules.{rk}", f"gameplay_rules.{rk} 必须是 >= {min_v} 的整数")

@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Öffne dein Mode-Überraschungspaket",
+      "action": "Wähle eine Figur, öffne das Paket und drehe die Etiketten um. So bekommst du deine Karte mit Outfit-Feedback.",
+      "chance": "Mögliche Gewinne",
+      "product": "Artikel für {amount}"
+    },
     "title": "Spielanleitung",
     "back": "Zurück",
     "next": "Weiter",
@@ -238,12 +244,9 @@
     "shareTo": "Teilen auf",
     "boostLinkLabel": "Link zum Einladen von Freunden",
     "previewInviteHint": "Vorschau-Beispiel. Nach Veröffentlichung wird ein persönlicher Link erstellt, der Einladungen zählt.",
-    "sharedInstagram": "PNG heruntergeladen, Text und Link kopiert. In einen Instagram-Beitrag oder eine Nachricht einfügen.",
-    "sharedWhatsapp": "Text und Link kopiert.",
-    "sharedFacebook": "Text und Link kopiert.",
     "generateInvitePlaceholder": "Zum Erstellen des persönlichen Links auf Kopieren klicken",
-    "socialHint": "Auf Instagram, WhatsApp oder Facebook teilen. Freunde zählen nach ihrem ersten geöffneten Paket.",
-    "localLink": "Lokale Testadresse. Verwende auf Instagram, WhatsApp oder Facebook die öffentliche Kampagnen-URL.",
+    "socialHint": "Freunde zählen nach ihrem ersten geöffneten Paket.",
+    "localLink": "Lokale Testadresse. Verwende für Einladungen die öffentliche Kampagnen-URL.",
     "previewChances": "Unbegrenzte Ziehungen zu den veröffentlichten Chancen",
     "previewCount": "Diese Seite: {draws} Ziehungen · {wins} Siege",
     "pieceSaved": "Stück gespeichert",

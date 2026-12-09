@@ -100,7 +100,7 @@
   </div>
 </details>
 <details id="group-coupons" class="config-group" data-group="coupons" ><summary>券匹配与有效期<small data-summary="coupons"></small></summary><div class="group-body"><div id="candidate-details"><h3>本站候选券</h3><div class="fields"><label>券种<select id="candidate-kind"><option value="">全部</option><option value="fixed">固定金额券</option></select></label><label>最低面额<input id="candidate-value" type="number" min="0"></label><label>最高使用门槛<input id="candidate-minimum" type="number" min="0"></label></div><div id="candidate-list"></div></div><h3>本活动已选券</h3><div id="selected-coupons"></div></div></details>
-<details id="group-copy" class="config-group" data-group="copy" ><summary>活动文案<small data-summary="copy"></small></summary><div class="group-body"><label>活动标题<input id="title-field" required></label><div id="copy-fields"></div></div></details>
+<details id="group-copy" class="config-group" data-group="copy" ><summary>活动文案<small data-summary="copy"></small></summary><div class="group-body"><label>活动标题<input id="title-field" required></label><label><span><input id="show-campaign-title" type="checkbox">在玩家页显示活动标题</span><small>默认关闭。开启后，活动标题及已填写的副标题将显示在玩家页顶部。</small></label><div id="copy-fields"></div></div></details>
 <details id="group-theme" class="config-group" data-group="theme" ><summary>视觉主题<small data-summary="theme"></small></summary><div class="group-body"><div id="fields-theme"></div></div></details>
             <details id="group-products" class="config-group" data-group="products">
               <summary>穿搭商品池 <small id="pool-summary" role="status"></small></summary>
@@ -172,5 +172,5 @@
     </div>
   </main>
   <footer class="wrap"><b>SHEIN STYLE</b></footer>
-  <script type="module" src="./studio.js?v=invite-three"></script>
+  <script type="module" src="./studio.js?v=campaign-title-opt-in"></script>
 </body></html>

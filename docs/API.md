@@ -10,13 +10,15 @@
 | POST /api/game/spin | user_id、activity_id、request_id、可选 character_id | 原结果可按同一 request_id 重试。outfit.main_item_id 对应当次主件，reward_award 记录中奖时的权益 |
 | POST /api/game/prize-preview | activity_id、expected_version | 五档奖池不限次试抽。按发布概率和当前库存抽取，返回 prize_id，未中时为 null。试抽不发奖、不扣库存或次数。版本变更时返回 409。 |
 | POST /api/game/share/start | user_id、activity_id、play_id | 本人战报的 share_url 和十分钟有效的 share_token |
-| POST /api/game/share/claim | share_token、request_id | 系统分享完成或桌面复制成功后调用。每天首次增加一次机会，取消分享不调用 |
+| POST /api/game/share/claim | share_token、request_id | 系统分享完成、成功打开社媒分享窗口或复制成功后调用。每天首次增加一次机会，取消系统分享不调用 |
 | POST /api/game/invite/link | user_id、activity_id | 专属 invite_code 和相对玩家入口的 invite_url |
 | POST /api/game/invite/accept | friend_user_id、activity_id、invite_code | 绑定后等待该好友的首次开包，重复绑定本人、其他邀请人或已开包的好友不会新增助力 |
 | GET /api/game/invite/progress | user_id、activity_id | 有效好友数、距下一组人数、今日发放额度与待结转机会 |
 | POST /api/game/rewards/redeem | user_id、activity_id、play_id | T1 主件模拟兑换回执，同一权益多次确认返回同一回执 |
 
 `configs/sites.csv` 使用官方样例站点表的站点、货币和时区三列。美国站使用 PRD 的首期价格。运营复制活动时，助手读取目标站点已发布的五档模板；缺少模板时保留空金额和补填提示。每个站点独立发布和记库存。商城接口尚未接入，奖品快照记录在本活动奖包。商品目录未提供原价时，original_price 为 null。
+
+正式页和对应的配置预览默认隐藏顶部活动标题。运营在「活动文案」勾选「在玩家页显示活动标题」后，发布版本保存 `gameplay_rules.show_campaign_title: true`；当前语言有可用标题时才显示标题和已填写的副标题。
 
 ### 活动商品
 

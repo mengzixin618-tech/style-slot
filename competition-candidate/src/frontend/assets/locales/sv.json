@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Öppna ditt hemliga modepaket",
+      "action": "Välj en figur, öppna paketet och vänd på etiketterna för att få ett kort med ett omdöme om din stil.",
+      "chance": "Priser du kan vinna",
+      "product": "Plagg för {amount}"
+    },
     "title": "Så spelar du",
     "back": "Tillbaka",
     "next": "Nästa",
@@ -238,12 +244,9 @@
     "shareTo": "Dela på",
     "boostLinkLabel": "Länk för att bjuda in vänner",
     "previewInviteHint": "Exempellänk. Efter publicering skapas en personlig länk som räknar inbjudningar.",
-    "sharedInstagram": "PNG nedladdad och text och länk kopierade. Klistra in i ett inlägg eller meddelande på Instagram.",
-    "sharedWhatsapp": "Text och länk kopierade.",
-    "sharedFacebook": "Text och länk kopierade.",
     "generateInvitePlaceholder": "Kopiera för att skapa din personliga länk",
-    "socialHint": "Dela via Instagram, WhatsApp eller Facebook. Vänner räknas när de öppnar sitt första paket.",
-    "localLink": "Lokal testadress. Använd kampanjens offentliga URL på Instagram, WhatsApp eller Facebook.",
+    "socialHint": "Vänner räknas när de öppnar sitt första paket.",
+    "localLink": "Lokal testadress. Använd den offentliga kampanjlänken för att bjuda in vänner.",
     "previewChances": "Obegränsade drabbningar vid publicerade chanser",
     "previewCount": "Denna sida: {draws} drabbningar · {wins} vinstar",
     "pieceSaved": "Stycke sparad",

@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Ouvrez un pack de mode surprise",
+      "action": "Choisissez un personnage, ouvrez le pack et retournez les étiquettes pour découvrir votre fiche de style.",
+      "chance": "Lots à gagner",
+      "product": "Article à {amount}"
+    },
     "title": "Comment jouer",
     "back": "Retour",
     "next": "Suivant",
@@ -56,12 +62,9 @@
     "shareMore": "Partager ou enregistrer la carte",
     "shareTo": "Partager sur",
     "boostLinkLabel": "Lien pour inviter des amis",
-    "socialHint": "Partagez sur Instagram, WhatsApp ou Facebook. Vos amis comptent après leur premier pack.",
-    "localLink": "Adresse de test locale. Utilisez l’adresse publique sur Instagram, WhatsApp ou Facebook.",
+    "socialHint": "Vos amis comptent après leur premier pack.",
+    "localLink": "Adresse de test locale. Utilisez le lien public de la campagne pour inviter vos amis.",
     "previewInviteHint": "Exemple de prévisualisation. Le lien personnel qui comptabilise les invitations est créé après publication.",
-    "sharedInstagram": "PNG téléchargé, légende et lien copiés. Collez-les dans une publication ou un message Instagram.",
-    "sharedWhatsapp": "Légende et lien copiés.",
-    "sharedFacebook": "Légende et lien copiés.",
     "generateInvitePlaceholder": "Copiez pour créer votre lien personnel",
     "copyInvite": "Copier le lien d’invitation",
     "inviteCopied": "Lien d’invitation copié",

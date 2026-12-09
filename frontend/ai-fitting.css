@@ -419,7 +419,7 @@ button:where(:not(#pack-view *)),select{border-radius:2px}
 .invite-link-bar input{flex:1 1 130px;min-width:0;min-height:36px;padding:5px 8px;border:1px solid #e5e5e5;border-radius:2px;background:#fff;color:#222;font:inherit;font-size:12px;text-align:left}
 .invite-link-bar button{max-inline-size:100%;min-height:36px;padding:5px 9px;border:1px solid #222;border-radius:2px;background:#222;color:#fff;font-size:12px;white-space:normal}
 .invite-link-bar button:hover:not(:disabled){background:#000;border-color:#000}
-#roast-invite-hint,#pack-social-status,#pack-invite-carry{display:block;margin-block-start:6px;color:#666;font-size:12px;overflow-wrap:anywhere}
+#roast-invite-hint,#pack-social-status,#pack-invite-carry,#pack-share-reward{display:block;margin-block-start:6px;color:#666;font-size:12px;overflow-wrap:anywhere}
 #roast-dialog .share-reward-note{margin:4px 0 0;color:var(--muted);font-size:12px}
 #pack-social-panel .social-share-buttons{margin-block-start:6px}
 #pack-social-status a{text-decoration:underline}
@@ -968,7 +968,7 @@ body > #prize-dialog form button { border-radius:2px; }
 #invite-next{font-size:11px;color:#595959}
 .invite-segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;inline-size:min(100%,102px);margin-block-start:2px}
 .invite-segments span{block-size:3px;border-radius:2px;background:#d9d9d9}
-.invite-segments span[data-remaining]{background:#222}
+.invite-segments span[data-earned]{background:#222}
 @media(max-width:600px){
   .pack-reward-actions:not(:has(#invite-progress[hidden])){grid-template-columns:minmax(0,1fr) minmax(0,auto)}
   .pack-reward-actions:not(:has(#invite-progress[hidden])) #share-ootd{grid-column:1/-1;justify-self:start}

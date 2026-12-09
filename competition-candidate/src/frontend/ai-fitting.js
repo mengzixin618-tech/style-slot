@@ -122,13 +122,13 @@
     packProgress:'今日已开包 {opened} 次 · 剩余基础 {base}、分享 {share}、助力 {invite}',
     inviteProgress:'下一次助力 {friends} / 3 · 今日获得 {bonus} / 2',carryBonus:'待结转 {count}',shareLook:'分享我的造型卡',inviteFriends:'邀请好友开包',
     myRewards:'我的奖包',pointsUnit:'积分',redeemed:'已模拟兑换',redeemOffer:'模拟兑换主件',
-    copyInvite:'复制助力链接',inviteCopied:'已复制助力链接',socialHint:"可将链接发到 Instagram、WhatsApp 或 Facebook。好友首次开包后计入助力。",localLink:"本机地址仅供测试，请用公开活动网址在 Instagram、WhatsApp 或 Facebook 邀请好友。",
+    copyInvite:'复制助力链接',inviteCopied:'已复制助力链接',socialHint:"好友首次开包后计入助力。",localLink:"本机地址仅供测试，请用公开活动网址邀请好友。",
     previewChances:'不限次数 · 按奖池概率抽取',previewCount:'本页试抽 {draws} 次 · 中奖 {wins} 次'});
   Object.assign(strings.en,{exitPreview:'Return to campaign',testDraw:'Test draw',previewWin:'Test draw reward',winHeading:'You won!',
     packProgress:'Packs opened today: {opened} · Packs left: {base} base, {share} share, {invite} invite',
     inviteProgress:'Next invite bonus {friends} / 3 · Awarded today {bonus} / 2',carryBonus:'Carried forward {count}',shareLook:'Share my look card',inviteFriends:'Invite friends',
     myRewards:'My rewards',pointsUnit:'points',redeemed:'Demo offer redeemed',redeemOffer:'Redeem demo offer',
-    copyInvite:'Copy invite link',inviteCopied:'Invite link copied',socialHint:"Share on Instagram, WhatsApp or Facebook. Friends count after opening their first pack.",localLink:"This is a local test address. Use the public campaign URL to invite friends on Instagram, WhatsApp or Facebook.",
+    copyInvite:'Copy invite link',inviteCopied:'Invite link copied',socialHint:"Friends count after opening their first pack.",localLink:"This is a local test address. Use the public campaign URL to invite friends.",
     previewChances:'Unlimited draws at the published odds',previewCount:'This page: {draws} draws · {wins} wins'});
   function get(k){
     if(embeddedStudio)return ram.get(k)??null;
@@ -146,9 +146,6 @@
     shareTo:"分享到社媒",
     boostLinkLabel:"好友助力链接",
     previewInviteHint:"预览示例链接；活动发布后将自动生成可计次的专属邀请码。",
-    sharedInstagram:"造型卡已下载，文案和链接已复制。可粘贴到 Instagram 帖子或私信。",
-    sharedWhatsapp:"文案和助力链接已复制。",
-    sharedFacebook:"文案和助力链接已复制。",
     generateInvitePlaceholder:"点击复制按钮生成专属链接",
   });
   Object.assign(strings.en,{
@@ -156,9 +153,6 @@
     shareTo:"Share to",
     boostLinkLabel:"Friend boost link",
     previewInviteHint:"Preview example. A personal invite link that counts toward rewards is generated after publication.",
-    sharedInstagram:"PNG downloaded and caption and link copied. Paste them into an Instagram post or message.",
-    sharedWhatsapp:"Caption and boost link copied.",
-    sharedFacebook:"Caption and boost link copied.",
     generateInvitePlaceholder:"Use Copy invite link to generate your link",
   });
   let requestedLocale=entryLocale;
@@ -1161,12 +1155,12 @@
     const dialog=byId('roast-dialog');
     if(!dialog.open||shareImage?.card!==activeCard){
       setShareDrawer(byId('roast-share'),false);
-      const card=activeCard, shareButton=byId('share-native'), instagram=byId('share-instagram'), feedback=byId('roast-share-status');
+      const card=activeCard, shareButton=byId('share-native'), feedback=byId('roast-share-status');
       feedback.hidden=true;
       const preview={card,locale:campaignLocale,blob:null};shareImage=preview;
-      shareButton.disabled=instagram.disabled=true;
+      shareButton.disabled=true;
       renderCardPng(look,card).then(blob=>{preview.blob=blob;}).catch(()=>{}).finally(()=>{
-        if(shareImage===preview)shareButton.disabled=instagram.disabled=shareBusy;
+        if(shareImage===preview)shareButton.disabled=shareBusy;
       });
       if(!dialog.open){
         openDialog(dialog,trigger);
@@ -1800,13 +1794,14 @@
       const campaignPlay=play&&campaignState&&play.activity_id===aid;
       let shareUrl=inviteForCard(card);
       const shareTask=campaignPlay&&!copyLinkOnly?startShare(play):null;
-      if(copyLinkOnly){
+      if(copyLinkOnly||legacyInvite(card)){
         shareUrl=legacyInvite(card)?await generateLegacyInvite(card):(shareUrl||previewInviteUrl());
         if(activeCard===card)renderSocialInvite(card);
       }
       if(copyLinkOnly&&!shareUrl)return;
       const blob=copyLinkOnly?null:(cardShareBlob(card)||await renderCardPng(look,card));
-      const shareData=blob&&{title:copy.title,text:caption,files:[new File([blob],name,{type:'image/png'})]};
+      const sharedText=[caption,'#SHEENtrend',shareUrl].filter(Boolean).join('\n');
+      const shareData=blob&&{title:copy.title,text:sharedText,files:[new File([blob],name,{type:'image/png'})]};
       let shared=false,copied=false;
       if(shareData&&navigator.share&&(!navigator.canShare||navigator.canShare(shareData))){
         try{
@@ -1818,7 +1813,7 @@
       if(!shared){
         try{
           if(navigator.clipboard){
-            await navigator.clipboard.writeText(copyLinkOnly?shareUrl:caption);
+            await navigator.clipboard.writeText(copyLinkOnly?shareUrl:sharedText);
             copied=true;
           }
         }catch{/* Keep the link accessible when clipboard access is unavailable. */}
@@ -1842,95 +1837,82 @@
   byId('share').onclick=byId('share-native').onclick=()=>shareLook();
   byId('roast-copy-invite').onclick=()=>shareLook(true);
 
-  const socialPlatforms={instagram:'Instagram',whatsapp:'WhatsApp',facebook:'Facebook'};
-  function socialDestination(network,caption,link){
-    if(network==='instagram')return 'https://www.instagram.com/';
-    if(network==='whatsapp')return 'https://wa.me/?'+new URLSearchParams({text:caption+'\n'+link});
-    return 'https://www.facebook.com/sharer/sharer.php?'+new URLSearchParams({u:link,quote:caption});
-  }
-  function shareFeedback(output,message,destination,network,manualCaption){
+  function shareFeedback(output,message){
     output.textContent=message;
     output.hidden=false;
-    if(destination){
-      const link=document.createElement('a');
-      link.href=destination;link.target='_blank';link.rel='noopener noreferrer';
-      link.textContent=socialPlatforms[network];
-      output.append(' ',link);
-    }
-    if(manualCaption){
-      const field=document.createElement('textarea');
-      field.readOnly=true;field.value=manualCaption;field.dir='auto';field.rows=3;
-      field.setAttribute('aria-label',tr('copyLinkBelow'));
-      output.append(field);
-      field.focus();field.select();
-    }
   }
-  async function shareOnSocial(network,panel){
-    if(shareBusy)return;
-    const fromPack=panel===byId('pack-social-panel');
-    const play=fromPack?lastPlay:activeCard?.play;
+  async function prepareChannelShare(event){
+    const button=event.currentTarget,channel=button.value;
+    const fromPack=Boolean(button.closest('#pack-social-panel'));
+    if(shareBusy||(fromPack?!invitationUrl:!activeCard))return;
+    const locale=campaignLocale,play=fromPack?lastPlay:activeCard.play;
     const card=fromPack?(play&&findCard(aid+':'+play.play_id)):activeCard;
     const look=looks.get(card?.lookId||play?.photo_look);
     const copy=look&&(reviewFor(look,card)||localCopy(look));
-    const caption=[copy?.title,copy?.roast,copy?.tip,'#SHEENtrend'].filter(Boolean).join('\n');
-    const shareLocale=campaignLocale;
     const output=byId(fromPack?'pack-social-status':'roast-share-status');
-    const report=(...args)=>{
-      if(shareLocale===campaignLocale)shareFeedback(output,...args);
+    const report=message=>{
+      if(locale===campaignLocale)shareFeedback(output,channel+' · '+message);
     };
-    const campaignPlay=play&&campaignState&&play.activity_id===aid;
-    const shareTask=campaignPlay||fromPack?startShare(play):null;
-    const legacy=legacyInvite(card);
-    const buttons=[...panel.querySelectorAll('[data-social]')];
-    if(!fromPack)buttons.push(byId('share-native'),byId('roast-copy-invite'));
-    const filename=look?.id+'-outfit.png';
-    const cached=cardShareBlob(card);
-    let link=fromPack?invitationUrl:(inviteForCard(card)||previewInviteUrl());
-    let destination='',pendingTab=null,shared=false,opened=false,copied=false,message='',manualCaption='';
-    shareBusy=true;buttons.forEach(button=>button.disabled=true);
+    shareBusy=true;button.disabled=true;
     try{
-      if(network==='instagram'&&cached&&!legacy&&matchMedia('(pointer: coarse)').matches&&navigator.share){
-        const data={text:caption+'\n'+link,files:[new File([cached],filename,{type:'image/png'})]};
-        if(navigator.canShare?.(data)){
-          try{await navigator.share(data);shared=true;}
-          catch(error){if(error.name==='AbortError'){report(tr('shareIncomplete'));return;}}
-        }
+      const task=(fromPack||play?.activity_id===aid)?startShare(play):null;
+      let link=fromPack?invitationUrl:inviteForCard(card);
+      if(!fromPack&&legacyInvite(card)){
+        link=await generateLegacyInvite(card);
+        if(activeCard===card)renderSocialInvite(card);
       }
-      if(!shared){
-        // Keep the tab handle to distinguish a successful handoff from a blocked pop-up.
-        if(legacy){
-          pendingTab=window.open('about:blank','_blank');
-          link=await generateLegacyInvite(card);
-          if(activeCard===card)renderSocialInvite(card);
-        }
-        destination=socialDestination(network,caption,link);
-        const text=caption+'\n'+link;
-        const clipboard=navigator.clipboard?.writeText(text).then(()=>true,()=>false);
-        if(!legacy)pendingTab=window.open('about:blank','_blank');
-        if(pendingTab&&!pendingTab.closed){
-          pendingTab.opener=null;
-          const anchor=pendingTab.document.createElement('a');
-          anchor.href=destination;anchor.referrerPolicy='no-referrer';
-          pendingTab.document.body.append(anchor);anchor.click();
-          opened=true;
-        }
-        copied=Boolean(await clipboard);
-        if(network==='instagram'&&look)downloadPng(cached||await renderCardPng(look,card),filename);
-        const completed={instagram:look?'sharedInstagram':'copied',whatsapp:'sharedWhatsapp',facebook:'sharedFacebook'};
-        message=copied?tr(completed[network]):tr(network==='instagram'&&look?'shareDownload':'copyLinkBelow');
-        if(!copied)manualCaption=text;
-      }else message=tr('sharedLook');
-      report(message,destination,network,manualCaption);
-      const update=shared||opened||copied?await rewardSharedLook(play,shareTask):tr('shareIncomplete');
-      if(update)report(message+' · '+update,destination,network,manualCaption);
-    }catch(error){
-      if(pendingTab&&!opened)pendingTab.close();
-      report([message,tr('shareRewardFailed')].filter(Boolean).join(' · '),destination,network,manualCaption);
-    }finally{shareBusy=false;buttons.forEach(button=>button.disabled=false);}
+      const caption=channel==='Howsapp'?[copy?.title]:[copy?.title,copy?.roast,copy?.tip,'#SHEENtrend'];
+      const text=[...caption,link||previewInviteUrl()].filter(Boolean).join('\n');
+      let copied=false;
+      try{await navigator.clipboard.writeText(text);copied=true;}catch{/* Offer manual copying below. */}
+      const messages=[];
+      if(channel==='onstagram'&&look){
+        downloadPng(cardShareBlob(card)||await renderCardPng(look,card),look.id+'-outfit.png');
+        messages.push(tr('shareDownload'));
+      }
+      if(copied){
+        messages.push(tr(text===link?'inviteCopied':'copied'));
+        const reward=await rewardSharedLook(play,task);
+        if(reward)messages.push(reward);
+        report(messages.join(' · '));
+      }else if(locale===campaignLocale){
+        report([...messages,tr('copyLinkBelow')].join(' · '));
+        const field=document.createElement('textarea');
+        field.readOnly=true;field.value=text;field.dir='auto';
+        field.setAttribute('aria-label',tr('copyLinkBelow'));
+        output.append(field);field.focus();field.select();
+      }
+    }catch{report(tr('shareRewardFailed'));}
+    finally{shareBusy=false;button.disabled=false;}
   }
-  for(const button of document.querySelectorAll('[data-social]')){
-    button.onclick=()=>shareOnSocial(button.dataset.social,button.closest('#roast-social-panel,#pack-social-panel'));
-  }
+  document.querySelectorAll('.social-share-buttons button').forEach(button=>button.onclick=prepareChannelShare);
+  byId('pack-share-native').onclick=async event=>{
+    if(shareBusy||!invitationUrl)return;
+    const button=event.currentTarget;
+    const locale=campaignLocale, play=lastPlay, url=invitationUrl;
+    const card=play&&findCard(aid+':'+play.play_id);
+    const look=looks.get(card?.lookId||play?.photo_look);
+    const copy=look&&(reviewFor(look,card)||localCopy(look));
+    const text=[copy?.title,copy?.roast,copy?.tip,'#SHEENtrend'].filter(Boolean).join('\n');
+    const output=byId('pack-social-status');
+    const report=message=>{if(locale===campaignLocale)shareFeedback(output,message);};
+    shareBusy=true;button.disabled=true;
+    try{
+      const task=startShare(play);
+      let message;
+      if(navigator.share){
+        try{await navigator.share({text,url});message=tr('sharedLook');}
+        catch(error){if(error.name==='AbortError'){report(tr('shareIncomplete'));return;}}
+      }
+      if(!message){
+        try{await navigator.clipboard.writeText(text+'\n'+url);message=tr('copied');}
+        catch{report(inviteNotice(tr('copyLinkBelow')));return;}
+      }
+      const reward=await rewardSharedLook(play,task);
+      report([message,reward].filter(Boolean).join(' · '));
+    }catch{report(tr('shareRewardFailed'));}
+    finally{shareBusy=false;button.disabled=false;}
+  };
 
   function revealTiles(look,newProductIds){
     const slots=Object.fromEntries(look.items.map(key=>[data.products[key].slot,key]));
@@ -2233,6 +2215,9 @@
     const config=(previewState||campaignState)?.config;
     return guideTools && config?.gameplay_rules?.onboarding===guideTools.guideVersion ? config : null;
   }
+  function guideSettings(){
+    return {locale:campaignLocale,locales:languageChoices(),pool:previewState||campaignState,preview:Boolean(previewState)};
+  }
   function paintCampaignIdentity(config,visual){
     const copy=campaignUI.pickCampaignCopy(config,campaignLocale)||{};
     const root=document.documentElement;
@@ -2292,7 +2277,7 @@
       waitingForGuide=false;
       resumeRecordedRound();
     }});
-    guide.open({locale:campaignLocale,locales:languageChoices()});
+    guide.open(guideSettings());
   }
   byId('guide-entry').onclick=()=>openGuide();
   function translate(){
@@ -2313,7 +2298,7 @@
       help.title=guideTools.guideTitle(campaignLocale);
       help.textContent=help.title;
       help.setAttribute('aria-label',help.title);
-      guide?.update({locale:campaignLocale,locales:languageChoices()});
+      guide?.update(guideSettings());
     }else guide?.close();
     byId('invite-link').setAttribute('aria-label',tr('boostLinkLabel'));
     if(byId('roast-dialog').open)renderSocialInvite(activeCard);
@@ -2429,7 +2414,7 @@
       try{
         const params=new URLSearchParams({user_id:uid,activity_id:aid});
         const next=await api('/api/game/state?'+params);
-        if(previous===campaignState&&!busy){campaignState=next;if(next.server_now)serverOffset=Date.parse(next.server_now)-Date.now();await applyPool(next);renderChance();}
+        if(previous===campaignState&&!busy){campaignState=next;if(next.server_now)serverOffset=Date.parse(next.server_now)-Date.now();await applyPool(next);guide?.update(guideSettings());renderChance();}
       }catch{/* Keep the last known activity available for retry. */}
     };
     window.addEventListener('focus',refresh);

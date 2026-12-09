@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Otwórz paczkę z modową niespodzianką",
+      "action": "Wybierz postać, otwórz paczkę i odwróć metki, aby dostać kartę z opinią o stylizacji.",
+      "chance": "Możliwe wygrane",
+      "product": "Produkt za {amount}"
+    },
     "title": "Jak grać",
     "back": "Wstecz",
     "next": "Dalej",
@@ -238,12 +244,9 @@
     "shareTo": "Udostępnij w",
     "boostLinkLabel": "Link do zapraszania znajomych",
     "previewInviteHint": "Przykład podglądu. Po publikacji powstanie osobisty link zliczający zaproszenia.",
-    "sharedInstagram": "Pobrano PNG i skopiowano tekst oraz link. Wklej je w poście lub wiadomości na Instagramie.",
-    "sharedWhatsapp": "Skopiowano tekst i link.",
-    "sharedFacebook": "Skopiowano tekst i link.",
     "generateInvitePlaceholder": "Skopiuj, aby wygenerować osobisty link",
-    "socialHint": "Udostępnij przez Instagram, WhatsApp lub Facebook. Znajomy liczy się po otwarciu pierwszej paczki.",
-    "localLink": "Lokalny adres testowy. Użyj publicznego adresu kampanii na Instagram, WhatsApp lub Facebook.",
+    "socialHint": "Znajomy liczy się po otwarciu pierwszej paczki.",
+    "localLink": "Lokalny adres testowy. Aby zaprosić znajomych, użyj publicznego linku do kampanii.",
     "previewChances": "Bezlimitowe losowania z opublikowanych szans",
     "previewCount": "Ta strona: {draws} losowania · {wins} wygrane",
     "pieceSaved": "Element zapisany",

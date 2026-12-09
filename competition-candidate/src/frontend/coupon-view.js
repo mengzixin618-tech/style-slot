@@ -102,7 +102,7 @@ export function updateCountdowns(container,locale,now){
   }
 }
 
-function tierAvailability(tier,now,preview){
+export function tierAvailability(tier,now,preview){
   const validity=tier.terms?.validity;
   if(!preview&&validity?.mode==='fixed'&&Date.parse(validity.at)<=now)return 'expired';
   if(tier.availability)return tier.availability;

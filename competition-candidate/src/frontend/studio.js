@@ -351,8 +351,12 @@ function showGuideCoverage(locales){
   });
 }
 guideDevice.addEventListener('change',()=>showGuideCoverage(coverageLocales));
+function guidePreviewSettings(config,locale,terms){
+  const tiers=(config.tiers||[]).map(tier=>({...tier,terms:terms?.coupons?.[tier.prize_id]}));
+  return {locale,locales:config.locales,pool:{config,tiers},preview:true};
+}
 $('guide-preview').onclick=()=>action(async()=>{
-  const cfg=readFormSafely(), locales=cfg.locales;
+  const cfg=readFormSafely();
   const locale=$('config-preview-locale').value || cfg.default_locale;
   await loadPlayerLanguage(locale);
   studioGuide??=createGuide({onMediaStatus:(code,step,ready,device)=>{
@@ -368,10 +372,10 @@ $('guide-preview').onclick=()=>action(async()=>{
       $('config-preview-locale').value=code;
       const current=readFormSafely();
       showPreview(current,code,details);
-      studioGuide.update({locale:code,locales:current.locales});
+      studioGuide.update(guidePreviewSettings(current,code,details));
     }catch(error){note(error.message,true);}
   }});
-  studioGuide.open({locale,locales});
+  studioGuide.open(guidePreviewSettings(cfg,locale,details));
 });
 function showPreview(cfg,selectedLocale,terms=details){
   const render=++previewRender;
@@ -394,7 +398,7 @@ function showPreview(cfg,selectedLocale,terms=details){
   loadPlayerLanguage(loc).then(()=>{
     if(render!==previewRender)return;
     paintDraftPreview(cfg,loc,locales,terms);
-    studioGuide?.update({locale:loc,locales});
+    studioGuide?.update(guidePreviewSettings(cfg,loc,terms));
   }).catch(error=>{if(render===previewRender)note(error.message,true);});
 }
 function setPreviewLanguages(control,cfg,loc,locales,terms){

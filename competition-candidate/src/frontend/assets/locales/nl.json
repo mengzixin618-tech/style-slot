@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Open je verrassingspakket met kleding",
+      "action": "Kies een personage, open het pakket en draai de labels om. Je krijgt een kaart met een reactie op je outfit.",
+      "chance": "Prijzen die je kunt winnen",
+      "product": "Artikel voor {amount}"
+    },
     "title": "Zo speel je",
     "back": "Vorige",
     "next": "Volgende",
@@ -238,12 +244,9 @@
     "shareTo": "Delen op",
     "boostLinkLabel": "Link om vrienden uit te nodigen",
     "previewInviteHint": "Voorbeeldlink. Na publicatie wordt een persoonlijke link gemaakt waarmee uitnodigingen meetellen.",
-    "sharedInstagram": "PNG gedownload en tekst en link gekopieerd. Plak ze in een Instagram-bericht of privébericht.",
-    "sharedWhatsapp": "Tekst en link gekopieerd.",
-    "sharedFacebook": "Tekst en link gekopieerd.",
     "generateInvitePlaceholder": "Kopieer om je persoonlijke link te maken",
-    "socialHint": "Deel via Instagram, WhatsApp of Facebook. Vrienden tellen mee na het openen van hun eerste pakket.",
-    "localLink": "Lokaal testadres. Gebruik de openbare campagne-URL op Instagram, WhatsApp of Facebook.",
+    "socialHint": "Vrienden tellen mee na het openen van hun eerste pakket.",
+    "localLink": "Lokaal testadres. Gebruik de openbare campagnelink om vrienden uit te nodigen.",
     "previewChances": "Onbeperkt trekken met de gepubliceerde kansen",
     "previewCount": "Deze pagina: {draws} trekken · {wins} winsten",
     "pieceSaved": "Stuk opgeslagen",

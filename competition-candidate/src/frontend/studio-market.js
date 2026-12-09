@@ -98,10 +98,8 @@ export async function marketDetail(profile){
   if(profile.sources.length){
     const sources=element('div',undefined,'market-source-links');
     sources.append(element('span','市场资料来源'));
-    for(const [i,href] of profile.sources.entries()){
-      const host=new URL(href).hostname;
-      const label=/(^|\.)shein\./i.test(host)?'站点来源 '+(i+1):host;
-      const a=element('a',label+' ↗');
+    for(const href of profile.sources){
+      const a=element('a',new URL(href).hostname+' ↗');
       a.href=href;a.target='_blank';a.rel='noopener noreferrer';sources.append(a);
     }
     box.append(sources);

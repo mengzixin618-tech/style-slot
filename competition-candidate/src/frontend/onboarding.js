@@ -1,5 +1,6 @@
-import {isRtl, localeLabel, playerLanguage, siteLanguageKey, supplementalLanguageKeys} from './i18n.js';
+import {formatCurrency, formatReward, isRtl, localeLabel, matchLocaleInList, playerLanguage, siteLanguageKey, supplementalLanguageKeys, t} from './i18n.js';
 import {fittingText} from './fitting-language.js';
+import {campaignText, expiryInstant, tierAvailability} from './coupon-view.js';
 
 export const guideVersion = 'v1';
 export const guideSeenVersion = 'v1.5step-v3';
@@ -11,8 +12,10 @@ const fallbackPosters = [
   './assets/ai-wardrobe/look34-0.webp',
 ];
 const navigation = {
-  zh: {title:'新手引导',back:'上一步',next:'下一步',done:'开始游玩',play:'播放',pause:'暂停',replay:'重播'},
-  en: {title:'How to play',back:'Back',next:'Next',done:'Start playing',play:'Play',pause:'Pause',replay:'Replay'},
+  zh: {title:'新手引导',back:'上一步',next:'下一步',done:'开始游玩',play:'播放',pause:'暂停',replay:'重播',
+    intro:{title:'开穿搭盲盒',action:'选角色，开包翻牌，收下你的穿搭点评卡。',chance:'本场有机会抽到',product:'{amount} 购指定单品'}},
+  en: {title:'How to play',back:'Back',next:'Next',done:'Start playing',play:'Play',pause:'Pause',replay:'Replay',
+    intro:{title:'Open a mystery outfit pack',action:'Pick a character. Open the pack and flip the tags to get your outfit review card.',chance:'Prizes you could win',product:'Item offer for {amount}'}},
 };
 const chapters = {
   zh: [
@@ -67,7 +70,7 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
   dialog.innerHTML = `<div class="guide-shell">
     <div class="guide-bar"><strong class="guide-name"></strong><select class="guide-locales"></select><button type="button" class="guide-close">×</button></div>
     <div class="guide-body">
-      <div class="guide-copy"><nav class="guide-steps"></nav><div aria-live="polite"><h2 class="guide-heading"></h2><p class="guide-instruction"></p></div></div>
+      <div class="guide-copy"><nav class="guide-steps"></nav><div aria-live="polite"><h2 class="guide-heading"></h2><p class="guide-instruction"></p><div class="guide-prizes" hidden><strong></strong><ul></ul></div></div></div>
       <div class="guide-media"></div>
     </div>
     <div class="guide-actions"><button type="button" class="guide-back"></button><button type="button" class="guide-motion"></button><button type="button" class="guide-next"></button></div>
@@ -159,6 +162,7 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
     const {video,poster} = tile;
     poster.onerror = () => {poster.onerror = null; poster.src = fallbackPosters[step];};
     poster.src = prefix+'.webp'+mediaRevision;
+    if (step === 0) video.poster = poster.src;
     setState(tile,'loading');
     const fallback = () => {
       if (tile.request !== request) return;
@@ -194,16 +198,18 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
       <div class="guide-clip-frame"><img class="guide-poster" alt=""><video muted playsinline preload="none" hidden></video><p class="guide-loading" role="status"></p></div>
       <div class="guide-recovery" hidden><p class="guide-fallback" role="status"></p><button type="button" class="guide-retry"></button></div>`;
     const title = node.querySelector('h3');
-    title.hidden = chapterClips[step].length === 1;
+    title.hidden = step !== 0 && chapterClips[step].length === 1;
     title.firstElementChild.textContent = String(i+1).padStart(2,'0');
-    title.lastElementChild.textContent = chapterCopy()[step][i+2] || '';
+    title.lastElementChild.textContent = step === 0 ? chapterCopy()[0][0] : chapterCopy()[step][i+2] || '';
     const video = node.querySelector('video'), poster = node.querySelector('img');
     const recovery = node.querySelector('.guide-recovery'), retry = node.querySelector('.guide-retry');
     const tile = {clip,node,video,poster,recovery,retry,loading:node.querySelector('.guide-loading'),state:'loading'};
     video.setAttribute('aria-label', title.lastElementChild.textContent || chapterCopy()[step][0]);
     video.onplaying = () => {
       if (video.paused) return;
-      poster.hidden = true;
+      if (step === 0 && video.requestVideoFrameCallback) {
+        video.requestVideoFrameCallback(() => { if (!video.paused) poster.hidden = true; });
+      } else poster.hidden = true;
       updateControls();
     };
     video.onpause = updateControls;
@@ -241,6 +247,42 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
     for (const tile of tiles) void loadTile(tile);
   }
 
+  function renderPrizes(intro) {
+    const {locale, pool, preview} = options;
+    const box = get('.guide-prizes');
+    box.hidden = step !== 0 || !pool;
+    if (box.hidden) return;
+    const {config, tiers, status} = pool;
+    const now = Date.parse(pool.server_now) || Date.now();
+    const labels = new Set();
+    for (const tier of tiers || []) {
+      const reward = tier.reward;
+      if (!reward || !(tier.probability > 0) || !((tier.stock_remaining ?? tier.stock_total) > 0) ||
+          config.gameplay_rules?.disabled_prizes?.includes(tier.prize_id) || tierAvailability(tier,now,preview) !== 'available') continue;
+      const validity = tier.terms?.validity;
+      if (preview && validity?.mode === 'fixed' && !(expiryInstant(validity.at,config.time_window.timezone) > now)) continue;
+      const localized = matchLocaleInList(locale,Object.keys(tier.i18n || {}));
+      let name;
+      if (reward.type === 'product' || reward.type === 'coupon') {
+        if (!Number.isFinite(reward.value) || !reward.currency) continue;
+        const amount = formatCurrency(reward.value,reward.currency,locale);
+        name = reward.type === 'product' ? intro.product.replace('{amount}',amount) : t(locale,'coupon',{amount});
+      } else if (reward.type === 'gift' && localized) {
+        name = formatReward(reward,locale,{[locale]:tier.i18n[localized]});
+      } else name = formatReward(reward,locale);
+      labels.add(name);
+    }
+    const stateMessage = status === 'ended' ? 'ended' : status === 'not_started' ? 'notStarted' : !labels.size ? 'empty' : null;
+    box.querySelector('strong').textContent = stateMessage ? campaignText(locale,stateMessage) : intro.chance;
+    const list = box.querySelector('ul');
+    list.hidden = Boolean(stateMessage);
+    list.replaceChildren(...Array.from(labels,name => {
+      const item = document.createElement('li');
+      item.textContent = name;
+      return item;
+    }));
+  }
+
   function render() {
     const {locale, locales} = options, strings = copy(locale);
     const label = key => fittingText(locale,key) || fittingText('en',key);
@@ -258,8 +300,10 @@ export function createGuide({onClose, onLocale, onMediaStatus, fallbackNotice}) 
       else button.removeAttribute('aria-current');
     });
     const [heading,instructions] = chapterCopy()[step];
-    get('.guide-heading').textContent = heading;
-    get('.guide-instruction').textContent = instructions.replace('{reveal}',label('flipAll'));
+    dialog.classList.toggle('guide-first',step === 0);
+    get('.guide-heading').textContent = step === 0 ? strings.intro.title : heading;
+    get('.guide-instruction').textContent = step === 0 ? strings.intro.action : instructions.replace('{reveal}',label('flipAll'));
+    renderPrizes(strings.intro);
     updateControls();
   }
 

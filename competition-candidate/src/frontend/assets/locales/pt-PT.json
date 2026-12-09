@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Abre o teu pacote surpresa de moda",
+      "action": "Escolhe uma personagem, abre o pacote e vira as etiquetas para receberes o cartão com a avaliação do teu conjunto.",
+      "chance": "Prémios que podes ganhar",
+      "product": "Peça por {amount}"
+    },
     "title": "Como jogar",
     "back": "Voltar",
     "next": "Seguinte",
@@ -238,12 +244,9 @@
     "shareTo": "Partilhar em",
     "boostLinkLabel": "Ligação para convidar amigos",
     "previewInviteHint": "Ligação de exemplo. Após a publicação será criada uma ligação pessoal para contabilizar os convites.",
-    "sharedInstagram": "PNG descarregado, texto e ligação copiados. Cole numa publicação ou mensagem no Instagram.",
-    "sharedWhatsapp": "Texto e ligação copiados.",
-    "sharedFacebook": "Texto e ligação copiados.",
     "generateInvitePlaceholder": "Copie para gerar a sua ligação pessoal",
-    "socialHint": "Partilhe no Instagram, WhatsApp ou Facebook. Cada amigo conta após abrir o primeiro pacote.",
-    "localLink": "Endereço de teste local. Utilize o URL público no Instagram, WhatsApp ou Facebook.",
+    "socialHint": "Cada amigo conta após abrir o primeiro pacote.",
+    "localLink": "Endereço de teste local. Utilize a ligação pública da campanha para convidar amigos.",
     "previewChances": "Sorteios ilimitados nas odds publicadas",
     "previewCount": "Esta página: {draws} sorteios · {wins} vitórias",
     "pieceSaved": "Peça salva",

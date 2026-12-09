@@ -252,6 +252,7 @@ function fill(cfg){
   $('title-field').value=title(cfg,defLoc);$('period').value=cfg.limits.reset_period;
   $('limit').value=cfg.limits.per_user_draws;
   $('guide-enabled').checked=cfg.gameplay_rules?.onboarding===guideVersion;
+  $('show-campaign-title').checked=cfg.gameplay_rules?.show_campaign_title===true;
   $('locales').value=locales.join(', ');
   const choices=new Set([...(marketResearch.get(cfg.region)?.locales||[]),...locales]);
   $('supported-languages').replaceChildren(...[...choices].map(code=>new Option(localeLabel(code),code,false,locales.includes(code))));
@@ -278,6 +279,10 @@ function readForm(defaultLocale=$('default-locale').value){
     cfg.gameplay_rules??={};
     cfg.gameplay_rules.onboarding=guideVersion;
   }else if(cfg.gameplay_rules)delete cfg.gameplay_rules.onboarding;
+  if($('show-campaign-title').checked){
+    cfg.gameplay_rules??={};
+    cfg.gameplay_rules.show_campaign_title=true;
+  }else if(cfg.gameplay_rules)delete cfg.gameplay_rules.show_campaign_title;
   const pool=getPool();
   if(pool){cfg.gameplay_rules??={};cfg.gameplay_rules.product_pool=pool;}
   else if(cfg.gameplay_rules)delete cfg.gameplay_rules.product_pool;

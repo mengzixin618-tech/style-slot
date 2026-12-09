@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "コーデの福袋を開けよう",
+      "action": "キャラクターを選び、袋を開けてタグをめくると、コーデの講評カードがもらえます。",
+      "chance": "抽選で当たる特典",
+      "product": "対象商品を{amount}で購入"
+    },
     "title": "遊び方",
     "back": "前へ",
     "next": "次へ",
@@ -57,12 +63,9 @@
     "shareMore": "共有・カードを保存",
     "shareTo": "シェア先",
     "boostLinkLabel": "友達招待リンク",
-    "socialHint": "Instagram、WhatsApp、Facebookでシェアできます。友達が初めてパックを開くとカウントされます。",
-    "localLink": "このアドレスはテスト用です。Instagram、WhatsApp、Facebookでは公開URLを使ってください。",
+    "socialHint": "友達が初めてパックを開くとカウントされます。",
+    "localLink": "このアドレスはテスト用です。友達を招待するには公開キャンペーンのURLを使ってください。",
     "previewInviteHint": "プレビュー用のリンクです。公開後に招待を集計できる専用リンクが生成されます。",
-    "sharedInstagram": "PNGを保存し、文面とリンクをコピーしました。Instagramの投稿やDMに貼り付けられます。",
-    "sharedWhatsapp": "文面とリンクをコピーしました。",
-    "sharedFacebook": "文面とリンクをコピーしました。",
     "generateInvitePlaceholder": "コピーを押して専用リンクを生成",
     "copyInvite": "招待リンクをコピー",
     "inviteCopied": "招待リンクをコピーしました",

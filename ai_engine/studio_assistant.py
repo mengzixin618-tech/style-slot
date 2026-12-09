@@ -115,7 +115,7 @@ def assist(result, body, client=None):
                 result['model_summary'] = summary[:450]
         else:
             result['model_summary'] = summary[:240]
-    if (not config or intent != 'generate' or details.get('culture_intent')
+    if (not config or intent != 'generate' or details.get('culture_intent') or config.get('gameplay_rules',{}).get('show_campaign_title')
             or result.get('provenance', {}).get('copy')=='specified'):
         return result
     editorial = message.get('copy')

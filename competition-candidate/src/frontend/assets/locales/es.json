@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Abre un pack de moda sorpresa",
+      "action": "Elige un personaje, abre el pack y voltea las etiquetas para ver tu tarjeta con la reseña del look.",
+      "chance": "Premios que puedes ganar",
+      "product": "Prenda por {amount}"
+    },
     "title": "Cómo jugar",
     "back": "Atrás",
     "next": "Siguiente",
@@ -56,12 +62,9 @@
     "shareMore": "Compartir o guardar la tarjeta",
     "shareTo": "Compartir en",
     "boostLinkLabel": "Enlace para invitar a amigos",
-    "socialHint": "Comparte en Instagram, WhatsApp o Facebook. Cada amigo cuenta al abrir su primer paquete.",
-    "localLink": "Dirección de prueba local. Usa la URL pública en Instagram, WhatsApp o Facebook.",
+    "socialHint": "Cada amigo cuenta al abrir su primer paquete.",
+    "localLink": "Dirección de prueba local. Usa la URL pública de la campaña para invitar a tus amigos.",
     "previewInviteHint": "Enlace de ejemplo. Al publicar se generará un enlace personal que contabiliza las invitaciones.",
-    "sharedInstagram": "PNG descargado y texto y enlace copiados. Pégalos en una publicación o mensaje de Instagram.",
-    "sharedWhatsapp": "Texto y enlace copiados.",
-    "sharedFacebook": "Texto y enlace copiados.",
     "generateInvitePlaceholder": "Copia para generar tu enlace personal",
     "copyInvite": "Copiar enlace de invitación",
     "inviteCopied": "Enlace de invitación copiado",

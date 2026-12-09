@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Buka paket busana kejutan",
+      "action": "Pilih karakter, buka paket, lalu balik label untuk mendapatkan kartu ulasan gayamu.",
+      "chance": "Hadiah yang bisa kamu menangkan",
+      "product": "Item seharga {amount}"
+    },
     "title": "Cara bermain",
     "back": "Kembali",
     "next": "Lanjut",
@@ -238,12 +244,9 @@
     "shareTo": "Bagikan ke",
     "boostLinkLabel": "Tautan undangan teman",
     "previewInviteHint": "Contoh tautan pratinjau. Setelah dipublikasikan, tautan pribadi akan dibuat untuk menghitung undangan.",
-    "sharedInstagram": "PNG diunduh, teks dan tautan disalin. Tempel ke kiriman atau pesan Instagram.",
-    "sharedWhatsapp": "Teks dan tautan disalin.",
-    "sharedFacebook": "Teks dan tautan disalin.",
     "generateInvitePlaceholder": "Salin untuk membuat tautan pribadi",
-    "socialHint": "Bagikan di Instagram, WhatsApp, atau Facebook. Teman dihitung setelah membuka paket pertama.",
-    "localLink": "Alamat uji coba lokal. Gunakan URL kampanye publik di Instagram, WhatsApp, atau Facebook.",
+    "socialHint": "Teman dihitung setelah membuka paket pertama.",
+    "localLink": "Alamat uji lokal. Gunakan tautan kampanye publik untuk mengundang teman.",
     "previewChances": "Undian tak terbatas dengan peluang yang dipublikasikan",
     "previewCount": "Halaman ini: {draws} undian · {wins} kemenangan",
     "pieceSaved": "Potongan disimpan",

@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Apri il pacco moda a sorpresa",
+      "action": "Scegli un personaggio, apri il pacco e gira i cartellini per ricevere la scheda con il commento sul tuo look.",
+      "chance": "Premi in palio",
+      "product": "Capo a {amount}"
+    },
     "title": "Come si gioca",
     "back": "Indietro",
     "next": "Avanti",
@@ -238,12 +244,9 @@
     "shareTo": "Condividi su",
     "boostLinkLabel": "Link per invitare amici",
     "previewInviteHint": "Esempio di anteprima. Dopo la pubblicazione verrà creato il tuo link personale per conteggiare gli inviti.",
-    "sharedInstagram": "PNG scaricato, testo e link copiati. Incollali in un post o messaggio Instagram.",
-    "sharedWhatsapp": "Testo e link copiati.",
-    "sharedFacebook": "Testo e link copiati.",
     "generateInvitePlaceholder": "Copia per creare il tuo link personale",
-    "socialHint": "Condividi su Instagram, WhatsApp o Facebook. Ogni amico conta dopo aver aperto il primo pacco.",
-    "localLink": "Indirizzo di prova locale. Usa l’URL pubblico su Instagram, WhatsApp o Facebook.",
+    "socialHint": "Ogni amico conta dopo aver aperto il primo pacco.",
+    "localLink": "Indirizzo di prova locale. Usa il link pubblico della campagna per invitare gli amici.",
     "previewChances": "Tratti free alle probabilità pubblicate",
     "previewCount": "Questa pagina: {draws} tratti · {wins} vittorie",
     "pieceSaved": "Pezzo salvato",

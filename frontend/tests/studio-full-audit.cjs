@@ -242,12 +242,14 @@ async function run(){
 
     await group('copy');
     const english=ops.locator('#copy-fields [data-locale="'+en+'"]');
+    assert.equal(await ops.locator('#show-campaign-title').isChecked(),false);
     await english.locator('[name=title]').fill(title);
     await english.locator('[name=subtitle]').fill(subtitle);
     await english.locator('[name=cta]').fill(cta);
     const spanish=ops.locator('#copy-fields [data-locale="'+es+'"]');
     await spanish.locator('summary').click();
     await spanish.locator('[name=title]').fill('Armario de prueba');
+    await ops.check('#show-campaign-title');
     await group('theme');
     await ops.selectOption('[name=style]','夏日清透');
     const colors={'primary':'#314861','secondary':'#94a6b8','background':'#f0f5fb','text-color':'#18293b'};
@@ -355,6 +357,7 @@ async function run(){
     }))).json();
     assert.equal(state.remaining_chances,3);
     assert.equal(state.config.gameplay_rules.share_bonus_draws,2);
+    assert.equal(state.config.gameplay_rules.show_campaign_title,true);
     assert.equal(state.config.source_prompt,cfg.source_prompt);
     assert.deepEqual(state.config.gameplay_rules.product_pool,pool);
     assert.deepEqual(state.campaign_details.visual,{style:'夏日清透',primary:colors.primary,secondary:colors.secondary,
@@ -367,15 +370,20 @@ async function run(){
 
     await group('copy');
     await english.locator('[name=title]').fill('Studio audit version two');
+    await ops.uncheck('#show-campaign-title');
     await group('publish');
     await validate('#validate-draft');
     await frame.locator('#pack-view').waitFor();
     await publish();
+    await player.goto(liveUrl);
+    await player.locator('#campaign-offers:not([hidden]) .coupon-row').first().waitFor({state:'attached'});
+    assert(await player.locator('#draft-campaign-copy').isHidden());
     await group('publish');
     await ops.locator('#history-section > summary').click();
     await ops.click('#reload');
     await waitText(ops,'#ops-status','已重新载入');
     assert.equal(await english.locator('[name=title]').inputValue(),'Studio audit version two');
+    assert.equal(await ops.locator('#show-campaign-title').isChecked(),false);
     await ops.getByRole('button',{name:'选择回滚'}).click();
     await ops.click('#cancel');
     assert(await ops.locator('#rollback-box').isHidden());
@@ -383,6 +391,7 @@ async function run(){
     await ops.click('#rollback');
     await waitText(ops,'#ops-status','回滚成功');
     assert.equal(await english.locator('[name=title]').inputValue(),title);
+    assert.equal(await ops.locator('#show-campaign-title').isChecked(),true);
     await player.goto(liveUrl);
     await waitText(player,'#draft-campaign-title',title);
     assert.deepEqual(errors,[]);

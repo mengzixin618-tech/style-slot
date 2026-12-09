@@ -6,7 +6,7 @@ const packs={
   fr:{
     roundRecorded:'Votre résultat a été enregistré. Synchronisez pour charger la tenue.',syncRound:'Synchroniser la tenue',roundAwards:'Voir les lots obtenus',
     drawCost:'1 tirage',freeRibbon:'Essayage gratuit · Illimité',requestingRound:'Récupération du résultat…',tagsReady:'Les étiquettes sont prêtes. Retournez-les une par une ou toutes ensemble.',
-    copyInvite:'Copier le lien d’invitation',inviteCopied:'Lien d’invitation copié',socialHint:"Partagez sur Instagram, WhatsApp ou Facebook. Vos amis comptent après leur premier pack.",localLink:"Adresse de test locale. Utilisez l’adresse publique sur Instagram, WhatsApp ou Facebook.",
+    copyInvite:'Copier le lien d’invitation',inviteCopied:'Lien d’invitation copié',socialHint:"Vos amis comptent après leur premier pack.",localLink:"Adresse de test locale. Utilisez le lien public de la campagne pour inviter vos amis.",
     exitPreview:'Retour à l’activité',testDraw:'Tester le tirage',previewWin:'Lot du tirage de test',
     winHeading:'Vous avez gagné !',previewChances:'Tirages illimités aux probabilités publiées',previewCount:'Sur cette page : {draws} tirages · {wins} gains',
     freeStyling:'Composer ma tenue',stylingGuide:'Essayez des pièces de la garde-robe. Touchez « Retirer » sous le mannequin pour en enlever une.',
@@ -45,7 +45,7 @@ const packs={
   es:{
     roundRecorded:'Tu resultado se ha guardado. Sincroniza para cargar el conjunto.',syncRound:'Sincronizar conjunto',roundAwards:'Ver premios obtenidos',
     drawCost:'1 tirada',freeRibbon:'Prueba gratis · Ilimitada',requestingRound:'Solicitando el resultado…',tagsReady:'Ya puedes revelar las etiquetas una por una o todas a la vez.',
-    copyInvite:'Copiar enlace de invitación',inviteCopied:'Enlace de invitación copiado',socialHint:"Comparte en Instagram, WhatsApp o Facebook. Cada amigo cuenta al abrir su primer paquete.",localLink:"Dirección de prueba local. Usa la URL pública en Instagram, WhatsApp o Facebook.",
+    copyInvite:'Copiar enlace de invitación',inviteCopied:'Enlace de invitación copiado',socialHint:"Cada amigo cuenta al abrir su primer paquete.",localLink:"Dirección de prueba local. Usa la URL pública de la campaña para invitar a tus amigos.",
     exitPreview:'Volver a la actividad',testDraw:'Probar el sorteo',previewWin:'Premio de prueba',
     winHeading:'¡Has ganado!',previewChances:'Sorteos ilimitados con las probabilidades publicadas',previewCount:'En esta página: {draws} sorteos · {wins} premios',
     freeStyling:'Crea tu look',stylingGuide:'Pruébate prendas del armario. Pulsa «Quitar» debajo del modelo para quitarte una.',
@@ -82,7 +82,7 @@ const packs={
     drawCost:'1回分',freeRibbon:'無料試着 · 回数無制限',requestingRound:'今回の結果を取得中…',tagsReady:'タグを1枚ずつ、またはまとめてめくれます。',
     inviteProgress:'次の招待ボーナスまで {friends} / 3 人 · 本日の獲得 {bonus} / 2 回',carryBonus:'繰り越し {count} 回',
     shareLook:'コーデカードをシェア',inviteFriends:'友達を招待する',myRewards:'獲得した賞品',pointsUnit:'ポイント',redeemed:'引き換え済み（デモ）',redeemOffer:'アイテムを引き換える（デモ）',
-    copyInvite:'招待リンクをコピー',inviteCopied:'招待リンクをコピーしました',socialHint:"Instagram、WhatsApp、Facebookでシェアできます。友達が初めてパックを開くとカウントされます。",localLink:"このアドレスはテスト用です。Instagram、WhatsApp、Facebookでは公開URLを使ってください。",
+    copyInvite:'招待リンクをコピー',inviteCopied:'招待リンクをコピーしました',socialHint:"友達が初めてパックを開くとカウントされます。",localLink:"このアドレスはテスト用です。友達を招待するには公開キャンペーンのURLを使ってください。",
     exitPreview:'キャンペーンに戻る',testDraw:'試しに引く',previewWin:'お試し抽選の賞品',
     winHeading:'当選おめでとうございます！',previewChances:'回数無制限・設定された当選確率で抽選',previewCount:'このページ：抽選 {draws} 回・当選 {wins} 回',
     freeStyling:'自由にコーデ',stylingGuide:'ワードローブで試着。モデルの下の「外す」でアイテムを外せます。',
@@ -114,7 +114,7 @@ const packs={
   ar:{
     roundRecorded:'تم تسجيل نتيجتك. زامن لعرض أحدث إطلالة.',syncRound:'مزامنة الإطلالة',roundAwards:'عرض الجوائز المكتسبة',
     drawCost:'محاولة واحدة',freeRibbon:'تجربة مجانية · بلا حدود',requestingRound:'جارٍ طلب نتيجة هذه الجولة…',tagsReady:'البطاقات جاهزة. اكشفها واحدة تلو الأخرى أو كلها معًا.',
-    copyInvite:'نسخ رابط الدعوة',inviteCopied:'تم نسخ رابط الدعوة',socialHint:"شارك على Instagram أو WhatsApp أو Facebook. يُحتسب الصديق عند فتح أول حزمة.",localLink:"عنوان اختبار محلي. استخدم عنوان الحملة العام على Instagram أو WhatsApp أو Facebook.",
+    copyInvite:'نسخ رابط الدعوة',inviteCopied:'تم نسخ رابط الدعوة',socialHint:"يُحتسب الصديق عند فتح أول حزمة.",localLink:"هذا عنوان اختبار محلي. استخدم رابط الحملة العام لدعوة الأصدقاء.",
     exitPreview:'العودة إلى الحملة',testDraw:'تجربة السحب',previewWin:'جائزة السحب التجريبي',
     winHeading:'مبارك الفوز!',previewChances:'سحوبات غير محدودة وفق الاحتمالات المنشورة',previewCount:'في هذه الصفحة: {draws} سحوبات · {wins} مرات فوز',
     freeStyling:'نسّقي إطلالتك',stylingGuide:'جرّبي قطعًا من الخزانة. اضغطي على «خلع» أسفل العارضة لخلع إحداها.',
@@ -146,9 +146,6 @@ Object.assign(packs.fr,{
   shareTo:"Partager sur",
   boostLinkLabel:"Lien pour inviter des amis",
   previewInviteHint:"Exemple de prévisualisation. Le lien personnel qui comptabilise les invitations est créé après publication.",
-  sharedInstagram:"PNG téléchargé, légende et lien copiés. Collez-les dans une publication ou un message Instagram.",
-  sharedWhatsapp:"Légende et lien copiés.",
-  sharedFacebook:"Légende et lien copiés.",
   generateInvitePlaceholder:"Copiez pour créer votre lien personnel",
 });
 Object.assign(packs.es,{
@@ -156,9 +153,6 @@ Object.assign(packs.es,{
   shareTo:"Compartir en",
   boostLinkLabel:"Enlace para invitar a amigos",
   previewInviteHint:"Enlace de ejemplo. Al publicar se generará un enlace personal que contabiliza las invitaciones.",
-  sharedInstagram:"PNG descargado y texto y enlace copiados. Pégalos en una publicación o mensaje de Instagram.",
-  sharedWhatsapp:"Texto y enlace copiados.",
-  sharedFacebook:"Texto y enlace copiados.",
   generateInvitePlaceholder:"Copia para generar tu enlace personal",
 });
 Object.assign(packs.ja,{
@@ -166,9 +160,6 @@ Object.assign(packs.ja,{
   shareTo:"シェア先",
   boostLinkLabel:"友達招待リンク",
   previewInviteHint:"プレビュー用のリンクです。公開後に招待を集計できる専用リンクが生成されます。",
-  sharedInstagram:"PNGを保存し、文面とリンクをコピーしました。Instagramの投稿やDMに貼り付けられます。",
-  sharedWhatsapp:"文面とリンクをコピーしました。",
-  sharedFacebook:"文面とリンクをコピーしました。",
   generateInvitePlaceholder:"コピーを押して専用リンクを生成",
 });
 Object.assign(packs.ar,{
@@ -176,9 +167,6 @@ Object.assign(packs.ar,{
   shareTo:"مشاركة عبر",
   boostLinkLabel:"رابط دعوة الأصدقاء",
   previewInviteHint:"رابط للمعاينة فقط. بعد النشر يُنشأ رابط شخصي تُحتسب الدعوات من خلاله.",
-  sharedInstagram:"تم تنزيل PNG ونسخ النص والرابط. ألصقهما في منشور أو رسالة على Instagram.",
-  sharedWhatsapp:"تم نسخ النص والرابط.",
-  sharedFacebook:"تم نسخ النص والرابط.",
   generateInvitePlaceholder:"اضغط نسخ لإنشاء رابطك الشخصي",
 });
 const applications={

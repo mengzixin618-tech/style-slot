@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "開穿搭盲盒",
+      "action": "選角色，開包翻牌，收下你的穿搭點評卡。",
+      "chance": "本場有機會抽到",
+      "product": "以 {amount} 選購指定單品"
+    },
     "title": "新手指南",
     "back": "上一步",
     "next": "下一步",
@@ -238,12 +244,9 @@
     "shareTo": "分享到社群",
     "boostLinkLabel": "好友助力連結",
     "previewInviteHint": "這是預覽範例。活動發布後會產生可計次的專屬邀請連結。",
-    "sharedInstagram": "已下載 PNG 並複製文案和連結，可貼到 Instagram 貼文或私訊。",
-    "sharedWhatsapp": "已複製文案和助力連結。",
-    "sharedFacebook": "已複製文案和助力連結。",
     "generateInvitePlaceholder": "點擊複製以產生專屬連結",
-    "socialHint": "可分享至 Instagram、WhatsApp 或 Facebook。好友首次開包後計入助力。",
-    "localLink": "這是本機測試網址，請用公開活動網址在 Instagram、WhatsApp 或 Facebook 邀請好友。",
+    "socialHint": "好友首次開包後計入助力。",
+    "localLink": "這是本機測試網址，請用公開活動連結邀請好友。",
     "previewChances": "以公布的機率無限抽獎",
     "previewCount": "此頁面：{draws}次抽獎 · {wins}次中獎",
     "pieceSaved": "設計保存",

@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Magbukas ng surprise fashion pack",
+      "action": "Pumili ng karakter, buksan ang pack at baligtarin ang mga tag para makuha ang card na may komento sa porma mo.",
+      "chance": "Mga premyong puwedeng mapanalunan",
+      "product": "Item sa halagang {amount}"
+    },
     "title": "Paano maglaro",
     "back": "Bumalik",
     "next": "Susunod",
@@ -239,12 +245,9 @@
     "shareTo": "Ibahagi sa",
     "boostLinkLabel": "Link para mag-imbita ng kaibigan",
     "previewInviteHint": "Halimbawang link ng preview. Pag nailathala, gagawa ng personal na link na nagbibilang ng mga imbitasyon.",
-    "sharedInstagram": "Na-download ang PNG at nakopya ang mensahe at link. I-paste sa post o mensahe sa Instagram.",
-    "sharedWhatsapp": "Nakopya ang mensahe at link.",
-    "sharedFacebook": "Nakopya ang mensahe at link.",
     "generateInvitePlaceholder": "Kopyahin para gumawa ng personal na link",
-    "socialHint": "Ibahagi sa Instagram, WhatsApp o Facebook. Mabibilang ang kaibigan matapos buksan ang unang pack.",
-    "localLink": "Lokal na pangsubok na address. Gamitin ang pampublikong URL sa Instagram, WhatsApp o Facebook.",
+    "socialHint": "Mabibilang ang kaibigan matapos buksan ang unang pack.",
+    "localLink": "Lokal na address para sa pagsubok. Gamitin ang pampublikong link ng kampanya para mag-imbita.",
     "previewChances": "Walang limitasyong bunot gamit ang nakasaad na tsansa",
     "previewCount": "Sa pahinang ito: {draws} bunot · {wins} panalo",
     "pieceSaved": "Na-save ang item",

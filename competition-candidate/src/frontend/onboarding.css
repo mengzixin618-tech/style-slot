@@ -30,6 +30,11 @@ dialog.onboarding {
 .guide-steps [aria-current=step]{font-weight:700}
 .onboarding h2{font-size:clamp(21px,3vw,32px);font-weight:700;line-height:1.18;margin:18px 0 8px;overflow-wrap:anywhere}
 .guide-instruction{margin:0;line-height:1.55}
+.guide-prizes{margin-block-start:10px;padding:9px 12px;background:var(--guide-wash);border-inline-start:2px solid var(--guide-ink);font-size:13px;line-height:1.45}
+.guide-prizes strong{display:block}
+.guide-prizes ul{display:flex;flex-wrap:wrap;gap:3px 6px;list-style:none;padding:0;margin:4px 0 0}
+.guide-prizes li{max-width:100%;overflow-wrap:anywhere;unicode-bidi:isolate}
+.guide-prizes li:not(:last-child)::after{content:' ·';color:var(--guide-muted)}
 .guide-media{display:grid;gap:10px;justify-self:center;width:100%;min-width:0;touch-action:pan-y}
 .guide-media[data-layout=split]{
  --clip-budget:calc(100dvh - 272px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -54,6 +59,7 @@ dialog.onboarding {
  .guide-steps button{flex:1;min-height:40px}
  .onboarding h2{font-size:21px;margin:7px 0 3px}.guide-instruction{font-size:14px}
  .guide-media{width:min(100%,calc(max(220px,100dvh - 240px)*4/7))}
+ .guide-first .guide-media{width:min(100%,calc(max(150px,100dvh - 365px)*4/7))}
  .guide-clip-frame{aspect-ratio:4/7}
  .guide-media[data-layout=split]{
    --clip-budget:calc(100dvh - 328px - env(safe-area-inset-top) - env(safe-area-inset-bottom));

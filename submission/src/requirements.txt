@@ -1,2 +1,0 @@
-# Runtime uses Python standard library; IANA zones need tzdata on Windows.
-tzdata==2026.6

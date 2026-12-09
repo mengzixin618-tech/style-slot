@@ -24,6 +24,22 @@ class OperationsTest(unittest.TestCase):
         self.engine = Engine(':memory:', default, Catalog(), clock=lambda: self.now)
         self.addCleanup(self.engine.db.close)
 
+    def test_generated_campaign_title_requires_operator_opt_in(self):
+        prompt = {'market': 'US', 'intent': 'generate', 'input_text': '创建五档奖池'}
+        draft = compose(prompt, self.now)
+        config = draft['config']
+        locale = config['default_locale']
+        self.assertTrue(config['copy'][locale]['title'])
+        self.assertNotIn('show_campaign_title', config['gameplay_rules'])
+        config['copy'][locale]['title'] = 'Operator wardrobe'
+        config['gameplay_rules']['show_campaign_title'] = True
+        baseline = {**prompt, 'baseline': True, 'config': config, 'details': draft['details']}
+        generated = compose(baseline, self.now)['config']
+        self.assertNotIn('show_campaign_title', generated['gameplay_rules'])
+        retained = compose({**baseline, 'manual_fields': ['copy']}, self.now)['config']
+        self.assertIs(retained['gameplay_rules']['show_campaign_title'], True)
+        self.assertEqual(retained['copy'][locale]['title'], 'Operator wardrobe')
+
     def test_commercial_calendar(self):
         for year,day in ((2024,29),(2025,28),(2026,27),(2027,26),(2028,24)):
             with self.subTest(year=year):

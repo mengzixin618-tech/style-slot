@@ -21,7 +21,7 @@ LANGUAGES = {
 }
 MARKET_RULES = {'FR': ['L1','L2','L3'], 'CA': ['L4','L12'], 'AU': ['L5'], 'JP': ['L6'],
                 'GB': ['L7'], 'SG': ['L8'], 'SA': ['L9'], 'PH': ['L10'], 'BR': ['L11']}
-SPECIAL = {'MX': ['E1','E9'], 'FR': ['E2'], 'JP': ['E3','H3'], 'CL': ['E4','E5'],
+SPECIAL = {'JP': ['H3'], 'CL': ['E4','E5'],
            'ID': ['E6'], 'KR': ['E7','H5'], 'VN': ['E8','H6'], 'AU': ['E10'], 'GB': ['H2'],
            'TH': ['H4'], 'IL': ['H7'], 'MA': ['H8'], 'SE': ['H9']}
 FR_PRICE = 'https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/annonces-de-reduction-de-prix-ce-que-vous-devez-savoir'

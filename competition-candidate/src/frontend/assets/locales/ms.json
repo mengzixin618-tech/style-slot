@@ -1,5 +1,11 @@
 {
   "guide": {
+    "intro": {
+      "title": "Buka pek fesyen kejutan",
+      "action": "Pilih watak, buka pek dan balikkan tag untuk mendapatkan kad ulasan gaya anda.",
+      "chance": "Hadiah yang boleh dimenangi",
+      "product": "Item berharga {amount}"
+    },
     "title": "Cara bermain",
     "back": "Kembali",
     "next": "Seterusnya",
@@ -238,12 +244,9 @@
     "shareTo": "Kongsi ke",
     "boostLinkLabel": "Pautan jemputan rakan",
     "previewInviteHint": "Pautan contoh pratonton. Selepas diterbitkan, pautan peribadi akan dijana untuk mengira jemputan.",
-    "sharedInstagram": "PNG dimuat turun, teks dan pautan disalin. Tampal pada hantaran atau mesej Instagram.",
-    "sharedWhatsapp": "Teks dan pautan disalin.",
-    "sharedFacebook": "Teks dan pautan disalin.",
     "generateInvitePlaceholder": "Salin untuk menjana pautan peribadi",
-    "socialHint": "Kongsi di Instagram, WhatsApp atau Facebook. Rakan dikira selepas membuka pek pertama.",
-    "localLink": "Alamat ujian setempat. Gunakan URL kempen awam di Instagram, WhatsApp atau Facebook.",
+    "socialHint": "Rakan dikira selepas membuka pek pertama.",
+    "localLink": "Alamat ujian setempat. Gunakan pautan kempen awam untuk menjemput rakan.",
     "previewChances": "Undian tidak terbatas dengan peluang yang diterbitkan",
     "previewCount": "Halaman ini: {draws} undian · {wins} kemenangan",
     "pieceSaved": "Potongan disimpan",
