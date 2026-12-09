@@ -50,14 +50,14 @@
     "no_prize": {
       "i18n": {
         "pt": {
-          "text": "Não foi desta vez, fique de olho nas próximas oportunidades."
+          "text": "Não foi desta vez, fique de olho nas próximas ações."
         }
       }
     },
     "copy": {
       "pt": {
-        "title": "Aniversário de comemoração",
-        "subtitle": "Monte seu grupo de 3 e participe",
+        "title": "Aniversário BR: Monte seu grupo e ganhe",
+        "subtitle": "Forme um grupo de 3 pessoas e participe do sorteio",
         "cta": "Participar agora",
         "rules": "Participe dentro do período do evento para concorrer a cupons limitados."
       }

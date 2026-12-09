@@ -1,0 +1,54 @@
+{
+  "tool_version": "O4-submission-check-1.3",
+  "mode": "full",
+  "inputs_checked": true,
+  "pass": false,
+  "counts": {
+    "error": 3,
+    "warning": 4
+  },
+  "findings": [
+    {
+      "level": "error",
+      "code": "E-SUB-FIELD",
+      "file": "submission.json",
+      "message": "team 必须填写（非空字符串）"
+    },
+    {
+      "level": "error",
+      "code": "E-SUB-FIELD",
+      "file": "submission.json",
+      "message": "deliverables.report 必须填写（非空字符串）"
+    },
+    {
+      "level": "error",
+      "code": "E-SUB-FIELD",
+      "file": "submission.json",
+      "message": "deliverables.video 必须填写（非空字符串）"
+    },
+    {
+      "level": "warning",
+      "code": "W-EVID-MISSING",
+      "file": "evidence.json",
+      "message": "CX-E03 没有证据，评委按 0 分计"
+    },
+    {
+      "level": "warning",
+      "code": "W-EVID-MISSING",
+      "file": "evidence.json",
+      "message": "CX-E09 没有证据，评委按 0 分计"
+    },
+    {
+      "level": "warning",
+      "code": "W-EVID-MISSING",
+      "file": "evidence.json",
+      "message": "CX-E10 没有证据，评委按 0 分计"
+    },
+    {
+      "level": "warning",
+      "code": "W-EVID-MISSING",
+      "file": "evidence.json",
+      "message": "CR-02 没有证据，评委按 0 分计"
+    }
+  ]
+}

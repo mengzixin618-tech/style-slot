@@ -391,7 +391,10 @@ def _detect_explicit_from_text(input_text: str, llm_explicit: Dict[str, Any]) ->
         exp["per_user_wins"] = False
 
     # 校准 timezone：只有原文出现具体城市时间或时区词才算明说
-    city_hit = any(re.search(re.escape(k) + r"(?!站|元|币|券)", input_text) for k in CITY_TIMEZONE_MAP) or bool(
+    # A city-state can identify a market or a currency without specifying a clock.
+    market_names = {site["name_zh"].removesuffix("站") for site in STANDARD_SITES.values()}
+    city_hit = any(re.search(re.escape(k) + (r"\s*(?:当地|时间|时区)" if k in market_names else ""), input_text)
+                   for k in CITY_TIMEZONE_MAP) or bool(
         re.search(r"UTC|GMT|[A-Za-z]+/[A-Za-z_]+", input_text)
     )
     exp["timezone"] = city_hit or bool(exp.get("timezone") and re.search(r"时间|当地|local time|时区", input_text, re.I))
@@ -1071,6 +1074,8 @@ class AIConfigService:
                     nl = _normalize_locale_tag(str(l_item), site_locales)
                     if nl not in new_locs:
                         new_locs.append(nl)
+                if set(new_locs) == set(base_locales):
+                    new_locs = list(base_locales)
                 new_cfg["locales"] = new_locs
                 new_cfg["default_locale"] = main_locale if main_locale in new_locs else new_locs[0]
             elif base_config.get("gameplay_rules",{}).get("prize_system")=="v1.1":
@@ -1111,7 +1116,7 @@ class AIConfigService:
         tz_hint_p = t_patch.get("timezone_hint")
 
         keep_time_unchanged = bool(re.search(
-            r"(?:时间|起止时刻|档期)(?:和次数|与次数|窗口)?(?:严格|仍然|保持|原样|全部|照旧|不动|保留|不变)*"
+            r"(?:时间(?:窗口)?|起止时刻|档期)(?:和次数|与次数)?(?:严格|仍然|保持|原样|全部|照旧|不动|保留|不变)*"
             r"(?:不变|不动|保留|照旧)|(?:沿用|保留)(?:原有|原|全部)?(?:时间|起止时刻|档期)",
             input_text)) and not re.search(r"\d+\s*月\s*\d+", input_text)
         cur_tw = new_cfg["time_window"]

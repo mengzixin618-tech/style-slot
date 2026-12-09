@@ -6,9 +6,9 @@
 
 | 项目 | 通过/计数 | 估分 |
 |---|---:|---:|
-| AI-01 | 122/122 | 12.00/12 |
+| AI-01 | 116/116 | 12.00/12 |
 | AI-02 | 12/12 | 4.00/4 |
-| AI-03 | 8/8 | 2.00/2 |
+| AI-03 | 12/12 | 2.00/2 |
 | AI-04 | 4/4 | 5.00/5 |
 | AI-05 | 2/2 | 2.00/2 |
 
@@ -16,6 +16,20 @@
 
 ## 失分和快照缺口
 
+本轮未发现失分，快照通过。
+
+## 各生成任务准确率
+
+| 题号 | 正确/总数 | 准确率 |
+|---|---:|---:|
+| G01 | 18/18 | 100.0% |
+| G02 | 16/16 | 100.0% |
+| G03 | 9/9 | 100.0% |
+| G04 | 15/15 | 100.0% |
+| G05 | 10/10 | 100.0% |
+| G06 | 12/12 | 100.0% |
+| G07 | 16/16 | 100.0% |
+| G08 | 20/20 | 100.0% |
 
 ## 生成类逐槽位核对
 
@@ -45,7 +59,6 @@
 | G02 | time_window.end | "12-12" | "2026-12-12T23:59:59+09:00" | ✓ |
 | G02 | limits.per_user_draws | 1 | 1 | ✓ |
 | G02 | locales | ["ja"] | ["ja"] | ✓ |
-| G02 | default_locale | "ja" | "ja" | ✓ |
 | G02 | limits.reset_period | "none" | "none" | ✓ |
 | G02 | tiers.length | 2 | 2 | ✓ |
 | G02 | gameplay_rules.checkin_days_required | 7 | 7 | ✓ |
@@ -71,7 +84,6 @@
 | G04 | time_window.end | "12-07" | "2026-12-07T23:59:59-03:00" | ✓ |
 | G04 | limits.per_user_draws | 1 | 1 | ✓ |
 | G04 | locales | ["pt"] | ["pt"] | ✓ |
-| G04 | default_locale | "pt" | "pt" | ✓ |
 | G04 | limits.per_user_wins | null | null | ✓ |
 | G04 | time_window.timezone | "America/Sao_Paulo" | "America/Sao_Paulo" | ✓ |
 | G04 | tiers.length | 1 | 1 | ✓ |
@@ -87,7 +99,6 @@
 | G05 | time_window.end | "06-21" | "2026-06-21T23:59:59+10:00" | ✓ |
 | G05 | limits.per_user_draws | 5 | 5 | ✓ |
 | G05 | locales | ["en"] | ["en"] | ✓ |
-| G05 | default_locale | "en" | "en" | ✓ |
 | G05 | limits.reset_period | "none" | "none" | ✓ |
 | G05 | limits.per_user_wins | null | null | ✓ |
 | G05 | time_window.timezone | "Australia/Sydney" | "Australia/Sydney" | ✓ |
@@ -98,7 +109,6 @@
 | G06 | time_window.end | "12-31" | "2026-12-31T23:59:59+00:00" | ✓ |
 | G06 | limits.per_user_draws | 1 | 1 | ✓ |
 | G06 | locales | ["en"] | ["en"] | ✓ |
-| G06 | default_locale | "en" | "en" | ✓ |
 | G06 | limits.reset_period | "none" | "none" | ✓ |
 | G06 | gameplay_rules.invite_required | 3 | 3 | ✓ |
 | G06 | tiers[0].reward.type | "coupon" | "coupon" | ✓ |
@@ -111,7 +121,6 @@
 | G07 | time_window.end | "12-10" | "2026-12-10T23:59:59+08:00" | ✓ |
 | G07 | limits.per_user_draws | 1 | 1 | ✓ |
 | G07 | locales | ["en"] | ["en"] | ✓ |
-| G07 | default_locale | "en" | "en" | ✓ |
 | G07 | limits.reset_period | "none" | "none" | ✓ |
 | G07 | limits.per_user_wins | null | null | ✓ |
 | G07 | tiers.length | 2 | 2 | ✓ |
@@ -128,7 +137,6 @@
 | G08 | time_window.end | "08-20" | "2026-08-20T23:59:59-06:00" | ✓ |
 | G08 | limits.per_user_draws | 1 | 1 | ✓ |
 | G08 | locales | ["es"] | ["es"] | ✓ |
-| G08 | default_locale | "es" | "es" | ✓ |
 | G08 | limits.reset_period | "daily" | "daily" | ✓ |
 | G08 | limits.per_user_wins | 1 | 1 | ✓ |
 | G08 | tiers.length | 3 | 3 | ✓ |

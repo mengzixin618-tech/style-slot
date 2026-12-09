@@ -1,5 +1,5 @@
 """Bound each outgoing request, including transport failures and JSON retries."""
-import argparse, json, os, sqlite3, sys
+import argparse, json, sqlite3, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -8,6 +8,7 @@ sys.path.insert(0,str(root))
 from ai_engine.eval_runner import run_evaluation_suite
 from ai_engine.llm_client import DeepSeekClient, LLMProviderError
 dbpath = root / "tmp/rubric/calls.db"
+dbpath.parent.mkdir(parents=True,exist_ok=True)
 with sqlite3.connect(dbpath) as db:
     db.execute("CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, phase TEXT, task TEXT, started TEXT DEFAULT CURRENT_TIMESTAMP)")
 

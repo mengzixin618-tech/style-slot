@@ -3,9 +3,9 @@
   "input_text": "英国站新年倒计时做一个好友助力活动，邀请满 3 个好友助力才能抽一次奖，奖品是 20 英镑券共 400 张，每人整场 1 次机会，活动从 12 月 26 日到 12 月 31 日，英语。",
   "calls": [
     {
-      "called_at": "2026-12-09T13:44:41+08:00",
+      "called_at": "2026-12-09T14:02:38+08:00",
       "model": "deepseek-flash",
-      "raw_output": "{\"decision\":\"generated\",\"regions_mentioned\":[\"GB\"],\"event_node\":\"新年倒计时\",\"gameplay\":\"assist\",\"locales\":[\"en\"],\"default_locale\":\"en\",\"start_date\":\"2026-12-26\",\"end_date\":\"2026-12-31\",\"timezone_hint\":\"Europe/London\",\"limits\":{\"per_user_draws\":1,\"per_user_wins\":null,\"reset_period\":\"none\"},\"gameplay_rules\":{\"invite_required\":3},\"tiers\":[{\"stock_total\":400,\"probability\":null,\"reward\":{\"type\":\"coupon\",\"value\":20},\"name_by_locale\":{\"en\":\"£20 Coupon\"}}],\"explicit\":{\"locales\":true,\"default_locale\":true,\"dates\":true,\"timezone\":true,\"per_user_draws\":true,\"per_user_wins\":false,\"reset_period\":false,\"tiers_reward\":true,\"tiers_stock\":true,\"tiers_probability\":false,\"checkin_days_required\":false,\"group_size\":false,\"invite_required\":true},\"explicit_tier_count\":1,\"tier_order_assumed\":false,\"copy_by_locale\":{\"en\":{\"title\":\"New Year Countdown\",\"subtitle\":\"Invite friends to unlock your draw\",\"cta\":\"Invite Friends\",\"rules\":\"Invite 3 friends to help and earn one draw chance.\",\"no_prize_text\":\"No prize this time. Better luck next time!\"}},\"theme\":{\"primary_color\":\"#1F3A93\",\"accent_color\":\"#F5C518\"}}"
+      "raw_output": "{\"decision\":\"generated\",\"regions_mentioned\":[\"GB\"],\"event_node\":\"新年倒计时\",\"gameplay\":\"assist\",\"locales\":[\"en\"],\"default_locale\":\"en\",\"start_date\":\"2026-12-26\",\"end_date\":\"2026-12-31\",\"timezone_hint\":\"Europe/London\",\"limits\":{\"per_user_draws\":1,\"per_user_wins\":null,\"reset_period\":\"none\"},\"gameplay_rules\":{\"invite_required\":3},\"tiers\":[{\"stock_total\":400,\"probability\":null,\"reward\":{\"type\":\"coupon\",\"value\":20},\"name_by_locale\":{\"en\":\"£20 Coupon\"}}],\"explicit\":{\"locales\":true,\"default_locale\":true,\"dates\":true,\"timezone\":true,\"per_user_draws\":true,\"per_user_wins\":false,\"reset_period\":false,\"tiers_reward\":true,\"tiers_stock\":true,\"tiers_probability\":false,\"checkin_days_required\":false,\"group_size\":false,\"invite_required\":true},\"explicit_tier_count\":1,\"tier_order_assumed\":false,\"copy_by_locale\":{\"en\":{\"title\":\"New Year Countdown\",\"subtitle\":\"Invite friends to unlock your draw\",\"cta\":\"Invite Friends\",\"rules\":\"Invite 3 friends to help and unlock one draw.\",\"no_prize_text\":\"No prize this time. Try again!\"}},\"theme\":{\"primary_color\":\"#C8102E\",\"secondary_color\":\"#FFD700\"}}"
     }
   ],
   "validation": {
@@ -13,5 +13,5 @@
     "errors": []
   },
   "output_file": "eval_outputs/G06.json",
-  "output_sha256": "dcb232ea82e06512b53b9788af4583b344e8412a50cdc8dfc30bc04f66de60e2"
+  "output_sha256": "c1d8780a36e2b8516d4ada097460491386f53ffa46d1807bd49b45fe7b820a86"
 }

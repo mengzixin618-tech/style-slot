@@ -153,6 +153,7 @@ def assumption_matches(cfg, path, text):
 
 def copy_checks(cfg):
     rewards = [t["reward"] for t in cfg["tiers"]]
+    allowed_kinds = {r["type"] for r in rewards}
     lexicon = {
         "free_shipping": r"free shipping|免邮|送料無料|frete grátis|envío gratis",
         "points": r"\bpoints?\b|积分|ポイント|\bpuntos\b|\bpontos\b",
@@ -177,6 +178,11 @@ def copy_checks(cfg):
             if types and reward["type"] not in types:
                 yield path, reward["type"], s
         else:
+            mentions = {kind for kind, pattern in lexicon.items() if re.search(pattern, s, re.I)}
+            if "free_shipping" in mentions:
+                mentions.discard("coupon")
+            if mentions - allowed_kinds:
+                yield path, sorted(allowed_kinds), s
             for m in re.finditer(r"(?:(USD|EUR|GBP|BRL|SGD|MXN|AUD|JPY|SAR|R\$|A\$|S\$|MX\$|[$£€])\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(USD|EUR|GBP|BRL|SGD|MXN|AUD|JPY|SAR|积分|points?\b|puntos\b|ポイント))", s, re.I):
                 unit = (m[1] or m[4]).upper()
                 unit = {"R$":"BRL","A$":"AUD","S$":"SGD","MX$":"MXN"}.get(unit,unit)
@@ -210,6 +216,8 @@ def evaluate(tid, out, spec, base=None):
         passed = same(path, actual, expected) if ok is None else bool(ok)
         edited = any(covers(e, path) for e in edits)
         rows.append((item, tid, path, expected, actual, passed and not edited))
+    if not isinstance(cfg,dict):
+        cfg={}
     if "issue" in spec:
         check("AI-05", "status", spec["status"], out.get("status"))
         issue = spec["issue"]
@@ -230,6 +238,25 @@ def evaluate(tid, out, spec, base=None):
         v = validate_config(cfg)
         for issue in v["issues"]:
             check("AI-02", issue["path"], issue["message"], value(cfg, issue["path"]), False)
+        def language_keys(obj, path=""):
+            if isinstance(obj, dict):
+                for k,vv in obj.items():
+                    child=f"{path}.{k}" if path else k
+                    if k in ("i18n","copy") and isinstance(vv,dict):
+                        for loc in vv:
+                            if loc not in cfg.get("locales",[]):
+                                check("AI-02",child+"."+loc,cfg.get("locales"),loc,False)
+                    language_keys(vv,child)
+            elif isinstance(obj,list):
+                for i,vv in enumerate(obj):
+                    language_keys(vv,f"{path}[{i}]")
+        language_keys(cfg)
+        site=SITES.get(ALIASES.get(str(cfg.get("region","")).upper(),""))
+        if site:
+            for i,t in enumerate(cfg.get("tiers",[])):
+                r=t.get("reward",{})
+                if r.get("type") in ("coupon","product"):
+                    check("AI-02",f"tiers[{i}].reward.currency",site["currency"],r.get("currency"))
         minimal = export_minimal_config(cfg)
         check("AI-02", "export", "最小格式", list(minimal), all(k in minimal for k in ("activity_id","per_user_draws","per_user_wins","tiers","time_window")) and all(k in minimal["time_window"] for k in ("start","end")) and bool(minimal["tiers"]) and all({"prize_id","stock_total","probability"}<=t.keys() for t in minimal["tiers"]))
         if sum(Decimal(str(t["probability"])) for t in cfg["tiers"])>1:
@@ -337,6 +364,14 @@ def main():
         if not ok:
             folder="stats_snapshots" if item=="OPS-05" else "eval_outputs"
             lines.append(f"- {item} · {folder}/{tid}{'_before/after' if item=='OPS-05' else ''}.json · {path} · 期望 {show(e)} · 实际 {show(a)}")
+    if all(r[-1] for r in rows):
+        lines.append("本轮未发现失分，快照通过。")
+    lines+=["","## 各生成任务准确率","","| 题号 | 正确/总数 | 准确率 |","|---|---:|---:|"]
+    for tid in key:
+        group=[r for r in rows if r[0]=="AI-01" and r[1]==tid]
+        if group:
+            passed=sum(r[-1] for r in group)
+            lines.append(f"| {tid} | {passed}/{len(group)} | {passed/len(group):.1%} |")
     lines+=["","## 生成类逐槽位核对","","| 题号 | 字段 | 期望 | 实际 | 结果 |","|---|---|---|---|---|"]
     for item,tid,path,e,a,ok in rows:
         if item=="AI-01":
