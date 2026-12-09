@@ -1,0 +1,17 @@
+{
+  "task_id": "G03",
+  "input_text": "给美国站做一个黑五刮刮卡，奖品分三档：50 美元券 100 张、10 美元券 500 张、免邮券 2000 张，每人每天刮 2 次，每人最多中 1 次，活动从 11 月 27 日零点到 11 月 30 日结束，纽约时间。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T13:33:19+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\n  \"decision\": \"generated\",\n  \"regions_mentioned\": [\"US\"],\n  \"event_node\": \"黑五\",\n  \"gameplay\": \"scratch\",\n  \"locales\": [],\n  \"default_locale\": null,\n  \"start_date\": \"2026-11-27T00:00:00\",\n  \"end_date\": \"2026-11-30\",\n  \"timezone_hint\": \"纽约时间\",\n  \"limits\": {\n    \"per_user_draws\": 2,\n    \"per_user_wins\": 1,\n    \"reset_period\": \"daily\"\n  },\n  \"gameplay_rules\": {},\n  \"tiers\": [\n    {\n      \"prize_id\": \"T1_COUPON_50\",\n      \"probability\": null,\n      \"stock_total\": 100,\n      \"reward\": {\"type\": \"coupon\", \"value\": 50, \"min_spend\": null},\n      \"name_by_locale\": {\"en\": \"50 USD Coupon\"}\n    },\n    {\n      \"prize_id\": \"T2_COUPON_10\",\n      \"probability\": null,\n      \"stock_total\": 500,\n      \"reward\": {\"type\": \"coupon\", \"value\": 10, \"min_spend\": null},\n      \"name_by_locale\": {\"en\": \"10 USD Coupon\"}\n    },\n    {\n      \"prize_id\": \"T3_FREE_SHIPPING\",\n      \"probability\": null,\n      \"stock_total\": 2000,\n      \"reward\": {\"type\": \"free_shipping\", \"value\": 1, \"min_spend\": null},\n      \"name_by_locale\": {\"en\": \"Free Shipping Coupon\"}\n    }\n  ],\n  \"explicit\": {\n    \"locales\": false,\n    \"default_locale\": false,\n    \"dates\": true,\n    \"timezone\": true,\n    \"per_user_draws\": true,\n    \"reset_period\": true,\n    \"per_user_wins\": true,\n    \"tiers_reward\": true,\n    \"tiers_probability\": false,\n    \"tiers_stock\": true,\n    \"explicit_tier_count\": 3,\n    \"tier_order_assumed\": false,\n    \"checkin_days_required\": false,\n    \"group_size\": false,\n    \"invite_required\": false\n  },\n  \"copy_by_locale\": {\n    \"en\": {\n      \"title\": \"Black Friday Scratch & Win\",\n      \"subtitle\": \"Scratch to reveal your Black Friday surprise\",\n      \"cta\": \"Scratch Now\",\n      \"rules\": \"Scratch the card to see if you've won. Prizes are limited and available while supplies last. Each eligible user can participate according to the campaign settings.\",\n      \"no_prize_text\": \"No prize this time — thanks for playing! Come back for more chances.\"\n    }\n  },\n  \"theme\": {\n    \"style\": \"festive-bold\",\n    \"primary\": \"#1F4E78\",\n    \"secondary\": \"#D97706\",\n    \"background\": \"#FFFBF5\",\n    \"text\": \"#1B1B1B\"\n  },\n  \"issues\": [],\n  \"questions\": []\n}"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "output_file": "eval_outputs/G03.json",
+  "output_sha256": "c836db743d4d8c0625b98bcd8ec26de4523c304593e19fbaee8815286fdb6825"
+}

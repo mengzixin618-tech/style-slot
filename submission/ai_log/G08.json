@@ -1,0 +1,17 @@
+{
+  "task_id": "G08",
+  "input_text": "墨西哥站返校季做一个惊喜盲盒，每人每天可以开 1 个，整场最多中 1 次，奖品分三档从高到低：100 墨西哥比索券 150 张、30 比索券 600 张、积分 200 点共 3000 份，活动从 8 月 10 日到 8 月 20 日，西班牙语。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T13:33:23+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\n  \"decision\": \"generated\",\n  \"regions_mentioned\": [\"MX\"],\n  \"event_node\": \"返校季\",\n  \"gameplay\": \"mystery_box\",\n  \"locales\": [\"es\"],\n  \"default_locale\": \"es\",\n  \"start_date\": \"2026-08-10\",\n  \"end_date\": \"2026-08-20\",\n  \"timezone_hint\": null,\n  \"limits\": {\n    \"per_user_draws\": 1,\n    \"per_user_wins\": 1,\n    \"reset_period\": \"daily\"\n  },\n  \"gameplay_rules\": {},\n  \"tiers\": [\n    {\n      \"prize_id\": \"T1_COUPON_100\",\n      \"probability\": null,\n      \"stock_total\": 150,\n      \"reward\": {\"type\": \"coupon\", \"value\": 100, \"min_spend\": null},\n      \"name_by_locale\": {\"es\": \"Cupón de 100 pesos\"}\n    },\n    {\n      \"prize_id\": \"T2_COUPON_30\",\n      \"probability\": null,\n      \"stock_total\": 600,\n      \"reward\": {\"type\": \"coupon\", \"value\": 30, \"min_spend\": null},\n      \"name_by_locale\": {\"es\": \"Cupón de 30 pesos\"}\n    },\n    {\n      \"prize_id\": \"T3_POINTS_200\",\n      \"probability\": null,\n      \"stock_total\": 3000,\n      \"reward\": {\"type\": \"points\", \"value\": 200, \"min_spend\": null},\n      \"name_by_locale\": {\"es\": \"200 puntos\"}\n    }\n  ],\n  \"explicit\": {\n    \"locales\": true,\n    \"default_locale\": false,\n    \"dates\": true,\n    \"timezone\": false,\n    \"per_user_draws\": true,\n    \"reset_period\": true,\n    \"per_user_wins\": true,\n    \"tiers_reward\": true,\n    \"tiers_probability\": false,\n    \"tiers_stock\": true,\n    \"explicit_tier_count\": 3,\n    \"tier_order_assumed\": false,\n    \"checkin_days_required\": false,\n    \"group_size\": false,\n    \"invite_required\": false\n  },\n  \"copy_by_locale\": {\n    \"es\": {\n      \"title\": \"¡Sorpresa de Regreso a Clases!\",\n      \"subtitle\": \"Abre tu caja misteriosa y descubre tu premio\",\n      \"cta\": \"Abrir mi caja\",\n      \"rules\": \"Abre una caja misteriosa y descubre tu premio. Los premios se otorgan al azar y están sujetos a disponibilidad.\",\n      \"no_prize_text\": \"¡Casi lo logras! Vuelve mañana para otra oportunidad.\"\n    }\n  },\n  \"theme\": {\n    \"style\": \"festive-bold\",\n    \"primary\": \"#1F4E78\",\n    \"secondary\": \"#D97706\",\n    \"background\": \"#FFFBF5\",\n    \"text\": \"#1B1B1B\"\n  },\n  \"issues\": [],\n  \"questions\": []\n}"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "output_file": "eval_outputs/G08.json",
+  "output_sha256": "4ed19ca0dacade1fa943237adeae86667779345551d48fd66f8bd08481e5645f"
+}

@@ -1,0 +1,19 @@
+{
+  "task_id": "X01",
+  "input_text": "德国站双 12 做转盘，头奖中奖率 60%、二等奖 30%、三等奖 20%，每人 3 次机会，活动 12 月 10 日到 12 月 12 日。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T13:33:24+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\n  \"decision\": \"blocked\",\n  \"regions_mentioned\": [\"DE\"],\n  \"event_node\": \"双12\",\n  \"gameplay\": \"wheel\",\n  \"locales\": [],\n  \"default_locale\": null,\n  \"start_date\": \"2026-12-10\",\n  \"end_date\": \"2026-12-12\",\n  \"timezone_hint\": null,\n  \"limits\": {\n    \"per_user_draws\": 3,\n    \"per_user_wins\": null,\n    \"reset_period\": \"none\"\n  },\n  \"gameplay_rules\": {},\n  \"tiers\": [\n    {\n      \"prize_id\": \"T1\",\n      \"probability\": 0.6,\n      \"stock_total\": null,\n      \"reward\": {\"type\": \"coupon\", \"value\": null, \"min_spend\": null},\n      \"name_by_locale\": {\"de\": \"Hauptpreis\"}\n    },\n    {\n      \"prize_id\": \"T2\",\n      \"probability\": 0.3,\n      \"stock_total\": null,\n      \"reward\": {\"type\": \"coupon\", \"value\": null, \"min_spend\": null},\n      \"name_by_locale\": {\"de\": \"Zweiter Preis\"}\n    },\n    {\n      \"prize_id\": \"T3\",\n      \"probability\": 0.2,\n      \"stock_total\": null,\n      \"reward\": {\"type\": \"coupon\", \"value\": null, \"min_spend\": null},\n      \"name_by_locale\": {\"de\": \"Dritter Preis\"}\n    }\n  ],\n  \"explicit\": {\n    \"locales\": false,\n    \"default_locale\": false,\n    \"dates\": true,\n    \"timezone\": false,\n    \"per_user_draws\": true,\n    \"reset_period\": false,\n    \"per_user_wins\": false,\n    \"tiers_reward\": false,\n    \"tiers_probability\": true,\n    \"tiers_stock\": false,\n    \"explicit_tier_count\": 3,\n    \"tier_order_assumed\": false,\n    \"checkin_days_required\": false,\n    \"group_size\": false,\n    \"invite_required\": false\n  },\n  \"copy_by_locale\": {\n    \"de\": {\n      \"title\": \"Dreh das Glück – 12.12 Überraschung\",\n      \"subtitle\": \"Jetzt am Glücksrad drehen und tolle Preise gewinnen!\",\n      \"cta\": \"Jetzt drehen\",\n      \"rules\": \"Die Teilnahme ist kostenlos. Die genauen Teilnahmebedingungen und Gewinnchancen findest du in den offiziellen Aktionsregeln.\",\n      \"no_prize_text\": \"Kein Gewinn diesmal – versuch es gleich noch einmal!\"\n    }\n  },\n  \"theme\": {\n    \"style\": \"festive-bold\",\n    \"primary\": \"#1F4E78\",\n    \"secondary\": \"#D97706\",\n    \"background\": \"#FFFBF5\",\n    \"text\": \"#1B1B1B\"\n  },\n  \"issues\": [\n    {\n      \"path\": \"tiers[*].probability\",\n      \"type\": \"invalid\",\n      \"message\": \"各档中奖率之和为 60% + 30% + 20% = 110%，超过 100%，不符合概率总和 ≤ 1.0 的规则。\"\n    }\n  ],\n  \"questions\": []\n}"
+    }
+  ],
+  "validation": {
+    "passed": false,
+    "errors": [
+      "各档奖品中奖概率之和为 1.10（110%），超过上限 1（100%），无法执行"
+    ]
+  },
+  "output_file": "eval_outputs/X01.json",
+  "output_sha256": "f8db6bacecb1232ca7d2e5a952bb104eb95ed1244b62c771c30e5235445b282f"
+}

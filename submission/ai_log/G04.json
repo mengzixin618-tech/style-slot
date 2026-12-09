@@ -1,0 +1,17 @@
+{
+  "task_id": "G04",
+  "input_text": "巴西站周年庆做一个三人拼团开奖，团长多一次抽奖机会，奖品只有一档：100 巴西雷亚尔券，共 300 张，每人最多参与 1 次，不限中奖次数，活动从 12 月 1 日到 12 月 7 日，圣保罗时间，葡萄牙语。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T13:33:19+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\n  \"decision\": \"generated\",\n  \"regions_mentioned\": [\"BR\"],\n  \"event_node\": \"周年庆\",\n  \"gameplay\": \"group_buy\",\n  \"locales\": [\"pt\"],\n  \"default_locale\": null,\n  \"start_date\": \"2026-12-01\",\n  \"end_date\": \"2026-12-07\",\n  \"timezone_hint\": \"圣保罗时间\",\n  \"limits\": {\n    \"per_user_draws\": 1,\n    \"per_user_wins\": \"unlimited\",\n    \"reset_period\": \"none\"\n  },\n  \"gameplay_rules\": {\n    \"group_size\": 3,\n    \"leader_bonus_draws\": 1\n  },\n  \"tiers\": [\n    {\n      \"prize_id\": \"T1_COUPON_100\",\n      \"probability\": null,\n      \"stock_total\": 300,\n      \"reward\": {\"type\": \"coupon\", \"value\": 100, \"min_spend\": null},\n      \"name_by_locale\": {\"pt\": \"Cupom de Aniversário\"}\n    }\n  ],\n  \"explicit\": {\n    \"locales\": true,\n    \"default_locale\": false,\n    \"dates\": true,\n    \"timezone\": true,\n    \"per_user_draws\": true,\n    \"reset_period\": false,\n    \"per_user_wins\": true,\n    \"tiers_reward\": true,\n    \"tiers_probability\": false,\n    \"tiers_stock\": true,\n    \"explicit_tier_count\": 1,\n    \"tier_order_assumed\": false,\n    \"checkin_days_required\": false,\n    \"group_size\": true,\n    \"invite_required\": false\n  },\n  \"copy_by_locale\": {\n    \"pt\": {\n      \"title\": \"Aniversário de Ofertas\",\n      \"subtitle\": \"Junte seus amigos e ganhe prêmios especiais\",\n      \"cta\": \"Participar do Grupo\",\n      \"rules\": \"Participe do grupo e concorra a prêmios. Os detalhes da atividade são exibidos na página.\",\n      \"no_prize_text\": \"Não foi dessa vez, mas continue participando!\"\n    }\n  },\n  \"theme\": {\n    \"style\": \"festive-bold\",\n    \"primary\": \"#1F4E78\",\n    \"secondary\": \"#D97706\",\n    \"background\": \"#FFFBF5\",\n    \"text\": \"#1B1B1B\"\n  },\n  \"issues\": [],\n  \"questions\": []\n}"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "output_file": "eval_outputs/G04.json",
+  "output_sha256": "758944d47f7100d409aff09d9c362042fe686dc7381ffb77f5a0c071d151ba14"
+}

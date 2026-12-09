@@ -5,3 +5,5 @@
 *.ts text eol=lf
 *.sh text eol=lf
 *.ps1 text eol=crlf
+submission/eval_outputs/** -text
+submission/ai_log/** -text

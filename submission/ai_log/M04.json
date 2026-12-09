@@ -1,0 +1,17 @@
+{
+  "task_id": "M04",
+  "input_text": "把 G05 的澳大利亚转盘复制一份给爱尔兰站用于年末大促，币种换成欧元，时间从 12 月 1 日到 12 月 7 日，都柏林时间，其余配置不变。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T13:33:27+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\n  \"mode\": \"reused\",\n  \"target_region\": \"IE\",\n  \"new_activity_id\": \"g05_ie_wheel_2026\",\n  \"locales_patch\": null,\n  \"default_locale_patch\": null,\n  \"time_patch\": {\n    \"start_date\": \"2026-12-01\",\n    \"end_date\": \"2026-12-07\",\n    \"timezone_hint\": \"都柏林时间\"\n  },\n  \"limits_patch\": {\n    \"per_user_draws\": null,\n    \"per_user_wins\": null,\n    \"reset_period\": null\n  },\n  \"gameplay_rules_patch\": {},\n  \"tier_patches\": [\n    {\n      \"index\": 0,\n      \"stock_set\": null,\n      \"stock_delta\": null,\n      \"probability_set\": null,\n      \"reward_value_set\": null,\n      \"reward_type_set\": null\n    },\n    {\n      \"index\": 1,\n      \"stock_set\": null,\n      \"stock_delta\": null,\n      \"probability_set\": null,\n      \"reward_value_set\": null,\n      \"reward_type_set\": null\n    }\n  ],\n  \"copy_patch\": {\n    \"en\": {\n      \"title\": \"Year-End Mega Sale Lucky Wheel\",\n      \"subtitle\": \"Spin to win instant rewards\"\n    }\n  },\n  \"theme_patch\": {},\n  \"newly_explicit_paths\": [\n    \"time_window.start\",\n    \"time_window.end\",\n    \"time_window.timezone\",\n    \"tiers[0].reward.currency\",\n    \"tiers[1].reward.currency\"\n  ],\n  \"issues\": [],\n  \"questions\": []\n}"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "output_file": "eval_outputs/M04.json",
+  "output_sha256": "baa8523947b233886ba199e1bb461ac9ba972f32de67dd0b1df822536cb308af"
+}
