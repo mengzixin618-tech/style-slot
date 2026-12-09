@@ -2,6 +2,7 @@
   "entry": "http://127.0.0.1:5281/?activity_id=us_style_slot_v11",
   "devices": 2,
   "languages": 22,
+  "baseline": "submission/src/frontend/assets/onboarding/v1",
   "clipsPlayed": 308,
   "reused": 0,
   "rerecorded": 308,
@@ -15,8 +16,8 @@
         800,
         500
       ],
-      "seconds": 3.5,
-      "mp4": "c8f0f41403d4fc47bf5d497b09d7d1446af1979a738373d5db1fe45c57351f90",
+      "seconds": 3.633333,
+      "mp4": "972b2ceb92247daf051e6a644750a09c9c9b7db075114f65fa9a914e0b56d01b",
       "webp": "bf80ac7ce4cb2ea1eb3fc060dc7ce48b2dc176de57014d2ccb16d71da512aeb4"
     },
     {
@@ -51,9 +52,9 @@
         800,
         500
       ],
-      "seconds": 10.166667,
-      "mp4": "740f34f8e476823ba587e9bbddaa9085c1ecc8f70cb6e27fbedb6a0a7a5dcd32",
-      "webp": "97bf0659b342b70a036c8fdee6a0ac2908cb664e8a84fc7106374e29491a8c34"
+      "seconds": 11.3,
+      "mp4": "8aca8205a6695422b17f08e2437c99a57e2d84396f3db3c43e25682c62cca460",
+      "webp": "2429df97b5c3e2af7735344237eca25ca1dfec6adce6d5625ede98ef94ec3461"
     },
     {
       "device": "desktop",
@@ -63,9 +64,9 @@
         800,
         500
       ],
-      "seconds": 7.4,
-      "mp4": "d496b05a2b328ce6fefa17336b8fa6a3acf50a34efefa4c71284eacf06dc132d",
-      "webp": "e4b5bd36c92d424c5d2e2259d804577ece272e9103e499ef94bc94513d591eb2"
+      "seconds": 7.066667,
+      "mp4": "6af26866299175a5d45a585f8704d5388d8d8c1f489ebdf876b283eeefdab168",
+      "webp": "eeb2c5e30774afa2f19aea635c6c37091bcd2bde6e47e2308f5397a8513a01e3"
     },
     {
       "device": "desktop",
@@ -75,9 +76,9 @@
         800,
         500
       ],
-      "seconds": 8.4,
-      "mp4": "21bad32d2d8f0a083b9a2ad17710c10698c30be26d106f69c0b6d250527aafb1",
-      "webp": "9fd21f6e0d1ad66bcf51525c0b46df8c8851240cc95983737cac395d36b45511"
+      "seconds": 8.7,
+      "mp4": "084a9e0a2c2aa5e57979692eabff67a09b37373376dfb0838b774bd69dc0c5b2",
+      "webp": "6190801443ddc48ed59654abce200697c7f679f4f96330672f86fecddadef149"
     },
     {
       "device": "desktop",
@@ -87,9 +88,9 @@
         800,
         500
       ],
-      "seconds": 5.1,
-      "mp4": "2aa7201d0b8d4f5750f97850a601c56d72edb812c5da5273ef33ac6d49c5a216",
-      "webp": "b7a40d68a76a5bc63db477edaabe18f1d0171e904533275a7b5c980150b90357"
+      "seconds": 5.2,
+      "mp4": "5d92e2659518bdd3b6d25409d452668754a139553158724a5c6d969067ed9e54",
+      "webp": "7607279a6e6967f601a9332b8b4c2160ab4a9b3992e953493aaf5b3c8bb5ad3e"
     },
     {
       "device": "desktop",
@@ -99,8 +100,8 @@
         800,
         500
       ],
-      "seconds": 3.566667,
-      "mp4": "79a573df068d93ae4dfb1b9c7174cd8f9f1f6b86b4e1473f4e7b2631265ddf40",
+      "seconds": 3.633333,
+      "mp4": "b6275a03aae7c3fe2e3e894ce885aaec1bc6a7322958f3f32795c1ae362f0eaf",
       "webp": "eaabc4dce84d2ae7782dbb2257b8610e92f46c44612ee282fb496a4cb332d4ee"
     },
     {
@@ -135,9 +136,9 @@
         800,
         500
       ],
-      "seconds": 10.266667,
-      "mp4": "ab5697d615d1e25e77904cbcdd4f01a2dbffccbb1e561ac07a09ee1ff80dae91",
-      "webp": "7a831f94706dbdcc94630af995090dd2a2d87ba4dfa39354118253a804061ffa"
+      "seconds": 11.433333,
+      "mp4": "6a33f8dd86cbfbe9bacc25a0bba0a223292394e3720849f7d475f57821041171",
+      "webp": "1cade544fed7dac8c7d343d418cdbc16ba2dc4eae2a94a68e11e9c57f74266ee"
     },
     {
       "device": "desktop",
@@ -147,9 +148,9 @@
         800,
         500
       ],
-      "seconds": 7.1,
-      "mp4": "12e79029b51549e6be6ce634f926b91ece9256ec0dc9cedcce866d46a4a136a1",
-      "webp": "6a0744796288e18260abdb6da5a213b37d393a9cf703bd4e1ad0895350bd22e3"
+      "seconds": 7.4,
+      "mp4": "5967aeb05089e486258ac51b6fa1f0cde2995351056d7e128ff66b9ca2f7c9b9",
+      "webp": "574f338ff53be57992d4a43ac365ba252817db8055686451a8b0ec5dd734eb85"
     },
     {
       "device": "desktop",
@@ -159,9 +160,9 @@
         800,
         500
       ],
-      "seconds": 8.433333,
-      "mp4": "468a23f3b6310962fd8c8a71fbbfe6bf025e1be53032abd0da9d0bad718b58cf",
-      "webp": "c531a040087c98624f8ed1f8e3d7576b520df30466690ead6a3727fe35e5d844"
+      "seconds": 8.633333,
+      "mp4": "2c10c5206fb1d621ab9b0e7c895b7acd87b6c4a170d436530e64348ac54e742f",
+      "webp": "8d9d35fa84085862f3837ef1d955def14ac4316459291a560c6000067623cac5"
     },
     {
       "device": "desktop",
@@ -171,9 +172,9 @@
         800,
         500
       ],
-      "seconds": 5.133333,
-      "mp4": "cd6a8ce5cd1688093fdc03eb56e6ebff077612d9be08963395549177447a0d80",
-      "webp": "63609a56a7ba5671c31acb23d42cc7c7cc686257663e9ff80718f429a99e533f"
+      "seconds": 5.266667,
+      "mp4": "ba17c7cd63ff09e79cc9be04c998cf0266df8a5f3d300ca6182a78e7a7e6d265",
+      "webp": "1febaf7eaf6603ba8c24980b71dc6dd85f5b8af1d9a3ba8713df3ee0f5f62feb"
     },
     {
       "device": "desktop",
@@ -183,8 +184,8 @@
         800,
         500
       ],
-      "seconds": 3.666667,
-      "mp4": "d1eec3465f9a9920e12ffa1bd5a1fbe35f899581506a1434d48be1a0beaec749",
+      "seconds": 3.566667,
+      "mp4": "27f1d95d242833cf65585d160dbdf9898b517d898a46c71d0aa7d2ec9d557802",
       "webp": "8102836efc34bccc463e1b9cddc02ac57464da16fc4b6aadde2512901057cc42"
     },
     {
@@ -219,9 +220,9 @@
         800,
         500
       ],
-      "seconds": 10.266667,
-      "mp4": "330d0fae7991b3088f134c0ea7727ba4fc2558c6c6704f5f704e8df9a5488c6d",
-      "webp": "3f9a5de9faaf7afb73ae76ecb4f39a6fe87ebbbf2747d3e7cffecd2e17851689"
+      "seconds": 10.166667,
+      "mp4": "064e90606fd25b1f1d42364caaec519f7d9324b5ce8ab338828c0c9dd3813449",
+      "webp": "6442a3c89755b44613f165e35bc407057053814970f55c24629ad8c4e9042d1a"
     },
     {
       "device": "desktop",
@@ -231,9 +232,9 @@
         800,
         500
       ],
-      "seconds": 7.5,
-      "mp4": "afa4c382d1c0170d4c2e2646a3ea459ca192eea155788447c1c696c4785eeaa1",
-      "webp": "bff06a65127ad6b8877681b00e572077c300f74cae8e74e2a39ba7eeaeb50387"
+      "seconds": 7.333333,
+      "mp4": "60be7dca5237d5563f8b339757906608b5cf35cce00d3fcd45e2572923249b6c",
+      "webp": "2026f1fbfebdea7a8e8817479ce4933d51c6b82daf3f153b6f03b5a97773edc2"
     },
     {
       "device": "desktop",
@@ -243,9 +244,9 @@
         800,
         500
       ],
-      "seconds": 8.733333,
-      "mp4": "bb54d6c5f9ab2d0c946b9ff1b46e6c26ae33b25783e12e9998d50839e2ab4f00",
-      "webp": "6d358850f128a885f8fbbb84cdaf081342e6198337128c2dceef695503214bc7"
+      "seconds": 8.766667,
+      "mp4": "3aab8112f906baee9c9834e7f961e7d9565a02fcc1350b4ef0e5b18a609bed4e",
+      "webp": "1d2fabc277c1fdcb047589ad99a6055a317badefba261383bb770f5484f74715"
     },
     {
       "device": "desktop",
@@ -256,8 +257,8 @@
         500
       ],
       "seconds": 5.2,
-      "mp4": "c11655d0c3773cef7927cbcc912be3c39a9246bc1b7d988eb742de73a7fc8c8d",
-      "webp": "c35b95add701e6dfaf73becd900c5af308dc18ca14c65473461b9c142073200b"
+      "mp4": "a7bba7db78b6dd34d44da8d2c70e63e1ffad8dbc1e0bf5b5f796ffcbe0c0c368",
+      "webp": "46ac26b54e52952e9682be9051f1f95c07490f8636ca76df2d7e30238bf6ca34"
     },
     {
       "device": "desktop",
@@ -267,8 +268,8 @@
         800,
         500
       ],
-      "seconds": 3.566667,
-      "mp4": "cba5092d68c784d5cf766ef8a00d79b909fd558e47c7c54da2c02096501bb7b3",
+      "seconds": 3.533333,
+      "mp4": "2066b32a180e09978f86654e22aa866ead776b3b39809b5deeb66f026fd7f750",
       "webp": "81d0fdd5ba01f44e5203f1253110a3c8f113112bf46fc152d0eaf3513825ca6e"
     },
     {
@@ -303,9 +304,9 @@
         800,
         500
       ],
-      "seconds": 10.4,
-      "mp4": "f51f84914a1818120803932d730c7376ba2d154a2d3764a8a601b63347d12f4e",
-      "webp": "151667df5a5626869a1d00abeb3b041a133c8fa2a78f92cc57f91f5398d25f5c"
+      "seconds": 10.2,
+      "mp4": "2630a9e95069e93be278aa580a9be5f627ff0045ebc13bf5dbf478d6b664ed28",
+      "webp": "634055eeb090e923b079b19cc79489497db15528e232e3b7b2291419e0e1c685"
     },
     {
       "device": "desktop",
@@ -315,9 +316,9 @@
         800,
         500
       ],
-      "seconds": 7.066667,
-      "mp4": "1958ea6a9741ccff7a1bec0ae54be5b6bf9d109d11b861e282182bf9b86a530f",
-      "webp": "5cafaac2d2926a7990bf53dfab05e855f50013b534a05dc33e319c7795be075a"
+      "seconds": 7.133333,
+      "mp4": "5645f7f241857be0e4521ef538268a6d6ff19199791ab4383152be297e015a0b",
+      "webp": "cefbfac0fe3765f5244d7a312a94c82a558323d5d8dac7cca999cef83e85f880"
     },
     {
       "device": "desktop",
@@ -327,9 +328,9 @@
         800,
         500
       ],
-      "seconds": 8.5,
-      "mp4": "17512629ddf0f2240a635cae5627e47d7fdab9071298e75fa2052fc80a58adbe",
-      "webp": "73a95e8ddc668b95be5e4670b655a5e6bcf1b44eb4a6e74f5fcbc079b2c180a3"
+      "seconds": 8.6,
+      "mp4": "cc5947ac86b93a892d8608d2b339b63b0ecd50830f25f3772546954c849e3c3f",
+      "webp": "d901c5cd6a64f076571cb9ccfc6979d327d15c69b15f0907ab434cf56a108332"
     },
     {
       "device": "desktop",
@@ -339,9 +340,9 @@
         800,
         500
       ],
-      "seconds": 5.166667,
-      "mp4": "93819aa0b500be1da96583c549b27d86c175315988631853db5e6c5f13a19459",
-      "webp": "39194a479f586974844394293f20e5c0f48037e8443780c215cea27bc68fc784"
+      "seconds": 5.266667,
+      "mp4": "671c2e8f7a79e670f905720572d396b31393004b49a80f528890a915dc00eeb4",
+      "webp": "3b3c6e54dc23dc648947539c1e9aa07b3bcca84ea888c45334dff9b4a28713e8"
     },
     {
       "device": "desktop",
@@ -351,8 +352,8 @@
         800,
         500
       ],
-      "seconds": 3.5,
-      "mp4": "7b10676d70b69fd40fb6331431258dcaf7341c4c891488f380364de024b57e64",
+      "seconds": 3.533333,
+      "mp4": "af2cb649b18fc246a0ef0d7b42f21620a8f3c17c5552e374b215881a4c172e88",
       "webp": "c8b16b383d08bb622d707f9131692fd370324fb12035aa46cfd48eaac733f10b"
     },
     {
@@ -387,9 +388,9 @@
         800,
         500
       ],
-      "seconds": 10.133333,
-      "mp4": "090fdeaeeeee51ecac64b1b31076166a5d7421ca0c4e3f9b56b4f8d5dfae0050",
-      "webp": "7346cff89d70c09794c394fe39034aefaf62bfaec561db9cdcaf2a81041bd5a9"
+      "seconds": 10.3,
+      "mp4": "50a79ba35fcf09daccf58d7b6e87f2458d82b6900560593f8c18f8afecfb42d1",
+      "webp": "2ae4bb1004e7bd10b2f6e8c2353246fd08740d0c98a20205d3b401f3849a2609"
     },
     {
       "device": "desktop",
@@ -399,9 +400,9 @@
         800,
         500
       ],
-      "seconds": 7.4,
-      "mp4": "a9b88ca33494fa0cc6578f27cf53d354a033c10664a76e1f8a9f72392451a450",
-      "webp": "f451202f407eb7bfb1a1beea36492d3247d924b78789907705718ad2c4dfaee6"
+      "seconds": 7.033333,
+      "mp4": "05e289216d576a57cc653e96c95bd79376b45c624d70f496d2f9c8fd892a2cf7",
+      "webp": "1ff7b99042c19903304f25d17737deb24e2879ced17ceb08fcef6345bff06f63"
     },
     {
       "device": "desktop",
@@ -411,9 +412,9 @@
         800,
         500
       ],
-      "seconds": 8.2,
-      "mp4": "4a96978d7543c7a75cc1fb354f0501e0b084105891a30d98c5116bbbf4605ade",
-      "webp": "9a1a73c73fa7dc67811b9eda8ce86ecee8e3d0438b7b4dbbc368c95ddee7d7b7"
+      "seconds": 8.566667,
+      "mp4": "1939ab68e4ce9ad081213d0478134240923ca8468e3a0be05664291501ef9e96",
+      "webp": "0e57a716db3082cc8a524a2b140d8c54d77cc5e92cdece024e2ccb09a24d5293"
     },
     {
       "device": "desktop",
@@ -423,9 +424,9 @@
         800,
         500
       ],
-      "seconds": 5.166667,
-      "mp4": "b48972d06d9ffb9575e9d5535a312073b324469c9296c4b69943a9fc4c631616",
-      "webp": "b2751aca9ade2ee59a3fbcaae695d57f0315814cec69b1cc5376c65a4ad3a924"
+      "seconds": 5.2,
+      "mp4": "b4e34770b7ed67165dcf63878869b02c9b0617709b3e7d98b745044437e4e403",
+      "webp": "070db0647f1011e7124fd84613cc9ba3e4a8874424d39b64cbde78fce47caf44"
     },
     {
       "device": "desktop",
@@ -436,7 +437,7 @@
         500
       ],
       "seconds": 3.5,
-      "mp4": "c83d5b597e9ff9a9e821fa1c0fd518cc75127a56ff717057d4813db86469eb59",
+      "mp4": "053ebe9e46e8390d84488223344b52e12a5deb9eb5ab91cbfa22756c9544e7d8",
       "webp": "1e4864b917725160121ec85feb8a3a85f5e7f877d8b5c330ec9a117a9f87692a"
     },
     {
@@ -471,9 +472,9 @@
         800,
         500
       ],
-      "seconds": 10.233333,
-      "mp4": "1d17293d2680e54b0130529608fbec14644d060c213538afd78c9b3497b9b547",
-      "webp": "56fddf6d38498730f7150c60575877941fadaf82b5e3345259f831706a8ddf19"
+      "seconds": 10.3,
+      "mp4": "d636f6494c9840db6165684d79cdc9eb7177c9b9f27becd1f3d588c78ccf29d0",
+      "webp": "aaee032afe91116fddd6aa5ac21cfb38dfe2baa4be262ba96df071a3c28fa1e0"
     },
     {
       "device": "desktop",
@@ -483,9 +484,9 @@
         800,
         500
       ],
-      "seconds": 7.066667,
-      "mp4": "85527c0992a3f165ec9317b0f44cf2779042c94dc5814e80ec41fabe6574c8e6",
-      "webp": "6a4b7d9b82da060255f37c11f5d7c1d622db9796ab37871ba66e57c26c4a07b5"
+      "seconds": 7,
+      "mp4": "3df2a194f64442f814214bd1999c5237184f2dc963fb897ef5319538e55069fe",
+      "webp": "50694c3f97305e83fe04c230878160de57f2ae00ace5ef7f2d6d42f90a55b33c"
     },
     {
       "device": "desktop",
@@ -495,9 +496,9 @@
         800,
         500
       ],
-      "seconds": 8.333333,
-      "mp4": "101e9f77fcd065976cf93eccba5a035deb8432b698a0a61138add90771426ac8",
-      "webp": "185a4b061e5001cf2160fc7a1b9875e9080b3824e734c1a764160f0a259d36d9"
+      "seconds": 8.7,
+      "mp4": "c1cb1bd42d61f4ef200058f8a3a0f3c8adcdd235a674612a8f09bcabb02513c7",
+      "webp": "2eb50793714425020b3c67927270de084a0bacac0056e96fdc9cfaefe2939b06"
     },
     {
       "device": "desktop",
@@ -507,9 +508,9 @@
         800,
         500
       ],
-      "seconds": 5.2,
-      "mp4": "70773e1c341c1554fbfdd771a404b01c5bf2f60af6c1afb116a20d8f0945bf09",
-      "webp": "ef5dec9407cc3b293021ed40d0ca40b8b0674aed616ae3df632b6ed4857ea67d"
+      "seconds": 5.133333,
+      "mp4": "5570655abbb17a72303ba01a7833b75a7080d3fb91fded6b1aa629d0f976a2fb",
+      "webp": "e61a22becd60578fd8282c6723adb28fc9a110f714367fa70c623151484ba983"
     },
     {
       "device": "desktop",
@@ -520,7 +521,7 @@
         500
       ],
       "seconds": 3.533333,
-      "mp4": "a4d1a0537562ce59204e89a81a887de1050dae01a0c1e69aff9f49f1c43ccb36",
+      "mp4": "e6b58f8de15a1709d7b52755ce16e1bf1149449a37819f5c67d452da41030375",
       "webp": "a92046cd473bbff14959092254be52c1965128360340e0ff300d445ebecc63ba"
     },
     {
@@ -555,9 +556,9 @@
         800,
         500
       ],
-      "seconds": 10.666667,
-      "mp4": "0d32f587b6382c43837071df7f35730dc1a8312373f5dd2fd25d40c84f57d527",
-      "webp": "2d106405ac417e8191fd55ad6d2d5354e11414b5782eb2056d9458271d8d95d4"
+      "seconds": 10.3,
+      "mp4": "9efb3b832257779f4d1c0a3092e3daf1dc4f9951e9511d85d9f1cd0917ea3745",
+      "webp": "58d6ca98616557758abf1b16b074a7c6da86c065b4fa11fc7c911730208ec104"
     },
     {
       "device": "desktop",
@@ -567,9 +568,9 @@
         800,
         500
       ],
-      "seconds": 7.4,
-      "mp4": "0e2bed677bd7e7d54fbeddef95107cfbac78ab0136fc90c4ba9ff0a453d76bea",
-      "webp": "a5de9ede3a83299a46a1bebab6ca51fbd703a9200dea9a83e59c4a26d1970672"
+      "seconds": 7.2,
+      "mp4": "0c719e5f9fd088d217e06a48dad8f582cd3a824fcfaa290bc9ba6104dceb23ae",
+      "webp": "925dd5031660262443520b02c4e0c10c1f24448337b9d97247180a4485b75fbe"
     },
     {
       "device": "desktop",
@@ -579,9 +580,9 @@
         800,
         500
       ],
-      "seconds": 8.333333,
-      "mp4": "64729553cdc973099de0f147f25861bfa438748aff1657b83e2cc2a6d326bcb3",
-      "webp": "b46f4a9199a74e2396705268fe5149882d8dcd8f2487f1daf915c31f0cd7282f"
+      "seconds": 8.6,
+      "mp4": "9ecee865c5a265ffc001e3cf4b6a03af32ccb52945290fbcb9b147e7f7b38f2d",
+      "webp": "0a5c09f5224c44cf493cd36c9d51c9964f40a3b78e7bbdb6f56f0c26902339b1"
     },
     {
       "device": "desktop",
@@ -591,9 +592,9 @@
         800,
         500
       ],
-      "seconds": 5.133333,
-      "mp4": "2a7961bc40690f6185c79737ab495e57d79993a393fdaf93ba31f443e79e034d",
-      "webp": "06f5f72a5d05adbf6805aec9ce92456d12bb2ce8db13de3f5ebc21e137062483"
+      "seconds": 5.333333,
+      "mp4": "900218f50e34f68b7f2ee7d7d4760caebc71acf0037fb3f6ea0196a5b6633328",
+      "webp": "e204f4bba001fead7233c610a05409b2377022ed1c5a04f562f69adb2ab595f2"
     },
     {
       "device": "desktop",
@@ -603,8 +604,8 @@
         800,
         500
       ],
-      "seconds": 3.533333,
-      "mp4": "89a775dc62bd754714c454a4137a8ac198d45ce3207b963361c52d9ec15af2a4",
+      "seconds": 3.566667,
+      "mp4": "65c7af54300e2cea670c9ce22e55193bd4eb3558fd6586e2d18e041f517c45e7",
       "webp": "aa9509555bd6b35264c251ed72aa566f694d4bf7ba71327b8e307442e638f4e4"
     },
     {
@@ -639,9 +640,9 @@
         800,
         500
       ],
-      "seconds": 10.166667,
-      "mp4": "bbf68bbcd2995d120c2a05ffa72cb9e2127fc8cb7ffcbaa9a5532872784f3215",
-      "webp": "ce2f39f8e72fe14c05818b1d7aae603a5ac7bbce1654bcd9901225cd9aab7955"
+      "seconds": 10.4,
+      "mp4": "4cc518e197c17058e2c32fabfb6d0d4a07a14cd9f42a4b3cfd49982de2250f59",
+      "webp": "fd3ac8c68b3905f7d65d29c0d4d042b8b80874cb2dc2203d64b7455d4273ff20"
     },
     {
       "device": "desktop",
@@ -651,9 +652,9 @@
         800,
         500
       ],
-      "seconds": 7.2,
-      "mp4": "9059e736767bc4897be3e07a003ff4e397e500e72a89f936727c8d1e98d287dc",
-      "webp": "61958ddcc9e52c9818b3533eea62c0d2a26edc1903974a23a56d15fc6e597bbb"
+      "seconds": 7.433333,
+      "mp4": "408fe65d410cbee2ea000dc6bf745100744e9eee56363efe11ef85e49e84f012",
+      "webp": "487fae3936cbbd51147aa150fcd48be29c25e7f81f030cb78a96245353bafb63"
     },
     {
       "device": "desktop",
@@ -663,9 +664,9 @@
         800,
         500
       ],
-      "seconds": 8.233333,
-      "mp4": "a5be7a1748e85f56daf512dee2c98de92b2d0eae513bb08edc1d83b2fac863aa",
-      "webp": "b2dabcc27f28aebe972327c492a40b80de93738ff33d768dfe235f8a056aa1d0"
+      "seconds": 8.8,
+      "mp4": "2643cd343967729177b85fef9ddc15749296662318890eae4a65877f272f9f57",
+      "webp": "186b3363f84d911b68cd39447b148702111fb23698ad83135f5369fdb3101bf3"
     },
     {
       "device": "desktop",
@@ -675,9 +676,9 @@
         800,
         500
       ],
-      "seconds": 5.166667,
-      "mp4": "5733fe3968ebf06a13792ea18164cddb50e33bcd5744ae57ef8c3d157ad3a0fa",
-      "webp": "83e04e4a70ec2ec7a6ef564690d18fd5fd4ea97075687df88d90f71d397e98d3"
+      "seconds": 5.266667,
+      "mp4": "5b878973d833fa19dbbbf65471f8cf8508ca7d0763bacda40e5a53d51a430d34",
+      "webp": "2947e4ea47206519ff6e62da3c8292ac6fdc473f4f9aa512659699ee26b87127"
     },
     {
       "device": "desktop",
@@ -687,8 +688,8 @@
         800,
         500
       ],
-      "seconds": 3.5,
-      "mp4": "90e9bd5b539b1e0437211918d18449b6addeab1216f8360e024271bc0c17841c",
+      "seconds": 3.566667,
+      "mp4": "20a840fe1e0072ce8f3443a4708e0c3ce8c231c100867594b2391c6cc83862a1",
       "webp": "8f8c9e97ff78811e0f64add6acdf329893922248f83168d49e4911a83b250cd8"
     },
     {
@@ -723,9 +724,9 @@
         800,
         500
       ],
-      "seconds": 10.233333,
-      "mp4": "b853684daa0724db79cab98c758324a49aabdd9acf02792d057948a0d4a37743",
-      "webp": "d5c9a3c21daca37dea9f621e7700ef462609d7e7ec56c894d0a5a40569a9e1e5"
+      "seconds": 10.8,
+      "mp4": "ef363c18eaa9d81d6aa47f6bcd4cef7c1c7e73d273c324b217af9a97241f18a7",
+      "webp": "1a7bd6c2a3a79039de345a3afd62e5cbcd4b07c3177f3fa8df2dfba0f1bd382c"
     },
     {
       "device": "desktop",
@@ -735,9 +736,9 @@
         800,
         500
       ],
-      "seconds": 7.433333,
-      "mp4": "9aca845b063d18dc6dcdccda76bda8bec453408ad4675beeab64ac490c24f4a0",
-      "webp": "e8d669532ab9811bab3a6b8396f7a77028da36ee1c35a62e67461d36c57e903a"
+      "seconds": 7.066667,
+      "mp4": "76d75406dca3e3bfbcb7d1ccc45a5441089d15cd2d05cd8bd45d56f604940f15",
+      "webp": "d90dd137c5ed0c23959875aa7ba8928544ce968f43b494bb770f85a6ba490674"
     },
     {
       "device": "desktop",
@@ -747,9 +748,9 @@
         800,
         500
       ],
-      "seconds": 8.333333,
-      "mp4": "55e6804e76d63ed3f9009a04724c53edf5b34cebdf85a59c093a74d959d31f8a",
-      "webp": "025069aef33a634c4dd07e2cde128b87693b7bb326f26de6051edbc9d4ab53d6"
+      "seconds": 8.633333,
+      "mp4": "400ad58ee39c7cd758d9449f213e8b6647dcd3f70311d23db2de36b2c1ce7bc6",
+      "webp": "7325adbf21609b8243a91454a5f45543ab1e59457874f233f6ae94f0399984ad"
     },
     {
       "device": "desktop",
@@ -759,9 +760,9 @@
         800,
         500
       ],
-      "seconds": 5.2,
-      "mp4": "db44a811e3e507ac937c826ebeeab1e05857a36d2d57319c8e1ca3ae100e1f13",
-      "webp": "9f9c9531d6330bc3996ccc5b70049911dab80ebddeb744995b7756021ca39680"
+      "seconds": 5.3,
+      "mp4": "b51eab9c669a39fc4c89706c068eb2edfa80d888b9c9c20f5eba9e611195d33f",
+      "webp": "24d6d2bb02e0bad147970fcb0964714107871b82e86b8230c898690135425ded"
     },
     {
       "device": "desktop",
@@ -771,8 +772,8 @@
         800,
         500
       ],
-      "seconds": 3.566667,
-      "mp4": "2b83010f72acdee47bff96e978792243492422a582d755a7cc97cc1e3fa94915",
+      "seconds": 3.533333,
+      "mp4": "fc9a617112a22276a437d431fe6570450da75b2a863f250aa3edd165b863f473",
       "webp": "e36ea949ce55cbf6019460cd21bc39847214e504f34bef08f42575287f3f0548"
     },
     {
@@ -807,9 +808,9 @@
         800,
         500
       ],
-      "seconds": 10.466667,
-      "mp4": "eead6fad9cd80dfa5ba8473c809436291be8ffd49263aac7d5e27ad4339f4a91",
-      "webp": "1910e2946f496beb3fe99d4f4fc0934c7882dad078c4f89283f0909de536f796"
+      "seconds": 10.633333,
+      "mp4": "c2b4efce79663e58d41a9419624818fbf05dcdf3b6c3cb7f8f6b9b8f2acb4329",
+      "webp": "7677d3cfcff3400ca5013572cb5e5fec5241bffa5b891b2566d299e031fd9774"
     },
     {
       "device": "desktop",
@@ -819,9 +820,9 @@
         800,
         500
       ],
-      "seconds": 7.5,
-      "mp4": "5e9c7f53fb72f79d007bd4c87af3165ba5793e42df438fb7a8785218ccfe9f7c",
-      "webp": "12b06b5399a61124f70ea2050bd347d49ba0dd524d960739d352f54a78c34709"
+      "seconds": 7,
+      "mp4": "d7cdc4387f71c7c532329aa70a3eb652fffaa3ea81c2a68f290d942fd1bd8521",
+      "webp": "ed71300aa2920e8b062a9d6fb235a79a8eb9c7cc7248bda00162d010bfe99516"
     },
     {
       "device": "desktop",
@@ -831,9 +832,9 @@
         800,
         500
       ],
-      "seconds": 8.7,
-      "mp4": "53b25da42892df00781ef8ab536506a7162534cb7758b49cc7f8b04127246626",
-      "webp": "a7b524070df07760ec5b49a9aaeada0d132c5280b5cf51565641d76a9845ab5c"
+      "seconds": 8.733333,
+      "mp4": "de83036fdc4200a74655b1ca2727be801388061fe3ecfc2f579b61519683aa65",
+      "webp": "7a668026fc6f1f3aec21f57e4eb672e4034edd6dca02ca8d31ba6c9d2160e9b2"
     },
     {
       "device": "desktop",
@@ -843,9 +844,9 @@
         800,
         500
       ],
-      "seconds": 5.2,
-      "mp4": "3115e9e7ecbe9a2a218e3fe5ae2c8cf515090d30e7d11d03b61e06c5fb57de07",
-      "webp": "46575744d0c185fd2c2af86240236335688c7e75bfb81b33f0efabc2737152f3"
+      "seconds": 5.266667,
+      "mp4": "ac9bb2b48e40a413fd8ee2386ec6514ae2eae9f1630a94197760c321eb168a1f",
+      "webp": "2f68dff8b10612fe0c7c4ca42e8fa964e3f46c2a9d6054cb7b78a86e9a1a34ef"
     },
     {
       "device": "desktop",
@@ -855,9 +856,9 @@
         800,
         500
       ],
-      "seconds": 3.5,
-      "mp4": "74bea75a4a16b7357a5b7940ab3b538933c9cd82cad6031390931f690ecc56bf",
-      "webp": "d086625a17697aa1c028c523b371adf09abb675c23ba906de7ebd8958cfb9559"
+      "seconds": 3.566667,
+      "mp4": "fddbf625aea0876aceb39190d55061aa30324dda230ae0f76b10866f8221fccb",
+      "webp": "121227a0c2a2be61968ecf13c369cb975fb9fc70f25805ec57eb0a96115861fe"
     },
     {
       "device": "desktop",
@@ -891,9 +892,9 @@
         800,
         500
       ],
-      "seconds": 11,
-      "mp4": "7b014b6c9ec199f2ed24c80158dd4b39c33474df0e6380572afa1d2a0ee04886",
-      "webp": "f47bd56760d4cb9a96a385cbd28519fb498fc4a14156b2861578552d342a46f7"
+      "seconds": 10.233333,
+      "mp4": "87ff9f10159b7a4578b5729205506f0ad762a7701f6403afad0e61404610dd1b",
+      "webp": "96aab9b31d30d73ebc8ddfdb3ab6faf53a3ecac21a9772672732b6bb2f5026ff"
     },
     {
       "device": "desktop",
@@ -903,9 +904,9 @@
         800,
         500
       ],
-      "seconds": 7.4,
-      "mp4": "759780a161b37bd785e3e2ee4b4011880244498844496bbd84071c60cd3aa124",
-      "webp": "6bade34ed88090292442ddd701c3d3be3923cd7e4b06224de7a05db36302a4d4"
+      "seconds": 7.566667,
+      "mp4": "e05d6d007d0129470935ea92eca90e0a5cc568d2e0008d03d29520b65f628fb8",
+      "webp": "8e622643f22e0df2edbae1d106c361dd50e67edb6db3b3dc684f6b381c1a7852"
     },
     {
       "device": "desktop",
@@ -915,9 +916,9 @@
         800,
         500
       ],
-      "seconds": 8.566667,
-      "mp4": "b08d82d1b3e2a76f0b4379ae357e383dedd84cdd0c9be50c8942c289c4793a4e",
-      "webp": "ed90c3ef60078d3a53968ed6020b1d5b035d8a6a54c2b00839f5064a8c94ed04"
+      "seconds": 8.466667,
+      "mp4": "644bceabe47f77be9e78c5e9cbba787e23d9ff3e0c1ff7223663874557311717",
+      "webp": "5b2fb10e81e6631c6d778c8f07deb41646e2a65f1d24439e957c123f23cfa780"
     },
     {
       "device": "desktop",
@@ -927,9 +928,9 @@
         800,
         500
       ],
-      "seconds": 5.2,
-      "mp4": "057ff0efdabba7b3ccce3f2ad7a8c21e95f058536112ef30b4b5cf5b843db7ab",
-      "webp": "77675d38cc0879d8fcd1236224679eafa7831674cdc679d183a72f389fd8d871"
+      "seconds": 5.3,
+      "mp4": "58c782b9b7e080288dbb5caffb7e0c063246c2a0234a882a0c8acdfc1f7ad18f",
+      "webp": "891b0e6feae126710f88e6da55e030ebff384156a194ea030b269c52229969a4"
     },
     {
       "device": "desktop",
@@ -939,8 +940,8 @@
         800,
         500
       ],
-      "seconds": 3.533333,
-      "mp4": "6187c3c7d5d2f49523868a5ca932a63ffca9f86340bb13ba3d973943ad4d6bbf",
+      "seconds": 3.566667,
+      "mp4": "f27facaa707a4731d81cf24e30474de054a1fb944ce4c34c00feefa79945f70a",
       "webp": "eb7b6aca80f0b19fa17fd21a746ccea318429b7f63f776ff02bf1fbb5e3fb107"
     },
     {
@@ -975,9 +976,9 @@
         800,
         500
       ],
-      "seconds": 10.266667,
-      "mp4": "b47fd494222bb13b0b4862f4ec2ec46aa041bde28f67646d1714857edb7a26c4",
-      "webp": "0916e7c53c99895140da2c82a781925a323932431102a3c0fdaa0a3e04cc289d"
+      "seconds": 10.466667,
+      "mp4": "9824064905dd88ec182d0622d62be84e672d9df18723e695092abe42e4478e08",
+      "webp": "13f2a1616bd90396032699c9cc827ffd061e01d93a552add0300dca60be4c96b"
     },
     {
       "device": "desktop",
@@ -987,9 +988,9 @@
         800,
         500
       ],
-      "seconds": 7.433333,
-      "mp4": "a6394b531b585b67cf11b46a7d1df9aa435d1c69a434ca1e083796a28822bd70",
-      "webp": "aa856ca50d60ed0b9889ab022fe8907a455ae32ddf53a3390b558417a5298772"
+      "seconds": 7.166667,
+      "mp4": "e89f1cd2a3243d4c19f488eb56a86a5f45d25c6feee3e69a20212c12e0f3610c",
+      "webp": "042282e3694bbdc894d2026a00644981450567f1bcb41e862f7a9bc81a550187"
     },
     {
       "device": "desktop",
@@ -999,9 +1000,9 @@
         800,
         500
       ],
-      "seconds": 8.266667,
-      "mp4": "fc7b6faff52a078f7a9985ec29e1f9019aa718aa064caac546d2b66606b46a69",
-      "webp": "e280e28aa4ada1fc1a580b01c1b0a7ab0efdf5441b7cac19bd483c015b5d3e33"
+      "seconds": 8.4,
+      "mp4": "9de0a08e7896276e321c5bde82473c1f02402324bf0031c6bb5f7dfaeecd6f43",
+      "webp": "5f13c974f534b6e52c5aa6dcd2c3d045d3d0a08a38e2b59257d26237a8718dad"
     },
     {
       "device": "desktop",
@@ -1011,9 +1012,9 @@
         800,
         500
       ],
-      "seconds": 5.233333,
-      "mp4": "307217ddefcba74bea5135ec2bf2429909755029b1f43544a6e20cc4e9e46cf5",
-      "webp": "e5b1c5d1a1567562b1292a470e4bd3683706783fab5c7524579175dc3726b4c6"
+      "seconds": 5.133333,
+      "mp4": "892ed5cb15a6bfe6caf9726bea9d2d036c7e6d7f825990ffe81cf6cfb64fd3ee",
+      "webp": "1b65410fae20660f462af9f113545412ec42491a4b97a12a1bb1d72e5584bcc6"
     },
     {
       "device": "desktop",
@@ -1023,8 +1024,8 @@
         800,
         500
       ],
-      "seconds": 3.5,
-      "mp4": "9f0606b2177daf1a8244f4e97d954a5df9015c551d38e5138540be6be0af03f0",
+      "seconds": 3.6,
+      "mp4": "32f93ff47f4ada88ac297879e0d1ef211bf3e524ac8d39e782e4b6b74f884c33",
       "webp": "f3183bb79180106f1482ee49b423ce187a6f6d252ca3f60beebc3ac84a9dbec4"
     },
     {
@@ -1059,9 +1060,9 @@
         800,
         500
       ],
-      "seconds": 10.233333,
-      "mp4": "1aa0566cf1e9c483667f60c748e0eff45565e10edb36705414773f40911dd4e0",
-      "webp": "ff71624099e0ad7e4bbe2d7c58b3133a85497449cdd24a98df061e54526f23b2"
+      "seconds": 10.5,
+      "mp4": "77c49efbbb8a4f069e4ed33a768f46cad9bcfebca5c923b5f166896ab5510be2",
+      "webp": "9b3dfc9c6026f2bc2c8d855c5eb1fb21f7a9bd1f5967b69d3d3e6d2c954ad0da"
     },
     {
       "device": "desktop",
@@ -1071,9 +1072,9 @@
         800,
         500
       ],
-      "seconds": 7.466667,
-      "mp4": "abcb4e43c75711291395a7ceed2f18e9c005144089ac1ce5cf7d953a085f91a9",
-      "webp": "9f4f5d4b3e2f4edea90e7ead4b0c27170a5f3b4f176f03487cfc790f413db31b"
+      "seconds": 7.433333,
+      "mp4": "4294d53db517acd9dfa0c48d425c948ada897532719729f7dad8aee4a4506382",
+      "webp": "7f8faa9dbd38d14475024d9851207e03446158d3a0efb796360bbb4e76eb4317"
     },
     {
       "device": "desktop",
@@ -1084,8 +1085,8 @@
         500
       ],
       "seconds": 8.366667,
-      "mp4": "7b0626955b97042dc69d4d1863d5d7bf9c16630a30d2a1d4d441dc4d2322d18f",
-      "webp": "269438d36f880c84890a901492f5d7d50abb5a20fbb8b0bc42b298a7466ef803"
+      "mp4": "eb9c13a849388cbc014baf7b98e8569e691c93aee4f464db5c151589cd17a61d",
+      "webp": "32fb26d6b0a1a375152c37ff5a9c1b480bdd87fee332ab548710b57a1ee4b0d9"
     },
     {
       "device": "desktop",
@@ -1095,9 +1096,9 @@
         800,
         500
       ],
-      "seconds": 5.133333,
-      "mp4": "4f90477fe56986e103d9d8c08f2f64337b06487cab27683a6e8a4a3788ac68ef",
-      "webp": "1c831d79d13e70b5ddc1697a6eb82d508b128f0cdf827b90b0ba9250ee039363"
+      "seconds": 5.166667,
+      "mp4": "74bb809efe62996597598d52345d0430110fdaa27a00defb069f80652adfd5bf",
+      "webp": "6e74335001fc8574e250b060570c882850a51011910514fa82e27e261caefb6f"
     },
     {
       "device": "desktop",
@@ -1108,8 +1109,8 @@
         500
       ],
       "seconds": 3.533333,
-      "mp4": "deb4802085b714ba4e6cbb894a59d13b0960575cb2ad1455faa91f4aae4a840c",
-      "webp": "1fbe4f642d65c4afc0c55d7593f346b7b71841b76c5b08033a931d87ee4f5f34"
+      "mp4": "f835a2956856b0c47952718fe28f0758e9ba8d3eec470e486f7660ae474eda0a",
+      "webp": "59304f0535e7f92befb04302b8daf600c59faf51d65cf0cac4c756276a340f7c"
     },
     {
       "device": "desktop",
@@ -1143,9 +1144,9 @@
         800,
         500
       ],
-      "seconds": 10.666667,
-      "mp4": "686455d5b128af49f46d88ae8c93212b99d2d381800b687a4acde688f1f8c1dd",
-      "webp": "fa9bf43beba35ead50e0dc66b1547a2814e686d3678aede839648bd1a0e22a49"
+      "seconds": 10.133333,
+      "mp4": "6a420f0690f32fe5b14318dc765e9380eee5b7a490433a963faceb024d0023b8",
+      "webp": "dfdef69090475d20425a65107bf0e228643339a58add94a9c0e72f71eb0776fe"
     },
     {
       "device": "desktop",
@@ -1155,9 +1156,9 @@
         800,
         500
       ],
-      "seconds": 7.5,
-      "mp4": "e94c85b2f972993d3be701fe45e1bc77d96a3dbae94433610862d982bee44c5a",
-      "webp": "1689492e4e6af9d3b0f985e5c328b88fa10dd2de6dd505c65d501d17007b5fb4"
+      "seconds": 7.433333,
+      "mp4": "cc27077d3fcc100893f897bc47790748851350219c7f50aab7610310ad9dcb40",
+      "webp": "313edad724ee97c79f578300772a12017283d4cb444d4ed7feb99685bcf02055"
     },
     {
       "device": "desktop",
@@ -1168,8 +1169,8 @@
         500
       ],
       "seconds": 8.3,
-      "mp4": "b4b6541af16c1b21d96dcdc1fb9d17c49b5a3acccf7dde1b11e07fb5e09fdbae",
-      "webp": "4a4aeaff584e81e4db46ad8d83d33eeb23884f193360e147bbbaa93535aa7818"
+      "mp4": "46c985762e86db26bce4aa6b4950a009eb1d0341229e41571e2a603e9f3ee024",
+      "webp": "07ece4935a0f235973c32e588a14772e7d2ef463511c90610b346fee191fa416"
     },
     {
       "device": "desktop",
@@ -1179,9 +1180,9 @@
         800,
         500
       ],
-      "seconds": 5.3,
-      "mp4": "40ed798f823ba45920f1c5f9319fdb2d2894887ee2d3653bb80255dc2ade60ce",
-      "webp": "ced6d609db592ffed1d9cd10f50cc5f42ded3b4aee763ba34bde5b972bdcce96"
+      "seconds": 5.133333,
+      "mp4": "7ee2e422ae53fd49be70a3c6c1a0935f1db2bfb4570f684fe99945ba9c54c7e6",
+      "webp": "581f1c56621dbe669ebcb8705e9d25216873b858b995053ba21c6640aa76aab8"
     },
     {
       "device": "desktop",
@@ -1191,8 +1192,8 @@
         800,
         500
       ],
-      "seconds": 3.533333,
-      "mp4": "799adf80291deb84fe78690948ad8f15d897b2291f222af495a3d33614e19b7e",
+      "seconds": 3.566667,
+      "mp4": "f03d2f0d979f310ce6f4c029b6ff3121edc8df1331738e083e84cb55697031f2",
       "webp": "7078ba9c2cd5e68c400efc0dc711648b3a99c8e3c61be76042104b6734840647"
     },
     {
@@ -1227,9 +1228,9 @@
         800,
         500
       ],
-      "seconds": 10.166667,
-      "mp4": "767e296651065a2b3756ea79b26ac978fde19bb2deb6e40c2effb3c7378fbee6",
-      "webp": "7a2ecab55cb998a140904925002ed93627be1ae592e2a32f62610d6bb334e266"
+      "seconds": 10.3,
+      "mp4": "70b1d79fe16f13412b4a99146735e2008992daa83fca91bbe503869e6c376d68",
+      "webp": "5eeae171f65b4294b71170fc801e89ea672bd1e141984b9e8ce2454cb2ab30e6"
     },
     {
       "device": "desktop",
@@ -1240,8 +1241,8 @@
         500
       ],
       "seconds": 7.4,
-      "mp4": "0e72b0a50eaa0c75285465fa017db05be4934c0ef60e60edafda84d21eb987d0",
-      "webp": "f08830057ab898fbc720d2c80d6e5603fb3f30afab5a6993cdcd619d39d28233"
+      "mp4": "5e8a8186f07b4f69a1eb8a69e2ac0817e13a4137da9b4f67e66b9c1a651f49a3",
+      "webp": "24fa4129e6f9fdb394897b548efbe663fe6ae14e4c29a6d40f8a43fb6f79c1f8"
     },
     {
       "device": "desktop",
@@ -1251,9 +1252,9 @@
         800,
         500
       ],
-      "seconds": 8.4,
-      "mp4": "9b503c7b1b5475ad2f33b72399e962d31a60060f7ecddd7d7184b82d12cb5be2",
-      "webp": "054b1324fa7ad171092d0e95241b0be1fd6a231d570aa8843fda68239dab667f"
+      "seconds": 8.466667,
+      "mp4": "3c3fa7427f40b75a6ac0a8b6c9818dee554317dc68a6b8d5c5ce33fd29dec63d",
+      "webp": "e365e72e729b0e5bdd3ac24256d03e5b2ef93aa178481caaa241d1c9aa6fac3d"
     },
     {
       "device": "desktop",
@@ -1263,9 +1264,9 @@
         800,
         500
       ],
-      "seconds": 5.133333,
-      "mp4": "e8e1ff6487f563b27c11718862ef2490e7702c815d85c1494b7be4c49e4295a3",
-      "webp": "eb74e339ccde31dfe168a68645b1eee7df2a602cc714e414e23bb0854121d7b5"
+      "seconds": 5.166667,
+      "mp4": "a4bffa1f0144f31e033a04f5b037bad221a7d07fe043836e74cb830a310256d8",
+      "webp": "8db38e575797d760edd2d3590e9d3f330c364d350ee9f7aaef23742fbb45de54"
     },
     {
       "device": "desktop",
@@ -1275,8 +1276,8 @@
         800,
         500
       ],
-      "seconds": 3.533333,
-      "mp4": "4be106e289eb66f2aef49a1d186f8b7b4ca8885e99924e341663cf1d83cd943f",
+      "seconds": 3.566667,
+      "mp4": "0f61b4367d42befa337d5e4b83b4c145b56def6b8bd5e7b756cfbd4983854363",
       "webp": "44f6196a4b1f6a76b9014cba8ac549fc3f660376815d7e54618c6c8688ba0505"
     },
     {
@@ -1311,9 +1312,9 @@
         800,
         500
       ],
-      "seconds": 10.2,
-      "mp4": "c50c0761e3055e8bbface7d19ae269b6b6c4086622e88037ca1b2640834eafb9",
-      "webp": "06b3c3cb05a2fba703307b2d5113bd7ee45d752a5870cdcb0df86f8d975321f8"
+      "seconds": 10.666667,
+      "mp4": "feb675a77872ab398cace4cc7f22af1bcd67c320a60a0ef4cfa780e12bdf12d8",
+      "webp": "791dfaab7e935e55cd50f93990679b01a8541bf239f6ec12fb4fe9d31bd351a6"
     },
     {
       "device": "desktop",
@@ -1323,9 +1324,9 @@
         800,
         500
       ],
-      "seconds": 7.433333,
-      "mp4": "add35a88829391d7c359f04e9bf77caba4d861f8223f050362bbd997c394a962",
-      "webp": "823a8573fcd8bacb3e3d804d4a0f310f40d6353c0cb395c9eb3c8bc6c93286df"
+      "seconds": 7.6,
+      "mp4": "6b23a38a9f4f33c1c7b2a2fbaf734dff873b0f6a056af1e008558d5bda1b70c9",
+      "webp": "e470f904991c77d712bd34ef0dcd8b8cc986ff427dd4c8bebab0827f9441b395"
     },
     {
       "device": "desktop",
@@ -1335,9 +1336,9 @@
         800,
         500
       ],
-      "seconds": 8.3,
-      "mp4": "2689e43b6c7785587d93755339a6668853324f3b2bda700ef931c9882e3ec19d",
-      "webp": "08de6a8b922d8dc448f5b711f48e33c7f84428f18b0bd34582810ec486290cad"
+      "seconds": 8.333333,
+      "mp4": "2095318fa28fa0d2fc25bab1346684fc23e6dc8ec690948d619c9bd60c0fc3f3",
+      "webp": "c87f2cbe015b39dda9f643b1046237ecf9ce51883d0cbddd1bd76d101b459f88"
     },
     {
       "device": "desktop",
@@ -1347,9 +1348,9 @@
         800,
         500
       ],
-      "seconds": 5.133333,
-      "mp4": "be47ecac233b7c3332702c3b506b666e73e06b3de437947890e59e10b169b2ee",
-      "webp": "b4146505bc2603548d9aa00196b8b86bc048aa9a8f1b9be4aa7c7bc0e67ebd25"
+      "seconds": 5.166667,
+      "mp4": "980a9c63915ebfc2ab1648d617c31c85317d68acdfbd4cb003fecf59ac4d9c18",
+      "webp": "383dcc9047c7888c34f0248100e3b3553b4292eac6f099a868a70dfb44641813"
     },
     {
       "device": "desktop",
@@ -1359,8 +1360,8 @@
         800,
         500
       ],
-      "seconds": 3.5,
-      "mp4": "347de799358f6a2160310998529bb63b4fa4355d89e8c5fc4c499f1fe807b3a5",
+      "seconds": 3.566667,
+      "mp4": "cb9573d604c13f01e6e4ff5f6e7bb4154761d5c0bcfa029f8cd8a9c563f06929",
       "webp": "14f1815b18d7483c5db3731db5d5c1911a0cec7911ef9745d8dcfb2c37b73e04"
     },
     {
@@ -1395,9 +1396,9 @@
         800,
         500
       ],
-      "seconds": 10.733333,
-      "mp4": "37bc98bd7308eef216426cf27372b13067023abf079a5902f3461dd0a1ac0676",
-      "webp": "db20a3acee890e31a285799abf4adea2f4a6305a45b61f596c5a9038798b2856"
+      "seconds": 10.233333,
+      "mp4": "492cc1bcd22d460e87220c45789f458e1f3634a575dab794eca93197fd4e8f9d",
+      "webp": "0326d8158bca1875634815c9a2461c0faa4ca93de9a93bbfc58c008b49a3c75f"
     },
     {
       "device": "desktop",
@@ -1407,9 +1408,9 @@
         800,
         500
       ],
-      "seconds": 7.366667,
-      "mp4": "9818ad40512edb8e4bbdf71c5e1b7907a2d1158aefd14c05824f68f47265a269",
-      "webp": "c9c1604cc69b81f9082e7dab6aaee389fbe5081d7f4883ca976030f35d47a233"
+      "seconds": 7.133333,
+      "mp4": "baeef1aa9291eef1ede19843190ac0b6e228f6b091b66c3509e9f97459c9c3ee",
+      "webp": "d767cc4bddd13c1f7cfa195ad2428d97f4182f0430e2715864357b6402c0ca84"
     },
     {
       "device": "desktop",
@@ -1419,9 +1420,9 @@
         800,
         500
       ],
-      "seconds": 8.333333,
-      "mp4": "50a694dc999c0462ab25bea41e422dea3f918c0fc6acd3bfe2a5608c3c76a452",
-      "webp": "6b4eb71fb714ed0c1d57ccc35c4ecfc1498988388091d9e5af200fe1fc89a4c3"
+      "seconds": 8.366667,
+      "mp4": "9fc890b83dc5af1df1fc732520dfd9912a7b2110f2b1db9eb53bd83172e17d66",
+      "webp": "8ba929ea8c2ec7f7bfd69ee5c5ca57781029bfee630941f01bc9b32918541c02"
     },
     {
       "device": "desktop",
@@ -1432,8 +1433,8 @@
         500
       ],
       "seconds": 5.133333,
-      "mp4": "d4ff05575836aa217dcda60bb0a6be62e7d39dcc27bedaa300447c34fa184935",
-      "webp": "3af1b6b9b0167770b3d2d4467d1f5dc5bfe3ea23f5d7a52d89b165ba8c16c22f"
+      "mp4": "e11c36ef8f1c0c1fb8c78ac427b7a3226bb75603f811213f36d33772a0013d62",
+      "webp": "df68955e143f05785273570598969dbf1ff19c04d8be66a3fd87858d364b87bb"
     },
     {
       "device": "desktop",
@@ -1444,7 +1445,7 @@
         500
       ],
       "seconds": 3.533333,
-      "mp4": "9d0638145729e52affedf5cbc9ada369ae733727145314980b58f99019866d2a",
+      "mp4": "47126b3fbe08966a39f25e7f955c88a5cf49d36c003802a09372e67c8d603db5",
       "webp": "8e13328adfcd45016c87751a51f07c6c56998e540298328bd0748895c338eb91"
     },
     {
@@ -1479,9 +1480,9 @@
         800,
         500
       ],
-      "seconds": 10.6,
-      "mp4": "2c5fc2dd57d487bbd577995a23cb3d5a90e98459e2c867b098c6187d6b035f7e",
-      "webp": "94447c3b976e20cd1a200af4059370237f732fac4ab1e4aa5fe06542a757f8ba"
+      "seconds": 10.566667,
+      "mp4": "8f76161a9a31b2167dd08c2886ee67970d83d953c47f13ea7b1d302ccd645fd4",
+      "webp": "81f732c255407d3168d8ae251b7b82896a39301a24dbfb00a9ca048b1785cea2"
     },
     {
       "device": "desktop",
@@ -1491,9 +1492,9 @@
         800,
         500
       ],
-      "seconds": 6.966667,
-      "mp4": "c1342560d3aaf0f2186050219289297f5e76e1c793ae1d6aa4ecea6c4e7fa745",
-      "webp": "835325236d54a3f72790b2ca4eb6577ab1ed316a2b1209f4c340f121424601e9"
+      "seconds": 7.066667,
+      "mp4": "1e27bcd5cc30c26265f3cfd8cd3d25d1d59550321ef61515f49ebf4038f5efcd",
+      "webp": "5ef20aed760d17c2f8f0589f522d4485bbb5537e5ef85d9693f26688f895bf52"
     },
     {
       "device": "desktop",
@@ -1503,9 +1504,9 @@
         800,
         500
       ],
-      "seconds": 9.033333,
-      "mp4": "a184bdc8d17acc8ebd2202cea52adc7fc760b77434a4f55697f6f74aff28fdc5",
-      "webp": "b5276bfec862daca94a78d3e467fd4f8f82df36f08dc043c79b2ca6bf0d2b8cb"
+      "seconds": 8.666667,
+      "mp4": "893fa50812b075d969e85622adcc06066493d5087904c4a7efa62cb03b91c13e",
+      "webp": "8f80dad89daaedc228ecebcb1c0499d962f458346398b5c3c587c355202585ac"
     },
     {
       "device": "desktop",
@@ -1515,9 +1516,9 @@
         800,
         500
       ],
-      "seconds": 5.233333,
-      "mp4": "6d76207eb2334776e78808dd8a1b74233caa5f349b7a6e9756e0252c1fb34505",
-      "webp": "d05d6a0102406e5c4d2e486582dfb9f9fbb3055a558294468b9d1a7c171cc97f"
+      "seconds": 5.266667,
+      "mp4": "7a7c8a1fba98597b32c397bfede0a975470d132f775cdf0fea958b5d9fdfea25",
+      "webp": "2eb7ddcd39d640bb5564594a32a8a2912565837f44bbf7fea9c204f61b22e0b2"
     },
     {
       "device": "desktop",
@@ -1527,8 +1528,8 @@
         800,
         500
       ],
-      "seconds": 3.6,
-      "mp4": "bf95540d3ef7c7aecb357f83f3360aa75f1a982729c30746a6abc46e07b2641b",
+      "seconds": 3.5,
+      "mp4": "291f28b9ea28617fcbb9f4658aca6d95b4367ed30006861b66efead9e082d6f1",
       "webp": "748a25cf8745fe6a810fc240366948c9dff4c78ad37a6424f448d141f39c45c4"
     },
     {
@@ -1563,9 +1564,9 @@
         800,
         500
       ],
-      "seconds": 10.266667,
-      "mp4": "6a665ed6838b4a2b88886c2a62740613068684cb5ff6be63ced866c00b448d3e",
-      "webp": "9d7a7796342a61c22c6477238755cd42b17df02110a153922fa11b3a31499bba"
+      "seconds": 10.233333,
+      "mp4": "c742ed2c8f352faa89748ca6897a47afc577c25c7d4a3dbdfcbd5eee1566bcdb",
+      "webp": "74909ab0c21db3e8124799fe0cf27ff8e599e9ebfb6643fe628708ca94c711a1"
     },
     {
       "device": "desktop",
@@ -1575,9 +1576,9 @@
         800,
         500
       ],
-      "seconds": 7.066667,
-      "mp4": "8103b77668e61f55eee0c566e0849359a6b522a5676aefe0458d26bddb978a65",
-      "webp": "a745b1fd773d97b5e5c467ccfba16dcb8d3164f14c0add5f8b59ea6a596aff50"
+      "seconds": 6.966667,
+      "mp4": "8f955b8c8912ed6f16e54e3cd1783bd13f79eedb0b52b6a4a34eab78d4a62567",
+      "webp": "19b2daf8642fbf3f4b4f92cc87e925eaa6f1032e26e7cf2630dcef92be60e444"
     },
     {
       "device": "desktop",
@@ -1587,9 +1588,9 @@
         800,
         500
       ],
-      "seconds": 8.566667,
-      "mp4": "0855a6d990de88539f8eaddcd175affd8fb21b211425bf6b18b30ce7e4cc3b07",
-      "webp": "492fa0f28c844f0440bd112269242611474ee4f653a653810ea034433bc5e307"
+      "seconds": 8.333333,
+      "mp4": "b3b96d5ee7b10248741313b522e3913253a18cfe826436ee4c24c933dde58973",
+      "webp": "0e1929af5307896453e1c935e1c7cacf6bf0d10c330ea4045f60f35973560e6a"
     },
     {
       "device": "desktop",
@@ -1600,8 +1601,8 @@
         500
       ],
       "seconds": 5.133333,
-      "mp4": "658ef3db2cb41981ca07707617cc4502e6deacea8e3640df8b8459f600ceaada",
-      "webp": "3e1c0f5f442cb27da7b59dfbecb45b76ec588834f15ec274110785e200324a0d"
+      "mp4": "54474a6ab2b0bd0fe2fe7756765945d61b00a5345501497f88910c215ae00ab5",
+      "webp": "6473827d45793591bc0f535bd6e61ffd9dc8a9aa4cda1102483e12a493e71ba7"
     },
     {
       "device": "desktop",
@@ -1611,8 +1612,8 @@
         800,
         500
       ],
-      "seconds": 3.533333,
-      "mp4": "4f1a3368bae54f15751bca4706e9cf72c396d38dace426905e2610f196bf239c",
+      "seconds": 3.633333,
+      "mp4": "db0832d92a902a36e7dca8814130de9cf1f5162f4e965f8bdda9b60b235ee248",
       "webp": "59b0c52b6a6c0f41038ccc3bf2a9f2c4ca87f01964927da22b082fcdf2d06d94"
     },
     {
@@ -1647,9 +1648,9 @@
         800,
         500
       ],
-      "seconds": 10.666667,
-      "mp4": "89736e6d97da9fcaff5b87df5315f3e590d9cf402db2e087264643565d9f7872",
-      "webp": "0e789cbfa7d6b644a47c9ba8fa79281d95f49632ef15f3334557f59db16b122a"
+      "seconds": 10.233333,
+      "mp4": "a56d37f4b3af539e58b93406d4d45f6b11d633d8d2fd2b6c545fa425d4a328a0",
+      "webp": "1374ad292654173b223a08cb7c6fea179b3ae8ea38046e6f4cffe2e3408a0858"
     },
     {
       "device": "desktop",
@@ -1660,8 +1661,8 @@
         500
       ],
       "seconds": 7.4,
-      "mp4": "18bb654b5831f4b7d8a00930024a854f3b91af1e66837aa6b20b5f109bf822b5",
-      "webp": "6768f2d32774797a5a2221a671b0704a76cc160d8afc402eec26a4ae5542edf9"
+      "mp4": "1ca0f5660e2df47c391647cdca35c68105f06bdb7e9b8b9466e7cccea284e95c",
+      "webp": "940f882af79ec928aeb9813c85d2a7041ca1f697b0b8b40d95eb9d225631b7a3"
     },
     {
       "device": "desktop",
@@ -1671,9 +1672,9 @@
         800,
         500
       ],
-      "seconds": 8.233333,
-      "mp4": "361746e0d1e85b400dea00c91db9a21156eeac227db9bc3c8425e62432933417",
-      "webp": "3586610a45c29e1aad742102afd04c68c7673cefd8771956b993ec0ce4fd127f"
+      "seconds": 8.766016,
+      "mp4": "01bbf9727dd317f3bf0f22a41a21fec0139d8104ea0553e8e099dac8a88f3b34",
+      "webp": "b778c59aa790be98cb981503d5bc81b7cff77236e0bb243ecb344dc588f2838e"
     },
     {
       "device": "desktop",
@@ -1683,9 +1684,9 @@
         800,
         500
       ],
-      "seconds": 5.166667,
-      "mp4": "fbcae361bcd4da9520bb01da3571970429d8d8f3e54ba6c7b6218a2777768875",
-      "webp": "991feca8ee6682e3e80fe415fc5a9392fa3324ec5c1b54a9e36f971f384871e7"
+      "seconds": 5.133333,
+      "mp4": "37d348a28b4058586ac9b789a433945bd84e3d2717b556d76c195b7928a9c426",
+      "webp": "676be07baaf2aa22aa24f9480860fa17f0c583b3870118b28de21ec1737b78c9"
     },
     {
       "device": "desktop",
@@ -1696,7 +1697,7 @@
         500
       ],
       "seconds": 3.5,
-      "mp4": "1624d82cdbb1c37cca715d65dedc2a8fa7023737605d155c0b5cbd0b0a6898ca",
+      "mp4": "90cfa810578890167c634eb86bcfa1a8bfdf765c7b3e184ea2b70721a903c496",
       "webp": "c45d1ebeee1022448934c78d74117d023dab742d71c7d1bb4990ef0374346524"
     },
     {
@@ -1731,9 +1732,9 @@
         800,
         500
       ],
-      "seconds": 10.4,
-      "mp4": "20637260a300ae982fa65a59e0a345c3e57a3b1b25a6e9550d3ff9a9017d91cc",
-      "webp": "4d34687e9bd4176450bbc167853c9cb6e40b1c8d14aa8df6652b62eaf590bf39"
+      "seconds": 10.2,
+      "mp4": "e4b25659a05b144350ebe7ba9ae388ce2bbdf9d820c8fbf6c0fe75cf6974a6fb",
+      "webp": "bf69c70ad5cc61cc95a2d593279a6ea979bff0ace3f01d4aabcb6d8735b83cd6"
     },
     {
       "device": "desktop",
@@ -1743,9 +1744,9 @@
         800,
         500
       ],
-      "seconds": 7.5,
-      "mp4": "47cc8dcaeacc0eb8904cef516f9f20e4927cc0861718788021a3cdfaabd5bbca",
-      "webp": "31c0c65886ef123fd283b89fc92aa6cee5b70949518d172efc59e764c5b65536"
+      "seconds": 7.333333,
+      "mp4": "2602950d3c4efc675bfaf929f48d65114e7c253b2d007a75ae0a04492b16ad30",
+      "webp": "e68e0cc286e25002284f31f4972428f8f33e3ac144e098f74b9ba1d19cec88e9"
     },
     {
       "device": "desktop",
@@ -1755,9 +1756,9 @@
         800,
         500
       ],
-      "seconds": 8.533333,
-      "mp4": "f6f488bbf26d5d8789479baac52e037d5f5d66fd5bd3c58ed75754140275b181",
-      "webp": "47b5a9afceca8612864dd6cebd8725af1563eeefdb5769da4a1c747940606df6"
+      "seconds": 8.3,
+      "mp4": "469b7cf2676cbd4e5fe2817a19e1ee98cecf5afae31dc9840cea06ede4885f38",
+      "webp": "3b75b57af8724f1100f7b674ea82557efb1719940d7fdce47ef330b913b0fa98"
     },
     {
       "device": "desktop",
@@ -1767,9 +1768,9 @@
         800,
         500
       ],
-      "seconds": 5.166667,
-      "mp4": "baf8e6b38050c1bcad28599e74b4ac73931cabacf9c3207c745e8d360321d1c6",
-      "webp": "836501b6a8b4afaa4e0f3bc1171b33a950aff9e9943a1f58b512466052a69a89"
+      "seconds": 5.1,
+      "mp4": "a5b6efca62447085dde8ed430611d64e2176407fa3f3682b235da0f17ce45896",
+      "webp": "272e77a92ed2c9b2bfa9e22eddbaabcbde36e621cc32a169304c74ff2fc520f5"
     },
     {
       "device": "desktop",
@@ -1780,7 +1781,7 @@
         500
       ],
       "seconds": 3.533333,
-      "mp4": "48f5e643eac1756a8b8dc53d5e4ba880c1c9f79751418419933df57368db2948",
+      "mp4": "476c5c9145c5e18b89656269b9ef84f70f971e492c0ade878deb894127f34bd9",
       "webp": "e2c8f588c30c570a3388188f0ef356b96e6ed138b29bc355cc0e1e471d58c70e"
     },
     {
@@ -1815,9 +1816,9 @@
         800,
         500
       ],
-      "seconds": 10.333333,
-      "mp4": "503abf2f3a1e469accef2e150fefaf28748c9c1460d3807a4bc7fee81283eed1",
-      "webp": "ee3cb5be09f9e57a1410bc4c7c70c96ad27ef6c92cefd043e0ff9955512b3701"
+      "seconds": 10.4,
+      "mp4": "f7316820dc99d93bae28753c39070f11c653e74e2f6e425cabffb351b58dfb17",
+      "webp": "a5cba394832f8c240a395e1b6ac12c91bee9897702109ac8040e8748db702485"
     },
     {
       "device": "desktop",
@@ -1827,9 +1828,9 @@
         800,
         500
       ],
-      "seconds": 7.466667,
-      "mp4": "fc0ac0267f1c7522492e6c1a8ec175728f108a245a549f1eadfede813eda0510",
-      "webp": "33b9ea0c35a8502261baff1d1189cfce582dd5a0a4b3d5bc78050e8b67a0e2d9"
+      "seconds": 7.033333,
+      "mp4": "7cd5f05349d17f777be3451f5ae21c41ee673feaf7b8dd38ccfcfad23becc460",
+      "webp": "c8a7bc6432ff9c3dd91b605ceead0ba82f4b15dda2672ba486b669a129412727"
     },
     {
       "device": "desktop",
@@ -1839,9 +1840,9 @@
         800,
         500
       ],
-      "seconds": 8.433333,
-      "mp4": "be298486d2f74ba9573ff323ca34cf4d226a4aaaae72b396fda70c5af31a1369",
-      "webp": "fbb0d6683a80360ef54a6ce1b1dd62b3c0f5c2a4a3a7a185749e849a09b52196"
+      "seconds": 8.833333,
+      "mp4": "20384ae7f0c14bc314769d68fe1c560b1bd8c64ce387bd010d088f564c3e75e9",
+      "webp": "953cb6ff51a29a3a03df0f2d5edb1f0f1406ea9561834ec641234d59e5f6935a"
     },
     {
       "device": "desktop",
@@ -1851,9 +1852,9 @@
         800,
         500
       ],
-      "seconds": 5.133333,
-      "mp4": "13c34ab769ccda5c8bcf890fc5d392e069ccca511ba2d020ec750fa1ce4d2649",
-      "webp": "ddfddeeae04f9e3d9e4bbbdd4d02c21ab85ef2516996518dacd7d2f87a0eb582"
+      "seconds": 5.266667,
+      "mp4": "4eca66f96ac3fa59c9e8c5b745c839918e58567958a448c467aae8eb8492453f",
+      "webp": "cdbefd4e8faf680ae983912bee655e0bbb3597d3518b47538851f481297dcd53"
     },
     {
       "device": "mobile",
@@ -1863,8 +1864,8 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "86fc39b3c35a691e8d2f6454eb5c90df385546c8636f56e1ecc8721d4d1d0a85",
+      "seconds": 3.533333,
+      "mp4": "b44e632c70c83d91030891d4a035a44e2c00e4d0137d842b3dd5693d870a7752",
       "webp": "bb4ab9d3c1bc1e75468f1355fa03609297da94c1f23ee179ad6ab8cb5692d3ef"
     },
     {
@@ -1899,9 +1900,9 @@
         390,
         350
       ],
-      "seconds": 10.2,
-      "mp4": "28908b13b129e6383068ce87eb75ef38cd6eb772d34b624f359d8d05217206ec",
-      "webp": "7df8ab67efdf75fb3438861c8c921b88a28f327ec2d6606267ffa5b2e6c17a58"
+      "seconds": 10.3,
+      "mp4": "733f308f722f4b784293a3e0438665f6625bdc0ecd643d7bda644137e6234124",
+      "webp": "771f7f7bd3fbac8c6596826f40316bf10352463dc9ebf8b9675657b4676a34b7"
     },
     {
       "device": "mobile",
@@ -1911,9 +1912,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "0554d42317504a48947ba09198376bb186af10728aaaff68669393569698cecc",
-      "webp": "94d37e4d8867e827560049ae4e9a210a2830df40125034f54ed1e3e8180b03ff"
+      "seconds": 7.466667,
+      "mp4": "627f85b6aaec0cc889d43b8e31b4a14232a016ea5c1ea2feaae809e6a794907c",
+      "webp": "537cc9eec4b93ea45cea714270abbd6928613d5703899abfdc6099b7fa067a1f"
     },
     {
       "device": "mobile",
@@ -1923,9 +1924,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "fab5de30b5c236205b5abdbb13863f82e56d6dc41c8f7a9b4dfedd326de9f4ff",
-      "webp": "c6355636402f17d66c652ce081d4ef9731c1ff3ec1a7e22f6132786f7f5930e0"
+      "seconds": 8.3,
+      "mp4": "32bab21e3ca7e28f3ab7b73872d4b4a50f6d74f26d63a4f0389c4c0c78fc05fe",
+      "webp": "b6e471f53c79072d88d22478d06fb2267092e62d2d82d9f654c14a6f5434c0fe"
     },
     {
       "device": "mobile",
@@ -1935,9 +1936,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "24c31c62f1c98cb4706d5aeb239312171e5ff51c24a5a8e87e7c925bdf772f0a",
-      "webp": "105a3174b50b156206afc4c65751fb9a6fa85509134bb9490d123ffa9cd3416c"
+      "seconds": 5.133333,
+      "mp4": "3b53fd98b1a38ee52e8b3e8261ab9b1aca71bd27e8fc1db0e63885d8464b2a90",
+      "webp": "1a72972c536a95353199754dc47be074bfd918b05949a65844b85fc58b0f2bd3"
     },
     {
       "device": "mobile",
@@ -1947,9 +1948,9 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "beeb2d4c22d55e3576b26e24144002ef8ea7b3dd581fa569c5d060eeaf998fe3",
-      "webp": "352a07129cb89636cb818c4514e43fb40b1681b80553c5fe0ab3c8c0a8bf09cb"
+      "seconds": 3.566667,
+      "mp4": "b8ddb9768650ca112e71e6e2cf5a8cd7c073e93710843698311420f6e1f52916",
+      "webp": "9694db077d107aa5cae9d325a53a7c8b16445ad79c86f052edf7cb94777cf2d9"
     },
     {
       "device": "mobile",
@@ -1983,9 +1984,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "f167cf8342a32a7cf6a44bb410c54ecce039014ae61230bd3bee1811214d5923",
-      "webp": "255a5840493e568c080663d6b948ac2e691e9879c4da75102d7c202792268d94"
+      "seconds": 10.1,
+      "mp4": "dbc9130d86248ad52fc81ea17d538c278c4ecb63e17e6909486b97b4a5ca58ec",
+      "webp": "6e4bc6d0666d5aa16d05823d2f599b7cec108bd6ca58757874a7649ec6ceac9e"
     },
     {
       "device": "mobile",
@@ -1995,9 +1996,9 @@
         390,
         350
       ],
-      "seconds": 7.333333,
-      "mp4": "9484b36735b3ed05d08f548c7b511a606135714ff1bf521529736f5f916c1abf",
-      "webp": "a5e1eb4ec9a19a6d7166d338ecbf377c9058a885e01334e5d195ae2ae8abea71"
+      "seconds": 7.433333,
+      "mp4": "4aee75c78d13065abc1ddb524892fce7faca199afcfabab1d4d4ee11d1fb036e",
+      "webp": "bd296e1bba918da70c0edb0a784d228afa98f062898a9fd3c9e6b435e4ee930d"
     },
     {
       "device": "mobile",
@@ -2007,9 +2008,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "7f157391d83c423f90010ed8189c826c35315e5b93babb4a17943a8bb93943d2",
-      "webp": "283f4952b99f0b54d5fe2970887c82a49fdeffee407a4c0e7625895777fc5ce9"
+      "seconds": 8.3,
+      "mp4": "29168e0a0b999a54b37270843b1d26e892c86e9043656aa0fcc38db8e393ce0a",
+      "webp": "42eebb4c1b961192d3a4a87a9ca421b72f8ae25f8d3d446cc822eb699ca2410e"
     },
     {
       "device": "mobile",
@@ -2019,9 +2020,9 @@
         360,
         630
       ],
-      "seconds": 5.066667,
-      "mp4": "50315d5e5f3145bf6d5f86264385f7db17f28206b2744a85f4024edce02eb89a",
-      "webp": "342b305dd4daffe44ac6206a1fc7480e4e09e71e1ea81b1e8c66b121ffa8d51f"
+      "seconds": 5.133333,
+      "mp4": "306f7364f1516971c4775e7f168ba9271e46150642417852cd8e0853c1f2efa6",
+      "webp": "dc3c4997d60922d9e03c20595f86ef8abc605519bef60d957bbbd31a286ed1a9"
     },
     {
       "device": "mobile",
@@ -2031,8 +2032,8 @@
         360,
         630
       ],
-      "seconds": 3.5,
-      "mp4": "45e53ae22aeb358a54cf555ed87c5f7fdcb698342e651f5693271e92185d1061",
+      "seconds": 3.533333,
+      "mp4": "bfc6aefa5c34ac80875174c056edbeb3efff88920e0b66a95a4382d75ab3ce74",
       "webp": "553fe09a3c729807490335a7964e62a92a102ee71ab7f2ae30f540d9de1bb495"
     },
     {
@@ -2067,9 +2068,9 @@
         390,
         350
       ],
-      "seconds": 10.1,
-      "mp4": "ae54e9b328ba0b7d7d70dfa318c3681e929c21b7363dea1650668991d200cb47",
-      "webp": "b8c9b9d219c26884250c2e45027bc1e490887ae8a98450962b754602929571e2"
+      "seconds": 10.033008,
+      "mp4": "44ccb1cabf3ab738e8f62d08afff7b46d2af82aeefdd418a835f54ec3192091f",
+      "webp": "e8b0cc5b76293a5241bd5179d028bd9907af718920e31dd8dd10949b1b108cf0"
     },
     {
       "device": "mobile",
@@ -2079,9 +2080,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "fd9a919208abd6e438ee98d9167f81d751bac9a65bae1c7996916ebfe24b75e0",
-      "webp": "bdfc0a538856c95aad621474283f606a1e2fff6b5aa228a8e6ca80d9cad0d2bf"
+      "seconds": 7.033333,
+      "mp4": "93db479d0e2fe17e1bd2ad7cc8843f1bebecd8941d53e8e6767fb66d53e9fa94",
+      "webp": "ef2e4222ffb68ba4f7a9a6f187f82aeb7cb45fc4d463a8b33784fed71544ac6a"
     },
     {
       "device": "mobile",
@@ -2091,9 +2092,9 @@
         360,
         630
       ],
-      "seconds": 8.266016,
-      "mp4": "b6c1fe31ea335a02acd0524442283896cdd463eb6ee6a50e1fb2df5a4374be4a",
-      "webp": "6703740ae1dd885ec98b1f00053d88e049d00d225d1101219a8e5e8231cad0bb"
+      "seconds": 8.333008,
+      "mp4": "2478cd1b264569a7d5197a84ad25b6ad82c2d43c4a6f975e8cc8d50ac2a7c144",
+      "webp": "96141c576db21ffa5ba3dfaba40f3d77e1b0503efecb2422f5ccfd936122dcf1"
     },
     {
       "device": "mobile",
@@ -2103,9 +2104,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "b58093419ce921fb895a58e85603f948fc9be46cc3a4106627b49475a9a97727",
-      "webp": "6c1717b74cc459bdb0fedb23ad0cbfba4d95160233bd648f8d0f5e7ce0b08320"
+      "seconds": 5.133333,
+      "mp4": "4fd02d3fcfbe6189ddfb803814a0340ab5ad1680edf164ce7738942433f23ae9",
+      "webp": "a1c23916e8c8840907f0d613645ef98fe587594c6c3d55a22ca3c797f88cccd0"
     },
     {
       "device": "mobile",
@@ -2115,9 +2116,9 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "b985427da1e616e6f621eb3f87cdf8a4abe1080391840db4d6df32ac8f6ec87e",
-      "webp": "c7dafad7b8cd350adbab605159d706fb83858e27f9cd880914bf815d327a9919"
+      "seconds": 3.533333,
+      "mp4": "30059decd374b9aea2c96bb47597a1e2ed093eef22aa7eabd1737527144556c0",
+      "webp": "b0985f1823746df389398076befa33aef930268ae6508f37c645a2d1c8def755"
     },
     {
       "device": "mobile",
@@ -2151,9 +2152,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "84b1efc4d2e49c283f0b627ff5e2800ce81717b538a679288969cd7b8d52f07f",
-      "webp": "216644af8183d188be0affef77168e54bef071311af79aef078e820ced5aca42"
+      "seconds": 10.066016,
+      "mp4": "28a130987d977a74839eeebdcdbf3a0befb5b7dc470f6a0e3780a772cddf2c51",
+      "webp": "041bbf8858e80b865c82bbd0023f13b1da13e7cf449a93923da98557b83a687f"
     },
     {
       "device": "mobile",
@@ -2163,9 +2164,9 @@
         390,
         350
       ],
-      "seconds": 7.333333,
-      "mp4": "b0b0064e312b09631bd6034aa55b948a2f7fa03d7803c1bb4f3709ab427f4932",
-      "webp": "98329f779d9882eb4268264e28eddc7410a709df51a84897b6d98f14ca94b7e9"
+      "seconds": 7.5,
+      "mp4": "2def51744a8ea30cdb70bb6c5936704d1d6a7cfebe85b3cdb0614786631325a5",
+      "webp": "331a6fc62aace7466b4c4925b8e56b9df99e4583f760a5ca34e17a4af284795f"
     },
     {
       "device": "mobile",
@@ -2175,9 +2176,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "b190f7661361b787f6e1194de4d524383da081d5d42c99569a53029c2d1b57bd",
-      "webp": "1c4cc7ad1cd2792600fd0dd77801cb7009e59a63a0790c4761d351efab3e0a67"
+      "seconds": 8.3,
+      "mp4": "aef28d0d2a61434b4b538a664ad92898b71339d2654cff385e96a42327639258",
+      "webp": "77ee174266ef154bf65f9e48b9a0de3b86e5b6dbaedd2b5b289f8a0c8669e004"
     },
     {
       "device": "mobile",
@@ -2187,9 +2188,9 @@
         360,
         630
       ],
-      "seconds": 5.066667,
-      "mp4": "4e30049987562adeb0822c80802e2117890340e9aaad56979e9a4a630d34f481",
-      "webp": "ca4548e3398e396d04982e8bb50add46ce140943e826897829ae94404279df00"
+      "seconds": 5.133333,
+      "mp4": "e2757e9d99866643081d9f827db532f06faac2a30befa65af0452a10b0fcc0f3",
+      "webp": "1da5d1bacdb3ae1031bd73ee729e6028c1c826463ff187e688c5548485a127f3"
     },
     {
       "device": "mobile",
@@ -2199,8 +2200,8 @@
         360,
         630
       ],
-      "seconds": 3.5,
-      "mp4": "488746d265d5e1e73da3b6ac80c54f0eb925183a46407d483bf6a2e6587eb036",
+      "seconds": 3.533333,
+      "mp4": "377262b72b7df1b86008571a59a814dfb267b3c884c00fc9d4069e53b8ab72f6",
       "webp": "76fc33ac3d61d92829cc63a898d3984465947c007dc5eb869a05fa4a8f0afc83"
     },
     {
@@ -2235,9 +2236,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "4ba3c34e0a9d68433c9b936bbe2a522e16e5c3b9a066bb0d486640433490ecce",
-      "webp": "19075dc4d3927218b3221df3786c05061f9aa83b6f0b04228e6ea80c47a1b1ca"
+      "seconds": 10.266667,
+      "mp4": "c19c90fe09e2a6ad4eed8d4a6516ea342060b3524e4490a51daf348bdd45d57f",
+      "webp": "00ab9a16f6491c5fcdfa87f7e7f59198579bd3deba4d9e7d42914970f482ab13"
     },
     {
       "device": "mobile",
@@ -2247,9 +2248,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "313462e807fa23b3012efd96fd23dca5db4828b47ecd95ad026dec9fca0583c0",
-      "webp": "574bba107e921bfa852f0949895468254ff7dcc8a9c2a1f131fd9b745412ad32"
+      "seconds": 7.033333,
+      "mp4": "cd34c7dc82348a2ef594717b1d9f431b4532d697a8a59c62f57f87ec3fecc5df",
+      "webp": "3fa4798eaab0e1c52fd763c769ecbbe387a5ad5223de8a86c14540678fa9a5db"
     },
     {
       "device": "mobile",
@@ -2259,9 +2260,9 @@
         360,
         630
       ],
-      "seconds": 8.266016,
-      "mp4": "d5885b8c6a0ad0729b55a076b640aa96884c8229f8989fd10864e3bd3fdb5dee",
-      "webp": "5f543c80cf1a7ece25a3a29f8b1de8f634b3c0dadb06f4f94a06788efb891b82"
+      "seconds": 8.333008,
+      "mp4": "bb14f9f063abe1581e7403feee5eb8fdce03c7eaba48f38322de7fea6a6d4691",
+      "webp": "d6414e6f962e0a83c5e34f7c1e0ea55b8887d8fee0041478a7a6a99d40fb1eb6"
     },
     {
       "device": "mobile",
@@ -2271,9 +2272,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "3f139ca0faacc4dc22fa5cf194e211ba06c0c85d4ca536242683c4616693c72e",
-      "webp": "5fe247cc9125bd34123a53cb493978e424f8b769724c510adb308f2883aeb3c4"
+      "seconds": 5.133333,
+      "mp4": "a170c205e0c6092283fc9e6421b82368a2264b6e64c2c7d81a5f2d03f45f77ed",
+      "webp": "0e879a40eae9e8b4f2510d792767f8ad28ea8eceacb716ba3eadb2475934b0a3"
     },
     {
       "device": "mobile",
@@ -2283,8 +2284,8 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "17cefe028c654dcb18f8e445756125626a0ce38a58a29e28b6d55aabb7591193",
+      "seconds": 3.533333,
+      "mp4": "06359ab595a7b449bde573a1ac040211e0c2accd6f15352570d2c619822a6974",
       "webp": "8c810b0bd1092029e37636ac2a1e3fb5181cba4226e59d26886669c174b34617"
     },
     {
@@ -2319,9 +2320,9 @@
         390,
         350
       ],
-      "seconds": 10.066667,
-      "mp4": "c5dd9b228eb71cf0f4f3d808e6511f14f51ee85b18008df8a5021b0c6c399c75",
-      "webp": "38c8448d464bfd68db5959aae88d7ca3f48b64dd284320c1835fc57d4c5c8085"
+      "seconds": 10.1,
+      "mp4": "9f11c1a622a03fc4a5f4d3ce7678a075cf285b942b3cc70c4b2ba2fd394d93c4",
+      "webp": "a77b2d42f6b8f165ccb3ab823b1f04a246966933d58823e213ce5b5a16ce428b"
     },
     {
       "device": "mobile",
@@ -2332,8 +2333,8 @@
         350
       ],
       "seconds": 7.366667,
-      "mp4": "cbdad2ae2e899f20970b8cd2801b78f6546a3e423d7979ece7c3a7ce03491b8f",
-      "webp": "6d6195de42f7ee274d0eda4cc292481ff344bbd5a02f442fb7275e230a97013f"
+      "mp4": "d5ca3c2793b7eafab66b23270e3493999bb3e7d943b3ca7e6f012c826fe1f76f",
+      "webp": "f65bd53b0bd300c338126e189848b347f7fa3b581a27b5eebfbc960879e80481"
     },
     {
       "device": "mobile",
@@ -2343,9 +2344,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "9f4b4c3857bdb9f5bf3bab8731e37e161ef84b1bde817a6fad496d4772fdd1c1",
-      "webp": "f45afed55d042aee9f23145674008fbace03db331fb0db4822897d29c9e989f5"
+      "seconds": 8.266667,
+      "mp4": "adaf0823da1519cef61d51535c33686ddd520917846b04b3c74da74a00ea5308",
+      "webp": "19411278298ff77d286656a1ce48f250bbdd41326116c476ec4e67ae7c90a4f9"
     },
     {
       "device": "mobile",
@@ -2356,8 +2357,8 @@
         630
       ],
       "seconds": 5.1,
-      "mp4": "77003d0b420dd4d9b9f0f5129fc2ba91fdeab85a4a73217df781eb0659c006d6",
-      "webp": "e4a18081bede1aec9325edc2ea9ba345f962ca08640c8bef64f5aad76d722a87"
+      "mp4": "8aa6eaa359b405f578313181ef287fc87273560273fba14d10e24537eb12c778",
+      "webp": "f9082fedc59941359c807eea2f37c37cd0d757f5c964c12659a9f4ba2f36d4bb"
     },
     {
       "device": "mobile",
@@ -2367,9 +2368,9 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "d8b6598252ffef70efcde92306f3148fa97dc32380240bed6ac61f3cfbda4eda",
-      "webp": "0d266e108109b176da1d2381a626143ba4fe4d3c76ee273dd04aba5a316285b6"
+      "seconds": 3.566667,
+      "mp4": "b70065c4b43372fe4d0dccea9221547ffb72e9af0d8b3c4446971c69bdf0e9b2",
+      "webp": "8983a160c060a5afe292c0f7cedf64680d9d2910d6b700ff71ec0e49ccb9dd3f"
     },
     {
       "device": "mobile",
@@ -2404,8 +2405,8 @@
         350
       ],
       "seconds": 10.133333,
-      "mp4": "d3c5631c401ef904cfe6f5e1ecf5a3e42360fc6a40adcf7c5b6bba08a4e0c882",
-      "webp": "4c3c490f9b09eee9b3d62f87eba82359f24ca3d0189d7ab81cbb7c6f3ef80e12"
+      "mp4": "71f1faabd6b4fbc546c34822c67f90dbd549b230c3cc6f165178dbc97ae4775c",
+      "webp": "11cbec07308f158ac8fa0b09be8e8242502b1e754a5d35c7c9ec8688b2ffc334"
     },
     {
       "device": "mobile",
@@ -2415,9 +2416,9 @@
         390,
         350
       ],
-      "seconds": 7.333333,
-      "mp4": "522438c836f049bb0f0881f715f67935fe65564e37b6cf54bab3750bef0a7c2c",
-      "webp": "28fee78723da9707dc2b7af7834eab3bc04a4f3c24aa0095caefdc960f055492"
+      "seconds": 7.066667,
+      "mp4": "cda2e7f9ef85983f435b83c63570698ad1525f0ed9bb4baad3248088526335b7",
+      "webp": "e0b549dabe8897725967e237dc8c9e2b14fc8246411d54346c233584dd0a50af"
     },
     {
       "device": "mobile",
@@ -2427,9 +2428,9 @@
         360,
         630
       ],
-      "seconds": 8.233008,
-      "mp4": "804ea9878486fb1a521a16806e211b6c04bf65d49fcc2eaf2b72652056c60ae7",
-      "webp": "1a002ee63645b835f9955e62ad29396fb03540cd5738ad3173b710623790f44b"
+      "seconds": 8.333333,
+      "mp4": "08d47b9aca2018288cb18615ec4b96d2ae54822c3e6353d5daf1a7fbe75b7279",
+      "webp": "1dac6133c4db74af62e4b27c1d358a22c7460eab691ab94065ae53fef2c45e85"
     },
     {
       "device": "mobile",
@@ -2439,9 +2440,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "50ce388806e8bd9fc7c9305eed5d800fd8f424b91cb0d62335736ef5c49b8ee2",
-      "webp": "c86853bd602911e6f1f5eaf9fd4511d34e4ae44f0a953867f2b7626a0709e23a"
+      "seconds": 5.133333,
+      "mp4": "3c5197a3d06d6b15e0dcb312c892411004c8bad7e93a8d0f91febda5ec5d2ea8",
+      "webp": "fcdde1515613f277b4579bfeb776919ff5f775bf7b688602046153b54c21045c"
     },
     {
       "device": "mobile",
@@ -2451,8 +2452,8 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "f6c55f2a1191593c12e9650da910a72c62cbbb18aae35f59a4bfa41cebd37d15",
+      "seconds": 3.533333,
+      "mp4": "fb54d9d0b19cf5a51feae06e460b913e2526ab2f1e7e461b488ba56a94bfd86a",
       "webp": "9f4f9872fac30b706cd48842d9d09445f4182627594749f7c21989b24f6d9b69"
     },
     {
@@ -2487,9 +2488,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "8f63f15933cf770c45701ce795b78e3779bec490bac0a34105519c2750501d3d",
-      "webp": "e573e327a003679e251cf18b30619e21392560e9f03f52aec4ef45d2397cedaa"
+      "seconds": 10.366667,
+      "mp4": "e756740ca0c31eae862444ebdc3f757bde524539133443403b880c1285e6da50",
+      "webp": "6aad27fec59848f18118c8fb670a33f94e07cdce2baa50495684678cfb7f04c2"
     },
     {
       "device": "mobile",
@@ -2499,9 +2500,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "93f5940df52f50811a350de94aede0c09b90a9455e352579db6580ad26185c25",
-      "webp": "f4018dd55d5968211e29e01c71333ae68e6308c72587d132b0e2d737a5ac8ca2"
+      "seconds": 6.966667,
+      "mp4": "184955109457ba0713570d63a8d2bb031620e80c9c2aaa07cd50ca9a5a638675",
+      "webp": "5d23de08d4342e00dff29d5e55b9a0fdbc36d25edbc36914e1931970017f76ed"
     },
     {
       "device": "mobile",
@@ -2511,9 +2512,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "6133f6f26478820b58346089aa65bb2c3d946b9769d98cd0c2b8477b641e475a",
-      "webp": "2019fe7e94c0c03beac0acd0b4a5386bffc6095d4fd7874e2b9c35da02836661"
+      "seconds": 8.333008,
+      "mp4": "b09c888f09bb68d834731fec348a4c79f65a53401e470d513636889aa67564dc",
+      "webp": "afb21ae0385535c07afbf64a929a195b4266b2dfff0b17824fe0f6d25d5b3171"
     },
     {
       "device": "mobile",
@@ -2523,9 +2524,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "07d5efb8d81b92f78ff0c661e7f80f73937c404a4122543e15ac2b57acea8e20",
-      "webp": "7b785ba47db9b059859b33bfc868ac4af577ef39a48a5d7d073d2a22fb7c6992"
+      "seconds": 5.133333,
+      "mp4": "5c1e29512f8aae89d20d77cd3078c1c6285a720654228c87d7bb4226d9de4b81",
+      "webp": "5092def9af599da02dc8dbd1d5213072496a4a440efc46e0df4d6788c73e4fe9"
     },
     {
       "device": "mobile",
@@ -2536,7 +2537,7 @@
         630
       ],
       "seconds": 3.5,
-      "mp4": "dd0029eae6cb577563245b55114056508fac5f9ca74b48b17d4559d53ed4bdd4",
+      "mp4": "8b89c29e62a99ff3191238b259f7b8238c93153049716e78b65c765c69bcdd27",
       "webp": "ae4ee4dabeba03786ef0cddde41c21a5d664210db48ef63088179f2e2dc53eaa"
     },
     {
@@ -2571,9 +2572,9 @@
         390,
         350
       ],
-      "seconds": 10.1,
-      "mp4": "b76d1e82ef66269ccc557085e84cce70dc51f682a29e02c372c7f9f73e92e5c5",
-      "webp": "34a5164a474b49c8e60b53e63209c89b06fc8ac0207eb801973e6aebfaf11383"
+      "seconds": 10.533333,
+      "mp4": "d78255c70e587cea76aee8c3d29d0d93a064a03cfa01e077182133c8fc5e4201",
+      "webp": "a50cf8cf11637efd8894ffd0212255db0447cf8a836c88f5ec8a77f1826b0da5"
     },
     {
       "device": "mobile",
@@ -2583,9 +2584,9 @@
         390,
         350
       ],
-      "seconds": 7.333333,
-      "mp4": "79453a49c89d675aecb7aaa2bb2b350ac1e1a6a713f5d3c07ad4d8976f3edc57",
-      "webp": "990061d8a9f5537d4a375e5108c19bac971ebb1d16f4ae8aa274b1cfba3ac505"
+      "seconds": 6.966667,
+      "mp4": "94f8e45d35c83d507722969c3f3124e323cfa8cab2de331c6784a93d1a902ce3",
+      "webp": "b6fa47f571fe3297e9621f2cd6d836791b29fb3025de5151bb384fbdd51c53cd"
     },
     {
       "device": "mobile",
@@ -2595,9 +2596,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "9c4e8bcae15dfed3b8db59147ac6c8336d1079001b105954c383392677d8770b",
-      "webp": "c7674e30bc543e127b3d901f69226c495b6ca51861b5627d0f0d84046de8fd34"
+      "seconds": 8.333008,
+      "mp4": "1527097a29c6af56726265ead131c6c5635d1d12019a565450c53970ebca19f0",
+      "webp": "c275bd0a3b39c77c72b36392bcecceb90118f2daf352f66c8c000c8bb99edab3"
     },
     {
       "device": "mobile",
@@ -2607,9 +2608,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "72936ef4dea542527551a18308a543c2f47e7ea4603b35275c21924d40f12af4",
-      "webp": "410fb26497fc91a4315c7abee530219566b42a721ebcd30f621c85867d5e9f71"
+      "seconds": 5.166667,
+      "mp4": "f1079b18364d0aff482a9e4aa6566e1f992452882aeb6c63756a84f966e52251",
+      "webp": "e244a5c0cb76af8be2b9774ca90a3866bb4dd21fc1e51ba4681d2f59e4867d71"
     },
     {
       "device": "mobile",
@@ -2619,9 +2620,9 @@
         360,
         630
       ],
-      "seconds": 3.5,
-      "mp4": "a91de557653ee54621442398fec624661a9e3b37a369f3d662d0df500ccd9615",
-      "webp": "92bdf7ef98055ab64d9f2d2ee87ff519a50ae30858fc241f20e5cb487d0dad02"
+      "seconds": 3.533333,
+      "mp4": "36438ec2cab04fba6b66d20b5ec21e5552c94950ab30ac71ab9c45f233fe8af7",
+      "webp": "aa697b174c39f31bbd6f15e64581490bd7480ab552c181928a1da451e1a712dd"
     },
     {
       "device": "mobile",
@@ -2655,9 +2656,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "c1bc8163fc8b1e94e3a7ca7d18b9e2e700f7ad3f644007d1d0fbefecaef4a9d6",
-      "webp": "ad88912799c053d4d5c19aaedcc6ac19e3614347fffeb3b266f17f0eee96bb5d"
+      "seconds": 10.333333,
+      "mp4": "62983d00aa884c9a422a16bfd8e5ded330a1b346c3816eb766b089d6ad5515d9",
+      "webp": "5807cab3bfaf4d6700f617f60c050cc0ba1c89403c5694713215ff83e0aa6d6a"
     },
     {
       "device": "mobile",
@@ -2667,9 +2668,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "58a1f9afbc4a18ecfb242a7628651458b22dc99ebd8e821b391abfea8458a3e9",
-      "webp": "511cd7f27dae9b952155ff71ed372a963f7db25fc0c99fdc05f7e32c4ee29a4a"
+      "seconds": 7.033333,
+      "mp4": "946d70f2564d90d66229aaf2f06f9876b907a22612e838fc80de0f19cc869927",
+      "webp": "39065edc1358d42d7b31c3b773bbfb3de5b8a2765af0aec89845322b5056859a"
     },
     {
       "device": "mobile",
@@ -2679,9 +2680,9 @@
         360,
         630
       ],
-      "seconds": 8.233008,
-      "mp4": "c64a6ca67fffad81454a0927f4b6d6a992d7c3bebc33e47f9cc3457ffe64c92d",
-      "webp": "4fab5002ae7c9c00d69f6e1955a1f94bfa630321179e703d076bb5102796e897"
+      "seconds": 8.266667,
+      "mp4": "b9a70511da450a5e8b511926f2a6d3f30d393b854edadf4a3cd594c8cdb7a206",
+      "webp": "2e528350006f6c09fd2ea6e20e30947b2ee5d3b4591574e3ad34da7a6f910803"
     },
     {
       "device": "mobile",
@@ -2691,9 +2692,9 @@
         360,
         630
       ],
-      "seconds": 5.066667,
-      "mp4": "a533fa51c72bf88f3aab3b4526ffdc4bf988917c9a4671593bb1b99b88cc01cf",
-      "webp": "ffc9a9b1891cd9fdcfcf1e1509787f3d8771bb2b380800f9b5ff96c3bc8f0b42"
+      "seconds": 5.133333,
+      "mp4": "2f8656b796e98365543ff5485b1a27ee004752e7cc8047373acf90eb178419be",
+      "webp": "f825aff61cb13364ab4a295cadbc65eed002e3a73094973bc98123a6d80092ba"
     },
     {
       "device": "mobile",
@@ -2704,8 +2705,8 @@
         630
       ],
       "seconds": 3.5,
-      "mp4": "026d88f378a84ca50364758981dc28805bf957680ceb9854c0050c2960b43798",
-      "webp": "f4ddb8ce219e68e344ddae4cba692327dc2984fab301aeb7e7ed8dddaeaa937a"
+      "mp4": "71182e847998b9ac43f48308bede38fdd7301090a0ab24b780c52dd6c41b4d8e",
+      "webp": "eb8373f350a46c73b0b5dbed7662bc731fefe415c935f8589d8cb5e683b59c21"
     },
     {
       "device": "mobile",
@@ -2739,9 +2740,9 @@
         390,
         350
       ],
-      "seconds": 10.2,
-      "mp4": "4975e1f65026575818cef9ee7676286ff6761b152fd81ff41eda115d33c79a87",
-      "webp": "17bdeecafc92940f8385f8eddcf2cec45dd06935ffc3b64b772c99975f137af3"
+      "seconds": 10.066667,
+      "mp4": "0bc33a1bc4608a087bc9f953be2ad6c608a2ef93aae8f54795dfcd70e06e6692",
+      "webp": "f63535ae8117bb7cf997f93b3dbeef68390cfec980dc1b74c3dac55b13814e61"
     },
     {
       "device": "mobile",
@@ -2751,9 +2752,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "2d3c2cb3e92bbcbc1a2e5a382613ab8305208212c3511e182071203bdf122c76",
-      "webp": "5f6bb18dac55d348344f86f9a132593118ca2ab683c55abdaa9b1b2177763004"
+      "seconds": 7.466667,
+      "mp4": "bec783640257b230ddc29b7f462827264f35ce994f70b3c119c79aaf6fff2a93",
+      "webp": "5a7bbe7ac17937d7971abfc2de5f6ceb463d77f966377e416a7d3f85a8beff64"
     },
     {
       "device": "mobile",
@@ -2763,9 +2764,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "464928cee2e228f5b243338a65a4c5ced36fd93aae1527d19d89392501aeb032",
-      "webp": "9de897cc3f764c164d88d14f265e1c984f8314a2ba10f3652b78ad3d108197a5"
+      "seconds": 8.3,
+      "mp4": "e15180be2ad3412a2349b93c93b5042913c3675749b2bd5deeca1c3942204b5d",
+      "webp": "971d7d5b4814c433835cf90577364319f3aa3094ea000042bc13dd699e4a0c88"
     },
     {
       "device": "mobile",
@@ -2775,9 +2776,9 @@
         360,
         630
       ],
-      "seconds": 5.066667,
-      "mp4": "9983b8e29a73b573494863d6c8e12602ac718f428935b2b034a4d354d0eaec31",
-      "webp": "ab6c0160187773fe0703a3d0cba7decd066a8b68ee0e76fd345296abdb7e28c3"
+      "seconds": 5.133333,
+      "mp4": "040b6c33b6aa379318edf2bc609b850a9dab18ee615eedb054b97b28aa91051f",
+      "webp": "69ab630830809bdedb23ea592db4039d2f3e529da4938aaeed3545dc9a990d83"
     },
     {
       "device": "mobile",
@@ -2787,9 +2788,9 @@
         360,
         630
       ],
-      "seconds": 3.5,
-      "mp4": "28cfaccb237b1012f52db6440b01c8cfa6a4e841586f40950c5549322d98fc22",
-      "webp": "89bf343ddb8506ee63bc51827fbed61b3aaa0c23c618156f235b5ae4d7a0a398"
+      "seconds": 3.566667,
+      "mp4": "fd2f996644f47a90765d87cc79cf4a6206ca4bd3e3d3bc47341d1ccbe663d72f",
+      "webp": "7c7aa6e7844fa042a7933754bb198f8ce3cf5c3fbf075ebd9a9580e58cf9e702"
     },
     {
       "device": "mobile",
@@ -2823,9 +2824,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "eed1db21bc985609f2fc193b4867c34389ca72915a103e09617638d9b97cfd42",
-      "webp": "a3f74e83d11e1c2731fa8231fdd5a264d42daf3718f19b59e624e19dbc537353"
+      "seconds": 10.4,
+      "mp4": "fdfff20d76037cb46cfd2ac437e41194e41bb3183ec819a03d93ac27402596fa",
+      "webp": "77d154ee762b9867556b6d8444406665632c6193c924c0704cd8b93b299366ee"
     },
     {
       "device": "mobile",
@@ -2835,9 +2836,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "33d800f5627bbd3a23fb1dfc5df61655819427a8410f1bf13c0006779c046499",
-      "webp": "3500c3795fad26a8f9c9f680461f940d9541fe52dcfd3b94fb918e270cee2c8d"
+      "seconds": 6.966667,
+      "mp4": "a562ba2d49a71124f66b7d11128dce85c72353e36db8e51dd2dc5020d2d06255",
+      "webp": "6b8a43ae97173cc5b753f4a6180018e9025eeb17c102313fda093e18e3be636a"
     },
     {
       "device": "mobile",
@@ -2847,9 +2848,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "b7f797aa7b21e24ebc22c867f8ed23a7b5cb5d4929154057d9c52c84c939aef2",
-      "webp": "c0b3d68e8745569e62977631520d240e5aa7f41f1605b5304453973af8cbbfa9"
+      "seconds": 8.3,
+      "mp4": "37193379b7a7c483828552807dd6559f19a35f5b5aaa5dba6f4ad174386587cc",
+      "webp": "c91d7eb0aad211a25ab1b4c23c096b7bb51876279a60953a4213cde647dc4337"
     },
     {
       "device": "mobile",
@@ -2859,9 +2860,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "953c0626af19196657a7b3416ad94eaea432d18452437d30e89b6c3e692c5600",
-      "webp": "436238dc4fbfb572576c0d9c9ca6c91cd69d0876f06185b2816cafe5c5101fce"
+      "seconds": 5.133333,
+      "mp4": "83ac388a720e092e62588846da44fb19e28ad831a12dbc02f34127aca3aeee9b",
+      "webp": "60d3211ad43b0a2b15d15ea7c3ede917d156512a98f6695b78542b09691e05fd"
     },
     {
       "device": "mobile",
@@ -2871,8 +2872,8 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "d1dadd381a5550ec39b6a90011bae7e9cd6ac503232d2d323a595012b0003ea5",
+      "seconds": 3.533333,
+      "mp4": "5800c99b8e762d154ad258c9669658b286bd65c1ad47ece068a0ca4edb5c3de7",
       "webp": "f1d5e1671d73db26a431494a1007939d476c9ba44b919363e62bd82ca687fb48"
     },
     {
@@ -2907,9 +2908,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "5af33b39193e2bd65136be7b70ef98827b4deb879b09c0fa221acf59264b4135",
-      "webp": "9c60cc685cbb8f86df51b32398b68a08cd5ef9ed404693a66e864d8720fb0732"
+      "seconds": 10.266667,
+      "mp4": "587b2ab8ac5d12acbd867cd50540258c0654a1f980a5a65eabf048b1d84d961d",
+      "webp": "7c4949c6eac412362a4c57e2350a52aea772f736a65dc7bb9eea1be22905a5b1"
     },
     {
       "device": "mobile",
@@ -2919,9 +2920,9 @@
         390,
         350
       ],
-      "seconds": 7.333333,
-      "mp4": "e3073500dfa8c13b38949580bd39e19139b5523ae6241d8416f1ea083bf6af9f",
-      "webp": "6c69e924c07ae1287d9f325ef9ce1f19283ceb66927bbef0020bba6bd32f441d"
+      "seconds": 7.4,
+      "mp4": "98d99e538fdece443e8d5ceee91cba2a129e718060174279f6d273c46c3e3841",
+      "webp": "6f9f981848905924d7db875bbe4ffd5440682e157c919525afe1a463c5fd6131"
     },
     {
       "device": "mobile",
@@ -2931,9 +2932,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "12457040f381260c27c27d0748c247fb943d9b88c28b69025708da291e9c8552",
-      "webp": "7700a655d7cc6e11aa833d9e6df5c5076c871bca1c4f56dd4ac2d7cfff542df2"
+      "seconds": 8.266016,
+      "mp4": "ced320221bb237f4137cc3e07a11f3cadb830d3e5632715703213ff138ce54d9",
+      "webp": "7005777f56d3f93304b8299427b6d8274a0c4515124d46ce6bef79ccc4ea2d64"
     },
     {
       "device": "mobile",
@@ -2944,8 +2945,8 @@
         630
       ],
       "seconds": 5.1,
-      "mp4": "61003855828e8b405a5371c4983e101b48cb02856727612b48ca95d54c407518",
-      "webp": "5bf71e3ec19a257d50c8dc8cecc45164f664c4b664ecee2c33c61fc14155c0aa"
+      "mp4": "f49f84f55dcf2d2b637c020bbc00ddf4dc4b3d68b73b6a77f2ef2be621fedc1d",
+      "webp": "2f20cc266e53458a932d192fdf585bf11e2f3c6acadba1d5db3fb145c5bd1cb0"
     },
     {
       "device": "mobile",
@@ -2956,7 +2957,7 @@
         630
       ],
       "seconds": 3.5,
-      "mp4": "5f977012983604d8de12c47396fac30aa6d09cc102bfff3d9fa09d075ca8589a",
+      "mp4": "cb844d2204941dac60bd203bdb9418031ce45a34d6f4d0dd3b9ba27204ece83c",
       "webp": "1c509fe2f2a09c4d24ad65e12079a0e0c44574fbe40aa97680642e3d792f9425"
     },
     {
@@ -2992,8 +2993,8 @@
         350
       ],
       "seconds": 10.133333,
-      "mp4": "1de35add85f71f16fd82289764936a2789417ad9398de2baaae53d56da1245db",
-      "webp": "e94e26fad7946945189b6d5e5fe37de58e415139f3d84ae1cb41a89e5bbd83ad"
+      "mp4": "7ddb97c3e89b4a1f1d8397be13f9ad8b8e26f1c4aaf7e640e0e6d99f782238b6",
+      "webp": "90e1396a2e0d8e5117da8e95ec7092f22b450499cfc17ed08b1e6b2a5fa59d8f"
     },
     {
       "device": "mobile",
@@ -3003,9 +3004,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "12a7e22bde0c9f93d4ce8b7c511c4eae008f4f540e546994795c4699f0f931a6",
-      "webp": "fd88555438a9369d2bb64ebec5e3569eeeb5d1e1c07a98c871499a8d0c6146c5"
+      "seconds": 7.033333,
+      "mp4": "8ec61aa23d828e3ebac3ff90da76cb9a51834617fa093ca2e5cd30687a798ea1",
+      "webp": "01a09d5a6257c083c377cef9831aa9c457cf51d8b2e3b81bd7e6411f8ae040e7"
     },
     {
       "device": "mobile",
@@ -3015,9 +3016,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "bdf4af443c1c1594ea38b59498c3e552970f248e20058f36bf963c57f8c046e7",
-      "webp": "87e70ef13247a9a3e6493f60465e5dfafdbaa416d29c3d461b2fc1190ace0f5d"
+      "seconds": 8.3,
+      "mp4": "9bce0905cfb3b73d65d8e99d85361cdd41597f713d48f590def5a1b6ed0e742e",
+      "webp": "cce52babe4ae8e4da28b73ab8a2ac1ec26e225da3a5bf8c0f2f6a9ee93b6f75c"
     },
     {
       "device": "mobile",
@@ -3027,9 +3028,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "e40225ed49662280ed251b0b1579fca55ce2ce7f7ee9558c75878162d6b5aacc",
-      "webp": "ebc1de4e2a84c085c8ae6e9ec7903c31f582a470d644298dfc83b06a5ef9832b"
+      "seconds": 5.133333,
+      "mp4": "d4877e8b4c521268ed9b0f1de7eb4c1f6d4b3d3668db53ba0f77f83fe09e0d9d",
+      "webp": "49ae76fdb3dab389f98683a3f2650e6a98c51b6422ecc1cb6bd52bb8ebe3a46b"
     },
     {
       "device": "mobile",
@@ -3040,8 +3041,8 @@
         630
       ],
       "seconds": 3.5,
-      "mp4": "22daa46add0081c69b37f18045cc52024d11257b30e29d52c614313495574c63",
-      "webp": "d4cd42a44f01232a70256b780c596f57dc1fc8cd41c11ef04cec6c1aac6d7145"
+      "mp4": "6c95bf1178818aeedd495cc00b206f5c2b23c69638a9d0f7489243d352d061ca",
+      "webp": "dba2d51165342d3a3b4bb3d0a85dfe41f4c0ec4489058a2508916959bb844745"
     },
     {
       "device": "mobile",
@@ -3075,9 +3076,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "94aa93f10440ea715004d70a340f274890b85e8763d44b4ebc1f97602921da88",
-      "webp": "bb6c584de83977b29491491cd665e32b5c2082e94ea74c877789d70529af10c9"
+      "seconds": 10.3,
+      "mp4": "7598e2fea04f02b97062264a7882ca67315c330563a585203f4d37700cb49b60",
+      "webp": "4faf370220a74114cbd34124042f1a8c7e32a3c084f6cde46fa9d048ab913404"
     },
     {
       "device": "mobile",
@@ -3087,9 +3088,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "645db9fd5d0835378cfa55e165d7f449b89eac61ef8c9042af0890c129b908ba",
-      "webp": "fbf98ff42c269532ce5f8f8a5fc027ae6639e543337afd9e5b5aaf5bd67d87fa"
+      "seconds": 7.4,
+      "mp4": "837cebb77e6ad1064b066f6f50e8f31e6408d193dab91af3cf5f3ab031c5591e",
+      "webp": "f8c6f712b054ca50c91eb8ef951958697d91624ffcf1253898d61e1891bc9a9e"
     },
     {
       "device": "mobile",
@@ -3100,8 +3101,8 @@
         630
       ],
       "seconds": 8.266016,
-      "mp4": "6b12959d9b1db2dca7dda63ed5b0be8cbb794a251b2d30b42b4f1906d5b08346",
-      "webp": "0fcae6fa221bc25fe65bb52aef23146bb0cba2feaed5c63de191ada31a3d365f"
+      "mp4": "584a15f8d7ffdf2e610c81b46a89718648e8aa189b0841363634af360ea0c552",
+      "webp": "43493cc7df7eed8e4122924480a0d9604d2829c8fd4263bedfcb89d10841812d"
     },
     {
       "device": "mobile",
@@ -3111,9 +3112,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "7c4f21c355711aa72b26ac8100f2c3b13d9285e26a61b01facc5c886fbaee322",
-      "webp": "e15e11984916ea8a1544b232055d55a2fbd826d6992dc7322ad08c7e2d0b0162"
+      "seconds": 5.066667,
+      "mp4": "78516d2eefdff5e4a24a83893607df5ff4de9501fb276d60fae0532aa55a0b40",
+      "webp": "146b49f5a1675952eb88c296b350209c06e88039ef456f74033e5151bcd0e9e0"
     },
     {
       "device": "mobile",
@@ -3124,7 +3125,7 @@
         630
       ],
       "seconds": 3.5,
-      "mp4": "e071cf83c2050374c619f2e4543ea447aaf2a2e92f8bb3ee14d3a70fa32ed40e",
+      "mp4": "8af0fd0a1f2a877c7892b3dfe53c011da2bb8e6ac135f1a3a09397b8a03f0d65",
       "webp": "3180815d3e5a1d7394db52841ffa76e78dbe63668e888fca22fab76733139ced"
     },
     {
@@ -3160,8 +3161,8 @@
         350
       ],
       "seconds": 10.133333,
-      "mp4": "e5694ba64527e13102fcb7281071b7bae069bcd55cf924dd69a4d8c66c3a9ae5",
-      "webp": "74ac973e9325a12dadd85352a3504d95512bdd19e306f0abf5e4b48ace4933ab"
+      "mp4": "9993323c210e1ad8bae8dfb271ec2c313ba7875ab20a799f619d8412e9ea3602",
+      "webp": "16c2fb917a072074e549012f720d23a9f2d67de55a7db8ba59ebf015606c00c0"
     },
     {
       "device": "mobile",
@@ -3171,9 +3172,9 @@
         390,
         350
       ],
-      "seconds": 7.4,
-      "mp4": "615e982f6a6835440db14afd90416882eb8ed4e6c2464592477a56e55667783d",
-      "webp": "6a02d1c738ef7dd0e59a32e462d3fa0fc695a3f54c4ac524d76c4dfa89c39b46"
+      "seconds": 7.5,
+      "mp4": "af935b315c5665d5dc7d7a3d64cfd911d3076cc318e5d173d982d9a18251ff52",
+      "webp": "2de5e6c0a2bfe98edf9731d0e8308919cd60a7da3a64e6a21fcbd52d699cd179"
     },
     {
       "device": "mobile",
@@ -3183,9 +3184,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "0c602c0a0c298c866966acc902668bb91e031cc965ac332be7fdf084b653960f",
-      "webp": "1a5ec7737ae229b59c1d219f50cddf1f46c0e2e45c23841f0e34e397e476bb30"
+      "seconds": 8.433008,
+      "mp4": "6811fef1799bfb922fe86d4f52638c6b7eb7ef8822fe0ab073cac35f5f79313a",
+      "webp": "6c0ad0e841f9aa91078fa88a8dfdbadad31d1f17c8047a62f53b0b742dc821cc"
     },
     {
       "device": "mobile",
@@ -3196,8 +3197,8 @@
         630
       ],
       "seconds": 5.1,
-      "mp4": "a2d2b430d35bff4d63ef02547d4023aeeb301aaad2bf0c884e49b6fc0be1bbe0",
-      "webp": "5ebad23f3814796ba02d08e906ac269ec31956f9b24b7d5e677c4365241f6bd5"
+      "mp4": "9887a4dfcf1ee0801bb2903ce5dc7b6e82d6e5495435b35b0ff1cf765d6e440c",
+      "webp": "731d6f057f7a93b1de44c13a7c7f4bc22a99770e8c1f9c47e8455ec7497d3087"
     },
     {
       "device": "mobile",
@@ -3208,7 +3209,7 @@
         630
       ],
       "seconds": 3.466667,
-      "mp4": "f5aad85ffd978c57335983c5533d93a109caf04d12f5f4ed3d790307fab5c090",
+      "mp4": "ca21a5f620395825ce7d7825e99fa1baee8cfcb30058d1b0f0f2bd6cb4f05a17",
       "webp": "e6d6abc3a34112ed80bf6fcb8a7516ed9aa0df07386834ca37197cdeb647d00a"
     },
     {
@@ -3243,8 +3244,8 @@
         390,
         350
       ],
-      "seconds": 10.1,
-      "mp4": "28657a8b2be1fcdddf89d094e005cf367525e4428feb0b8b7b1c5b35a6062651",
+      "seconds": 10.166667,
+      "mp4": "6669db99dc9825aba8295e2718148b8cd958e52df325d131c2965d7cee516b5e",
       "webp": "f59885a923b783980247433fb961d73b25ffcb9edda64724baf42e740acd7279"
     },
     {
@@ -3255,9 +3256,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "91a6956966e848d6bfe2758b847a4d7033322d77f3235850155f5fc98fa1d37a",
-      "webp": "a0bd7ee8528a9fb03a3f8da77f139b5323e405a5ea0a602ea276ca5768555d26"
+      "seconds": 7,
+      "mp4": "8f24c269e67ab8d6b3d62c3e28e78b967fdc9c835f783409ca9b624920d980c2",
+      "webp": "57187483fee4f1ce6d66262df779c4e738973fd4946fd96f4ad5be36783c4144"
     },
     {
       "device": "mobile",
@@ -3268,8 +3269,8 @@
         630
       ],
       "seconds": 8.233008,
-      "mp4": "d9fbc465fe7ac23cc3665d35efde1e4c9f589b02bc7de368244823efd31bdab1",
-      "webp": "308a3faf1d09d724345a8739ddb4dce2221edd24cfddb1753494a1b6a2024a3a"
+      "mp4": "8a5b90af59cf3f59afb7316c40352f3dcab04a3e67a4a35d91dcceb7387cca7f",
+      "webp": "1f9aced6e616ef21f917f93be65bb7261d1b20f937efaae6fda53a4d1915c8e6"
     },
     {
       "device": "mobile",
@@ -3280,8 +3281,8 @@
         630
       ],
       "seconds": 5.1,
-      "mp4": "bc51591c54622cbc178a14e03f210124d5143a3b49b3af7857476cb0c4703952",
-      "webp": "b06eefb094fe3d5e9f7b55dd0036a93f673eedce958cf7925cc68873df018436"
+      "mp4": "82ac04588db58c2f5189c4a75b5257caff4bd2bbfa8a98035de9f8610d40a89a",
+      "webp": "185d053ee068cae16c5ad0bd631397009fd34899781e1f560c33574a3c809b11"
     },
     {
       "device": "mobile",
@@ -3291,9 +3292,9 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "d1bfac77593305c7b1c6b80dbe410d4ea2955d0e1e03b6ad184a92c3f2d6d267",
-      "webp": "72d6150ee2ad5c23411ce33ae5644a4a7e2d3bb0551893fbfa061e982d9a3b39"
+      "seconds": 3.5,
+      "mp4": "962bfd5cfbfc60bd97734825b0e68c19e85150f4fbfd15ef43eb63ea7fbde790",
+      "webp": "f2f7fcdec89ee547be1ddc19b43b9a3e7ab14a643e8d764f8fbd64723ae1efe6"
     },
     {
       "device": "mobile",
@@ -3328,8 +3329,8 @@
         350
       ],
       "seconds": 10.133333,
-      "mp4": "df388cb5a1e97637aa38254ccde2e5e1601990c498c362d0536b986efb5bed75",
-      "webp": "9c65779bf90568dfb0aa5e63a39cc14b7485810ffe56956d8cb4553669606aeb"
+      "mp4": "370b57cc54dcd5edab90b88d201573627d3ceebcbcc2b449091071326197c120",
+      "webp": "cd8c837e604b2b22deec79499864d4cfbf1331e43524a0559aab9d9b2bff947b"
     },
     {
       "device": "mobile",
@@ -3339,9 +3340,9 @@
         390,
         350
       ],
-      "seconds": 7.4,
-      "mp4": "4843d9775b981d8196f69283767842231af2e7fa7654ad7d8a52eee4718eec8b",
-      "webp": "60c322ad382ef1369bad4be0816e9d551bc29a71876f168009e387350cfc8ac3"
+      "seconds": 7.366667,
+      "mp4": "6c75402499d7b2cbe6025d86268eb0b1fe67173f8454f79428061fd93263cd56",
+      "webp": "dc9dbb83d5568e8929f6818cbc7cf9acce314fd93667442d98b69f0a52bc8084"
     },
     {
       "device": "mobile",
@@ -3351,9 +3352,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "3de6b021428f34311d00b9f2336be8517b5b14c1e98cfff3714a84930641e3ec",
-      "webp": "daab6aa551b2e5388cc0f1e8df1915c4596b8305bdfe63e13f542af878fc2b3e"
+      "seconds": 8.233008,
+      "mp4": "265aae7ebccaf31dd01807b723fb074d076380d5747bd6b637a74146e0d90fec",
+      "webp": "9a68157e91ae8b6fbd8feb672739e8d475aae1ff694cee5044703c42d0d0b293"
     },
     {
       "device": "mobile",
@@ -3363,9 +3364,9 @@
         360,
         630
       ],
-      "seconds": 5.066667,
-      "mp4": "bf6daf87db31903d3aa364314862a32b66d7faa1148ad0b0749a1e701b7a507b",
-      "webp": "8bf9ea6e6f77028770e9396ecad64e7153566ff649730d847c8f0bcf32ce39e0"
+      "seconds": 5.133333,
+      "mp4": "50e8440176a4fe4b6ec7d4e61842b4c88b1dae58e8828831bb5ea6334bc05e60",
+      "webp": "964fa04a6960db229b93ca39ad22796c72c8f33245a85c4be22592b4173e0292"
     },
     {
       "device": "mobile",
@@ -3375,9 +3376,9 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "c5fe73c1497544666c9c7f81f37df50a8cb69e86ac7f8a237754989b4af92c83",
-      "webp": "d96b80a6cd87250e1df43bd4cdd7ace94f6a44c0692472f6c36f2089d190f59a"
+      "seconds": 3.533333,
+      "mp4": "28f4ec2273e757be50ff4b2982438be5a2ec2c53eac156b27a70095cb50fb5e0",
+      "webp": "6269d9c35885c0f622c05a6fdaacde4495e9f91b687172d5d9a841af9cd27173"
     },
     {
       "device": "mobile",
@@ -3411,9 +3412,9 @@
         390,
         350
       ],
-      "seconds": 10.1,
-      "mp4": "4fe0da8275b94cb28f3a706826acecb464b0c0871338bb04399676721330807c",
-      "webp": "10e6eea1f2059de317d48ab9d8106d45ca6f20c29e943cdb549ac2b2932aa8a2"
+      "seconds": 10.166667,
+      "mp4": "7acf60d3d81eb78dd9497093945b878ee8bb8bbda879f1be5dae993b8b736286",
+      "webp": "c8bfb77e08af3124557e94c5e5acd958c485d0ba3142424b9d52c471a12b0b74"
     },
     {
       "device": "mobile",
@@ -3423,9 +3424,9 @@
         390,
         350
       ],
-      "seconds": 7.3,
-      "mp4": "dda752ccd6fba8c9bd1ea730905aa326fb6e472c807f4df172487c429fc0846b",
-      "webp": "66b9d77d2f44c563e91ba50460cd24bb03ec4c1f84f4b3f057e76038e305cbea"
+      "seconds": 7.366667,
+      "mp4": "2af13e9cf53acfee12041c20b9080dd886f22d2cbb8ac12bc8ef7ec75b2509c6",
+      "webp": "2f27371d6e88537f4217491f95cf0ca0794220f37c2072143b52dadb0558f2b5"
     },
     {
       "device": "mobile",
@@ -3435,9 +3436,9 @@
         360,
         630
       ],
-      "seconds": 8.2,
-      "mp4": "2105a0c884b579c0aa1c0b1f1642ee508412c8e5a8342ea1f5979fd7b9562a32",
-      "webp": "b142df75857e158b9cb6b7d0a5a5e2ed2ac49bb402ed1776f5e32db8fe3f4cc8"
+      "seconds": 8.233333,
+      "mp4": "7cd7b566e1f029c4d3057a9c41eb3df4e8c2bdafaee04caeff14b148bf7a6c66",
+      "webp": "24624f464e4acc7bd55fe9dab4fde4c97474609a3544d58b98a3b736b621aad5"
     },
     {
       "device": "mobile",
@@ -3447,9 +3448,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "e93bd821b0adae89e1a75e94c50bbde8035353073bf970c1119f7dfbf7d9a2c6",
-      "webp": "1706200bb09fc6013bef67d6813dd310aba28728fc4e4d7ea4f12ee8fe6a8357"
+      "seconds": 5.066667,
+      "mp4": "128a4962e3281b34bdbd5c50dcca9a527b308f01dfc9d78e4da79daa3a76fc7b",
+      "webp": "1249224a6ef8a95db576b58333d2826d52632e62121f6f95820ee7f1999886d5"
     },
     {
       "device": "mobile",
@@ -3460,8 +3461,8 @@
         630
       ],
       "seconds": 3.5,
-      "mp4": "e8494019360285ec9d95373145b7a02a1c4c94538ea60c32dfa2390bdc36c785",
-      "webp": "db8f693657fa7d71d70c7874a6e1830e31f48eeb2239e1babd1f5baa2e84a962"
+      "mp4": "24a55fa23dd92cd9b0aae8a6d6c1218f28b3aabbe383dc3fdaa7aa6019f7daa9",
+      "webp": "856b1a838d147b4539756c75f98ff2069daa990d439721fcede3e874e4a038ac"
     },
     {
       "device": "mobile",
@@ -3495,9 +3496,9 @@
         390,
         350
       ],
-      "seconds": 10.1,
-      "mp4": "578b7f4c37192da965c5c655a90e714e8159054da84c7ebd497ee6dcd03d0086",
-      "webp": "9e4162e2f71991615eea0bdc77327ff306aa5a8fe2518142f48087a74cb01afe"
+      "seconds": 10.133333,
+      "mp4": "ed124ff7ccf3ea186318af0042edf9b5fa810873567fe2ad44f62a5f24a21de8",
+      "webp": "cbc35a573862906b19de85d487097986313204060432b7db4581a217415fd8a1"
     },
     {
       "device": "mobile",
@@ -3507,9 +3508,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "40ebb306eaa336bfc91cc51e5865d3d1684a1171fd989e92fe0882545f01c367",
-      "webp": "d445f3402f03c41cb66b716a68b2a0e338ff0ddec23c43814e71c46caa88825f"
+      "seconds": 7.033333,
+      "mp4": "f413c46583a355e05aeb3436b6a886b2c8a16d2328b6fd2b9080d104b771ebb1",
+      "webp": "5346d4984c7a4aecdf4addc16f19449d6b7257d34889c57d0ce2026ee6bcca0b"
     },
     {
       "device": "mobile",
@@ -3519,9 +3520,9 @@
         360,
         630
       ],
-      "seconds": 8.233333,
-      "mp4": "23b7e08aaf7c9d4bbe60ca078a11eb97a7961f6c7356d20dffa61d37b7790668",
-      "webp": "29780561065251d7efc97e0e6c6dfdfe7c70611e2cdbc072e5d4ea9f328cd46d"
+      "seconds": 8.3,
+      "mp4": "09c84a064d9d731766e4c8be68c564c647d5f64babcdb3ac0e8b38965b0dccf0",
+      "webp": "c844cbd3a66fe61ac4c2fffee24f5f92480bbccaa1c0672b0e308e7c6f61ee6e"
     },
     {
       "device": "mobile",
@@ -3531,9 +3532,9 @@
         360,
         630
       ],
-      "seconds": 5.1,
-      "mp4": "913de597d623cf9752bd48be070f16cc9bacb38adf9be7eb9142198cfc301473",
-      "webp": "efe1c2a054afa93c4f8899935153cf7b5db3c6c44b1492b2d02be9d6d8ca0ae0"
+      "seconds": 5.133333,
+      "mp4": "daeb083e6acc09a4e0b44bf8be27d3620377a7609f10bf577ce155373e4bee5f",
+      "webp": "f58259c0e5e512bb3492545c06121140fca23d86d0c45d5abfab2ed06d30e91e"
     },
     {
       "device": "mobile",
@@ -3544,7 +3545,7 @@
         630
       ],
       "seconds": 3.5,
-      "mp4": "8f5b09e8f96f8ac539c75a89cf186ebd66640ac82d60dbafd23efcd071b7edd3",
+      "mp4": "a1c3d858cfb40423e7327d5047786b3a83a1427a45cc2190d6079da4f849817f",
       "webp": "6d8f89cbf69ad7cf5b43cce03b6d59a6c334e092548c081d1ec5a36551501948"
     },
     {
@@ -3579,9 +3580,9 @@
         390,
         350
       ],
-      "seconds": 10.133333,
-      "mp4": "1e1f019b20204b76697d6c927ca42dc19e2527cd421df22e63a97da503858155",
-      "webp": "94963d554ca431c9a0d5847116d01cc1201b89e3acbb77a68af712072ddc7646"
+      "seconds": 10.1,
+      "mp4": "c0537cfaa63442c8e803aa62bd65b661467de44edf8c606d915812d522ffc0e8",
+      "webp": "82e5c9e7a77551a4707f292a38054343f5340a120864b2a8a0dc813ab37f875e"
     },
     {
       "device": "mobile",
@@ -3592,8 +3593,8 @@
         350
       ],
       "seconds": 7.366667,
-      "mp4": "db65263448de7a1907391f934360fff059c40d3bb942cdc5bae83117190248cd",
-      "webp": "bc1280ecbd94705f302be4fc9cb4e49024605d6c450b6f4b9cf4e985fa40408e"
+      "mp4": "50c71e0c495ab678bfbbb3f96694efa2bd9cfac013432c66214c875c6b0e79bf",
+      "webp": "c7bf0ad4615a7ab2022f378eefc58af51f04d1b11f40faf18084888371d27631"
     },
     {
       "device": "mobile",
@@ -3603,9 +3604,9 @@
         360,
         630
       ],
-      "seconds": 8.266016,
-      "mp4": "3178732a3627d12f04b81ed322a407438bfd46b8f6b958b60eb7a1680829d01a",
-      "webp": "bcca86f79e90e802b2363697e4f14338cbab2fd1da83f51c6fc4be0660a865d2"
+      "seconds": 8.233008,
+      "mp4": "6b2bdacd83a2d557c0e19f65ab02bdda33830d810366ae339e9fea84d329c42f",
+      "webp": "943dee7152b1972351bcc22fbeba89c96bf0392fd13271937f79bb9b86c3d176"
     },
     {
       "device": "mobile",
@@ -3616,8 +3617,8 @@
         630
       ],
       "seconds": 5.066667,
-      "mp4": "05894d628c3919b40558c6d413c08154c54c7b104e4e3be67aaf382f465c6d13",
-      "webp": "ee4fe7851e4d8b4d4727b5075a061f453ac56ee7f8c839c690de84a4e8e08ee0"
+      "mp4": "df7240e4c18e09d4cf33ff078c724cc625eac194a25d9c52a56258ca84ba7ec2",
+      "webp": "ae8e60a9b91728baafbd4a873b4637dff0bcb389b6e2ce08780409453aa708c5"
     },
     {
       "device": "mobile",
@@ -3627,8 +3628,8 @@
         360,
         630
       ],
-      "seconds": 3.466667,
-      "mp4": "d5847b326036ed77ebb5de9c6bb828d87909994278e53a7ecdb6ff8bb5cb540a",
+      "seconds": 3.566667,
+      "mp4": "133d35196717a6ea81c4deb49a9aec90fdee3a449e55c1dd248dc4cef586fc83",
       "webp": "b89d298787d78047fc0c9c8c34ec58e51c5e8f75f9323ab0be4e76e4e5a72c70"
     },
     {
@@ -3663,9 +3664,9 @@
         390,
         350
       ],
-      "seconds": 10.1,
-      "mp4": "17454a73f0616d07d2056b551f84b14cedfdb14e014d6b9184d63270f04cd73f",
-      "webp": "7d2372b9e31ca7ad19e6ff8e25752699e37f2689d270914f6717f45d52d335e1"
+      "seconds": 10.066667,
+      "mp4": "39eed9829ecfd8908e8b76e29aeb11b9bfa3f2fdd1102d7b5976b63595ad3498",
+      "webp": "6ea72c6edf806ab29ff1d24751e799b7eb9ee599a40bde8a96f125b2ba2583d9"
     },
     {
       "device": "mobile",
@@ -3675,9 +3676,9 @@
         390,
         350
       ],
-      "seconds": 7.366667,
-      "mp4": "10750d5c65a0f7d90d61041a7e2a27a9b700b7b6f8d18f28b4a1aceb972d58ec",
-      "webp": "2d9486c1cd5f5679c01dc95a7fc4d5ec7f4bfb66641a26a2a05b175c83289ba8"
+      "seconds": 7.466667,
+      "mp4": "649c84abde417fd1b0f615aeb9a8caf45ad395e6c7f8dc57b900e7c9e4b163e8",
+      "webp": "7a860feedde1e1c0048eb0c2d97d412d8c63729929d65495edf24e38b3c47368"
     },
     {
       "device": "mobile",
@@ -3687,9 +3688,9 @@
         360,
         630
       ],
-      "seconds": 8.233333,
-      "mp4": "bce8ba8f1fd7fd54f5b26c294f24aa48347c5734a60c431b652830a5385715e9",
-      "webp": "bc41739b6211ded616d6a3003abac2dbaf537422781944455a84e201ca405ca2"
+      "seconds": 8.366016,
+      "mp4": "e6771b0f63ce63241363b882ff6cc14b22952f37089f92dfb45b1906cbb620af",
+      "webp": "6ad0caf82a10fef7c97b3db7eea0bfb4e7b57b7bc394fe6db5fa26b4ff1f7b18"
     },
     {
       "device": "mobile",
@@ -3699,9 +3700,9 @@
         360,
         630
       ],
-      "seconds": 5.066667,
-      "mp4": "3be306f6f6f08fe5eb74b2e02e44f36b41a1cf11b59a388bfdea76b020820882",
-      "webp": "5e72f3c45ee83e62cb894c9c815df5c9c02d24a12a42740bf78dbff794a3c318"
+      "seconds": 5.133333,
+      "mp4": "dda26cf1be08ec76b725f742b3497b26a32f47295033deb9674b458dad4aab1b",
+      "webp": "c084d56b1ccb8f2f6908e54836a53c58d248d7dc1962904545d05a7bac3d7c7c"
     }
   ]
 }

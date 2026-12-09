@@ -181,52 +181,6 @@ Object.assign(packs.ar,{
   sharedFacebook:"تم نسخ النص والرابط.",
   generateInvitePlaceholder:"اضغط نسخ لإنشاء رابطك الشخصي",
 });
-const names={
-  top1:['Sweat à motif tournesol','Sudadera con girasol','ひまわり柄スウェット','سترة بطبعة دوار الشمس'],
-  top4:['Sweat rouge zippé à motif','Sudadera roja estampada con cierre','赤いプリントジップパーカー','هودي أحمر مطبوع بسحّاب'],
-  top5:['T-shirt blanc à motif papillon','Camiseta blanca con mariposa','白い蝶柄Tシャツ','قميص أبيض بطبعة فراشة'],
-  top6:['Pull bordeaux à manches longues','Suéter borgoña de manga larga','ボルドーの長袖ニット','كنزة عنابية بأكمام طويلة'],
-  top8:['Chemise cintrée vichy noir et blanc','Camisa entallada de cuadros blancos y negros','白黒ギンガムのウエストシェイプシャツ','قميص ضيق الخصر بمربعات سوداء وبيضاء'],
-  top9:['Cardigan rayé vert olive','Cárdigan verde oliva a rayas','オリーブ色のボーダーカーディガン','كارديغان زيتوني مخطط'],
-  top10:['Veste universitaire bicolore','Chamarra universitaria bicolor','バイカラーのスタジャン','سترة جامعية بلونين'],
-  top15:['Cardigan beige à losanges','Cárdigan beige de rombos','ベージュのアーガイルカーディガン','كارديغان بيج بنقشة المعينات'],
-  bottom1:['Short à volants vichy','Short de cuadros con volantes','ギンガムのフリルショーツ','شورت مربعات بكشكش'],
-  bottom2:['Jean évasé ivoire','Jeans acampanados marfil','アイボリーのフレアデニム','جينز عاجي بأرجل واسعة'],
-  bottom6:['Jean à broderies florales','Jeans con bordado floral','花刺繍デニム','جينز بتطريز زهور'],
-  bottom7:['Jupe de sport noire','Falda deportiva negra','黒いスポーツスカート','تنورة رياضية سوداء'],
-  bottom11:['Jupe-short plissée blanche','Falda-short blanca plisada','白いプリーツスコート','تنورة شورت بيضاء بطيات'],
-  bottom12:['Mini-jupe noire à fleurs en relief','Minifalda negra con flores en relieve','立体花飾りの黒いミニスカート','تنورة سوداء قصيرة بزهور بارزة'],
-  bottom14:['Jean slim bleu marine','Jeans entallados azul marino','ネイビーのスキニーデニム','جينز ضيق كحلي'],
-  bottom15:['Jupe-short blanche à bandes vertes','Falda-short blanca con franjas verdes','緑ラインの白いスコート','تنورة شورت بيضاء بخطوط خضراء'],
-  shoes0:['Mules noires froncées','Mules negros fruncidos','黒いギャザーミュール','حذاء مفتوح أسود بكشكش'],
-  shoes1:['Mocassins noirs à boucle','Mocasines negros con hebilla','黒い金具付きローファー','لوفر أسود بإبزيم'],
-  shoes3:['Baskets noires à bride','Tenis negros con tira','黒いストラップシューズ','حذاء أسود بحزام'],
-  shoes6:['Mules crème en résille','Mules color crema de malla','クリーム色のメッシュミュール','حذاء كريمي مفتوح بشبك'],
-  shoes7:['Mocassins souples marron','Mocasines cafés suaves','茶色のソフトローファー','لوفر بني ناعم'],
-  shoes9:['Ballerines marron à brides croisées','Balerinas café de tiras cruzadas','茶色のクロスストラップバレエ靴','حذاء باليه بني بأحزمة متقاطعة'],
-  shoes13:['Sabots jaune moutarde à boucle','Zuecos mostaza con hebilla','マスタード色のバックルサボ','حذاء خردلي مفتوح بإبزيم'],
-  shoes15:['Babies bleu clair tressées','Zapatos azul claro de tejido trenzado','水色のメッシュメリージェーン','حذاء أزرق فاتح منسوج بحزام'],
-  socks0:['Chaussettes mi-hautes roses','Calcetines rosas de media caña','ピンクのクルーソックス','جوارب وردية متوسطة الطول'],
-  socks3:['Chaussettes damier à oursons','Calcetines de cuadros con osos','くま柄チェッカーソックス','جوارب مربعة برسوم دببة'],
-  socks6:['Chaussettes grises à nœuds','Calcetines grises con lazos','グレーのリボン柄ソックス','جوارب رمادية بربطات'],
-  socks7:['Chaussettes bleues à motifs géométriques','Calcetines azules geométricos','青い幾何柄ソックス','جوارب زرقاء بنقشة هندسية'],
-  socks10:['Chaussettes à oursons et bord rouge','Calcetines con osos y borde rojo','赤い縁のくま柄ソックス','جوارب برسوم دببة وحافة حمراء'],
-  socks12:['Chaussettes noires à motifs','Calcetines negros estampados','黒い柄入りソックス','جوارب سوداء مطبوعة'],
-  socks14:['Chaussettes blanches à bandes vertes','Calcetines blancos con rayas verdes','緑ボーダーの白ソックス','جوارب بيضاء بخطوط خضراء'],
-  socks15:['Chaussettes à cœurs rouges et verts','Calcetines de corazones rojos y verdes','赤と緑のハート柄ソックス','جوارب بقلوب حمراء وخضراء'],
-  acc0:['Casquette noire délavée','Gorra negra lavada','黒いウォッシュ加工キャップ','قبعة سوداء مغسولة'],
-  acc1:['Béret vert délavé','Boina verde lavada','緑のウォッシュ加工ベレー帽','بيريه أخضر مغسول'],
-  acc3:['Cabas rose mauve','Bolsa tote rosa malva','モーヴピンクのトートバッグ','حقيبة توت وردية بنفسجية'],
-  acc4:['Sac rose à anse ronde','Bolsa rosa con asa redonda','ピンクの丸ハンドルバッグ','حقيبة وردية بمقبض دائري'],
-  acc8:['Bob bleu marine à cordon','Sombrero azul marino con cordón','ネイビーのあご紐付きハット','قبعة كحلية برباط'],
-  acc9:['Sac blanc à rabat','Bolsa blanca con solapa','白いフラップショルダーバッグ','حقيبة كتف بيضاء بغطاء'],
-  acc13:['Casquette gavroche noire','Gorra boina negra','黒いキャスケット','قبعة صحف سوداء'],
-  acc15:['Sac bandoulière sombre zippé','Bolsa oscura de hombro con cierre','ダークカラーのジップショルダーバッグ','حقيبة كتف داكنة بسحّاب'],
-  dress2:['Robe en maille vert forêt','Vestido tejido verde bosque','深緑のニットワンピース','فستان محبوك أخضر داكن'],
-  dress4:['Robe courte en maille à rayures rouges','Vestido corto tejido de rayas rojas','赤白ボーダーのニットミニワンピース','فستان قصير محبوك بخطوط حمراء'],
-  dress11:['Robe lilas en maille à épaules dénudées','Vestido tejido lila con hombros descubiertos','ライラック色の肩出しニットワンピース','فستان محبوك بنفسجي فاتح مكشوف الكتفين'],
-  dress13:['Robe bordeaux à manches longues','Vestido borgoña de manga larga','ボルドーの長袖ワンピース','فستان عنابي بأكمام طويلة'],
-};
 const applications={
   fr:['Pour une tenue décontractée','Pour une tenue de bureau','Une touche streetwear','Pour un look sportif','Pour une tenue de soirée','Détail rétro','Pour les sorties en plein air'],
   es:['Para un look casual','Para un look de oficina','Un toque urbano','Para un look deportivo','Para una salida nocturna','Detalle retro','Para salidas al aire libre'],
@@ -274,12 +228,11 @@ export function localizedProduct(locale,productKey,item){
   const lang=key(locale);
   if(item.design){
     const chinese=['zh','zh-hant'].includes(dictKey(locale));
-    return {name:chinese?item.name:item.en,description:chinese?item.description:item.description_en};
+    return {name:playerLanguage(locale)?.products?.[productKey]||(chinese?item.name:item.en),description:chinese?item.description:item.description_en};
   }
   if(dictKey(locale)==='zh')return {name:item.name,description:item.tags.join(' · ')};
-  const index=['fr','es','ja','ar'].indexOf(lang);
   const local=playerLanguage(locale);
-  const name=local?.products?.[productKey]||names[productKey]?.[index]||item.short_en||item.en;
+  const name=local?.products?.[productKey]||item.short_en||item.en;
   const use=uses.findIndex(tag=>item.tags.includes(tag));
   return {name,description:[fittingText(locale,item.slot)||englishSlots[item.slot],
     local?.uses?.[use]||(applications[lang]||applications.en)[use]].filter(Boolean).join(' · ')};

@@ -49,9 +49,9 @@
     "top16": {
       "id": "SS-TP-017",
       "sku": "SS-TP-017",
-      "name": "蜜柚微纹针织背心",
-      "en": "Pomelo Stitch Knit Tank",
-      "short_en": "Pomelo Stitch Knit Tank",
+      "name": "杏桃色罗纹细肩背心",
+      "en": "Apricot Ribbed Camisole",
+      "short_en": "Apricot Ribbed Camisole",
       "slot": "top",
       "color": "橙",
       "tags": [
@@ -65,9 +65,9 @@
     "shoes16": {
       "id": "SS-SH-017",
       "sku": "SS-SH-017",
-      "name": "冷瓷微花芭蕾鞋",
-      "en": "Cool Porcelain Petal Ballet Flats",
-      "short_en": "Cool Porcelain Petal Ballet Flats",
+      "name": "烟蓝花饰芭蕾平底鞋",
+      "en": "Dusty Blue Floral Ballet Flats",
+      "short_en": "Dusty Blue Floral Ballet Flats",
       "slot": "shoes",
       "color": "蓝",
       "tags": [
@@ -81,9 +81,9 @@
     "acc16": {
       "id": "SS-AC-017",
       "sku": "SS-AC-017",
-      "name": "雾柳细花翻边针织帽",
-      "en": "Willow Petal Cuffed Beanie",
-      "short_en": "Willow Petal Cuffed Beanie",
+      "name": "橄榄双色翻边针织帽",
+      "en": "Two-Tone Olive Cuff Beanie",
+      "short_en": "Two-Tone Olive Cuff Beanie",
       "slot": "acc",
       "color": "绿",
       "tags": [
@@ -97,9 +97,9 @@
     "top1": {
       "id": "SS-TP-002",
       "sku": "SS-TP-002",
-      "name": "雾葡萄斜针卫衣",
-      "en": "Grape Mist Slant Stitch Sweatshirt",
-      "short_en": "Grape Mist Slant Stitch Sweatshirt",
+      "name": "丁香紫撞边圆领卫衣",
+      "en": "Lilac Contrast-Cuff Sweatshirt",
+      "short_en": "Lilac Contrast-Cuff Sweatshirt",
       "slot": "top",
       "color": "紫",
       "tags": [
@@ -113,9 +113,9 @@
     "top4": {
       "id": "SS-TP-004",
       "sku": "SS-TP-004",
-      "name": "深海青户外拉链卫衣",
-      "en": "Deep Sea Outdoor Zip Hoodie",
-      "short_en": "Deep Sea Outdoor Zip Hoodie",
+      "name": "深青灰衬连帽外套",
+      "en": "Deep Teal Zip Hoodie with Grey Lining",
+      "short_en": "Deep Teal Zip Hoodie with Grey Lining",
       "slot": "top",
       "color": "青",
       "tags": [
@@ -131,9 +131,9 @@
     "top5": {
       "id": "SS-TP-005",
       "sku": "SS-TP-005",
-      "name": "海盐方格短袖",
-      "en": "Sea Salt Grid Tee",
-      "short_en": "Sea Salt Grid Tee",
+      "name": "雾蓝三方格撞领T恤",
+      "en": "Mist Blue Three-Square Ringer Tee",
+      "short_en": "Mist Blue Three-Square Ringer Tee",
       "slot": "top",
       "color": "蓝",
       "tags": [
@@ -148,9 +148,9 @@
     "top6": {
       "id": "SS-TP-007",
       "sku": "SS-TP-007",
-      "name": "岩茶雨点针织衫",
-      "en": "Rock Tea Seed Knit",
-      "short_en": "Rock Tea Seed Knit",
+      "name": "栗棕三点提纹毛衫",
+      "en": "Chestnut Three-Dot Sweater",
+      "short_en": "Chestnut Three-Dot Sweater",
       "slot": "top",
       "color": "棕",
       "tags": [
@@ -164,9 +164,9 @@
     "top8": {
       "id": "SS-TP-009",
       "sku": "SS-TP-009",
-      "name": "薄荷陶片短袖衬衫",
-      "en": "Mint Tile Button Shirt",
-      "short_en": "Mint Tile Button Shirt",
+      "name": "鼠尾草绿尖领短袖衬衫",
+      "en": "Sage Point-Collar Shirt",
+      "short_en": "Sage Point-Collar Shirt",
       "slot": "top",
       "color": "绿",
       "tags": [
@@ -180,9 +180,9 @@
     "top9": {
       "id": "SS-TP-010",
       "sku": "SS-TP-010",
-      "name": "雪松回弧开衫",
-      "en": "Cedar Arc Cardigan",
-      "short_en": "Cedar Arc Cardigan",
+      "name": "林绿弧纹宽袖开衫",
+      "en": "Forest Arc Wide-Sleeve Cardigan",
+      "short_en": "Forest Arc Wide-Sleeve Cardigan",
       "slot": "top",
       "color": "绿",
       "tags": [
@@ -196,9 +196,9 @@
     "top10": {
       "id": "SS-TP-011",
       "sku": "SS-TP-011",
-      "name": "松脂刻线棒球夹克",
-      "en": "Amber Dash Varsity Jacket",
-      "short_en": "Amber Dash Varsity Jacket",
+      "name": "焦糖棕按扣棒球夹克",
+      "en": "Caramel Snap-Front Bomber",
+      "short_en": "Caramel Snap-Front Bomber",
       "slot": "top",
       "color": "橙",
       "tags": [
@@ -212,9 +212,9 @@
     "top15": {
       "id": "SS-TP-016",
       "sku": "SS-TP-016",
-      "name": "雨沙菱纹开衫",
-      "en": "Rain Sand Lozenge Cardigan",
-      "short_en": "Rain Sand Lozenge Cardigan",
+      "name": "沙褐菱纹圆领开衫",
+      "en": "Sand Diamond Button Cardigan",
+      "short_en": "Sand Diamond Button Cardigan",
       "slot": "top",
       "color": "米",
       "tags": [
@@ -228,9 +228,9 @@
     "bottom1": {
       "id": "SS-BT-002",
       "sku": "SS-BT-002",
-      "name": "墨梅陶片荷叶短裤",
-      "en": "Ink Plum Tile Ruffle Shorts",
-      "short_en": "Ink Plum Tile Ruffle Shorts",
+      "name": "紫梅碎格木耳边短裤",
+      "en": "Plum Check Ruffle Shorts",
+      "short_en": "Plum Check Ruffle Shorts",
       "slot": "bottom",
       "color": "紫",
       "tags": [
@@ -244,9 +244,9 @@
     "bottom2": {
       "id": "SS-BT-003",
       "sku": "SS-BT-003",
-      "name": "雾榛双针微喇长裤",
-      "en": "Hazel Mist Flare Trousers",
-      "short_en": "Hazel Mist Flare Trousers",
+      "name": "燕麦色微喇长裤",
+      "en": "Oatmeal Flared Trousers",
+      "short_en": "Oatmeal Flared Trousers",
       "slot": "bottom",
       "color": "棕",
       "tags": [
@@ -260,9 +260,9 @@
     "bottom6": {
       "id": "SS-BT-007",
       "sku": "SS-BT-007",
-      "name": "海蚀斜点直筒长裤",
-      "en": "Tidepool Dash Straight Trousers",
-      "short_en": "Tidepool Dash Straight Trousers",
+      "name": "石蓝高腰直筒裤",
+      "en": "Slate Blue Straight-Leg Trousers",
+      "short_en": "Slate Blue Straight-Leg Trousers",
       "slot": "bottom",
       "color": "蓝",
       "tags": [
@@ -276,9 +276,9 @@
     "bottom7": {
       "id": "SS-BT-008",
       "sku": "SS-BT-008",
-      "name": "炭苔轻浪短裙",
-      "en": "Charcoal Moss Wave Skirt",
-      "short_en": "Charcoal Moss Wave Skirt",
+      "name": "苔绿波线A字裙",
+      "en": "Moss Wave-Hem A-Line Skirt",
+      "short_en": "Moss Wave-Hem A-Line Skirt",
       "slot": "bottom",
       "color": "绿",
       "tags": [
@@ -292,9 +292,9 @@
     "bottom11": {
       "id": "SS-BT-012",
       "sku": "SS-BT-012",
-      "name": "粉贝细籽百褶裙裤",
-      "en": "Shell Seed Pleated Skort",
-      "short_en": "Shell Seed Pleated Skort",
+      "name": "藕粉折裥运动裙裤",
+      "en": "Dusty Rose Pleated Skort",
+      "short_en": "Dusty Rose Pleated Skort",
       "slot": "bottom",
       "color": "粉",
       "tags": [
@@ -308,9 +308,9 @@
     "bottom12": {
       "id": "SS-BT-013",
       "sku": "SS-BT-013",
-      "name": "蓝李花环短裙",
-      "en": "Indigo Plum Petal Skirt",
-      "short_en": "Indigo Plum Petal Skirt",
+      "name": "靛蓝花边半身短裙",
+      "en": "Indigo Floral-Border Mini Skirt",
+      "short_en": "Indigo Floral-Border Mini Skirt",
       "slot": "bottom",
       "color": "蓝",
       "tags": [
@@ -324,9 +324,9 @@
     "bottom14": {
       "id": "SS-BT-015",
       "sku": "SS-BT-015",
-      "name": "沉松菱针修身长裤",
-      "en": "Deep Pine Lozenge Slim Trousers",
-      "short_en": "Deep Pine Lozenge Slim Trousers",
+      "name": "松绿锥形长裤",
+      "en": "Pine Green Tapered Trousers",
+      "short_en": "Pine Green Tapered Trousers",
       "slot": "bottom",
       "color": "绿",
       "tags": [
@@ -340,9 +340,9 @@
     "bottom15": {
       "id": "SS-BT-016",
       "sku": "SS-BT-016",
-      "name": "麦芽侧条运动裙裤",
-      "en": "Malt Side-Stripe Skort",
-      "short_en": "Malt Side-Stripe Skort",
+      "name": "麦金白边运动裙裤",
+      "en": "Golden Wheat Contrast-Stripe Skort",
+      "short_en": "Golden Wheat Contrast-Stripe Skort",
       "slot": "bottom",
       "color": "黄",
       "tags": [
@@ -357,9 +357,9 @@
     "shoes0": {
       "id": "SS-SH-001",
       "sku": "SS-SH-001",
-      "name": "深苔浪纹穆勒鞋",
-      "en": "Deep Moss Wave Mules",
-      "short_en": "Deep Moss Wave Mules",
+      "name": "橄榄绿尖头穆勒鞋",
+      "en": "Olive Pointed Mules",
+      "short_en": "Olive Pointed Mules",
       "slot": "shoes",
       "color": "绿",
       "tags": [
@@ -373,9 +373,9 @@
     "shoes1": {
       "id": "SS-SH-002",
       "sku": "SS-SH-002",
-      "name": "赤茶弧扣厚底鞋",
-      "en": "Red Tea Arc Platform Loafers",
-      "short_en": "Red Tea Arc Platform Loafers",
+      "name": "红栗金饰厚底乐福鞋",
+      "en": "Russet Lug-Sole Loafers with Gold Trim",
+      "short_en": "Russet Lug-Sole Loafers with Gold Trim",
       "slot": "shoes",
       "color": "棕",
       "tags": [
@@ -389,9 +389,9 @@
     "shoes3": {
       "id": "SS-SH-004",
       "sku": "SS-SH-004",
-      "name": "石青双线搭带鞋",
-      "en": "Slate Stitch Strap Flats",
-      "short_en": "Slate Stitch Strap Flats",
+      "name": "岩蓝双搭带平底鞋",
+      "en": "Slate Double-Strap Flats",
+      "short_en": "Slate Double-Strap Flats",
       "slot": "shoes",
       "color": "青",
       "tags": [
@@ -405,9 +405,9 @@
     "shoes6": {
       "id": "SS-SH-007",
       "sku": "SS-SH-007",
-      "name": "燕麦籽点透孔便鞋",
-      "en": "Oat Seed Perforated Mules",
-      "short_en": "Oat Seed Perforated Mules",
+      "name": "米沙镂孔半拖鞋",
+      "en": "Sand Perforated Clogs",
+      "short_en": "Sand Perforated Clogs",
       "slot": "shoes",
       "color": "米",
       "tags": [
@@ -421,9 +421,9 @@
     "shoes7": {
       "id": "SS-SH-008",
       "sku": "SS-SH-008",
-      "name": "雾紫刻线软面鞋",
-      "en": "Lavender Dash Moc Loafers",
-      "short_en": "Lavender Dash Moc Loafers",
+      "name": "浅紫围缝乐福鞋",
+      "en": "Lilac Moc-Toe Loafers",
+      "short_en": "Lilac Moc-Toe Loafers",
       "slot": "shoes",
       "color": "紫",
       "tags": [
@@ -437,9 +437,9 @@
     "shoes9": {
       "id": "SS-SH-010",
       "sku": "SS-SH-010",
-      "name": "乌莓小菱交叉带鞋",
-      "en": "Blackberry Lozenge Cross-Strap Flats",
-      "short_en": "Blackberry Lozenge Cross-Strap Flats",
+      "name": "莓酒色交叉带单鞋",
+      "en": "Berry Cross-Strap Flats",
+      "short_en": "Berry Cross-Strap Flats",
       "slot": "shoes",
       "color": "紫",
       "tags": [
@@ -453,9 +453,9 @@
     "shoes13": {
       "id": "SS-SH-014",
       "sku": "SS-SH-014",
-      "name": "麦秆釉色搭扣便鞋",
-      "en": "Straw Glaze Buckle Flats",
-      "short_en": "Straw Glaze Buckle Flats",
+      "name": "姜黄侧扣圆头平底鞋",
+      "en": "Ochre Side-Buckle Flats",
+      "short_en": "Ochre Side-Buckle Flats",
       "slot": "shoes",
       "color": "黄",
       "tags": [
@@ -469,9 +469,9 @@
     "shoes15": {
       "id": "SS-SH-016",
       "sku": "SS-SH-016",
-      "name": "茶绿叠浪网面鞋",
-      "en": "Tea Green Wave Mesh Flats",
-      "short_en": "Tea Green Wave Mesh Flats",
+      "name": "灰绿网眼玛丽珍鞋",
+      "en": "Sage Mesh Mary Janes",
+      "short_en": "Sage Mesh Mary Janes",
       "slot": "shoes",
       "color": "绿",
       "tags": [
@@ -485,9 +485,9 @@
     "socks0": {
       "id": "SS-SK-001",
       "sku": "SS-SK-001",
-      "name": "莓粉纸飞机中筒袜",
-      "en": "Berry Pink Paper Plane Crew Socks",
-      "short_en": "Berry Pink Paper Plane Crew Socks",
+      "name": "樱粉纸飞机拼跟袜",
+      "en": "Petal Pink Paper Plane Socks",
+      "short_en": "Petal Pink Paper Plane Socks",
       "slot": "socks",
       "color": "粉",
       "tags": [
@@ -502,9 +502,9 @@
     "socks3": {
       "id": "SS-SK-004",
       "sku": "SS-SK-004",
-      "name": "碧陶跳格中筒袜",
-      "en": "Cedar Tile Crew Socks",
-      "short_en": "Cedar Tile Crew Socks",
+      "name": "青瓷绿菱格中筒袜",
+      "en": "Celadon Diamond Crew Socks",
+      "short_en": "Celadon Diamond Crew Socks",
       "slot": "socks",
       "color": "绿",
       "tags": [
@@ -518,9 +518,9 @@
     "socks6": {
       "id": "SS-SK-007",
       "sku": "SS-SK-007",
-      "name": "晨蛋细籽中筒袜",
-      "en": "Morning Oat Seed Crew Socks",
-      "short_en": "Morning Oat Seed Crew Socks",
+      "name": "奶咖双色罗纹袜",
+      "en": "Latte Two-Tone Ribbed Socks",
+      "short_en": "Latte Two-Tone Ribbed Socks",
       "slot": "socks",
       "color": "米",
       "tags": [
@@ -534,9 +534,9 @@
     "socks7": {
       "id": "SS-SK-008",
       "sku": "SS-SK-008",
-      "name": "夜海短划踝袜",
-      "en": "Night Sea Dash Ankle Socks",
-      "short_en": "Night Sea Dash Ankle Socks",
+      "name": "海蓝点线浅口短袜",
+      "en": "Ocean Blue Dash-Trim Ankle Socks",
+      "short_en": "Ocean Blue Dash-Trim Ankle Socks",
       "slot": "socks",
       "color": "蓝",
       "tags": [
@@ -550,9 +550,9 @@
     "socks10": {
       "id": "SS-SK-011",
       "sku": "SS-SK-011",
-      "name": "桃雾涟漪中筒袜",
-      "en": "Peach Mist Wave Crew Socks",
-      "short_en": "Peach Mist Wave Crew Socks",
+      "name": "蜜桃双色波纹袜",
+      "en": "Peach Double-Wave Socks",
+      "short_en": "Peach Double-Wave Socks",
       "slot": "socks",
       "color": "橙",
       "tags": [
@@ -566,9 +566,9 @@
     "socks12": {
       "id": "SS-SK-013",
       "sku": "SS-SK-013",
-      "name": "月灰回弧中筒袜",
-      "en": "Moon Gray Arc Crew Socks",
-      "short_en": "Moon Gray Arc Crew Socks",
+      "name": "云灰藏蓝拼跟袜",
+      "en": "Cloud Grey Socks with Navy Heels",
+      "short_en": "Cloud Grey Socks with Navy Heels",
       "slot": "socks",
       "color": "灰",
       "tags": [
@@ -582,9 +582,9 @@
     "socks14": {
       "id": "SS-SK-015",
       "sku": "SS-SK-015",
-      "name": "抹茶并线中筒袜",
-      "en": "Matcha Stripe Crew Socks",
-      "short_en": "Matcha Stripe Crew Socks",
+      "name": "开心果绿细条中筒袜",
+      "en": "Pistachio Stripe Crew Socks",
+      "short_en": "Pistachio Stripe Crew Socks",
       "slot": "socks",
       "color": "绿",
       "tags": [
@@ -598,9 +598,9 @@
     "socks15": {
       "id": "SS-SK-016",
       "sku": "SS-SK-016",
-      "name": "霜莓散花针织袜",
-      "en": "Frostberry Petal Knit Socks",
-      "short_en": "Frostberry Petal Knit Socks",
+      "name": "豆沙粉小花针织袜",
+      "en": "Dusty Rose Blossom Socks",
+      "short_en": "Dusty Rose Blossom Socks",
       "slot": "socks",
       "color": "粉",
       "tags": [
@@ -614,9 +614,9 @@
     "acc0": {
       "id": "SS-AC-001",
       "sku": "SS-AC-001",
-      "name": "黛蓝双划棒球帽",
-      "en": "Indigo Dash Cap",
-      "short_en": "Indigo Dash Cap",
+      "name": "藏蓝三道线棒球帽",
+      "en": "Navy Triple-Dash Baseball Cap",
+      "short_en": "Navy Triple-Dash Baseball Cap",
       "slot": "acc",
       "color": "蓝",
       "tags": [
@@ -630,9 +630,9 @@
     "acc1": {
       "id": "SS-AC-002",
       "sku": "SS-AC-002",
-      "name": "焦杏菱针贝雷帽",
-      "en": "Apricot Lozenge Beret",
-      "short_en": "Apricot Lozenge Beret",
+      "name": "肉桂色短柄贝雷帽",
+      "en": "Cinnamon Stem Beret",
+      "short_en": "Cinnamon Stem Beret",
       "slot": "acc",
       "color": "橙",
       "tags": [
@@ -646,9 +646,9 @@
     "acc3": {
       "id": "SS-AC-004",
       "sku": "SS-AC-004",
-      "name": "雾青双针托特包",
-      "en": "Mist Teal Stitch Tote",
-      "short_en": "Mist Teal Stitch Tote",
+      "name": "水鸭青宽带托特包",
+      "en": "Teal Wide-Handle Tote",
+      "short_en": "Teal Wide-Handle Tote",
       "slot": "acc",
       "color": "青",
       "tags": [
@@ -662,9 +662,9 @@
     "acc4": {
       "id": "SS-AC-005",
       "sku": "SS-AC-005",
-      "name": "桂糖弧纹圆柄手提包",
-      "en": "Cinnamon Arc Handbag",
-      "short_en": "Cinnamon Arc Handbag",
+      "name": "陶土色弧口手提包",
+      "en": "Terracotta Crescent Handbag",
+      "short_en": "Terracotta Crescent Handbag",
       "slot": "acc",
       "color": "棕",
       "tags": [
@@ -678,9 +678,9 @@
     "acc8": {
       "id": "SS-AC-009",
       "sku": "SS-AC-009",
-      "name": "雨湖波纹系带帽",
-      "en": "Rain Lake Wave Tie Hat",
-      "short_en": "Rain Lake Wave Tie Hat",
+      "name": "湖蓝双色系带渔夫帽",
+      "en": "Lake Blue Two-Tone Tie Bucket Hat",
+      "short_en": "Lake Blue Two-Tone Tie Bucket Hat",
       "slot": "acc",
       "color": "蓝",
       "tags": [
@@ -694,9 +694,9 @@
     "acc9": {
       "id": "SS-AC-010",
       "sku": "SS-AC-010",
-      "name": "薄杏籽点斜挎包",
-      "en": "Almond Seed Crossbody",
-      "short_en": "Almond Seed Crossbody",
+      "name": "拿铁色翻盖斜挎包",
+      "en": "Latte Flap Crossbody Bag",
+      "short_en": "Latte Flap Crossbody Bag",
       "slot": "acc",
       "color": "米",
       "tags": [
@@ -710,9 +710,9 @@
     "acc13": {
       "id": "SS-AC-014",
       "sku": "SS-AC-014",
-      "name": "榛墨叠线报童帽",
-      "en": "Hazel Ink Stripe Cap",
-      "short_en": "Hazel Ink Stripe Cap",
+      "name": "胡桃棕拼片报童帽",
+      "en": "Walnut Panelled Newsboy Cap",
+      "short_en": "Walnut Panelled Newsboy Cap",
       "slot": "acc",
       "color": "棕",
       "tags": [
@@ -726,9 +726,9 @@
     "acc15": {
       "id": "SS-AC-016",
       "sku": "SS-AC-016",
-      "name": "杏紫陶片小方包",
-      "en": "Apricot Plum Tile Mini Bag",
-      "short_en": "Apricot Plum Tile Mini Bag",
+      "name": "烟紫棋格翻盖小方包",
+      "en": "Mauve Checkerboard Crossbody",
+      "short_en": "Mauve Checkerboard Crossbody",
       "slot": "acc",
       "color": "紫",
       "tags": [
@@ -742,9 +742,9 @@
     "dress2": {
       "id": "SS-DR-003",
       "sku": "SS-DR-003",
-      "name": "雾蓝峡谷长袖裙",
-      "en": "Blue Canyon Long-Sleeve Dress",
-      "short_en": "Blue Canyon Long-Sleeve Dress",
+      "name": "鸢尾灰蓝收腰连衣裙",
+      "en": "Blue Iris Fit-and-Flare Dress",
+      "short_en": "Blue Iris Fit-and-Flare Dress",
       "slot": "dress",
       "color": "蓝",
       "tags": [
@@ -758,9 +758,9 @@
     "dress4": {
       "id": "SS-DR-005",
       "sku": "SS-DR-005",
-      "name": "岛礁层线针织裙",
-      "en": "Reef Stripe Knit Dress",
-      "short_en": "Reef Stripe Knit Dress",
+      "name": "孔雀绿横条纹针织裙",
+      "en": "Teal Breton-Stripe Knit Dress",
+      "short_en": "Teal Breton-Stripe Knit Dress",
       "slot": "dress",
       "color": "青",
       "tags": [
@@ -774,9 +774,9 @@
     "dress11": {
       "id": "SS-DR-012",
       "sku": "SS-DR-012",
-      "name": "杏绒微花露肩裙",
-      "en": "Apricot Petal Off-Shoulder Dress",
-      "short_en": "Apricot Petal Off-Shoulder Dress",
+      "name": "珊瑚杏灯笼袖露肩裙",
+      "en": "Coral Off-Shoulder Balloon-Sleeve Dress",
+      "short_en": "Coral Off-Shoulder Balloon-Sleeve Dress",
       "slot": "dress",
       "color": "橙",
       "tags": [
@@ -790,9 +790,9 @@
     "dress13": {
       "id": "SS-DR-014",
       "sku": "SS-DR-014",
-      "name": "夜果菱纹长袖裙",
-      "en": "Night Berry Lozenge Dress",
-      "short_en": "Night Berry Lozenge Dress",
+      "name": "桑葚紫翻领长袖裙",
+      "en": "Mulberry Collared Dress",
+      "short_en": "Mulberry Collared Dress",
       "slot": "dress",
       "color": "紫",
       "tags": [

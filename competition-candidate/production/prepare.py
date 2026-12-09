@@ -38,10 +38,13 @@ def typography():
         "  if(dictKey(locale)==='zh')return {name:item.name,description:item.tags.join(' · ')};",
         """  if(item.design){
     const chinese=['zh','zh-hant'].includes(dictKey(locale));
-    return {name:chinese?item.name:item.en,description:chinese?item.description:item.description_en};
+    return {name:playerLanguage(locale)?.products?.[productKey]||(chinese?item.name:item.en),description:chinese?item.description:item.description_en};
   }
   if(dictKey(locale)==='zh')return {name:item.name,description:item.tags.join(' · ')};""",
     )
+    js = re.sub(r"^const names=\{\n.*?^\};\n", "", js, count=1, flags=re.M | re.S)
+    js = js.replace("  const index=['fr','es','ja','ar'].indexOf(lang);\n", "")
+    js = js.replace("||names[productKey]?.[index]", "")
     path.write_text(js, encoding="utf-8")
     # Launch on separate ports when testing beside another checkout. Defaults keep the submission contract.
     path = TARGET / "frontend/serve.py"

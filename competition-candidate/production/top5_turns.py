@@ -1,4 +1,4 @@
-"""Register the three Sea Salt Grid Tee photographs on the existing turntable."""
+"""Register the three Mist Blue Three-Square Ringer Tee photographs on the existing turntable."""
 import hashlib
 
 import numpy as np

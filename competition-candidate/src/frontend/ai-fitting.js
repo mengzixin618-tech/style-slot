@@ -917,8 +917,21 @@
     if(!card)return null;
     const saved=card.copy && Object.fromEntries(Object.entries(card.copy).map(([key,value])=>
       [key,localization?.displayBrand(value) ?? value]));
-    if(saved&&(card.copyLanguage||olderReviewLanguage(saved))===reviewLanguage(campaignLocale))return saved;
-    return localCopy(look);
+    if(!saved||(card.copyLanguage||olderReviewLanguage(saved))!==reviewLanguage(campaignLocale))return localCopy(look);
+    const locale=localization?.siteLanguageKey(campaignLocale)||campaignLocale;
+    if(card.copyLocale)return card.copyLocale===locale?saved:localCopy(look);
+    // Older practice cards only stored the rendered text. Rebuild it from their outfit.
+    if(!card.play?.outfit_items?.length||locale==='zh-hant'||locale==='pt-PT')return localCopy(look);
+    for(const item of card.play.outfit_items){
+      const product=data.products[item.photo_key||productsById.get(item.item_id)];
+      if(!product)continue;
+      for(const oldName of [item.name_zh,item.name_en].filter(Boolean)){
+        for(const field of ['title','roast','tip']){
+          if(saved[field])saved[field]=saved[field].replaceAll(oldName,()=>itemName(product));
+        }
+      }
+    }
+    return saved;
   }
 
   const dexCategories={top:'dexTop',bottom:'dexBottom',dress:'dexDress',shoes:'dexShoes',socks:'dexSocks',acc:'dexAcc'};
@@ -1427,9 +1440,13 @@
     count.hidden=false;
     count.textContent=tr('previewCount').replace('{draws}',previewCounts.draws).replace('{wins}',previewCounts.wins);
   }
+  function localizedAward(award){
+    const product=data.products[productsById.get(award.catalog_item_id)];
+    return product?{...award,product_name:itemName(product)}:award;
+  }
   function awardContent(award,look,example=false){
     const content=document.createElement('div');
-    couponsUI.paintAward(content,award,campaignLocale,Date.now()+serverOffset,
+    couponsUI.paintAward(content,localizedAward(award),campaignLocale,Date.now()+serverOffset,
       {heading:false,defaultLocale:(previewState||campaignState).config.default_locale,preview:example});
     const key=productsById.get(award.catalog_item_id)||mainProductKey(look);
     if(!example||(award.prize_id==='T1_PRODUCT'&&key)){
@@ -1599,7 +1616,7 @@
         const list=byId('campaign-awards');list.replaceChildren();
         for(const award of awards){
           const row=document.createElement('section');
-          couponsUI.paintAward(row,award,campaignLocale,Date.now()+serverOffset,{heading:false,defaultLocale:cfg.default_locale});
+          couponsUI.paintAward(row,localizedAward(award),campaignLocale,Date.now()+serverOffset,{heading:false,defaultLocale:cfg.default_locale});
           if(award.redemption_status){
             const button=document.createElement('button');
             button.disabled=award.redemption_status==='redeemed';
@@ -2057,6 +2074,7 @@
       const record={
         id:play?play.activity_id+':'+play.play_id:crypto.randomUUID(),
         lookId:look.id,characterId:look.model,play,practiceOnly:isDemo&&!play,copy,copyLanguage:reviewLanguage(campaignLocale),
+        copyLocale:localization?.siteLanguageKey(campaignLocale)||campaignLocale,
         ...(preview?{previewActivity:aid,previewMiss:!award}:{}),
       };
       let saved=pilot?null:await addCard(record,look);

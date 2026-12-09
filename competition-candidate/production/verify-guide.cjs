@@ -106,7 +106,8 @@ async function main() {
     }
     assert.deepEqual(errors,[]);
     const report = {entry:base+'/?activity_id='+config.activity_id,devices:2,languages:recordingLanguages.length,
-      clipsPlayed:verified.length,reused:0,rerecorded:verified.length,errors,verified};
+      baseline:'submission/src/frontend/assets/onboarding/v1',clipsPlayed:verified.length,
+      reused:0,rerecorded:verified.length,errors,verified};
     await fs.writeFile(path.join(pack,'preview/onboarding-playback-verification.json'),JSON.stringify(report,null,2)+'\n');
     console.log('PASS',report.clipsPlayed,'localized player videos and their matching posters');
   } finally { await browser.close(); }

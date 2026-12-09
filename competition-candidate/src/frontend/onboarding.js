@@ -3,7 +3,7 @@ import {fittingText} from './fitting-language.js';
 
 export const guideVersion = 'v1';
 export const guideSeenVersion = 'v1.5step-v3';
-const mediaRevision = '?v=sheen-release-1';
+const mediaRevision = '?v=product-names-1';
 export const chapterClips = [['1'], ['2a', '2b'], ['3a', '3b'], ['4'], ['5']];
 const fallbackPosters = [
   './assets/ai-wardrobe/base-model-cutout.webp', './assets/onboarding/bag.webp'+mediaRevision,
