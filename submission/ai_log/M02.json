@@ -3,9 +3,9 @@
   "input_text": "G07 新加坡导购测试正在进行中，现在把每人基础参与机会从 1 次改为 2 次。",
   "calls": [
     {
-      "called_at": "2026-12-09T13:33:27+08:00",
+      "called_at": "2026-12-09T13:39:00+08:00",
       "model": "deepseek-flash",
-      "raw_output": "{\n  \"mode\": \"modified\",\n  \"target_region\": null,\n  \"new_activity_id\": null,\n  \"locales_patch\": null,\n  \"default_locale_patch\": null,\n  \"time_patch\": {\n    \"start_date\": null,\n    \"end_date\": null,\n    \"timezone_hint\": null\n  },\n  \"limits_patch\": {\n    \"per_user_draws\": 2,\n    \"per_user_wins\": null,\n    \"reset_period\": null\n  },\n  \"gameplay_rules_patch\": {},\n  \"tier_patches\": [],\n  \"copy_patch\": {},\n  \"theme_patch\": {},\n  \"newly_explicit_paths\": [\"limits.per_user_draws\"],\n  \"issues\": [],\n  \"questions\": []\n}"
+      "raw_output": "{\"mode\": \"modified\", \"target_region\": null, \"new_activity_id\": null, \"locales_patch\": null, \"default_locale_patch\": null, \"time_patch\": {\"start_date\": null, \"end_date\": null, \"timezone_hint\": null}, \"limits_patch\": {\"per_user_draws\": 2, \"per_user_wins\": null, \"reset_period\": null}, \"gameplay_rules_patch\": {}, \"tier_patches\": [], \"copy_patch\": {}, \"theme_patch\": {}, \"newly_explicit_paths\": [\"limits.per_user_draws\"], \"issues\": [], \"questions\": []}"
     }
   ],
   "validation": {
@@ -13,5 +13,5 @@
     "errors": []
   },
   "output_file": "eval_outputs/M02.json",
-  "output_sha256": "0a7de5a6a5b499db2e78f48c54126a598f095a427d745e02a6ef2b7f423f9b07"
+  "output_sha256": "ce30409a48f79f3ad6d27f68b4769eeb06b3a2e9baa3da272cd64b1550ebd4a1"
 }

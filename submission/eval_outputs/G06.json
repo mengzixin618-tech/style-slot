@@ -49,15 +49,15 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "Thanks for joining! Keep inviting friends for more chances next time."
+          "text": "Thanks for joining! Keep inviting friends for more chances to win."
         }
       }
     },
     "copy": {
       "en": {
         "title": "New Year Countdown: Invite Friends, Win Rewards",
-        "subtitle": "Invite 3 friends to help and unlock a chance to win a £20 coupon!",
-        "cta": "Invite Friends Now",
+        "subtitle": "Invite friends to help and unlock your New Year surprise",
+        "cta": "Invite Friends to Help",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }
     },

@@ -68,13 +68,13 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "No prize this time — thanks for joining! Come back for more member perks."
+          "text": "No prize this time, but your style score is amazing! Come back for more chances."
         }
       }
     },
     "copy": {
       "en": {
-        "title": "Member Day Style Quiz",
+        "title": "Style Quiz: Find Your Perfect Look",
         "subtitle": "Answer 5 styling questions to unlock the draw.",
         "cta": "Start the Quiz",
         "rules": "Join during the event period for a chance to win limited-stock rewards."

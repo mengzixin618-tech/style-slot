@@ -35,10 +35,10 @@
         },
         "i18n": {
           "ar": {
-            "name": "قسيمة 50 دولارًا"
+            "name": "قسيمة 50 دولار"
           },
           "en": {
-            "name": "USD 50 Coupon"
+            "name": "50 USD Coupon"
           }
         },
         "display": {
@@ -57,10 +57,10 @@
         },
         "i18n": {
           "ar": {
-            "name": "قسيمة 15 دولارًا"
+            "name": "قسيمة 15 دولار"
           },
           "en": {
-            "name": "USD 15 Coupon"
+            "name": "15 USD Coupon"
           }
         },
         "display": {
@@ -114,23 +114,23 @@
     "no_prize": {
       "i18n": {
         "ar": {
-          "text": "لا بأس! حظك في المرة القادمة، تابع التسوق واستمتع بالعروض."
+          "text": "حظ أوفر في المرة القادمة! استمر في التسوق واستمتع بالعروض."
         },
         "en": {
-          "text": "No luck this time! Better luck next spin — keep shopping and enjoy the deals."
+          "text": "Better luck next time! Keep shopping and enjoy the deals."
         }
       }
     },
     "copy": {
       "ar": {
-        "title": "عجلة الحظ في ختام الموسم",
-        "subtitle": "أدر العجلة واغتنم فرصتك للفوز بمكافآت تسوق رائعة",
+        "title": "عجلة الحظ لتخفيضات نهاية العام",
+        "subtitle": "أدر العجلة واربح جوائز رائعة",
         "cta": "أدر العجلة",
         "rules": "شارك خلال فترة الفعالية لفرصة الفوز بجوائز محدودة الكمية."
       },
       "en": {
-        "title": "Season Finale Lucky Wheel",
-        "subtitle": "Spin the wheel and grab your chance to win great shopping rewards",
+        "title": "Year-End Mega Sale Lucky Wheel",
+        "subtitle": "Spin the wheel and win amazing prizes",
         "cta": "Spin Now",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }

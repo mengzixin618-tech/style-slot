@@ -64,14 +64,14 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "No luck this time — try again and keep exploring our clearance deals!"
+          "text": "No luck this time — try again with your next spin!"
         }
       }
     },
     "copy": {
       "en": {
         "title": "Mid-Year Clearance Lucky Wheel",
-        "subtitle": "Spin to win instant rewards",
+        "subtitle": "Spin the wheel for a chance to win instant rewards!",
         "cta": "Spin Now",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }

@@ -50,15 +50,15 @@
     "no_prize": {
       "i18n": {
         "pt": {
-          "text": "Não foi dessa vez, mas continue participando!"
+          "text": "Não foi dessa vez, mas continue participando e convide mais amigos!"
         }
       }
     },
     "copy": {
       "pt": {
-        "title": "Aniversário de Ofertas",
-        "subtitle": "Junte seus amigos e ganhe prêmios especiais",
-        "cta": "Participar do Grupo",
+        "title": "Aniversário de Ouro: Monte seu Grupo e Ganhe",
+        "subtitle": "Convide amigos, forme um grupo de 3 e concorra a cupons de R$ 100",
+        "cta": "Formar Grupo",
         "rules": "Participe dentro do período do evento para concorrer a cupons limitados."
       }
     },

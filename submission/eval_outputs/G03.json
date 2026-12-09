@@ -83,14 +83,14 @@
     "no_prize": {
       "i18n": {
         "en": {
-          "text": "No prize this time — thanks for playing! Come back for more chances."
+          "text": "No prize this time, but thanks for playing! Come back for more chances."
         }
       }
     },
     "copy": {
       "en": {
         "title": "Black Friday Scratch & Win",
-        "subtitle": "Scratch to reveal your Black Friday surprise",
+        "subtitle": "Scratch to reveal your Black Friday reward!",
         "cta": "Scratch Now",
         "rules": "Join during the event period for a chance to win limited-stock rewards."
       }
