@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-002",
+  "name": "赤茶弧扣厚底鞋",
+  "en": "Red Tea Arc Platform Loafers",
+  "description": "暖棕色搭配双弧针迹，鞋底使用配套撞色。",
+  "description_en": "Paired embroidered arcs on a brown base with contrasting outsole trim.",
+  "body": "#875C58",
+  "trim": "#493D3A",
+  "thread": "#E1B48D",
+  "color": "棕",
+  "shape": "loafer",
+  "motif": "arc",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes1",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

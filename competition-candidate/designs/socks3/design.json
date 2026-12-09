@@ -1,0 +1,24 @@
+{
+  "id": "SS-SK-004",
+  "name": "碧陶跳格中筒袜",
+  "en": "Cedar Tile Crew Socks",
+  "description": "苔绿色搭配错列陶片方格，袜口、袜跟和袜尖使用配套撞色。",
+  "description_en": "Staggered tile squares on a green base with contrasting cuffs, heels and toes.",
+  "body": "#75A498",
+  "trim": "#46665C",
+  "thread": "#E2EBCB",
+  "color": "绿",
+  "shape": "crew",
+  "motif": "check",
+  "placement": "袜筒交错连续排布，袜底留空",
+  "motif_scale": 0.16,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "织纹"
+  ],
+  "key": "socks3",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

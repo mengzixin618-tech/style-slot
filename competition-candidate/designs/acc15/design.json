@@ -1,0 +1,24 @@
+{
+  "id": "SS-AC-016",
+  "name": "杏紫陶片小方包",
+  "en": "Apricot Plum Tile Mini Bag",
+  "description": "雾紫色搭配错列陶片方格，收边使用配套撞色。",
+  "description_en": "Staggered tile squares on a violet base with contrasting edge trim.",
+  "body": "#967991",
+  "trim": "#5E435C",
+  "thread": "#DFC0C4",
+  "color": "紫",
+  "shape": "satchel",
+  "motif": "check",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "配饰",
+    "日常"
+  ],
+  "key": "acc15",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

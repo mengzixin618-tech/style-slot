@@ -1,0 +1,17 @@
+{
+  "task_id": "G04",
+  "input_text": "巴西站周年庆做一个三人拼团开奖，团长多一次抽奖机会，奖品只有一档：100 巴西雷亚尔券，共 300 张，每人最多参与 1 次，不限中奖次数，活动从 12 月 1 日到 12 月 7 日，圣保罗时间，葡萄牙语。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T14:02:35+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\"decision\":\"generated\",\"regions_mentioned\":[\"BR\"],\"event_node\":\"周年庆\",\"gameplay\":\"group_buy\",\"locales\":[\"pt\"],\"default_locale\":\"pt\",\"start_date\":\"2026-12-01\",\"end_date\":\"2026-12-07\",\"timezone_hint\":\"America/Sao_Paulo\",\"limits\":{\"per_user_draws\":1,\"per_user_wins\":\"unlimited\",\"reset_period\":\"none\"},\"gameplay_rules\":{\"group_size\":3,\"leader_bonus_draws\":1},\"tiers\":[{\"stock_total\":300,\"probability\":null,\"reward\":{\"type\":\"coupon\",\"value\":100},\"name_by_locale\":{\"pt\":\"Cupom de R$100\"}}],\"explicit\":{\"locales\":true,\"default_locale\":true,\"dates\":true,\"timezone\":true,\"per_user_draws\":true,\"per_user_wins\":true,\"reset_period\":true,\"tiers_reward\":true,\"tiers_stock\":true,\"tiers_probability\":false,\"checkin_days_required\":false,\"group_size\":true,\"invite_required\":false},\"explicit_tier_count\":1,\"tier_order_assumed\":false,\"copy_by_locale\":{\"pt\":{\"title\":\"Aniversário BR: Monte seu grupo e ganhe\",\"subtitle\":\"Forme um grupo de 3 pessoas e participe do sorteio\",\"cta\":\"Participar agora\",\"rules\":\"Forme um grupo de 3 pessoas; o líder do grupo ganha uma participação extra. Cada pessoa pode participar uma vez. O sorteio acontece ao final da ação.\",\"no_prize_text\":\"Não foi desta vez, fique de olho nas próximas ações.\"}},\"theme\":{\"primary_color\":\"#009C3B\",\"secondary_color\":\"#FFDF00\"}}"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "output_file": "eval_outputs/G04.json",
+  "output_sha256": "d48aa6c6077163b52737f91b87888fd55740a710f028f520134ba1ee0df4ba7e"
+}

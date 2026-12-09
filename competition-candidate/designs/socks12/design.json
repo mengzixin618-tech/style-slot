@@ -1,0 +1,24 @@
+{
+  "id": "SS-SK-013",
+  "name": "月灰回弧中筒袜",
+  "en": "Moon Gray Arc Crew Socks",
+  "description": "烟灰色搭配双弧针迹，袜口、袜跟和袜尖使用配套撞色。",
+  "description_en": "Paired embroidered arcs on a gray base with contrasting cuffs, heels and toes.",
+  "body": "#8C94A4",
+  "trim": "#4C566B",
+  "thread": "#CCD4DF",
+  "color": "灰",
+  "shape": "crew",
+  "motif": "arc",
+  "placement": "袜筒交错连续排布，袜底留空",
+  "motif_scale": 0.16,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "织纹"
+  ],
+  "key": "socks12",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

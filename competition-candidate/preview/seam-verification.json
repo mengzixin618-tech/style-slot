@@ -1,0 +1,50 @@
+[
+  {
+    "file": "frontend/assets/ai-wardrobe/turntable-hd/seam-045.webp",
+    "angle": 45,
+    "alpha_equal": true,
+    "outside_fabric_equal": true,
+    "width_height_match": true,
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "bcfa0076a238583e7a78053a9615194ebe9da8229355e8e69560cdf3b1c37cdb"
+  },
+  {
+    "file": "frontend/assets/ai-wardrobe/turntable-hd/seam-135.webp",
+    "angle": 135,
+    "alpha_equal": true,
+    "outside_fabric_equal": true,
+    "width_height_match": true,
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "9edca90c3ab8f0ba39bf44474f5eaf698c71838c22e9970cce7911728ebb05b5"
+  },
+  {
+    "file": "frontend/assets/ai-wardrobe/turntable-hd/seam-225.webp",
+    "angle": 225,
+    "alpha_equal": true,
+    "outside_fabric_equal": true,
+    "width_height_match": true,
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "435c7bdabaf41112a0ef0bc62ba80f9eeec9ac4beeca2d4ecd0cc5a2bcb848d2"
+  },
+  {
+    "file": "frontend/assets/ai-wardrobe/turntable-hd/seam-315.webp",
+    "angle": 315,
+    "alpha_equal": true,
+    "outside_fabric_equal": true,
+    "width_height_match": true,
+    "size": [
+      1024,
+      1536
+    ],
+    "sha256": "46c041f4620a8a63f0a5b999bb05f2fb00b0e8d5a1488bb57f5aa968bdd2738b"
+  }
+]

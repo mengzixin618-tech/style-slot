@@ -1,0 +1,24 @@
+{
+  "id": "SS-SK-007",
+  "name": "晨蛋细籽中筒袜",
+  "en": "Morning Oat Seed Crew Socks",
+  "description": "燕麦米色搭配三籽点纹，袜口、袜跟和袜尖使用配套撞色。",
+  "description_en": "Clusters of three seed stitches on a oat base with contrasting cuffs, heels and toes.",
+  "body": "#E0CBB2",
+  "trim": "#A5826F",
+  "thread": "#916962",
+  "color": "米",
+  "shape": "crew",
+  "motif": "seed",
+  "placement": "袜筒交错连续排布，袜底留空",
+  "motif_scale": 0.16,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "织纹"
+  ],
+  "key": "socks6",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

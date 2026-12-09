@@ -1,0 +1,82 @@
+{
+  "samples": [
+    {
+      "key": "socks0",
+      "id": "SS-SK-001",
+      "entry": "http://127.0.0.1:5281/?activity_id=candidate_socks0_1796804347847",
+      "look": "look13",
+      "reward": null,
+      "mainPhoto": {
+        "detail": "/assets/ai-wardrobe/socks0.webp",
+        "tag": "/assets/ai-wardrobe/socks0.webp",
+        "size": [
+          1340,
+          1785
+        ],
+        "sha256": "51310f72801199675b19c33b6aa8c698fac1e777e1545881f81554901bf186bd"
+      },
+      "tested": [
+        "details",
+        "try-on",
+        "remove (front and side pixel match)",
+        "90°, 180°, 270° rotation",
+        "ribbon open",
+        "four tags",
+        "save",
+        "share drawer",
+        "PNG export"
+      ]
+    },
+    {
+      "key": "top5",
+      "id": "SS-TP-005",
+      "entry": "http://127.0.0.1:5281/?activity_id=candidate_top5_1796804356646",
+      "look": "look03",
+      "reward": {
+        "play_id": "569881feba664ea09b834f402feda133",
+        "prize_id": "T1_PRODUCT",
+        "reward": {
+          "type": "product",
+          "value": 1,
+          "currency": "USD"
+        },
+        "simulated": true,
+        "pack_reward": true,
+        "reward_status": "issued",
+        "region": "US",
+        "issued_at": "2026-12-09T08:19:19.364112+00:00",
+        "timezone": "America/New_York",
+        "catalog_item_id": "SS-TP-005",
+        "product_name": "Sea Salt Grid Tee",
+        "local_purchase_price": 1,
+        "currency": "USD",
+        "original_price": null,
+        "original_currency": null,
+        "redemption_status": "eligible"
+      },
+      "mainPhoto": {
+        "detail": "/assets/ai-wardrobe/top5.webp",
+        "tag": "/assets/ai-wardrobe/top5.webp",
+        "size": [
+          1350,
+          1800
+        ],
+        "sha256": "707d3db40fcf3864577c98b9ab02059b42ec67a8a209e902ca06220189baafb9"
+      },
+      "tested": [
+        "details",
+        "try-on",
+        "remove (front and side pixel match)",
+        "90°, 180°, 270° rotation",
+        "ribbon open",
+        "four tags",
+        "save",
+        "share drawer",
+        "PNG export"
+      ]
+    }
+  ],
+  "operatorProducts": 47,
+  "missingAssets": [],
+  "pageErrors": []
+}

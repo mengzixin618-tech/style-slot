@@ -1,0 +1,62 @@
+{
+  "0": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      0
+    ],
+    "crop": [
+      382,
+      171,
+      425,
+      596
+    ],
+    "fabric": "warm neutral",
+    "fill_stitches": 11
+  },
+  "90": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      0
+    ],
+    "crop": [
+      371,
+      171,
+      425,
+      596
+    ],
+    "fabric": "warm neutral",
+    "fill_stitches": 11
+  },
+  "180": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      1
+    ],
+    "crop": [
+      192,
+      171,
+      425,
+      596
+    ],
+    "fabric": "warm neutral",
+    "fill_stitches": 11
+  },
+  "270": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      1
+    ],
+    "crop": [
+      358,
+      171,
+      425,
+      596
+    ],
+    "fabric": "warm neutral",
+    "fill_stitches": 11
+  }
+}

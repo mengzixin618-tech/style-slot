@@ -1,0 +1,24 @@
+{
+  "id": "SS-TP-017",
+  "name": "蜜柚微纹针织背心",
+  "en": "Pomelo Stitch Knit Tank",
+  "description": "杏橙色搭配成对斜针，收边使用配套撞色。",
+  "description_en": "Paired diagonal stitches on a apricot base with contrasting edge trim.",
+  "body": "#D89E83",
+  "trim": "#9E6252",
+  "thread": "#F5D5B0",
+  "color": "橙",
+  "shape": "tank",
+  "motif": "pin",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "休闲",
+    "织纹"
+  ],
+  "key": "top16",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

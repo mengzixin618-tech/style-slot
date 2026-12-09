@@ -1,0 +1,25 @@
+{
+  "id": "SS-TP-005",
+  "name": "海盐方格短袖",
+  "en": "Sea Salt Grid Tee",
+  "description": "雾蓝短袖搭配深青圆领，穿着者左胸绣有三枚小方格，后背为纯色衣身。",
+  "description_en": "A mist blue short-sleeve tee with a deep teal crew neck and three stitched squares on the wearer's left chest.",
+  "body": "#B8CFD7",
+  "trim": "#315D66",
+  "thread": "#315D66",
+  "color": "蓝",
+  "shape": "tee",
+  "motif": "grid",
+  "placement": "穿着者左胸，方格横竖对齐，左侧按可见面积缩短，背面与右侧留空",
+  "motif_scale": 0.127,
+  "tags": [
+    "短袖",
+    "刺绣",
+    "休闲"
+  ],
+  "key": "top5",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png",
+  "neckline": "crew-neck.png"
+}

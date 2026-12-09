@@ -1,0 +1,62 @@
+{
+  "0": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      0
+    ],
+    "crop": [
+      292,
+      0,
+      425,
+      358
+    ],
+    "fabric": "red tea leather",
+    "fill_stitches": 11
+  },
+  "90": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      0
+    ],
+    "crop": [
+      331,
+      0,
+      425,
+      358
+    ],
+    "fabric": "red tea leather",
+    "fill_stitches": 11
+  },
+  "180": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      1
+    ],
+    "crop": [
+      300,
+      0,
+      425,
+      358
+    ],
+    "fabric": "red tea leather",
+    "fill_stitches": 11
+  },
+  "270": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      1
+    ],
+    "crop": [
+      277,
+      0,
+      425,
+      358
+    ],
+    "fabric": "red tea leather",
+    "fill_stitches": 11
+  }
+}

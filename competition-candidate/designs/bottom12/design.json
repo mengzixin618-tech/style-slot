@@ -1,0 +1,24 @@
+{
+  "id": "SS-BT-013",
+  "name": "蓝李花环短裙",
+  "en": "Indigo Plum Petal Skirt",
+  "description": "蓝色搭配四瓣环纹，收边使用配套撞色。",
+  "description_en": "Four-petal rings on a blue base with contrasting edge trim.",
+  "body": "#435477",
+  "trim": "#263654",
+  "thread": "#98A5C5",
+  "color": "蓝",
+  "shape": "skirt",
+  "motif": "petal",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "日常",
+    "织纹"
+  ],
+  "key": "bottom12",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

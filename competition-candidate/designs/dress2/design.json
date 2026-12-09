@@ -1,0 +1,24 @@
+{
+  "id": "SS-DR-003",
+  "name": "雾蓝峡谷长袖裙",
+  "en": "Blue Canyon Long-Sleeve Dress",
+  "description": "蓝色搭配双弧针迹，收边使用配套撞色。",
+  "description_en": "Paired embroidered arcs on a blue base with contrasting edge trim.",
+  "body": "#777E9E",
+  "trim": "#505B79",
+  "thread": "#C2C6DC",
+  "color": "蓝",
+  "shape": "dress",
+  "motif": "arc",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "连衣裙",
+    "织纹"
+  ],
+  "key": "dress2",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

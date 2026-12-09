@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f6ef">
+  <link rel="icon" href="data:,">
+  <title>米色菱格针织开衫 · 商品与试穿</title>
+  <link rel="stylesheet" href="./ai-fitting.css?v=natural-fit-1">
+  <style>
+    body { background: #f8f6ef; color: #241e26; }
+    .study { width: min(900px, calc(100% - 36px)); margin: 22px auto 38px; }
+    .study nav { display: flex; gap: 16px; justify-content: space-between; border-bottom: 1px solid #aca6aa; padding-bottom: 12px; }
+    .study a { text-decoration: underline; text-underline-offset: 4px; font-size: 13px; }
+    .study h1 { margin: 28px 0 4px; font: 700 clamp(24px, 4vw, 39px)/1.2 Inter, "Microsoft YaHei", sans-serif; }
+    .study fieldset { border: 0; margin: 18px 0 12px; padding: 0; display: flex; gap: 6px; }
+    .study .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); }
+    .study label { cursor: pointer; border: 1px solid #544c53; padding: 5px 15px; background: #fff; }
+    .study label:has(:checked) { color: #fff; background: #322b38; }
+    .study label:focus-within { outline: 3px solid #7254b2; outline-offset: 2px; }
+    .plates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, 1.7vw, 18px); }
+    .plates figure { margin: 0; padding: 6px; background: #fff; border: 1px solid #3a333a; }
+    .plates figcaption { display: flex; align-items: center; gap: 8px; padding: 4px 3px 9px; font-weight: 650; }
+    .crop { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: #ded7d1; }
+    .source-photo { display: block; width: 100%; height: 100%; object-fit: contain; background: #f2f0ed; }
+    .sample-board { isolation: isolate; position: absolute; width: 142%; left: -21%; top: 0; aspect-ratio: 2 / 3; }
+    .study:has(#full:checked) .crop { aspect-ratio: 2 / 3; }
+    .study:has(#full:checked) .sample-board { width: 100%; left: 0; }
+    .cuff-reference, .cuff-caption { display: none; }
+    .study:has(#wrist:checked) .source-photo, .study:has(#wrist:checked) .product-caption { display: none; }
+    .study:has(#wrist:checked) .cuff-reference { display: block; width: 100%; height: 100%; }
+    .study:has(#wrist:checked) .cuff-caption { display: inline; }
+    /* Same 216 × 270 region of the original 1024 × 1536 photographic canvas. */
+    .study:has(#wrist:checked) .sample-board { width: 474.074074%; left: -97.685185%; top: -222.222222%; }
+    @media (max-width: 520px) {
+      .study { width: calc(100% - 20px); margin-top: 12px; }
+      .plates figure { padding: 3px; }
+      .plates figcaption { font-size: 13px; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="study">
+    <nav aria-label="预览导航">
+      <a href="./ai-fitting.html?practice=1&amp;lang=zh">← 返回试衣间</a>
+      <a href="./assets/ai-wardrobe/top15.webp">查看商品原图 ↗</a>
+    </nav>
+    <h1>米色菱格针织开衫</h1>
+    <fieldset>
+      <legend class="sr">对照范围</legend>
+      <label><input class="sr" type="radio" name="crop" checked>上身细节</label>
+      <label><input class="sr" type="radio" name="crop" id="wrist">左腕对照</label>
+      <label><input class="sr" type="radio" name="crop" id="full">全身试穿</label>
+    </fieldset>
+    <div class="plates">
+      <figure>
+        <figcaption><span class="product-caption">商品原图</span><span class="cuff-caption">你提供的参考图</span></figcaption>
+        <div class="crop"><img class="source-photo" src="./assets/ai-wardrobe/top15.webp" alt="衣架上的米色菱格针织开衫，带奶白色横纹和纽扣">
+          <img class="cuff-reference" src="./assets/ai-wardrobe/fit-reference/top15-left-cuff.webp" alt="参考图中画面左侧手腕的袖口弧线">
+        </div>
+      </figure>
+      <figure>
+        <figcaption>试穿效果</figcaption>
+        <div class="crop"><div class="sample-board" role="img" aria-label="模特正面试穿米色菱格针织开衫">
+          <img class="layer-base-model" src="/assets/base-model.png" alt="">
+          <img id="cardigan" class="layer-outerwear" data-slot="outerwear" alt="">
+          <img class="layer-front-hair" src="/assets/front-hair.png" alt="">
+        </div></div>
+      </figure>
+    </div>
+    <output id="load-status" role="status"></output>
+  </main>
+  <script>
+    if (location.hash === '#wrist') document.getElementById('wrist').checked = true;
+    (async () => {
+      try {
+        const response = await fetch('/assets/items.json', {cache: 'no-store'});
+        if (!response.ok) throw Error('manifest');
+        const catalog = await response.json();
+        const garment = document.getElementById('cardigan');
+        garment.src = catalog.items.top15.src;
+        await garment.decode();
+      } catch {
+        document.getElementById('load-status').textContent = '试穿素材载入失败，请刷新重试。';
+      }
+    })();
+  </script>
+</body>
+</html>

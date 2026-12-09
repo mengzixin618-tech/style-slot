@@ -1,0 +1,24 @@
+{
+  "id": "SS-DR-005",
+  "name": "岛礁层线针织裙",
+  "en": "Reef Stripe Knit Dress",
+  "description": "青色搭配横向窄条，收边使用配套撞色。",
+  "description_en": "Fine horizontal stripes on a teal base with contrasting edge trim.",
+  "body": "#3D8080",
+  "trim": "#235158",
+  "thread": "#B3D1C2",
+  "color": "青",
+  "shape": "dress",
+  "motif": "stripe",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "连衣裙",
+    "织纹"
+  ],
+  "key": "dress4",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

@@ -1,0 +1,288 @@
+{
+  "photo": [
+    "SS-TP-017",
+    "SS-SH-017",
+    "SS-AC-017",
+    "SS-TP-002",
+    "SS-TP-004",
+    "SS-TP-005",
+    "SS-TP-007",
+    "SS-TP-009",
+    "SS-TP-010",
+    "SS-TP-011",
+    "SS-TP-016",
+    "SS-BT-002",
+    "SS-BT-003",
+    "SS-BT-007",
+    "SS-BT-008",
+    "SS-BT-012",
+    "SS-BT-013",
+    "SS-BT-015",
+    "SS-BT-016",
+    "SS-SH-001",
+    "SS-SH-002",
+    "SS-SH-004",
+    "SS-SH-007",
+    "SS-SH-008",
+    "SS-SH-010",
+    "SS-SH-014",
+    "SS-SH-016",
+    "SS-SK-001",
+    "SS-SK-004",
+    "SS-SK-007",
+    "SS-SK-008",
+    "SS-SK-011",
+    "SS-SK-013",
+    "SS-SK-015",
+    "SS-SK-016",
+    "SS-AC-001",
+    "SS-AC-002",
+    "SS-AC-004",
+    "SS-AC-005",
+    "SS-AC-009",
+    "SS-AC-010",
+    "SS-AC-014",
+    "SS-AC-016",
+    "SS-DR-003",
+    "SS-DR-005",
+    "SS-DR-012",
+    "SS-DR-014"
+  ],
+  "metadata": {
+    "SS-TP-017": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-017": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-017": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-002": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-004": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-005": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-007": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-009": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-010": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-011": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-TP-016": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-002": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-003": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-007": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-008": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-012": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-013": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-015": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-BT-016": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-001": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-002": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-004": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-007": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-008": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-010": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-014": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SH-016": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-001": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-004": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-007": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-008": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-011": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-013": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-015": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-SK-016": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-001": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-002": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-004": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-005": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-009": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-010": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-014": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-AC-016": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-DR-003": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-DR-005": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-DR-012": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    },
+    "SS-DR-014": {
+      "markets": [],
+      "season": "常设",
+      "available": true
+    }
+  }
+}

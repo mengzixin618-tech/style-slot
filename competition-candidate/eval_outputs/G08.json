@@ -1,0 +1,142 @@
+{
+  "task_id": "G08",
+  "input_text": "墨西哥站返校季做一个惊喜盲盒，每人每天可以开 1 个，整场最多中 1 次，奖品分三档从高到低：100 墨西哥比索券 150 张、30 比索券 600 张、积分 200 点共 3000 份，活动从 8 月 10 日到 8 月 20 日，西班牙语。",
+  "status": "generated",
+  "config": {
+    "schema_version": "1.3",
+    "activity_id": "g08_mx_mystery_box_2026",
+    "source_prompt": "墨西哥站返校季做一个惊喜盲盒，每人每天可以开 1 个，整场最多中 1 次，奖品分三档从高到低：100 墨西哥比索券 150 张、30 比索券 600 张、积分 200 点共 3000 份，活动从 8 月 10 日到 8 月 20 日，西班牙语。",
+    "gameplay": "mystery_box",
+    "region": "MX",
+    "locales": [
+      "es"
+    ],
+    "default_locale": "es",
+    "time_window": {
+      "start": "2026-08-10T00:00:00-06:00",
+      "end": "2026-08-20T23:59:59-06:00",
+      "timezone": "America/Mexico_City"
+    },
+    "limits": {
+      "per_user_draws": 1,
+      "per_user_wins": 1,
+      "reset_period": "daily"
+    },
+    "tiers": [
+      {
+        "prize_id": "T1_COUPON_100",
+        "probability": 0.02,
+        "stock_total": 150,
+        "reward": {
+          "type": "coupon",
+          "value": 100,
+          "currency": "MXN"
+        },
+        "i18n": {
+          "es": {
+            "name": "Cupón de 100 MXN"
+          }
+        },
+        "display": {
+          "color": "#C9A227",
+          "icon": "gift-large"
+        }
+      },
+      {
+        "prize_id": "T2_COUPON_30",
+        "probability": 0.1,
+        "stock_total": 600,
+        "reward": {
+          "type": "coupon",
+          "value": 30,
+          "currency": "MXN"
+        },
+        "i18n": {
+          "es": {
+            "name": "Cupón de 30 MXN"
+          }
+        },
+        "display": {
+          "color": "#1F5C4A",
+          "icon": "ticket"
+        }
+      },
+      {
+        "prize_id": "T3_POINTS_200",
+        "probability": 0.28,
+        "stock_total": 3000,
+        "reward": {
+          "type": "points",
+          "value": 200
+        },
+        "i18n": {
+          "es": {
+            "name": "200 puntos"
+          }
+        },
+        "display": {
+          "color": "#2E4A62",
+          "icon": "truck"
+        }
+      }
+    ],
+    "no_prize": {
+      "i18n": {
+        "es": {
+          "text": "Esta vez no hubo premio, ¡inténtalo de nuevo!"
+        }
+      }
+    },
+    "copy": {
+      "es": {
+        "title": "Caja Misteriosa de Regreso a Clases",
+        "subtitle": "Abre tu caja y descubre tu sorpresa",
+        "cta": "Abrir caja",
+        "rules": "Participa durante el periodo del evento según el límite de intentos."
+      }
+    },
+    "theme": {
+      "style": "festive-modern",
+      "primary": "#1F4E78",
+      "secondary": "#C9A227",
+      "background": "#FFFBF5",
+      "text": "#1B1B1B",
+      "rtl": false,
+      "motifs": [
+        "ribbon",
+        "sparkle"
+      ],
+      "font_hint": "Modern humanist sans-serif"
+    },
+    "ai": {
+      "generated_by": "style-slot-ai-config-engine",
+      "prompt_version": "v1.3.2",
+      "editable_fields": [
+        "tiers",
+        "limits",
+        "gameplay_rules",
+        "copy",
+        "theme",
+        "time_window"
+      ]
+    },
+    "compliance": {
+      "show_probabilities": true,
+      "terms_url": "https://example.com/terms/o4-promo"
+    },
+    "assumptions": [
+      {
+        "path": "time_window.timezone",
+        "value": "America/Mexico_City",
+        "reason": "需求给出起止日期但未指定具体城市或时区，采用站点默认时区"
+      },
+      {
+        "path": "tiers[*].probability",
+        "value": "0.02 / 0.1 / 0.28",
+        "reason": "需求未指定各档中奖概率，按档位稀缺度与库存比例合理分配，合计 0.4"
+      }
+    ]
+  },
+  "manual_edits": [],
+  "log_ref": "ai_log/G08.json"
+}

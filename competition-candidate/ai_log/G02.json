@@ -1,0 +1,17 @@
+{
+  "task_id": "G02",
+  "input_text": "日本站双 12 做一个签到活动，连续签到 7 天后获得 1 次抽奖机会，奖品分两档：头奖是 1 元购指定商品（到手价 1 日元）共 50 份，二等奖是 500 积分共 1000 份，每人整场只能抽 1 次，活动从 12 月 6 日到 12 月 12 日，日语。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T14:02:35+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\"decision\":\"generated\",\"regions_mentioned\":[\"JP\"],\"event_node\":\"双12\",\"gameplay\":\"checkin\",\"locales\":[\"ja\"],\"default_locale\":\"ja\",\"start_date\":\"2026-12-06\",\"end_date\":\"2026-12-12\",\"timezone_hint\":\"Asia/Tokyo\",\"limits\":{\"per_user_draws\":1,\"per_user_wins\":null,\"reset_period\":\"none\"},\"gameplay_rules\":{\"checkin_days_required\":7},\"tiers\":[{\"stock_total\":50,\"probability\":null,\"reward\":{\"type\":\"product\",\"value\":1},\"name_by_locale\":{\"ja\":\"1円で指定商品\"}},{\"stock_total\":1000,\"probability\":null,\"reward\":{\"type\":\"points\",\"value\":500},\"name_by_locale\":{\"ja\":\"500ポイント\"}}],\"explicit\":{\"locales\":true,\"default_locale\":true,\"dates\":true,\"timezone\":true,\"per_user_draws\":true,\"per_user_wins\":false,\"reset_period\":true,\"tiers_reward\":true,\"tiers_stock\":true,\"tiers_probability\":false,\"checkin_days_required\":true,\"group_size\":false,\"invite_required\":false},\"explicit_tier_count\":2,\"tier_order_assumed\":false,\"copy_by_locale\":{\"ja\":{\"title\":\"ダブル12 チェックインキャンペーン\",\"subtitle\":\"7日間連続チェックインで抽選チャンス！\",\"cta\":\"今すぐチェックイン\",\"rules\":\"期間中に7日間連続でチェックインすると、抽選に1回参加できます。\",\"no_prize_text\":\"今回は残念ながら当選しませんでした。またのご参加をお待ちしています。\"}},\"issues\":[],\"questions\":[]}"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "output_file": "eval_outputs/G02.json",
+  "output_sha256": "3ed36fb279f2744307450f5bf9673949e5c7d482039d7c7fb6b2a54d4214a220"
+}

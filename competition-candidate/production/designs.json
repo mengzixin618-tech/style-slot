@@ -1,0 +1,1462 @@
+{
+  "socks0": {
+    "id": "SS-SK-001",
+    "name": "莓粉纸飞机中筒袜",
+    "en": "Berry Pink Paper Plane Crew Socks",
+    "description": "雾粉袜筒绣有交错排列的米白纸飞机，深莓红袜口、袜跟和袜尖，袜底纯色。",
+    "description_en": "Staggered ivory paper planes on mist pink knit, with deep berry cuffs, heels and toes and a solid sole.",
+    "body": "#E8A9BC",
+    "trim": "#913C61",
+    "thread": "#FFF4DF",
+    "color": "粉",
+    "shape": "crew",
+    "motif": "plane",
+    "placement": "袜筒环绕交错排布，飞机朝织物右上方，袜底留空",
+    "motif_scale": 0.16666666666666666,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "刺绣",
+      "休闲"
+    ],
+    "placement_mode": "repeat"
+  },
+  "top5": {
+    "id": "SS-TP-005",
+    "name": "海盐方格短袖",
+    "en": "Sea Salt Grid Tee",
+    "description": "雾蓝短袖搭配深青圆领，穿着者左胸绣有三枚小方格，后背为纯色衣身。",
+    "description_en": "A mist blue short-sleeve tee with a deep teal crew neck and three stitched squares on the wearer's left chest.",
+    "body": "#B8CFD7",
+    "trim": "#315D66",
+    "thread": "#315D66",
+    "color": "蓝",
+    "shape": "tee",
+    "motif": "grid",
+    "placement": "穿着者左胸，方格横竖对齐，左侧按可见面积缩短，背面与右侧留空",
+    "motif_scale": 0.127,
+    "tags": [
+      "短袖",
+      "刺绣",
+      "休闲"
+    ],
+    "placement_mode": "local"
+  },
+  "top1": {
+    "id": "SS-TP-002",
+    "name": "雾葡萄斜针卫衣",
+    "en": "Grape Mist Slant Stitch Sweatshirt",
+    "description": "雾紫色搭配成对斜针，收边使用配套撞色。",
+    "description_en": "Paired diagonal stitches on a violet base with contrasting edge trim.",
+    "body": "#8C789D",
+    "trim": "#59476C",
+    "thread": "#CDBBDD",
+    "color": "紫",
+    "shape": "sweatshirt",
+    "motif": "pin",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "休闲",
+      "织纹"
+    ]
+  },
+  "top4": {
+    "id": "SS-TP-004",
+    "name": "深海青户外拉链卫衣",
+    "en": "Deep Sea Outdoor Zip Hoodie",
+    "description": "深海青棉绒衣身与袖子，帽里为雾灰蓝，保留拉链和深青袋口包边。",
+    "description_en": "Solid deep sea teal cotton fleece with mist-gray blue hood lining, a front zip and dark teal pocket binding.",
+    "body": "#285B65",
+    "trim": "#193A43",
+    "thread": "#91A7B5",
+    "color": "青",
+    "shape": "hoodie",
+    "motif": "plain",
+    "placement": "帽里撞色，深青仅用于袋口与收边，背面帽壳保持深海青",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "连帽",
+      "棉绒",
+      "撞色",
+      "户外"
+    ],
+    "lining": "#91A7B5",
+    "placement_mode": "colorblock",
+    "material": "拉绒棉布",
+    "surface_regions": {
+      "0": [
+        [
+          "fill",
+          "lining",
+          [
+            [
+              420,
+              248
+            ],
+            [
+              435,
+              229
+            ],
+            [
+              459,
+              228
+            ],
+            [
+              468,
+              247
+            ],
+            [
+              459,
+              258
+            ],
+            [
+              468,
+              273
+            ],
+            [
+              500,
+              299
+            ],
+            [
+              471,
+              292
+            ],
+            [
+              438,
+              277
+            ],
+            [
+              405,
+              261
+            ]
+          ]
+        ],
+        [
+          "fill",
+          "lining",
+          [
+            [
+              596,
+              249
+            ],
+            [
+              578,
+              229
+            ],
+            [
+              560,
+              228
+            ],
+            [
+              552,
+              247
+            ],
+            [
+              567,
+              258
+            ],
+            [
+              558,
+              274
+            ],
+            [
+              524,
+              299
+            ],
+            [
+              555,
+              290
+            ],
+            [
+              584,
+              275
+            ],
+            [
+              617,
+              261
+            ]
+          ]
+        ],
+        [
+          "line",
+          "trim",
+          7,
+          [
+            [
+              433,
+              567
+            ],
+            [
+              428,
+              583
+            ],
+            [
+              421,
+              604
+            ],
+            [
+              412,
+              623
+            ],
+            [
+              402,
+              639
+            ]
+          ]
+        ],
+        [
+          "line",
+          "trim",
+          7,
+          [
+            [
+              590,
+              567
+            ],
+            [
+              595,
+              583
+            ],
+            [
+              602,
+              603
+            ],
+            [
+              611,
+              623
+            ],
+            [
+              621,
+              639
+            ]
+          ]
+        ],
+        [
+          "zip",
+          4,
+          [
+            [
+              513,
+              311
+            ],
+            [
+              512,
+              425
+            ],
+            [
+              511,
+              543
+            ],
+            [
+              512,
+              626
+            ],
+            [
+              512,
+              691
+            ]
+          ]
+        ]
+      ],
+      "90": [
+        [
+          "fill",
+          "lining",
+          [
+            [
+              557,
+              253
+            ],
+            [
+              570,
+              254
+            ],
+            [
+              563,
+              269
+            ],
+            [
+              542,
+              281
+            ],
+            [
+              519,
+              300
+            ],
+            [
+              501,
+              319
+            ],
+            [
+              497,
+              312
+            ],
+            [
+              509,
+              292
+            ],
+            [
+              535,
+              276
+            ]
+          ]
+        ],
+        [
+          "line",
+          "trim",
+          5,
+          [
+            [
+              466,
+              570
+            ],
+            [
+              456,
+              589
+            ],
+            [
+              447,
+              609
+            ]
+          ]
+        ]
+      ],
+      "270": [
+        [
+          "fill",
+          "lining",
+          [
+            [
+              475,
+              254
+            ],
+            [
+              489,
+              255
+            ],
+            [
+              507,
+              268
+            ],
+            [
+              531,
+              281
+            ],
+            [
+              548,
+              297
+            ],
+            [
+              558,
+              316
+            ],
+            [
+              549,
+              316
+            ],
+            [
+              531,
+              295
+            ],
+            [
+              510,
+              282
+            ],
+            [
+              479,
+              268
+            ]
+          ]
+        ],
+        [
+          "line",
+          "trim",
+          5,
+          [
+            [
+              575,
+              575
+            ],
+            [
+              586,
+              594
+            ],
+            [
+              592,
+              614
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "top6": {
+    "id": "SS-TP-007",
+    "name": "岩茶雨点针织衫",
+    "en": "Rock Tea Seed Knit",
+    "description": "暖棕色搭配三籽点纹，收边使用配套撞色。",
+    "description_en": "Clusters of three seed stitches on a brown base with contrasting edge trim.",
+    "body": "#A16B54",
+    "trim": "#7D4E3B",
+    "thread": "#E2B995",
+    "color": "棕",
+    "shape": "sweatshirt",
+    "motif": "seed",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "休闲",
+      "织纹"
+    ],
+    "placement_mode": "repeat",
+    "material": "细针距棉针织"
+  },
+  "top8": {
+    "id": "SS-TP-009",
+    "name": "薄荷陶片短袖衬衫",
+    "en": "Mint Tile Button Shirt",
+    "description": "苔绿色搭配错列陶片方格，收边使用配套撞色。",
+    "description_en": "Staggered tile squares on a green base with contrasting edge trim.",
+    "body": "#90B2A6",
+    "trim": "#3B6A5D",
+    "thread": "#DFEBCE",
+    "color": "绿",
+    "shape": "shirt",
+    "motif": "check",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "休闲",
+      "织纹"
+    ]
+  },
+  "top9": {
+    "id": "SS-TP-010",
+    "name": "雪松回弧开衫",
+    "en": "Cedar Arc Cardigan",
+    "description": "苔绿色搭配双弧针迹，收边使用配套撞色。",
+    "description_en": "Paired embroidered arcs on a green base with contrasting edge trim.",
+    "body": "#527363",
+    "trim": "#2E5145",
+    "thread": "#B1C9A7",
+    "color": "绿",
+    "shape": "cardigan",
+    "motif": "arc",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "休闲",
+      "织纹"
+    ]
+  },
+  "top10": {
+    "id": "SS-TP-011",
+    "name": "松脂刻线棒球夹克",
+    "en": "Amber Dash Varsity Jacket",
+    "description": "杏橙色搭配阶梯短划，收边使用配套撞色。",
+    "description_en": "Stepped dash stitches on a apricot base with contrasting edge trim.",
+    "body": "#C78B4D",
+    "trim": "#724C40",
+    "thread": "#FFE0A2",
+    "color": "橙",
+    "shape": "jacket",
+    "motif": "dash",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "休闲",
+      "织纹"
+    ]
+  },
+  "top15": {
+    "id": "SS-TP-016",
+    "name": "雨沙菱纹开衫",
+    "en": "Rain Sand Lozenge Cardigan",
+    "description": "燕麦米色搭配内有一点的细菱格，收边使用配套撞色。",
+    "description_en": "Diamond outlines with a center stitch on a oat base with contrasting edge trim.",
+    "body": "#B5A286",
+    "trim": "#715D54",
+    "thread": "#E9DBBF",
+    "color": "米",
+    "shape": "cardigan",
+    "motif": "diamond",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "休闲",
+      "织纹"
+    ]
+  },
+  "top16": {
+    "id": "SS-TP-017",
+    "name": "蜜柚微纹针织背心",
+    "en": "Pomelo Stitch Knit Tank",
+    "description": "杏橙色搭配成对斜针，收边使用配套撞色。",
+    "description_en": "Paired diagonal stitches on a apricot base with contrasting edge trim.",
+    "body": "#D89E83",
+    "trim": "#9E6252",
+    "thread": "#F5D5B0",
+    "color": "橙",
+    "shape": "tank",
+    "motif": "pin",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "休闲",
+      "织纹"
+    ]
+  },
+  "bottom1": {
+    "id": "SS-BT-002",
+    "name": "墨梅陶片荷叶短裤",
+    "en": "Ink Plum Tile Ruffle Shorts",
+    "description": "雾紫色搭配错列陶片方格，收边使用配套撞色。",
+    "description_en": "Staggered tile squares on a violet base with contrasting edge trim.",
+    "body": "#57485F",
+    "trim": "#382F43",
+    "thread": "#BBA8BB",
+    "color": "紫",
+    "shape": "shorts",
+    "motif": "check",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "日常",
+      "织纹"
+    ]
+  },
+  "bottom2": {
+    "id": "SS-BT-003",
+    "name": "雾榛双针微喇长裤",
+    "en": "Hazel Mist Flare Trousers",
+    "description": "暖棕色搭配成对斜针，收边使用配套撞色。",
+    "description_en": "Paired diagonal stitches on a brown base with contrasting edge trim.",
+    "body": "#BBB09B",
+    "trim": "#8B7B66",
+    "thread": "#E7DECC",
+    "color": "棕",
+    "shape": "pants",
+    "motif": "pin",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "日常",
+      "织纹"
+    ]
+  },
+  "bottom6": {
+    "id": "SS-BT-007",
+    "name": "海蚀斜点直筒长裤",
+    "en": "Tidepool Dash Straight Trousers",
+    "description": "蓝色搭配阶梯短划，收边使用配套撞色。",
+    "description_en": "Stepped dash stitches on a blue base with contrasting edge trim.",
+    "body": "#647D8E",
+    "trim": "#3E596B",
+    "thread": "#B7CBD1",
+    "color": "蓝",
+    "shape": "pants",
+    "motif": "dash",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "日常",
+      "织纹"
+    ]
+  },
+  "bottom7": {
+    "id": "SS-BT-008",
+    "name": "炭苔轻浪短裙",
+    "en": "Charcoal Moss Wave Skirt",
+    "description": "苔绿色搭配起伏短波，收边使用配套撞色。",
+    "description_en": "Short rolling waves on a green base with contrasting edge trim.",
+    "body": "#414F43",
+    "trim": "#293A31",
+    "thread": "#769181",
+    "color": "绿",
+    "shape": "skirt",
+    "motif": "wave",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "日常",
+      "织纹"
+    ]
+  },
+  "bottom11": {
+    "id": "SS-BT-012",
+    "name": "粉贝细籽百褶裙裤",
+    "en": "Shell Seed Pleated Skort",
+    "description": "柔粉色搭配三籽点纹，收边使用配套撞色。",
+    "description_en": "Clusters of three seed stitches on a pink base with contrasting edge trim.",
+    "body": "#D4A6A5",
+    "trim": "#AD797A",
+    "thread": "#FADED1",
+    "color": "粉",
+    "shape": "skirt",
+    "motif": "seed",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "日常",
+      "织纹"
+    ]
+  },
+  "bottom12": {
+    "id": "SS-BT-013",
+    "name": "蓝李花环短裙",
+    "en": "Indigo Plum Petal Skirt",
+    "description": "蓝色搭配四瓣环纹，收边使用配套撞色。",
+    "description_en": "Four-petal rings on a blue base with contrasting edge trim.",
+    "body": "#435477",
+    "trim": "#263654",
+    "thread": "#98A5C5",
+    "color": "蓝",
+    "shape": "skirt",
+    "motif": "petal",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "日常",
+      "织纹"
+    ]
+  },
+  "bottom14": {
+    "id": "SS-BT-015",
+    "name": "沉松菱针修身长裤",
+    "en": "Deep Pine Lozenge Slim Trousers",
+    "description": "苔绿色搭配内有一点的细菱格，收边使用配套撞色。",
+    "description_en": "Diamond outlines with a center stitch on a green base with contrasting edge trim.",
+    "body": "#405A50",
+    "trim": "#273B33",
+    "thread": "#74937C",
+    "color": "绿",
+    "shape": "pants",
+    "motif": "diamond",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "日常",
+      "织纹"
+    ]
+  },
+  "bottom15": {
+    "id": "SS-BT-016",
+    "name": "麦芽侧条运动裙裤",
+    "en": "Malt Side-Stripe Skort",
+    "description": "麦芽黄运动裙裤，保留腰线和棕色下摆包边，左右侧缝各一道奶油白侧条。",
+    "description_en": "A plain malt-yellow athletic skort with the original waist and brown hem binding, with one cream stripe along each side seam.",
+    "body": "#DEBB7B",
+    "trim": "#9C654A",
+    "thread": "#FFF0CB",
+    "color": "黄",
+    "shape": "skirt",
+    "motif": "plain",
+    "placement": "左右侧缝各一条奶油白单条，正面中心和背片纯色",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "裙裤",
+      "侧条",
+      "运动"
+    ],
+    "stripe": "#FFF0CB",
+    "placement_mode": "side_stripe",
+    "material": "细斜纹运动布",
+    "surface_regions": {
+      "0": [
+        [
+          "line",
+          "stripe",
+          8,
+          [
+            [
+              418,
+              579
+            ],
+            [
+              401,
+              609
+            ],
+            [
+              392,
+              640
+            ],
+            [
+              381,
+              675
+            ],
+            [
+              375,
+              705
+            ],
+            [
+              366,
+              740
+            ],
+            [
+              359,
+              770
+            ],
+            [
+              352,
+              800
+            ],
+            [
+              347,
+              825
+            ],
+            [
+              342,
+              850
+            ],
+            [
+              337,
+              880
+            ],
+            [
+              332,
+              907
+            ]
+          ]
+        ],
+        [
+          "line",
+          "stripe",
+          8,
+          [
+            [
+              599,
+              579
+            ],
+            [
+              612,
+              610
+            ],
+            [
+              622,
+              640
+            ],
+            [
+              634,
+              675
+            ],
+            [
+              641,
+              705
+            ],
+            [
+              648,
+              740
+            ],
+            [
+              655,
+              770
+            ],
+            [
+              659,
+              800
+            ],
+            [
+              661,
+              825
+            ],
+            [
+              665,
+              850
+            ],
+            [
+              671,
+              879
+            ],
+            [
+              680,
+              907
+            ]
+          ]
+        ]
+      ],
+      "90": [
+        [
+          "line",
+          "stripe",
+          15,
+          [
+            [
+              572,
+              605
+            ],
+            [
+              578,
+              628
+            ],
+            [
+              583,
+              648
+            ],
+            [
+              587,
+              674
+            ],
+            [
+              597,
+              705
+            ],
+            [
+              605,
+              740
+            ],
+            [
+              609,
+              770
+            ],
+            [
+              607,
+              799
+            ],
+            [
+              605,
+              820
+            ]
+          ]
+        ]
+      ],
+      "270": [
+        [
+          "line",
+          "stripe",
+          14,
+          [
+            [
+              549,
+              609
+            ],
+            [
+              551,
+              625
+            ],
+            [
+              553,
+              646
+            ],
+            [
+              556,
+              676
+            ],
+            [
+              560,
+              702
+            ],
+            [
+              563,
+              735
+            ],
+            [
+              566,
+              770
+            ],
+            [
+              568,
+              811
+            ]
+          ]
+        ]
+      ]
+    }
+  },
+  "dress2": {
+    "id": "SS-DR-003",
+    "name": "雾蓝峡谷长袖裙",
+    "en": "Blue Canyon Long-Sleeve Dress",
+    "description": "蓝色搭配双弧针迹，收边使用配套撞色。",
+    "description_en": "Paired embroidered arcs on a blue base with contrasting edge trim.",
+    "body": "#777E9E",
+    "trim": "#505B79",
+    "thread": "#C2C6DC",
+    "color": "蓝",
+    "shape": "dress",
+    "motif": "arc",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "连衣裙",
+      "织纹"
+    ]
+  },
+  "dress4": {
+    "id": "SS-DR-005",
+    "name": "岛礁层线针织裙",
+    "en": "Reef Stripe Knit Dress",
+    "description": "青色搭配横向窄条，收边使用配套撞色。",
+    "description_en": "Fine horizontal stripes on a teal base with contrasting edge trim.",
+    "body": "#3D8080",
+    "trim": "#235158",
+    "thread": "#B3D1C2",
+    "color": "青",
+    "shape": "dress",
+    "motif": "stripe",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "连衣裙",
+      "织纹"
+    ]
+  },
+  "dress11": {
+    "id": "SS-DR-012",
+    "name": "杏绒微花露肩裙",
+    "en": "Apricot Petal Off-Shoulder Dress",
+    "description": "杏橙色搭配四瓣环纹，收边使用配套撞色。",
+    "description_en": "Four-petal rings on a apricot base with contrasting edge trim.",
+    "body": "#CA9584",
+    "trim": "#955F58",
+    "thread": "#F3CAB0",
+    "color": "橙",
+    "shape": "dress",
+    "motif": "petal",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "连衣裙",
+      "织纹"
+    ]
+  },
+  "dress13": {
+    "id": "SS-DR-014",
+    "name": "夜果菱纹长袖裙",
+    "en": "Night Berry Lozenge Dress",
+    "description": "雾紫色搭配内有一点的细菱格，收边使用配套撞色。",
+    "description_en": "Diamond outlines with a center stitch on a violet base with contrasting edge trim.",
+    "body": "#60435E",
+    "trim": "#39283D",
+    "thread": "#B686A2",
+    "color": "紫",
+    "shape": "dress",
+    "motif": "diamond",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "连衣裙",
+      "织纹"
+    ]
+  },
+  "shoes0": {
+    "id": "SS-SH-001",
+    "name": "深苔浪纹穆勒鞋",
+    "en": "Deep Moss Wave Mules",
+    "description": "苔绿色搭配起伏短波，鞋底使用配套撞色。",
+    "description_en": "Short rolling waves on a green base with contrasting outsole trim.",
+    "body": "#415E4F",
+    "trim": "#263B35",
+    "thread": "#8EAA8F",
+    "color": "绿",
+    "shape": "mule",
+    "motif": "wave",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes1": {
+    "id": "SS-SH-002",
+    "name": "赤茶弧扣厚底鞋",
+    "en": "Red Tea Arc Platform Loafers",
+    "description": "暖棕色搭配双弧针迹，鞋底使用配套撞色。",
+    "description_en": "Paired embroidered arcs on a brown base with contrasting outsole trim.",
+    "body": "#875C58",
+    "trim": "#493D3A",
+    "thread": "#E1B48D",
+    "color": "棕",
+    "shape": "loafer",
+    "motif": "arc",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes3": {
+    "id": "SS-SH-004",
+    "name": "石青双线搭带鞋",
+    "en": "Slate Stitch Strap Flats",
+    "description": "青色搭配成对斜针，鞋底使用配套撞色。",
+    "description_en": "Paired diagonal stitches on a teal base with contrasting outsole trim.",
+    "body": "#4F6D78",
+    "trim": "#2C444E",
+    "thread": "#A8C1C5",
+    "color": "青",
+    "shape": "ballet",
+    "motif": "pin",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes6": {
+    "id": "SS-SH-007",
+    "name": "燕麦籽点透孔便鞋",
+    "en": "Oat Seed Perforated Mules",
+    "description": "燕麦米色搭配三籽点纹，鞋底使用配套撞色。",
+    "description_en": "Clusters of three seed stitches on a oat base with contrasting outsole trim.",
+    "body": "#D0B597",
+    "trim": "#8C6F56",
+    "thread": "#F3DDC7",
+    "color": "米",
+    "shape": "mule",
+    "motif": "seed",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes7": {
+    "id": "SS-SH-008",
+    "name": "雾紫刻线软面鞋",
+    "en": "Lavender Dash Moc Loafers",
+    "description": "雾紫色搭配阶梯短划，鞋底使用配套撞色。",
+    "description_en": "Stepped dash stitches on a violet base with contrasting outsole trim.",
+    "body": "#907C99",
+    "trim": "#554761",
+    "thread": "#D9C4DE",
+    "color": "紫",
+    "shape": "loafer",
+    "motif": "dash",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes9": {
+    "id": "SS-SH-010",
+    "name": "乌莓小菱交叉带鞋",
+    "en": "Blackberry Lozenge Cross-Strap Flats",
+    "description": "雾紫色搭配内有一点的细菱格，鞋底使用配套撞色。",
+    "description_en": "Diamond outlines with a center stitch on a violet base with contrasting outsole trim.",
+    "body": "#674959",
+    "trim": "#432E3D",
+    "thread": "#BE8BA0",
+    "color": "紫",
+    "shape": "ballet",
+    "motif": "diamond",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes13": {
+    "id": "SS-SH-014",
+    "name": "麦秆釉色搭扣便鞋",
+    "en": "Straw Glaze Buckle Flats",
+    "description": "金麦色搭配错列陶片方格，鞋底使用配套撞色。",
+    "description_en": "Staggered tile squares on a gold base with contrasting outsole trim.",
+    "body": "#B19D62",
+    "trim": "#786442",
+    "thread": "#F1DBAC",
+    "color": "黄",
+    "shape": "ballet",
+    "motif": "check",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes15": {
+    "id": "SS-SH-016",
+    "name": "茶绿叠浪网面鞋",
+    "en": "Tea Green Wave Mesh Flats",
+    "description": "苔绿色搭配起伏短波，鞋底使用配套撞色。",
+    "description_en": "Short rolling waves on a green base with contrasting outsole trim.",
+    "body": "#83A08C",
+    "trim": "#4F715D",
+    "thread": "#D4DFB6",
+    "color": "绿",
+    "shape": "ballet",
+    "motif": "wave",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "shoes16": {
+    "id": "SS-SH-017",
+    "name": "冷瓷微花芭蕾鞋",
+    "en": "Cool Porcelain Petal Ballet Flats",
+    "description": "蓝色搭配四瓣环纹，鞋底使用配套撞色。",
+    "description_en": "Four-petal rings on a blue base with contrasting outsole trim.",
+    "body": "#778DA9",
+    "trim": "#485D7A",
+    "thread": "#BECDE1",
+    "color": "蓝",
+    "shape": "ballet",
+    "motif": "petal",
+    "placement": "鞋面连续排布，沿鞋底外缘收边",
+    "motif_scale": 0.12,
+    "repeat_width": 0.53,
+    "tags": [
+      "平底",
+      "日常"
+    ]
+  },
+  "socks3": {
+    "id": "SS-SK-004",
+    "name": "碧陶跳格中筒袜",
+    "en": "Cedar Tile Crew Socks",
+    "description": "苔绿色搭配错列陶片方格，袜口、袜跟和袜尖使用配套撞色。",
+    "description_en": "Staggered tile squares on a green base with contrasting cuffs, heels and toes.",
+    "body": "#75A498",
+    "trim": "#46665C",
+    "thread": "#E2EBCB",
+    "color": "绿",
+    "shape": "crew",
+    "motif": "check",
+    "placement": "袜筒交错连续排布，袜底留空",
+    "motif_scale": 0.16,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "织纹"
+    ]
+  },
+  "socks6": {
+    "id": "SS-SK-007",
+    "name": "晨蛋细籽中筒袜",
+    "en": "Morning Oat Seed Crew Socks",
+    "description": "燕麦米色搭配三籽点纹，袜口、袜跟和袜尖使用配套撞色。",
+    "description_en": "Clusters of three seed stitches on a oat base with contrasting cuffs, heels and toes.",
+    "body": "#E0CBB2",
+    "trim": "#A5826F",
+    "thread": "#916962",
+    "color": "米",
+    "shape": "crew",
+    "motif": "seed",
+    "placement": "袜筒交错连续排布，袜底留空",
+    "motif_scale": 0.16,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "织纹"
+    ]
+  },
+  "socks7": {
+    "id": "SS-SK-008",
+    "name": "夜海短划踝袜",
+    "en": "Night Sea Dash Ankle Socks",
+    "description": "蓝色搭配阶梯短划，袜口、袜跟和袜尖使用配套撞色。",
+    "description_en": "Stepped dash stitches on a blue base with contrasting cuffs, heels and toes.",
+    "body": "#57749F",
+    "trim": "#324C72",
+    "thread": "#BED6DB",
+    "color": "蓝",
+    "shape": "ankle",
+    "motif": "dash",
+    "placement": "袜筒交错连续排布，袜底留空",
+    "motif_scale": 0.16,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "织纹"
+    ]
+  },
+  "socks10": {
+    "id": "SS-SK-011",
+    "name": "桃雾涟漪中筒袜",
+    "en": "Peach Mist Wave Crew Socks",
+    "description": "杏橙色搭配起伏短波，袜口、袜跟和袜尖使用配套撞色。",
+    "description_en": "Short rolling waves on a apricot base with contrasting cuffs, heels and toes.",
+    "body": "#E8B6A5",
+    "trim": "#A86B64",
+    "thread": "#F9E2CC",
+    "color": "橙",
+    "shape": "crew",
+    "motif": "wave",
+    "placement": "袜筒交错连续排布，袜底留空",
+    "motif_scale": 0.16,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "织纹"
+    ]
+  },
+  "socks12": {
+    "id": "SS-SK-013",
+    "name": "月灰回弧中筒袜",
+    "en": "Moon Gray Arc Crew Socks",
+    "description": "烟灰色搭配双弧针迹，袜口、袜跟和袜尖使用配套撞色。",
+    "description_en": "Paired embroidered arcs on a gray base with contrasting cuffs, heels and toes.",
+    "body": "#8C94A4",
+    "trim": "#4C566B",
+    "thread": "#CCD4DF",
+    "color": "灰",
+    "shape": "crew",
+    "motif": "arc",
+    "placement": "袜筒交错连续排布，袜底留空",
+    "motif_scale": 0.16,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "织纹"
+    ]
+  },
+  "socks14": {
+    "id": "SS-SK-015",
+    "name": "抹茶并线中筒袜",
+    "en": "Matcha Stripe Crew Socks",
+    "description": "苔绿色搭配横向窄条，袜口、袜跟和袜尖使用配套撞色。",
+    "description_en": "Fine horizontal stripes on a green base with contrasting cuffs, heels and toes.",
+    "body": "#CDD2AE",
+    "trim": "#576D57",
+    "thread": "#8CA376",
+    "color": "绿",
+    "shape": "crew",
+    "motif": "stripe",
+    "placement": "袜筒交错连续排布，袜底留空",
+    "motif_scale": 0.16,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "织纹"
+    ]
+  },
+  "socks15": {
+    "id": "SS-SK-016",
+    "name": "霜莓散花针织袜",
+    "en": "Frostberry Petal Knit Socks",
+    "description": "柔粉色搭配四瓣环纹，袜口、袜跟和袜尖使用配套撞色。",
+    "description_en": "Four-petal rings on a pink base with contrasting cuffs, heels and toes.",
+    "body": "#D3A1B2",
+    "trim": "#8F586E",
+    "thread": "#FFF1E6",
+    "color": "粉",
+    "shape": "crew",
+    "motif": "petal",
+    "placement": "袜筒交错连续排布，袜底留空",
+    "motif_scale": 0.16,
+    "repeat_width": 0.76,
+    "tags": [
+      "针织",
+      "织纹"
+    ]
+  },
+  "acc0": {
+    "id": "SS-AC-001",
+    "name": "黛蓝双划棒球帽",
+    "en": "Indigo Dash Cap",
+    "description": "蓝色搭配阶梯短划，收边使用配套撞色。",
+    "description_en": "Stepped dash stitches on a blue base with contrasting edge trim.",
+    "body": "#4C6181",
+    "trim": "#2C3E57",
+    "thread": "#B5C1D8",
+    "color": "蓝",
+    "shape": "cap",
+    "motif": "dash",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc1": {
+    "id": "SS-AC-002",
+    "name": "焦杏菱针贝雷帽",
+    "en": "Apricot Lozenge Beret",
+    "description": "杏橙色搭配内有一点的细菱格，收边使用配套撞色。",
+    "description_en": "Diamond outlines with a center stitch on a apricot base with contrasting edge trim.",
+    "body": "#AF7D5F",
+    "trim": "#764F3F",
+    "thread": "#EBC2A0",
+    "color": "橙",
+    "shape": "beret",
+    "motif": "diamond",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc3": {
+    "id": "SS-AC-004",
+    "name": "雾青双针托特包",
+    "en": "Mist Teal Stitch Tote",
+    "description": "青色搭配成对斜针，收边使用配套撞色。",
+    "description_en": "Paired diagonal stitches on a teal base with contrasting edge trim.",
+    "body": "#65949A",
+    "trim": "#37666C",
+    "thread": "#AECFCD",
+    "color": "青",
+    "shape": "tote",
+    "motif": "pin",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc4": {
+    "id": "SS-AC-005",
+    "name": "桂糖弧纹圆柄手提包",
+    "en": "Cinnamon Arc Handbag",
+    "description": "暖棕色搭配双弧针迹，收边使用配套撞色。",
+    "description_en": "Paired embroidered arcs on a brown base with contrasting edge trim.",
+    "body": "#AD796D",
+    "trim": "#72483E",
+    "thread": "#E5BC9D",
+    "color": "棕",
+    "shape": "purse",
+    "motif": "arc",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc8": {
+    "id": "SS-AC-009",
+    "name": "雨湖波纹系带帽",
+    "en": "Rain Lake Wave Tie Hat",
+    "description": "蓝色搭配起伏短波，收边使用配套撞色。",
+    "description_en": "Short rolling waves on a blue base with contrasting edge trim.",
+    "body": "#607E93",
+    "trim": "#36586F",
+    "thread": "#A5C4C9",
+    "color": "蓝",
+    "shape": "bucket",
+    "motif": "wave",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc9": {
+    "id": "SS-AC-010",
+    "name": "薄杏籽点斜挎包",
+    "en": "Almond Seed Crossbody",
+    "description": "燕麦米色搭配三籽点纹，收边使用配套撞色。",
+    "description_en": "Clusters of three seed stitches on a oat base with contrasting edge trim.",
+    "body": "#C2A080",
+    "trim": "#856C56",
+    "thread": "#ECD4B3",
+    "color": "米",
+    "shape": "satchel",
+    "motif": "seed",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc13": {
+    "id": "SS-AC-014",
+    "name": "榛墨叠线报童帽",
+    "en": "Hazel Ink Stripe Cap",
+    "description": "暖棕色搭配横向窄条，收边使用配套撞色。",
+    "description_en": "Fine horizontal stripes on a brown base with contrasting edge trim.",
+    "body": "#60524E",
+    "trim": "#3C3339",
+    "thread": "#AB9385",
+    "color": "棕",
+    "shape": "cap",
+    "motif": "stripe",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc15": {
+    "id": "SS-AC-016",
+    "name": "杏紫陶片小方包",
+    "en": "Apricot Plum Tile Mini Bag",
+    "description": "雾紫色搭配错列陶片方格，收边使用配套撞色。",
+    "description_en": "Staggered tile squares on a violet base with contrasting edge trim.",
+    "body": "#967991",
+    "trim": "#5E435C",
+    "thread": "#DFC0C4",
+    "color": "紫",
+    "shape": "satchel",
+    "motif": "check",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  },
+  "acc16": {
+    "id": "SS-AC-017",
+    "name": "雾柳细花翻边针织帽",
+    "en": "Willow Petal Cuffed Beanie",
+    "description": "苔绿色搭配四瓣环纹，收边使用配套撞色。",
+    "description_en": "Four-petal rings on a green base with contrasting edge trim.",
+    "body": "#8F9B72",
+    "trim": "#5F6E50",
+    "thread": "#C6D0A1",
+    "color": "绿",
+    "shape": "beanie",
+    "motif": "petal",
+    "placement": "面料连续排布，沿版型纵向对齐",
+    "motif_scale": 0.11,
+    "repeat_width": 0.57,
+    "tags": [
+      "配饰",
+      "日常"
+    ]
+  }
+}

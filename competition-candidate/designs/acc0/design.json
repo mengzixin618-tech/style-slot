@@ -1,0 +1,24 @@
+{
+  "id": "SS-AC-001",
+  "name": "黛蓝双划棒球帽",
+  "en": "Indigo Dash Cap",
+  "description": "蓝色搭配阶梯短划，收边使用配套撞色。",
+  "description_en": "Stepped dash stitches on a blue base with contrasting edge trim.",
+  "body": "#4C6181",
+  "trim": "#2C3E57",
+  "thread": "#B5C1D8",
+  "color": "蓝",
+  "shape": "cap",
+  "motif": "dash",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "配饰",
+    "日常"
+  ],
+  "key": "acc0",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

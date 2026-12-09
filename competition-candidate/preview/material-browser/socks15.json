@@ -1,0 +1,117 @@
+{
+  "key": "socks15",
+  "entry": "http://127.0.0.1:5281/?activity_id=us_style_slot_v11",
+  "product": {
+    "url": "http://127.0.0.1:5281/assets/ai-wardrobe/socks15.webp",
+    "size": [
+      1600,
+      1600
+    ]
+  },
+  "filesActuallyLoaded": [
+    "public/assets/items/socks15-03256aa5868712bc.png",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-090.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-180.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-270.webp"
+  ],
+  "layerHashes": {
+    "public/assets/items/socks15-03256aa5868712bc.png": "5ced0be3faa8c2f69d19c22de02ac261631b3be454fdb99bb851f384ee61f92f",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-090.webp": "3c8f1ca0fd69b48bba497debcddae1385d9db89dd97a8aab30ba4d41d7b1291b",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-180.webp": "c920a1db302ae1e9894e7a5c889c09600834733923f9fa6e764cf67006b289b8",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-270.webp": "ca20c7105651e1c6b46bbe1e5043fee263a03a6265743cbe14a097615f4b7dc8"
+  },
+  "productSha256": "5bf837940bf07a7e2782d290599ae03793b987eff767acd48080e3e5481c1707",
+  "tests": [
+    {
+      "size": "medium",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    }
+  ],
+  "pairedWith": "shoes9",
+  "unopened": [
+    45,
+    135,
+    225,
+    315
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "SS-AC-004",
+  "name": "雾青双针托特包",
+  "en": "Mist Teal Stitch Tote",
+  "description": "青色搭配成对斜针，收边使用配套撞色。",
+  "description_en": "Paired diagonal stitches on a teal base with contrasting edge trim.",
+  "body": "#65949A",
+  "trim": "#37666C",
+  "thread": "#AECFCD",
+  "color": "青",
+  "shape": "tote",
+  "motif": "pin",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "配饰",
+    "日常"
+  ],
+  "key": "acc3",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

@@ -1,0 +1,25 @@
+{
+  "id": "SS-SK-001",
+  "name": "莓粉纸飞机中筒袜",
+  "en": "Berry Pink Paper Plane Crew Socks",
+  "description": "雾粉袜筒绣有交错排列的米白纸飞机，深莓红袜口、袜跟和袜尖，袜底纯色。",
+  "description_en": "Staggered ivory paper planes on mist pink knit, with deep berry cuffs, heels and toes and a solid sole.",
+  "body": "#E8A9BC",
+  "trim": "#913C61",
+  "thread": "#FFF4DF",
+  "color": "粉",
+  "shape": "crew",
+  "motif": "plane",
+  "placement": "袜筒环绕交错排布，飞机朝织物右上方，袜底留空",
+  "motif_scale": 0.16666666666666666,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "刺绣",
+    "休闲"
+  ],
+  "key": "socks0",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

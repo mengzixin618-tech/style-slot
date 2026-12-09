@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-016",
+  "name": "茶绿叠浪网面鞋",
+  "en": "Tea Green Wave Mesh Flats",
+  "description": "苔绿色搭配起伏短波，鞋底使用配套撞色。",
+  "description_en": "Short rolling waves on a green base with contrasting outsole trim.",
+  "body": "#83A08C",
+  "trim": "#4F715D",
+  "thread": "#D4DFB6",
+  "color": "绿",
+  "shape": "ballet",
+  "motif": "wave",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes15",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

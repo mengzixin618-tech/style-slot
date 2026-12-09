@@ -1,0 +1,17 @@
+{
+  "task_id": "M04",
+  "input_text": "把 G05 的澳大利亚转盘复制一份给爱尔兰站用于年末大促，币种换成欧元，时间从 12 月 1 日到 12 月 7 日，都柏林时间，其余配置不变。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T14:02:43+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\"mode\":\"reused\",\"target_region\":\"IE\",\"new_activity_id\":\"g05_ie_wheel_2026\",\"locales_patch\":[\"en\"],\"default_locale_patch\":\"en\",\"time_patch\":{\"start_date\":\"2026-12-01\",\"end_date\":\"2026-12-07\",\"timezone_hint\":\"Europe/Dublin\"},\"newly_explicit_paths\":[\"region\",\"time_window\",\"locales\",\"default_locale\"]}"
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errors": []
+  },
+  "output_file": "eval_outputs/M04.json",
+  "output_sha256": "ff350fd9dbd089f21589e9c11668f1a8b03ac584924664ed546e84093faa71db"
+}

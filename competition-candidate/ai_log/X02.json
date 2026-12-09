@@ -1,0 +1,24 @@
+{
+  "task_id": "X02",
+  "input_text": "加拿大和法国站都做一个黑五转盘，奖品和配置一模一样，每人 3 次机会，法语英语都要支持。",
+  "calls": [
+    {
+      "called_at": "2026-12-09T14:02:40+08:00",
+      "model": "deepseek-flash",
+      "raw_output": "{\"decision\":\"clarification_required\",\"regions_mentioned\":[\"CA\",\"FR\"],\"event_node\":\"黑五\",\"gameplay\":\"wheel\",\"locales\":[\"en\",\"fr\"],\"default_locale\":null,\"start_date\":null,\"end_date\":null,\"timezone_hint\":null,\"limits\":{\"per_user_draws\":3,\"per_user_wins\":null,\"reset_period\":\"none\"},\"gameplay_rules\":{},\"tiers\":[],\"copy_by_locale\":{},\"theme\":{},\"explicit\":{\"locales\":true,\"default_locale\":false,\"dates\":false,\"timezone\":false,\"per_user_draws\":true,\"per_user_wins\":false,\"reset_period\":false,\"tiers_reward\":false,\"tiers_stock\":false,\"tiers_probability\":false,\"checkin_days_required\":false,\"group_size\":false,\"invite_required\":false},\"explicit_tier_count\":0,\"tier_order_assumed\":false,\"issues\":[{\"path\":\"regions_mentioned\",\"type\":\"ambiguous\",\"message\":\"需求同时包含加拿大站和法国站两个独立站点，且要求奖品配置一模一样，需确认是否拆分为两个独立活动\"},{\"path\":\"tiers\",\"type\":\"invalid\",\"message\":\"未提供任何奖品、库存或概率信息，无法生成奖池\"},{\"path\":\"start_date\",\"type\":\"invalid\",\"message\":\"未提供活动开始日期\"},{\"path\":\"end_date\",\"type\":\"invalid\",\"message\":\"未提供活动结束日期\"},{\"path\":\"default_locale\",\"type\":\"ambiguous\",\"message\":\"同时支持英语和法语，未指明默认语言\"}],\"questions\":[\"加拿大站和法国站是否拆分为两个独立活动分别配置？\",\"请提供奖池明细：每档奖品的类型、面额/价值、库存和概率\",\"请提供活动开始和结束日期（当地时间）\",\"英语和法语中哪个作为默认语言？\"]}"
+    }
+  ],
+  "validation": {
+    "passed": false,
+    "errors": [
+      "需求同时涉及多个站点（CA, FR），而单个活动配置只能对应单一站点且各站法定币种与时区不同",
+      "未提供任何奖品、库存或概率信息，无法生成奖池",
+      "未提供活动开始日期",
+      "未提供活动结束日期",
+      "同时支持英语和法语，未指明默认语言",
+      "需求未给出具体的活动起止日期与各站点时区安排"
+    ]
+  },
+  "output_file": "eval_outputs/X02.json",
+  "output_sha256": "7ff7e9ed08d21da9dcd0eed61f89f53c034dc018ab72e891d624dd703d9c3672"
+}

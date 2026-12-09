@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-004",
+  "name": "石青双线搭带鞋",
+  "en": "Slate Stitch Strap Flats",
+  "description": "青色搭配成对斜针，鞋底使用配套撞色。",
+  "description_en": "Paired diagonal stitches on a teal base with contrasting outsole trim.",
+  "body": "#4F6D78",
+  "trim": "#2C444E",
+  "thread": "#A8C1C5",
+  "color": "青",
+  "shape": "ballet",
+  "motif": "pin",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes3",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

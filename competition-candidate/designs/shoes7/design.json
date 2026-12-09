@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-008",
+  "name": "雾紫刻线软面鞋",
+  "en": "Lavender Dash Moc Loafers",
+  "description": "雾紫色搭配阶梯短划，鞋底使用配套撞色。",
+  "description_en": "Stepped dash stitches on a violet base with contrasting outsole trim.",
+  "body": "#907C99",
+  "trim": "#554761",
+  "thread": "#D9C4DE",
+  "color": "紫",
+  "shape": "loafer",
+  "motif": "dash",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes7",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

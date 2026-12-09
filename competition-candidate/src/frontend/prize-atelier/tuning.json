@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "values": [
+    {"id":"win.beam","label":"光束强度","value":1.0,"min":0.35,"max":1.65,"step":0.05},
+    {"id":"win.prism","label":"彩金散射","value":1.0,"min":0.0,"max":1.65,"step":0.05},
+    {"id":"win.foil","label":"金箔数量","value":1.0,"min":0.3,"max":1.65,"step":0.05},
+    {"id":"win.spark","label":"星芒速度","value":1.0,"min":0.3,"max":1.65,"step":0.05},
+    {"id":"win.dust","label":"微尘密度","value":1.0,"min":0.3,"max":1.65,"step":0.05},
+    {"id":"win.bounce","label":"奖券弹幅","value":1.0,"min":0.45,"max":1.45,"step":0.05},
+    {"id":"win.hitstop","label":"破封顿帧","value":1.0,"min":0.0,"max":1.65,"step":0.05}
+  ]
+}

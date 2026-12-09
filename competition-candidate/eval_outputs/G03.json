@@ -1,0 +1,142 @@
+{
+  "task_id": "G03",
+  "input_text": "给美国站做一个黑五刮刮卡，奖品分三档：50 美元券 100 张、10 美元券 500 张、免邮券 2000 张，每人每天刮 2 次，每人最多中 1 次，活动从 11 月 27 日零点到 11 月 30 日结束，纽约时间。",
+  "status": "generated",
+  "config": {
+    "schema_version": "1.3",
+    "activity_id": "g03_us_scratch_2026",
+    "source_prompt": "给美国站做一个黑五刮刮卡，奖品分三档：50 美元券 100 张、10 美元券 500 张、免邮券 2000 张，每人每天刮 2 次，每人最多中 1 次，活动从 11 月 27 日零点到 11 月 30 日结束，纽约时间。",
+    "gameplay": "scratch",
+    "region": "US",
+    "locales": [
+      "en"
+    ],
+    "default_locale": "en",
+    "time_window": {
+      "start": "2026-11-27T00:00:00-05:00",
+      "end": "2026-11-30T23:59:59-05:00",
+      "timezone": "America/New_York"
+    },
+    "limits": {
+      "per_user_draws": 2,
+      "per_user_wins": 1,
+      "reset_period": "daily"
+    },
+    "tiers": [
+      {
+        "prize_id": "T1_COUPON_50",
+        "probability": 0.02,
+        "stock_total": 100,
+        "reward": {
+          "type": "coupon",
+          "value": 50,
+          "currency": "USD"
+        },
+        "i18n": {
+          "en": {
+            "name": "USD 50 coupon"
+          }
+        },
+        "display": {
+          "color": "#C9A227",
+          "icon": "gift-large"
+        }
+      },
+      {
+        "prize_id": "T2_COUPON_10",
+        "probability": 0.1,
+        "stock_total": 500,
+        "reward": {
+          "type": "coupon",
+          "value": 10,
+          "currency": "USD"
+        },
+        "i18n": {
+          "en": {
+            "name": "USD 10 coupon"
+          }
+        },
+        "display": {
+          "color": "#1F5C4A",
+          "icon": "ticket"
+        }
+      },
+      {
+        "prize_id": "T3_FREESHIP",
+        "probability": 0.28,
+        "stock_total": 2000,
+        "reward": {
+          "type": "free_shipping",
+          "value": 1
+        },
+        "i18n": {
+          "en": {
+            "name": "Free shipping"
+          }
+        },
+        "display": {
+          "color": "#2E4A62",
+          "icon": "truck"
+        }
+      }
+    ],
+    "no_prize": {
+      "i18n": {
+        "en": {
+          "text": "No luck this time. Try again tomorrow!"
+        }
+      }
+    },
+    "copy": {
+      "en": {
+        "title": "Black Friday Scratch Card",
+        "subtitle": "Scratch and win instant rewards",
+        "cta": "Scratch Now",
+        "rules": "Join during the event period for a chance to win limited-stock rewards."
+      }
+    },
+    "theme": {
+      "style": "festive-modern",
+      "primary": "#1F4E78",
+      "secondary": "#C9A227",
+      "background": "#FFFBF5",
+      "text": "#1B1B1B",
+      "rtl": false,
+      "motifs": [
+        "ribbon",
+        "sparkle"
+      ],
+      "font_hint": "Modern humanist sans-serif"
+    },
+    "ai": {
+      "generated_by": "style-slot-ai-config-engine",
+      "prompt_version": "v1.3.2",
+      "editable_fields": [
+        "tiers",
+        "limits",
+        "gameplay_rules",
+        "copy",
+        "theme",
+        "time_window"
+      ]
+    },
+    "compliance": {
+      "show_probabilities": true,
+      "terms_url": "https://example.com/terms/o4-promo"
+    },
+    "assumptions": [
+      {
+        "path": "tiers[*].reward",
+        "value": "50 USD 优惠券 / 10 USD 优惠券 / 免邮权益",
+        "reason": "需求列出了奖品但未指明全部先后顺序，按同类型面值从高到低排列"
+      },
+      {
+        "path": "tiers[*].probability",
+        "value": "0.02 / 0.1 / 0.28",
+        "reason": "需求未指定各档中奖概率，按档位稀缺度与库存比例合理分配，合计 0.4"
+      }
+    ]
+  },
+  "manual_edits": [],
+  "log_ref": "ai_log/G03.json"
+}

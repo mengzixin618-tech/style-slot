@@ -1,0 +1,24 @@
+{
+  "id": "SS-AC-017",
+  "name": "雾柳细花翻边针织帽",
+  "en": "Willow Petal Cuffed Beanie",
+  "description": "苔绿色搭配四瓣环纹，收边使用配套撞色。",
+  "description_en": "Four-petal rings on a green base with contrasting edge trim.",
+  "body": "#8F9B72",
+  "trim": "#5F6E50",
+  "thread": "#C6D0A1",
+  "color": "绿",
+  "shape": "beanie",
+  "motif": "petal",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "配饰",
+    "日常"
+  ],
+  "key": "acc16",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

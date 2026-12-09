@@ -1,0 +1,87 @@
+{
+  "entry": "http://127.0.0.1:5281/?activity_id=candidate_top5_1796804356646",
+  "role": 2,
+  "outfit": [
+    "bottom15",
+    "top5"
+  ],
+  "results": [
+    {
+      "bodySize": "medium",
+      "angle": 90,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-090.webp",
+      "sha256": "5f6e6bc8a43886e7e40df6073393edb4edf944ea3c04f630bb702d16dc07c4a3",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true,
+      "frame": "captures/top5-studio-left-worn.png"
+    },
+    {
+      "bodySize": "medium",
+      "angle": 180,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-180.webp",
+      "sha256": "6f4088d4c94835a36d5afc9fe232a2f7c2de9b70cfb56ab3326aee0f36bd0322",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true,
+      "frame": "captures/top5-studio-back-worn.png"
+    },
+    {
+      "bodySize": "medium",
+      "angle": 270,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-270.webp",
+      "sha256": "931968efe9b6a1f8e5bbedeff77d5553484593fb9ffcd496cc89252bc4531136",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true,
+      "frame": "captures/top5-studio-right-worn.png"
+    },
+    {
+      "bodySize": "small",
+      "angle": 90,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-090.webp",
+      "sha256": "5f6e6bc8a43886e7e40df6073393edb4edf944ea3c04f630bb702d16dc07c4a3",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true
+    },
+    {
+      "bodySize": "small",
+      "angle": 180,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-180.webp",
+      "sha256": "6f4088d4c94835a36d5afc9fe232a2f7c2de9b70cfb56ab3326aee0f36bd0322",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true
+    },
+    {
+      "bodySize": "small",
+      "angle": 270,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-270.webp",
+      "sha256": "931968efe9b6a1f8e5bbedeff77d5553484593fb9ffcd496cc89252bc4531136",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true
+    },
+    {
+      "bodySize": "large",
+      "angle": 90,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-090.webp",
+      "sha256": "5f6e6bc8a43886e7e40df6073393edb4edf944ea3c04f630bb702d16dc07c4a3",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true
+    },
+    {
+      "bodySize": "large",
+      "angle": 180,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-180.webp",
+      "sha256": "6f4088d4c94835a36d5afc9fe232a2f7c2de9b70cfb56ab3326aee0f36bd0322",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true
+    },
+    {
+      "bodySize": "large",
+      "angle": 270,
+      "layer": "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-270.webp",
+      "sha256": "931968efe9b6a1f8e5bbedeff77d5553484593fb9ffcd496cc89252bc4531136",
+      "rewearPixelMatch": true,
+      "removePixelMatch": true
+    }
+  ],
+  "returnedToFront": true,
+  "errors": []
+}

@@ -1,0 +1,24 @@
+{
+  "id": "SS-DR-012",
+  "name": "杏绒微花露肩裙",
+  "en": "Apricot Petal Off-Shoulder Dress",
+  "description": "杏橙色搭配四瓣环纹，收边使用配套撞色。",
+  "description_en": "Four-petal rings on a apricot base with contrasting edge trim.",
+  "body": "#CA9584",
+  "trim": "#955F58",
+  "thread": "#F3CAB0",
+  "color": "橙",
+  "shape": "dress",
+  "motif": "petal",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "连衣裙",
+    "织纹"
+  ],
+  "key": "dress11",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

@@ -1,0 +1,457 @@
+{
+  "markets": {
+    "US": {
+      "name": "美国",
+      "sites": [
+        "https://us.shein.com/"
+      ],
+      "nodes": "候选：11月黑五与网一、返校季、换季和年末活动。官网已见Flash Sale。",
+      "culture": "背景：感恩节、独立日、圣诞节。比赛用“黑五穿搭”“返校季”，不使用国家或宗教符号。多时区应指定活动时区。",
+      "source": "市场研究 第2节 · 表3"
+    },
+    "CA": {
+      "name": "加拿大",
+      "sites": [
+        "https://ca.shein.com/"
+      ],
+      "nodes": "候选：黑五、网一、12月Boxing Day、返校季。官网已见本地币种促销。",
+      "culture": "背景：加拿大感恩节与美国不在同一月份。魁北克法语内容单独审核；比赛建议用年末穿搭，避免直接使用圣诞衍生主题。",
+      "source": "市场研究 第2节 · 表3"
+    },
+    "MX": {
+      "name": "墨西哥",
+      "sites": [
+        "https://www.shein.com.mx/"
+      ],
+      "nodes": "核实：Buen Fin官方条款；另有HOT SALE组织方活动，具体年度窗口以公告为准。",
+      "culture": "背景：亡灵节、独立日、圣诞节。比赛不使用这些主题；可采用“周年庆穿搭”。Buen Fin与HOT SALE品牌名称使用须单独核对。",
+      "source": "市场研究 第2节 · 表3"
+    },
+    "AU": {
+      "name": "澳大利亚",
+      "sites": [
+        "https://au.shein.com/"
+      ],
+      "nodes": "核实：首页网一；市场节点包括6月EOFY财年末、黑五、年末与返校季。",
+      "culture": "背景：澳大利亚日、复活节、圣诞节。12月为夏季，6月为冬季；比赛可用“夏日出游”“年中清仓”。EOFY不能泛化至所有英语国家。",
+      "source": "市场研究 第2节 · 表3"
+    },
+    "NZ": {
+      "name": "新西兰",
+      "sites": [
+        "https://nz.shein.com/"
+      ],
+      "nodes": "核实：首页网一。候选：黑五、年末、返校季和换季。",
+      "culture": "背景：Waitangi Day、Matariki、圣诞节。比赛用商业主题；与澳洲同属南半球，但不要复制澳洲财年末时间。",
+      "source": "市场研究 第2节 · 表3"
+    },
+    "GB": {
+      "name": "英国",
+      "sites": [
+        "https://www.shein.co.uk/"
+      ],
+      "nodes": "候选：黑五、网一、Boxing Day、返校季。官网可见Flash Sale与英镑。",
+      "culture": "背景：bank holidays、复活节、圣诞节；各构成地区假日不同。比赛使用年末或换季主题，不直接照搬假日名。",
+      "source": "市场研究 第3节 · 表4"
+    },
+    "FR": {
+      "name": "法国",
+      "sites": [
+        "https://fr.shein.com/"
+      ],
+      "nodes": "核实：BFCM支付优惠条款；冬夏soldes有法定条件。候选：rentrée返校季、年末穿搭。",
+      "culture": "背景：7月14日、复活节、圣诞节。内部promotion/sale限制按用户经验保留；soldes另作条件词。比赛优先中性“年末穿搭挑战”。",
+      "source": "市场研究 第3节 · 表4"
+    },
+    "DE": {
+      "name": "德国",
+      "sites": [
+        "https://de.shein.com/"
+      ],
+      "nodes": "候选：黑五、网一、换季、返校季；本次首页未确认独立节庆活动。",
+      "culture": "背景：统一日、复活节、圣诞节。学校假期按州不同；明确优惠条件，检查德语长词导致按钮溢出。",
+      "source": "市场研究 第3节 · 表4"
+    },
+    "IT": {
+      "name": "意大利",
+      "sites": [
+        "https://it.shein.com/"
+      ],
+      "nodes": "候选：黑五、网一、冬夏saldi。具体saldi日期及规则需按地区核实。",
+      "culture": "背景：Ferragosto、复活节、圣诞节。比赛用夏日出游、年末主题；不能把法国soldes规则直接复制。",
+      "source": "市场研究 第3节 · 表4"
+    },
+    "ES": {
+      "name": "西班牙",
+      "sites": [
+        "https://es.shein.com/"
+      ],
+      "nodes": "候选：黑五、网一、rebajas换季促销、返校季。具体窗口和法律条件需当地确认。",
+      "culture": "背景：三王节、圣周、国庆日。比赛用商业主题；与墨西哥、智利用词和币种分开。",
+      "source": "市场研究 第3节 · 表4"
+    },
+    "PT": {
+      "name": "葡萄牙",
+      "sites": [
+        "https://pt.shein.com/"
+      ],
+      "nodes": "核实：首页网一。候选：换季、返校季和年末活动。",
+      "culture": "背景：自由日、复活节、圣诞节。葡萄牙葡语独立校对；不能直接复用巴西文案。",
+      "source": "市场研究 第4节 · 表5"
+    },
+    "NL": {
+      "name": "荷兰",
+      "sites": [
+        "https://nl.shein.com/"
+      ],
+      "nodes": "核实：首页网一。候选：换季、返校季和年末活动。",
+      "culture": "背景：King’s Day、Sinterklaas。比赛不使用王室、国家或宗教节日符号，改用中性商业主题。",
+      "source": "市场研究 第4节 · 表5"
+    },
+    "PL": {
+      "name": "波兰",
+      "sites": [
+        "https://pl.shein.com/"
+      ],
+      "nodes": "官网可见本地币种及最低价相关标注。候选：黑五、网一、换季。",
+      "culture": "背景：独立日、复活节、圣诞节。金额小数与间距按locale渲染；价格依据按欧盟及本地实施规则审查。",
+      "source": "市场研究 第4节 · 表5"
+    },
+    "CH": {
+      "name": "瑞士",
+      "sites": [
+        "https://ch.shein.com/"
+      ],
+      "nodes": "核实：首页网一。候选：换季、年末和会员日。",
+      "culture": "背景：国庆、圣诞节，各州假日不同。多语市场、非欧盟；不套用法国法规。德语拼写也应使用瑞士版本。",
+      "source": "市场研究 第4节 · 表5"
+    },
+    "SE": {
+      "name": "瑞典",
+      "sites": [
+        "https://www.shein.se/"
+      ],
+      "nodes": "核实：首页网一。市场研究候选：黑五、年末mellandagsrea、换季。",
+      "culture": "背景：Midsummer、Lucia、圣诞节。比赛采用“年末焕新”；地方文化节庆仅作背景。",
+      "source": "市场研究 第4节 · 表5"
+    },
+    "EUROPE": {
+      "name": "欧洲其他国家",
+      "sites": [
+        "https://eur.shein.com/",
+        "https://roe.shein.com/"
+      ],
+      "nodes": "eur与roe入口均见网一，但它们不是单一法律市场或语言。",
+      "culture": "先确定具体国家，再选语言、币种、时区和规则；不得默认全欧洲均使用欧元或同一放假日期。",
+      "source": "市场研究 第4节 · 表5"
+    },
+    "JP": {
+      "name": "日本",
+      "sites": [
+        "https://jp.shein.com/"
+      ],
+      "nodes": "核实：品牌黑五发布稿。候选：春季新生活、初卖及年末。",
+      "culture": "背景：正月、黄金周、盂兰盆。比赛优先“新生活穿搭”“黑五”；福袋若涉及真实随机商品不能等同于普通穿搭抽取。",
+      "source": "市场研究 第5节 · 表6"
+    },
+    "KR": {
+      "name": "韩国",
+      "sites": [
+        "https://kr.shein.com/"
+      ],
+      "nodes": "核实：K-Sale Festa国家购物节，日期每年变化；官网首页另见Final Sale。",
+      "culture": "背景：Seollal春节、Chuseok秋夕。比赛使用年末或换季，避免民族传统主题；韩语采用一致礼貌体。",
+      "source": "市场研究 第5节 · 表6"
+    },
+    "HK": {
+      "name": "中国香港",
+      "sites": [
+        "https://shein.com.hk/"
+      ],
+      "nodes": "候选：双11、双12、年中及年末。截图域名本次未读取成功，不能确认该平台活动。",
+      "culture": "背景：农历新年、中秋、圣诞节。比赛使用商业节点；“优惠／运费”等采用香港繁体词汇。",
+      "source": "市场研究 第5节 · 表6"
+    },
+    "TW": {
+      "name": "中国台湾",
+      "sites": [
+        "https://shein.tw/"
+      ],
+      "nodes": "候选：双11、双12、商家周年庆。截图域名本次未读取成功。",
+      "culture": "背景：农历新年、端午、中秋。比赛采用周年庆或年末；字体、标点、用语与香港版分开。",
+      "source": "市场研究 第5节 · 表6"
+    },
+    "SG": {
+      "name": "新加坡",
+      "sites": [
+        "https://sg.shein.com/"
+      ],
+      "nodes": "核实：官方11.11页面；候选：双12、年中、会员日。当前首页见Final Sale。",
+      "culture": "背景：农历新年、Hari Raya、Deepavali、国庆。多语多宗教；比赛只用商业主题，全年轻便穿搭不机械套北方冬装。",
+      "source": "市场研究 第6节 · 表7"
+    },
+    "MY": {
+      "name": "马来西亚",
+      "sites": [
+        "https://my.shein.com/"
+      ],
+      "nodes": "当前首页见Final Sale。候选：双11、双12、年中；每月重复数字活动须按平台确认。",
+      "culture": "背景：Hari Raya、农历新年、Deepavali、国庆。语言不等于宗教；不能按用户身份假设穿衣偏好。",
+      "source": "市场研究 第6节 · 表7"
+    },
+    "TH": {
+      "name": "泰国",
+      "sites": [
+        "https://th.shein.com/"
+      ],
+      "nodes": "当前首页见Final Sale。候选：双11、双12、年中活动。",
+      "culture": "背景：4月Songkran、Loy Krathong。节庆含文化宗教元素，比赛不直接采用；可独立设计“夏日清凉”而不使用节庆符号。",
+      "source": "市场研究 第6节 · 表7"
+    },
+    "PH": {
+      "name": "菲律宾",
+      "sites": [
+        "https://ph.shein.com/"
+      ],
+      "nodes": "官网见促销许可编号；候选：双11、双12、年末。",
+      "culture": "背景：Holy Week、圣诞节、独立日。真实促销先判断DTI许可适用性；比赛用年末，分享加次必须清楚说明条件。",
+      "source": "市场研究 第6节 · 表7"
+    },
+    "ID": {
+      "name": "印度尼西亚",
+      "sites": [
+        "https://id.shein.com/"
+      ],
+      "nodes": "核实：Harbolnas与12.12有关；该平台入口仅返回页面框架。",
+      "culture": "背景：Ramadan、Lebaran、独立日。不要推断平台当前可交易；比赛采用双12或周年庆，多时区需明确一个活动时区。",
+      "source": "市场研究 第6节 · 表7"
+    },
+    "VN": {
+      "name": "越南",
+      "sites": [
+        "https://www.shein.com.vn/"
+      ],
+      "nodes": "核实：Online Friday官方入口，2026页面关联12/12电商活动；不能永久写死“12月首个周五”。",
+      "culture": "背景：Tết、Hùng Kings纪念日、国庆。比赛用双12或年末；声调符号、字体、千位分隔和文案长度都需测试。",
+      "source": "市场研究 第6节 · 表7"
+    },
+    "GULF": {
+      "name": "沙特及海湾阿语区",
+      "sites": [
+        "https://ar.shein.com/"
+      ],
+      "nodes": "核实：阿语首页有促销栏目。候选：11月购物季、年末、会员日。",
+      "culture": "背景：Ramadan、Eid及各国国庆；均不用于本赛题。沙特用SAR，其他海湾国家必须另配币种和法规；不能把White Friday视为所有市场强制叫法。",
+      "source": "市场研究 第7节 · 表8"
+    },
+    "IL": {
+      "name": "以色列",
+      "sites": [
+        "https://il.shein.com/"
+      ],
+      "nodes": "候选：11月购物季、年末、换季；截图入口不可读取，官网活动待确认。",
+      "culture": "背景：Passover、Rosh Hashanah、Hanukkah。比赛只用商业主题；希伯来文和阿语均需RTL，避免宗教或政治图形。",
+      "source": "市场研究 第7节 · 表8"
+    },
+    "MA": {
+      "name": "摩洛哥",
+      "sites": [
+        "https://ma.shein.com/"
+      ],
+      "nodes": "入口只返回少量法语框架。候选：年末、换季、会员日，活动需补证据。",
+      "culture": "背景：Ramadan、Eid、王位日。法语不意味着套用法国禁词法规；用户提供的内部法国规则仅按明确范围迁移。",
+      "source": "市场研究 第7节 · 表8"
+    },
+    "ZA": {
+      "name": "南非",
+      "sites": [
+        "https://za.shein.com/"
+      ],
+      "nodes": "核实：首页网一。候选：黑五、年末、返校季。",
+      "culture": "背景：Heritage Day、Freedom Day、圣诞节。多语市场，英语仅为MVP选择；南半球年末按夏季穿搭设计。",
+      "source": "市场研究 第7节 · 表8"
+    },
+    "BR": {
+      "name": "巴西",
+      "sites": [
+        "https://br.shein.com/"
+      ],
+      "nodes": "官网见Oferta Relâmpago等表达。候选：黑五、消费者日、返校季、年末。",
+      "culture": "背景：Carnaval、Festa Junina、圣诞节。比赛采用周年庆或年末；与葡萄牙季节相反，不把狂欢节直接放入主题库。",
+      "source": "市场研究 第7节 · 表8"
+    },
+    "CL": {
+      "name": "智利",
+      "sites": [
+        "https://cl.shein.com/"
+      ],
+      "nodes": "核实：该平台首页网一；当地CCS另组织CyberDay及CyberMonday。",
+      "culture": "背景：Fiestas Patrias、圣诞节。当地CyberMonday不等于美国网一日期；比赛采用通用网购庆典或周年庆，避免冒充官方活动。",
+      "source": "市场研究 第7节 · 表8"
+    }
+  },
+  "sources": {
+    "E1": {
+      "title": "E1 墨西哥站 Buen Fin 活动条款",
+      "url": "https://m.shein.com.mx/shein-buen-fin-2026-terms-and-conditions-a-4008.html"
+    },
+    "E2": {
+      "title": "E2 法国站 BFCM 支付优惠条款",
+      "url": "https://m.shein.com/fr/shein-2026-bfcm-paypal-payment-discount-tcs-a-4077.html"
+    },
+    "E3": {
+      "title": "E3 日本站黑五新闻稿",
+      "url": "https://prtimes.jp/main/html/rd/p/000000302.000084888.html"
+    },
+    "E4": {
+      "title": "E4 智利CCS CyberDay公告",
+      "url": "https://www.ccs.cl/2026/05/26/cyberday-2026-incorporara-inteligencia-artificial-facilitar-experiencia-compra-online/"
+    },
+    "E5": {
+      "title": "E5 智利CCS CyberMonday入口",
+      "url": "https://www.ccs.cl/ecommerce/cybermonday-2026/"
+    },
+    "E6": {
+      "title": "E6 印度尼西亚商务部Harbolnas说明",
+      "url": "https://www.kemendag.go.id/berita/siaran-pers/dukung-harbolnas-1212-mendag-budi-santoso-live-shopping-produk-lokal"
+    },
+    "E7": {
+      "title": "E7 韩国K-Sale Festa活动入口",
+      "url": "https://k-salefesta.co.kr/en"
+    },
+    "E8": {
+      "title": "E8 越南Online Friday活动官网",
+      "url": "https://onlinefriday.vn/"
+    },
+    "E9": {
+      "title": "E9 墨西哥HOT SALE组织方发布视频",
+      "url": "https://www.youtube.com/watch?v=hp68sva6Kjk"
+    },
+    "E10": {
+      "title": "E10 澳大利亚CHOICE财年末购物说明",
+      "url": "https://www.choice.com.au/shopping/everyday-shopping/bargain-hunting/articles/what-to-know-for-eofy"
+    },
+    "H1": {
+      "title": "H1 全球节日日历〔一般背景，非法律意见〕",
+      "url": "https://www.timeanddate.com/holidays/"
+    },
+    "H2": {
+      "title": "H2 英国政府假日清单",
+      "url": "https://www.gov.uk/bank-holidays"
+    },
+    "H3": {
+      "title": "H3 日本旅游局主要假期说明",
+      "url": "https://www.japan.travel/en/gc/tips/"
+    },
+    "H4": {
+      "title": "H4 泰国政府Songkran说明",
+      "url": "https://thailand.go.th/issue-focus-detail/happy-songkran-festival-2026?hl=en"
+    },
+    "H5": {
+      "title": "H5 韩国节日日历",
+      "url": "https://www.timeanddate.com/holidays/south-korea/"
+    },
+    "H6": {
+      "title": "H6 越南节日日历",
+      "url": "https://www.timeanddate.com/holidays/vietnam/"
+    },
+    "H7": {
+      "title": "H7 以色列节日日历",
+      "url": "https://www.timeanddate.com/holidays/israel/"
+    },
+    "H8": {
+      "title": "H8 摩洛哥节日日历",
+      "url": "https://www.timeanddate.com/holidays/morocco/"
+    },
+    "H9": {
+      "title": "H9 瑞典节日日历",
+      "url": "https://www.timeanddate.com/holidays/sweden/"
+    },
+    "L1": {
+      "title": "L1 法国官方关于虚假降价与促销的说明",
+      "url": "https://www.conso.gouv.fr/achat-magasin-ou-internet/achat-aupres-dun-professionnel-sur-internet/prix/fausse-reduction-prix-internet/"
+    },
+    "L2": {
+      "title": "L2 法国DGCCRF关于soldes的说明",
+      "url": "https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques/soldes-droit-des-consommateurs-et-obligations-des-commercants"
+    },
+    "L3": {
+      "title": "L3 欧盟关于不公平定价与降价公告的说明",
+      "url": "https://europa.eu/youreurope/citizens/consumers/unfair-treatment/unfair-pricing/index_en.htm"
+    },
+    "L4": {
+      "title": "L4 加拿大竞争局通常售价规则",
+      "url": "https://competition-bureau.canada.ca/en/deceptive-marketing-practices/types-deceptive-marketing-practices/ordinary-selling-price"
+    },
+    "L5": {
+      "title": "L5 澳大利亚ACCC价格展示",
+      "url": "https://www.accc.gov.au/business/pricing/price-displays"
+    },
+    "L6": {
+      "title": "L6 日本消费者厅二重价格表示",
+      "url": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/representation_regulation/double_price"
+    },
+    "L7": {
+      "title": "L7 英国CMA价格透明指引",
+      "url": "https://www.gov.uk/government/publications/price-transparency-cma209"
+    },
+    "L8": {
+      "title": "L8 新加坡价格透明指引",
+      "url": "https://www.ccs.gov.sg/consumer-protection/legislation-and-guidelines/guidelines-on-price-transparency/"
+    },
+    "L9": {
+      "title": "L9 沙特商务部电商及商家折扣规则",
+      "url": "https://mc.gov.sa/en/mediacenter/News/Pages/26-09-22-01.aspx"
+    },
+    "L10": {
+      "title": "L10 菲律宾DTI促销许可",
+      "url": "https://fairtrade.dti.gov.ph/services/sales-promotion-permits/"
+    },
+    "L11": {
+      "title": "L11 巴西消费者保护法公开页面",
+      "url": "https://www.consumidor.gov.br/pages/conteudo/publico/102"
+    },
+    "L12": {
+      "title": "L12 魁北克法语网站与宣传资料指引",
+      "url": "https://www.oqlf.gouv.qc.ca/francisation/entreprises/memo-assistant-francisation/publications/fiche-medias-sociaux-sites-web-doc-publicitaires.pdf"
+    }
+  },
+  "regulatory_notes": {
+    "欧盟": [
+      "商品降价公告原则上涉及此前至少30天最低价；存在例外及国家实施差异。[L3]",
+      "没有价格历史就不自动生成划线价、节省比例；英国和瑞士另配规则。"
+    ],
+    "加拿大": [
+      "通常售价需要销量或时间测试支撑。[L4]",
+      "regular price等必须绑定证据；不得套用欧盟算法。"
+    ],
+    "澳大利亚": [
+      "原价现价比较不得制造虚假价格优势。[L5]",
+      "检查原价真实性、适用商品和必付费用。"
+    ],
+    "日本": [
+      "二重价格表示要求比较对象、历史价格或建议零售价有适当依据。[L6]",
+      "区分通常售价、建议零售价与其他商家比较价。"
+    ],
+    "英国": [
+      "价格透明指引关注总价及必付费用展示。[L7]",
+      "“仅需”和到手价必须与真实费用一致。"
+    ],
+    "新加坡": [
+      "价格比较、限时、免费和折扣表述需真实清晰。[L8]",
+      "限时必须有真实截止时间；免费必须说明条件。"
+    ],
+    "沙特": [
+      "商业折扣存在许可要求及展示规则。[L9]",
+      "先审活动适用范围，留许可字段；不照搬他国或他商家许可。"
+    ],
+    "菲律宾": [
+      "DTI对符合定义的销售促销实施许可管理。[L10]",
+      "抽奖或促销活动先做适用性审核；不得仅翻译文案后上线。"
+    ],
+    "巴西": [
+      "价格、数量等信息不能通过虚假或遗漏误导消费者。[L11]",
+      "明确优惠券、付款方式、最低消费和库存条件。"
+    ]
+  }
+}

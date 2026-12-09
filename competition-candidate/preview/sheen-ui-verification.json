@@ -1,0 +1,182 @@
+{
+  "brand": "SHEEN",
+  "ui": {
+    "live": {
+      "old": [],
+      "brand": "SHEEN STYLE",
+      "title": "SHEEN STYLE · Outfit Spin Studio",
+      "lang": "en",
+      "canvas": [
+        "SHEEN STYLE",
+        "SHEEN"
+      ]
+    },
+    "locales": [
+      {
+        "key": "zh",
+        "locale": "zh-CN",
+        "title": "SHEEN STYLE · 穿搭摇摇机"
+      },
+      {
+        "key": "en",
+        "locale": "en-US",
+        "title": "SHEEN STYLE · Outfit Spin Studio"
+      },
+      {
+        "key": "fr",
+        "locale": "fr-FR",
+        "title": "SHEEN STYLE · Cabine Mode"
+      },
+      {
+        "key": "es",
+        "locale": "es-ES",
+        "title": "SHEEN STYLE · Cabina de Moda"
+      },
+      {
+        "key": "ja",
+        "locale": "ja-JP",
+        "title": "SHEEN STYLE · コーデスロット"
+      },
+      {
+        "key": "ar",
+        "locale": "ar-SA",
+        "title": "SHEEN STYLE · استوديو تنسيق الإطلالات"
+      },
+      {
+        "key": "de",
+        "locale": "de-DE",
+        "title": "SHEEN STYLE · Outfit-Studio"
+      },
+      {
+        "key": "pt",
+        "locale": "pt-BR",
+        "title": "SHEEN STYLE · Cabine de Estilo"
+      },
+      {
+        "key": "pt-PT",
+        "locale": "pt-PT",
+        "title": "SHEEN STYLE · Cabine de Estilo"
+      },
+      {
+        "key": "it",
+        "locale": "it-IT",
+        "title": "SHEEN STYLE · Cabina Moda"
+      },
+      {
+        "key": "nl",
+        "locale": "nl-NL",
+        "title": "SHEEN STYLE · Outfit Studio"
+      },
+      {
+        "key": "sv",
+        "locale": "sv-SE",
+        "title": "SHEEN STYLE · Outfitstudio"
+      },
+      {
+        "key": "id",
+        "locale": "id-ID",
+        "title": "SHEEN STYLE · Studio Padu Padan"
+      },
+      {
+        "key": "he",
+        "locale": "he-IL",
+        "title": "SHEEN STYLE · סטודיו לסטיילינג"
+      },
+      {
+        "key": "ko",
+        "locale": "ko-KR",
+        "title": "SHEEN STYLE · 코디 슬롯 스튜디오"
+      },
+      {
+        "key": "pl",
+        "locale": "pl-PL",
+        "title": "SHEEN STYLE · Studio Stylizacji"
+      },
+      {
+        "key": "vi",
+        "locale": "vi-VN",
+        "title": "SHEEN STYLE · Phòng Phối Đồ"
+      },
+      {
+        "key": "ms",
+        "locale": "ms-MY",
+        "title": "SHEEN STYLE · Studio Gaya"
+      },
+      {
+        "key": "th",
+        "locale": "th-TH",
+        "title": "SHEEN STYLE · สตูดิโอมิกซ์ลุค"
+      },
+      {
+        "key": "hi",
+        "locale": "hi-IN",
+        "title": "SHEEN STYLE · परिधानों का स्टूडियो"
+      },
+      {
+        "key": "fil",
+        "locale": "fil-PH",
+        "title": "SHEEN STYLE · Istudyo ng mga porma"
+      },
+      {
+        "key": "zh-hant",
+        "locale": "zh-TW",
+        "title": "SHEEN STYLE · 穿搭搖搖機"
+      }
+    ],
+    "bag": [
+      "SHEEN STYLE",
+      "SHEEN"
+    ],
+    "tags": [
+      "SHEEN",
+      "SHEEN",
+      "SHEEN",
+      "SHEEN"
+    ],
+    "download": "look33-outfit.png",
+    "sharedHashtag": "#SHEENtrend",
+    "other": [
+      {
+        "entry": "studio.html",
+        "title": "SHEEN STYLE · 运营工作台"
+      },
+      {
+        "entry": "ribbon-atelier/index.html",
+        "title": "丝带序曲 · SHEEN STYLE"
+      },
+      {
+        "entry": "prize-atelier/index.html",
+        "title": "终牌鎏金 · SHEEN STYLE"
+      }
+    ],
+    "errors": []
+  },
+  "artworkSha256": {
+    "pack-models/atelier-bag.gltf.json": "d9bb17f892ecd0b877a5967e6f91a9694f90689791075f8b1727b8e364c30540",
+    "shopping-bag/bag-portrait.jpg": "f453b1d42d5086f90ea3f874a378ebf53ee484c2fbbb9ce4e92d69ad541114cc",
+    "shopping-bag/ribbon-sequence.jpg": "80018e384afdb73f32cce46adc29f298589fbd39320f52b7dd8e62f2f7b411ed",
+    "prizes/grand-prize-silk-card.webp": "d7325b0fead44b88dcf8b308654d187186011209bc48aa78b6bcdd38cfe328d6",
+    "onboarding/bag.webp": "cad6ac081ab15f0f983995ff54ee62e1b0bc9a28d686faf58909527910390610",
+    "onboarding/tags.webp": "069a25fd781d4b38feb3bf8865c2a5ee62f33ce58c92ae8ff4c9c7dc3e0c86c1"
+  },
+  "model": {
+    "reletteredTextures": [
+      "Front",
+      "Back",
+      "Cloth"
+    ],
+    "unchangedNonImageBufferViews": 57
+  },
+  "marketResearchLinksPreserved": 64,
+  "onboarding": {
+    "languages": 22,
+    "devices": 2,
+    "clipsPlayed": 308,
+    "matchingFirstFramePosters": 308,
+    "fallbackPosters": 2,
+    "encodedFormat": "H.264 30 fps",
+    "maxCapturedMotionGapMs": 83.5,
+    "minimumCaptureFps": 72.9,
+    "runtimeErrors": []
+  }
+}

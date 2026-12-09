@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-007",
+  "name": "燕麦籽点透孔便鞋",
+  "en": "Oat Seed Perforated Mules",
+  "description": "燕麦米色搭配三籽点纹，鞋底使用配套撞色。",
+  "description_en": "Clusters of three seed stitches on a oat base with contrasting outsole trim.",
+  "body": "#D0B597",
+  "trim": "#8C6F56",
+  "thread": "#F3DDC7",
+  "color": "米",
+  "shape": "mule",
+  "motif": "seed",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes6",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "SS-TP-007",
+  "name": "岩茶雨点针织衫",
+  "en": "Rock Tea Seed Knit",
+  "description": "暖棕色搭配三籽点纹，收边使用配套撞色。",
+  "description_en": "Clusters of three seed stitches on a brown base with contrasting edge trim.",
+  "body": "#A16B54",
+  "trim": "#7D4E3B",
+  "thread": "#E2B995",
+  "color": "棕",
+  "shape": "sweatshirt",
+  "motif": "seed",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "休闲",
+    "织纹"
+  ],
+  "key": "top6",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png",
+  "placement_mode": "repeat",
+  "material": "细针距棉针织"
+}

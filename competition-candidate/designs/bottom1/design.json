@@ -1,0 +1,24 @@
+{
+  "id": "SS-BT-002",
+  "name": "墨梅陶片荷叶短裤",
+  "en": "Ink Plum Tile Ruffle Shorts",
+  "description": "雾紫色搭配错列陶片方格，收边使用配套撞色。",
+  "description_en": "Staggered tile squares on a violet base with contrasting edge trim.",
+  "body": "#57485F",
+  "trim": "#382F43",
+  "thread": "#BBA8BB",
+  "color": "紫",
+  "shape": "shorts",
+  "motif": "check",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "日常",
+    "织纹"
+  ],
+  "key": "bottom1",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

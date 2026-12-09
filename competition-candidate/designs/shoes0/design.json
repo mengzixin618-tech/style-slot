@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-001",
+  "name": "深苔浪纹穆勒鞋",
+  "en": "Deep Moss Wave Mules",
+  "description": "苔绿色搭配起伏短波，鞋底使用配套撞色。",
+  "description_en": "Short rolling waves on a green base with contrasting outsole trim.",
+  "body": "#415E4F",
+  "trim": "#263B35",
+  "thread": "#8EAA8F",
+  "color": "绿",
+  "shape": "mule",
+  "motif": "wave",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes0",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

@@ -1,0 +1,1416 @@
+{
+  "characters": [
+    {
+      "id": 0,
+      "name": {
+        "zh": "林",
+        "en": "Lin"
+      },
+      "gender": "female",
+      "shape": "slim",
+      "tone": "light",
+      "preview": "look09"
+    },
+    {
+      "id": 1,
+      "name": {
+        "zh": "玛雅",
+        "en": "Maya"
+      },
+      "gender": "female",
+      "shape": "curvy",
+      "tone": "deep",
+      "preview": "look30"
+    },
+    {
+      "id": 2,
+      "name": {
+        "zh": "诺尔",
+        "en": "Noor"
+      },
+      "gender": "female",
+      "shape": "slim",
+      "tone": "medium",
+      "preview": "look31"
+    },
+    {
+      "id": 3,
+      "name": {
+        "zh": "阿尔芭",
+        "en": "Alba"
+      },
+      "gender": "female",
+      "shape": "regular",
+      "tone": "light",
+      "preview": "look08"
+    }
+  ],
+  "products": {
+    "top16": {
+      "id": "SS-TP-017",
+      "sku": "SS-TP-017",
+      "name": "蜜柚微纹针织背心",
+      "en": "Pomelo Stitch Knit Tank",
+      "short_en": "Pomelo Stitch Knit Tank",
+      "slot": "top",
+      "color": "橙",
+      "tags": [
+        "休闲",
+        "织纹"
+      ],
+      "description": "杏橙色搭配成对斜针，收边使用配套撞色。",
+      "description_en": "Paired diagonal stitches on a apricot base with contrasting edge trim.",
+      "design": "top16"
+    },
+    "shoes16": {
+      "id": "SS-SH-017",
+      "sku": "SS-SH-017",
+      "name": "冷瓷微花芭蕾鞋",
+      "en": "Cool Porcelain Petal Ballet Flats",
+      "short_en": "Cool Porcelain Petal Ballet Flats",
+      "slot": "shoes",
+      "color": "蓝",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "蓝色搭配四瓣环纹，鞋底使用配套撞色。",
+      "description_en": "Four-petal rings on a blue base with contrasting outsole trim.",
+      "design": "shoes16"
+    },
+    "acc16": {
+      "id": "SS-AC-017",
+      "sku": "SS-AC-017",
+      "name": "雾柳细花翻边针织帽",
+      "en": "Willow Petal Cuffed Beanie",
+      "short_en": "Willow Petal Cuffed Beanie",
+      "slot": "acc",
+      "color": "绿",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "苔绿色搭配四瓣环纹，收边使用配套撞色。",
+      "description_en": "Four-petal rings on a green base with contrasting edge trim.",
+      "design": "acc16"
+    },
+    "top1": {
+      "id": "SS-TP-002",
+      "sku": "SS-TP-002",
+      "name": "雾葡萄斜针卫衣",
+      "en": "Grape Mist Slant Stitch Sweatshirt",
+      "short_en": "Grape Mist Slant Stitch Sweatshirt",
+      "slot": "top",
+      "color": "紫",
+      "tags": [
+        "休闲",
+        "织纹"
+      ],
+      "description": "雾紫色搭配成对斜针，收边使用配套撞色。",
+      "description_en": "Paired diagonal stitches on a violet base with contrasting edge trim.",
+      "design": "top1"
+    },
+    "top4": {
+      "id": "SS-TP-004",
+      "sku": "SS-TP-004",
+      "name": "深海青户外拉链卫衣",
+      "en": "Deep Sea Outdoor Zip Hoodie",
+      "short_en": "Deep Sea Outdoor Zip Hoodie",
+      "slot": "top",
+      "color": "青",
+      "tags": [
+        "连帽",
+        "棉绒",
+        "撞色",
+        "户外"
+      ],
+      "description": "深海青棉绒衣身与袖子，帽里为雾灰蓝，保留拉链和深青袋口包边。",
+      "description_en": "Solid deep sea teal cotton fleece with mist-gray blue hood lining, a front zip and dark teal pocket binding.",
+      "design": "top4"
+    },
+    "top5": {
+      "id": "SS-TP-005",
+      "sku": "SS-TP-005",
+      "name": "海盐方格短袖",
+      "en": "Sea Salt Grid Tee",
+      "short_en": "Sea Salt Grid Tee",
+      "slot": "top",
+      "color": "蓝",
+      "tags": [
+        "短袖",
+        "刺绣",
+        "休闲"
+      ],
+      "description": "雾蓝短袖搭配深青圆领，穿着者左胸绣有三枚小方格，后背为纯色衣身。",
+      "description_en": "A mist blue short-sleeve tee with a deep teal crew neck and three stitched squares on the wearer's left chest.",
+      "design": "top5"
+    },
+    "top6": {
+      "id": "SS-TP-007",
+      "sku": "SS-TP-007",
+      "name": "岩茶雨点针织衫",
+      "en": "Rock Tea Seed Knit",
+      "short_en": "Rock Tea Seed Knit",
+      "slot": "top",
+      "color": "棕",
+      "tags": [
+        "休闲",
+        "织纹"
+      ],
+      "description": "暖棕色搭配三籽点纹，收边使用配套撞色。",
+      "description_en": "Clusters of three seed stitches on a brown base with contrasting edge trim.",
+      "design": "top6"
+    },
+    "top8": {
+      "id": "SS-TP-009",
+      "sku": "SS-TP-009",
+      "name": "薄荷陶片短袖衬衫",
+      "en": "Mint Tile Button Shirt",
+      "short_en": "Mint Tile Button Shirt",
+      "slot": "top",
+      "color": "绿",
+      "tags": [
+        "休闲",
+        "织纹"
+      ],
+      "description": "苔绿色搭配错列陶片方格，收边使用配套撞色。",
+      "description_en": "Staggered tile squares on a green base with contrasting edge trim.",
+      "design": "top8"
+    },
+    "top9": {
+      "id": "SS-TP-010",
+      "sku": "SS-TP-010",
+      "name": "雪松回弧开衫",
+      "en": "Cedar Arc Cardigan",
+      "short_en": "Cedar Arc Cardigan",
+      "slot": "top",
+      "color": "绿",
+      "tags": [
+        "休闲",
+        "织纹"
+      ],
+      "description": "苔绿色搭配双弧针迹，收边使用配套撞色。",
+      "description_en": "Paired embroidered arcs on a green base with contrasting edge trim.",
+      "design": "top9"
+    },
+    "top10": {
+      "id": "SS-TP-011",
+      "sku": "SS-TP-011",
+      "name": "松脂刻线棒球夹克",
+      "en": "Amber Dash Varsity Jacket",
+      "short_en": "Amber Dash Varsity Jacket",
+      "slot": "top",
+      "color": "橙",
+      "tags": [
+        "休闲",
+        "织纹"
+      ],
+      "description": "杏橙色搭配阶梯短划，收边使用配套撞色。",
+      "description_en": "Stepped dash stitches on a apricot base with contrasting edge trim.",
+      "design": "top10"
+    },
+    "top15": {
+      "id": "SS-TP-016",
+      "sku": "SS-TP-016",
+      "name": "雨沙菱纹开衫",
+      "en": "Rain Sand Lozenge Cardigan",
+      "short_en": "Rain Sand Lozenge Cardigan",
+      "slot": "top",
+      "color": "米",
+      "tags": [
+        "休闲",
+        "织纹"
+      ],
+      "description": "燕麦米色搭配内有一点的细菱格，收边使用配套撞色。",
+      "description_en": "Diamond outlines with a center stitch on a oat base with contrasting edge trim.",
+      "design": "top15"
+    },
+    "bottom1": {
+      "id": "SS-BT-002",
+      "sku": "SS-BT-002",
+      "name": "墨梅陶片荷叶短裤",
+      "en": "Ink Plum Tile Ruffle Shorts",
+      "short_en": "Ink Plum Tile Ruffle Shorts",
+      "slot": "bottom",
+      "color": "紫",
+      "tags": [
+        "日常",
+        "织纹"
+      ],
+      "description": "雾紫色搭配错列陶片方格，收边使用配套撞色。",
+      "description_en": "Staggered tile squares on a violet base with contrasting edge trim.",
+      "design": "bottom1"
+    },
+    "bottom2": {
+      "id": "SS-BT-003",
+      "sku": "SS-BT-003",
+      "name": "雾榛双针微喇长裤",
+      "en": "Hazel Mist Flare Trousers",
+      "short_en": "Hazel Mist Flare Trousers",
+      "slot": "bottom",
+      "color": "棕",
+      "tags": [
+        "日常",
+        "织纹"
+      ],
+      "description": "暖棕色搭配成对斜针，收边使用配套撞色。",
+      "description_en": "Paired diagonal stitches on a brown base with contrasting edge trim.",
+      "design": "bottom2"
+    },
+    "bottom6": {
+      "id": "SS-BT-007",
+      "sku": "SS-BT-007",
+      "name": "海蚀斜点直筒长裤",
+      "en": "Tidepool Dash Straight Trousers",
+      "short_en": "Tidepool Dash Straight Trousers",
+      "slot": "bottom",
+      "color": "蓝",
+      "tags": [
+        "日常",
+        "织纹"
+      ],
+      "description": "蓝色搭配阶梯短划，收边使用配套撞色。",
+      "description_en": "Stepped dash stitches on a blue base with contrasting edge trim.",
+      "design": "bottom6"
+    },
+    "bottom7": {
+      "id": "SS-BT-008",
+      "sku": "SS-BT-008",
+      "name": "炭苔轻浪短裙",
+      "en": "Charcoal Moss Wave Skirt",
+      "short_en": "Charcoal Moss Wave Skirt",
+      "slot": "bottom",
+      "color": "绿",
+      "tags": [
+        "日常",
+        "织纹"
+      ],
+      "description": "苔绿色搭配起伏短波，收边使用配套撞色。",
+      "description_en": "Short rolling waves on a green base with contrasting edge trim.",
+      "design": "bottom7"
+    },
+    "bottom11": {
+      "id": "SS-BT-012",
+      "sku": "SS-BT-012",
+      "name": "粉贝细籽百褶裙裤",
+      "en": "Shell Seed Pleated Skort",
+      "short_en": "Shell Seed Pleated Skort",
+      "slot": "bottom",
+      "color": "粉",
+      "tags": [
+        "日常",
+        "织纹"
+      ],
+      "description": "柔粉色搭配三籽点纹，收边使用配套撞色。",
+      "description_en": "Clusters of three seed stitches on a pink base with contrasting edge trim.",
+      "design": "bottom11"
+    },
+    "bottom12": {
+      "id": "SS-BT-013",
+      "sku": "SS-BT-013",
+      "name": "蓝李花环短裙",
+      "en": "Indigo Plum Petal Skirt",
+      "short_en": "Indigo Plum Petal Skirt",
+      "slot": "bottom",
+      "color": "蓝",
+      "tags": [
+        "日常",
+        "织纹"
+      ],
+      "description": "蓝色搭配四瓣环纹，收边使用配套撞色。",
+      "description_en": "Four-petal rings on a blue base with contrasting edge trim.",
+      "design": "bottom12"
+    },
+    "bottom14": {
+      "id": "SS-BT-015",
+      "sku": "SS-BT-015",
+      "name": "沉松菱针修身长裤",
+      "en": "Deep Pine Lozenge Slim Trousers",
+      "short_en": "Deep Pine Lozenge Slim Trousers",
+      "slot": "bottom",
+      "color": "绿",
+      "tags": [
+        "日常",
+        "织纹"
+      ],
+      "description": "苔绿色搭配内有一点的细菱格，收边使用配套撞色。",
+      "description_en": "Diamond outlines with a center stitch on a green base with contrasting edge trim.",
+      "design": "bottom14"
+    },
+    "bottom15": {
+      "id": "SS-BT-016",
+      "sku": "SS-BT-016",
+      "name": "麦芽侧条运动裙裤",
+      "en": "Malt Side-Stripe Skort",
+      "short_en": "Malt Side-Stripe Skort",
+      "slot": "bottom",
+      "color": "黄",
+      "tags": [
+        "裙裤",
+        "侧条",
+        "运动"
+      ],
+      "description": "麦芽黄运动裙裤，保留腰线和棕色下摆包边，左右侧缝各一道奶油白侧条。",
+      "description_en": "A plain malt-yellow athletic skort with the original waist and brown hem binding, with one cream stripe along each side seam.",
+      "design": "bottom15"
+    },
+    "shoes0": {
+      "id": "SS-SH-001",
+      "sku": "SS-SH-001",
+      "name": "深苔浪纹穆勒鞋",
+      "en": "Deep Moss Wave Mules",
+      "short_en": "Deep Moss Wave Mules",
+      "slot": "shoes",
+      "color": "绿",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "苔绿色搭配起伏短波，鞋底使用配套撞色。",
+      "description_en": "Short rolling waves on a green base with contrasting outsole trim.",
+      "design": "shoes0"
+    },
+    "shoes1": {
+      "id": "SS-SH-002",
+      "sku": "SS-SH-002",
+      "name": "赤茶弧扣厚底鞋",
+      "en": "Red Tea Arc Platform Loafers",
+      "short_en": "Red Tea Arc Platform Loafers",
+      "slot": "shoes",
+      "color": "棕",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "暖棕色搭配双弧针迹，鞋底使用配套撞色。",
+      "description_en": "Paired embroidered arcs on a brown base with contrasting outsole trim.",
+      "design": "shoes1"
+    },
+    "shoes3": {
+      "id": "SS-SH-004",
+      "sku": "SS-SH-004",
+      "name": "石青双线搭带鞋",
+      "en": "Slate Stitch Strap Flats",
+      "short_en": "Slate Stitch Strap Flats",
+      "slot": "shoes",
+      "color": "青",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "青色搭配成对斜针，鞋底使用配套撞色。",
+      "description_en": "Paired diagonal stitches on a teal base with contrasting outsole trim.",
+      "design": "shoes3"
+    },
+    "shoes6": {
+      "id": "SS-SH-007",
+      "sku": "SS-SH-007",
+      "name": "燕麦籽点透孔便鞋",
+      "en": "Oat Seed Perforated Mules",
+      "short_en": "Oat Seed Perforated Mules",
+      "slot": "shoes",
+      "color": "米",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "燕麦米色搭配三籽点纹，鞋底使用配套撞色。",
+      "description_en": "Clusters of three seed stitches on a oat base with contrasting outsole trim.",
+      "design": "shoes6"
+    },
+    "shoes7": {
+      "id": "SS-SH-008",
+      "sku": "SS-SH-008",
+      "name": "雾紫刻线软面鞋",
+      "en": "Lavender Dash Moc Loafers",
+      "short_en": "Lavender Dash Moc Loafers",
+      "slot": "shoes",
+      "color": "紫",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "雾紫色搭配阶梯短划，鞋底使用配套撞色。",
+      "description_en": "Stepped dash stitches on a violet base with contrasting outsole trim.",
+      "design": "shoes7"
+    },
+    "shoes9": {
+      "id": "SS-SH-010",
+      "sku": "SS-SH-010",
+      "name": "乌莓小菱交叉带鞋",
+      "en": "Blackberry Lozenge Cross-Strap Flats",
+      "short_en": "Blackberry Lozenge Cross-Strap Flats",
+      "slot": "shoes",
+      "color": "紫",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "雾紫色搭配内有一点的细菱格，鞋底使用配套撞色。",
+      "description_en": "Diamond outlines with a center stitch on a violet base with contrasting outsole trim.",
+      "design": "shoes9"
+    },
+    "shoes13": {
+      "id": "SS-SH-014",
+      "sku": "SS-SH-014",
+      "name": "麦秆釉色搭扣便鞋",
+      "en": "Straw Glaze Buckle Flats",
+      "short_en": "Straw Glaze Buckle Flats",
+      "slot": "shoes",
+      "color": "黄",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "金麦色搭配错列陶片方格，鞋底使用配套撞色。",
+      "description_en": "Staggered tile squares on a gold base with contrasting outsole trim.",
+      "design": "shoes13"
+    },
+    "shoes15": {
+      "id": "SS-SH-016",
+      "sku": "SS-SH-016",
+      "name": "茶绿叠浪网面鞋",
+      "en": "Tea Green Wave Mesh Flats",
+      "short_en": "Tea Green Wave Mesh Flats",
+      "slot": "shoes",
+      "color": "绿",
+      "tags": [
+        "平底",
+        "日常"
+      ],
+      "description": "苔绿色搭配起伏短波，鞋底使用配套撞色。",
+      "description_en": "Short rolling waves on a green base with contrasting outsole trim.",
+      "design": "shoes15"
+    },
+    "socks0": {
+      "id": "SS-SK-001",
+      "sku": "SS-SK-001",
+      "name": "莓粉纸飞机中筒袜",
+      "en": "Berry Pink Paper Plane Crew Socks",
+      "short_en": "Berry Pink Paper Plane Crew Socks",
+      "slot": "socks",
+      "color": "粉",
+      "tags": [
+        "针织",
+        "刺绣",
+        "休闲"
+      ],
+      "description": "雾粉袜筒绣有交错排列的米白纸飞机，深莓红袜口、袜跟和袜尖，袜底纯色。",
+      "description_en": "Staggered ivory paper planes on mist pink knit, with deep berry cuffs, heels and toes and a solid sole.",
+      "design": "socks0"
+    },
+    "socks3": {
+      "id": "SS-SK-004",
+      "sku": "SS-SK-004",
+      "name": "碧陶跳格中筒袜",
+      "en": "Cedar Tile Crew Socks",
+      "short_en": "Cedar Tile Crew Socks",
+      "slot": "socks",
+      "color": "绿",
+      "tags": [
+        "针织",
+        "织纹"
+      ],
+      "description": "苔绿色搭配错列陶片方格，袜口、袜跟和袜尖使用配套撞色。",
+      "description_en": "Staggered tile squares on a green base with contrasting cuffs, heels and toes.",
+      "design": "socks3"
+    },
+    "socks6": {
+      "id": "SS-SK-007",
+      "sku": "SS-SK-007",
+      "name": "晨蛋细籽中筒袜",
+      "en": "Morning Oat Seed Crew Socks",
+      "short_en": "Morning Oat Seed Crew Socks",
+      "slot": "socks",
+      "color": "米",
+      "tags": [
+        "针织",
+        "织纹"
+      ],
+      "description": "燕麦米色搭配三籽点纹，袜口、袜跟和袜尖使用配套撞色。",
+      "description_en": "Clusters of three seed stitches on a oat base with contrasting cuffs, heels and toes.",
+      "design": "socks6"
+    },
+    "socks7": {
+      "id": "SS-SK-008",
+      "sku": "SS-SK-008",
+      "name": "夜海短划踝袜",
+      "en": "Night Sea Dash Ankle Socks",
+      "short_en": "Night Sea Dash Ankle Socks",
+      "slot": "socks",
+      "color": "蓝",
+      "tags": [
+        "针织",
+        "织纹"
+      ],
+      "description": "蓝色搭配阶梯短划，袜口、袜跟和袜尖使用配套撞色。",
+      "description_en": "Stepped dash stitches on a blue base with contrasting cuffs, heels and toes.",
+      "design": "socks7"
+    },
+    "socks10": {
+      "id": "SS-SK-011",
+      "sku": "SS-SK-011",
+      "name": "桃雾涟漪中筒袜",
+      "en": "Peach Mist Wave Crew Socks",
+      "short_en": "Peach Mist Wave Crew Socks",
+      "slot": "socks",
+      "color": "橙",
+      "tags": [
+        "针织",
+        "织纹"
+      ],
+      "description": "杏橙色搭配起伏短波，袜口、袜跟和袜尖使用配套撞色。",
+      "description_en": "Short rolling waves on a apricot base with contrasting cuffs, heels and toes.",
+      "design": "socks10"
+    },
+    "socks12": {
+      "id": "SS-SK-013",
+      "sku": "SS-SK-013",
+      "name": "月灰回弧中筒袜",
+      "en": "Moon Gray Arc Crew Socks",
+      "short_en": "Moon Gray Arc Crew Socks",
+      "slot": "socks",
+      "color": "灰",
+      "tags": [
+        "针织",
+        "织纹"
+      ],
+      "description": "烟灰色搭配双弧针迹，袜口、袜跟和袜尖使用配套撞色。",
+      "description_en": "Paired embroidered arcs on a gray base with contrasting cuffs, heels and toes.",
+      "design": "socks12"
+    },
+    "socks14": {
+      "id": "SS-SK-015",
+      "sku": "SS-SK-015",
+      "name": "抹茶并线中筒袜",
+      "en": "Matcha Stripe Crew Socks",
+      "short_en": "Matcha Stripe Crew Socks",
+      "slot": "socks",
+      "color": "绿",
+      "tags": [
+        "针织",
+        "织纹"
+      ],
+      "description": "苔绿色搭配横向窄条，袜口、袜跟和袜尖使用配套撞色。",
+      "description_en": "Fine horizontal stripes on a green base with contrasting cuffs, heels and toes.",
+      "design": "socks14"
+    },
+    "socks15": {
+      "id": "SS-SK-016",
+      "sku": "SS-SK-016",
+      "name": "霜莓散花针织袜",
+      "en": "Frostberry Petal Knit Socks",
+      "short_en": "Frostberry Petal Knit Socks",
+      "slot": "socks",
+      "color": "粉",
+      "tags": [
+        "针织",
+        "织纹"
+      ],
+      "description": "柔粉色搭配四瓣环纹，袜口、袜跟和袜尖使用配套撞色。",
+      "description_en": "Four-petal rings on a pink base with contrasting cuffs, heels and toes.",
+      "design": "socks15"
+    },
+    "acc0": {
+      "id": "SS-AC-001",
+      "sku": "SS-AC-001",
+      "name": "黛蓝双划棒球帽",
+      "en": "Indigo Dash Cap",
+      "short_en": "Indigo Dash Cap",
+      "slot": "acc",
+      "color": "蓝",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "蓝色搭配阶梯短划，收边使用配套撞色。",
+      "description_en": "Stepped dash stitches on a blue base with contrasting edge trim.",
+      "design": "acc0"
+    },
+    "acc1": {
+      "id": "SS-AC-002",
+      "sku": "SS-AC-002",
+      "name": "焦杏菱针贝雷帽",
+      "en": "Apricot Lozenge Beret",
+      "short_en": "Apricot Lozenge Beret",
+      "slot": "acc",
+      "color": "橙",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "杏橙色搭配内有一点的细菱格，收边使用配套撞色。",
+      "description_en": "Diamond outlines with a center stitch on a apricot base with contrasting edge trim.",
+      "design": "acc1"
+    },
+    "acc3": {
+      "id": "SS-AC-004",
+      "sku": "SS-AC-004",
+      "name": "雾青双针托特包",
+      "en": "Mist Teal Stitch Tote",
+      "short_en": "Mist Teal Stitch Tote",
+      "slot": "acc",
+      "color": "青",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "青色搭配成对斜针，收边使用配套撞色。",
+      "description_en": "Paired diagonal stitches on a teal base with contrasting edge trim.",
+      "design": "acc3"
+    },
+    "acc4": {
+      "id": "SS-AC-005",
+      "sku": "SS-AC-005",
+      "name": "桂糖弧纹圆柄手提包",
+      "en": "Cinnamon Arc Handbag",
+      "short_en": "Cinnamon Arc Handbag",
+      "slot": "acc",
+      "color": "棕",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "暖棕色搭配双弧针迹，收边使用配套撞色。",
+      "description_en": "Paired embroidered arcs on a brown base with contrasting edge trim.",
+      "design": "acc4"
+    },
+    "acc8": {
+      "id": "SS-AC-009",
+      "sku": "SS-AC-009",
+      "name": "雨湖波纹系带帽",
+      "en": "Rain Lake Wave Tie Hat",
+      "short_en": "Rain Lake Wave Tie Hat",
+      "slot": "acc",
+      "color": "蓝",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "蓝色搭配起伏短波，收边使用配套撞色。",
+      "description_en": "Short rolling waves on a blue base with contrasting edge trim.",
+      "design": "acc8"
+    },
+    "acc9": {
+      "id": "SS-AC-010",
+      "sku": "SS-AC-010",
+      "name": "薄杏籽点斜挎包",
+      "en": "Almond Seed Crossbody",
+      "short_en": "Almond Seed Crossbody",
+      "slot": "acc",
+      "color": "米",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "燕麦米色搭配三籽点纹，收边使用配套撞色。",
+      "description_en": "Clusters of three seed stitches on a oat base with contrasting edge trim.",
+      "design": "acc9"
+    },
+    "acc13": {
+      "id": "SS-AC-014",
+      "sku": "SS-AC-014",
+      "name": "榛墨叠线报童帽",
+      "en": "Hazel Ink Stripe Cap",
+      "short_en": "Hazel Ink Stripe Cap",
+      "slot": "acc",
+      "color": "棕",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "暖棕色搭配横向窄条，收边使用配套撞色。",
+      "description_en": "Fine horizontal stripes on a brown base with contrasting edge trim.",
+      "design": "acc13"
+    },
+    "acc15": {
+      "id": "SS-AC-016",
+      "sku": "SS-AC-016",
+      "name": "杏紫陶片小方包",
+      "en": "Apricot Plum Tile Mini Bag",
+      "short_en": "Apricot Plum Tile Mini Bag",
+      "slot": "acc",
+      "color": "紫",
+      "tags": [
+        "配饰",
+        "日常"
+      ],
+      "description": "雾紫色搭配错列陶片方格，收边使用配套撞色。",
+      "description_en": "Staggered tile squares on a violet base with contrasting edge trim.",
+      "design": "acc15"
+    },
+    "dress2": {
+      "id": "SS-DR-003",
+      "sku": "SS-DR-003",
+      "name": "雾蓝峡谷长袖裙",
+      "en": "Blue Canyon Long-Sleeve Dress",
+      "short_en": "Blue Canyon Long-Sleeve Dress",
+      "slot": "dress",
+      "color": "蓝",
+      "tags": [
+        "连衣裙",
+        "织纹"
+      ],
+      "description": "蓝色搭配双弧针迹，收边使用配套撞色。",
+      "description_en": "Paired embroidered arcs on a blue base with contrasting edge trim.",
+      "design": "dress2"
+    },
+    "dress4": {
+      "id": "SS-DR-005",
+      "sku": "SS-DR-005",
+      "name": "岛礁层线针织裙",
+      "en": "Reef Stripe Knit Dress",
+      "short_en": "Reef Stripe Knit Dress",
+      "slot": "dress",
+      "color": "青",
+      "tags": [
+        "连衣裙",
+        "织纹"
+      ],
+      "description": "青色搭配横向窄条，收边使用配套撞色。",
+      "description_en": "Fine horizontal stripes on a teal base with contrasting edge trim.",
+      "design": "dress4"
+    },
+    "dress11": {
+      "id": "SS-DR-012",
+      "sku": "SS-DR-012",
+      "name": "杏绒微花露肩裙",
+      "en": "Apricot Petal Off-Shoulder Dress",
+      "short_en": "Apricot Petal Off-Shoulder Dress",
+      "slot": "dress",
+      "color": "橙",
+      "tags": [
+        "连衣裙",
+        "织纹"
+      ],
+      "description": "杏橙色搭配四瓣环纹，收边使用配套撞色。",
+      "description_en": "Four-petal rings on a apricot base with contrasting edge trim.",
+      "design": "dress11"
+    },
+    "dress13": {
+      "id": "SS-DR-014",
+      "sku": "SS-DR-014",
+      "name": "夜果菱纹长袖裙",
+      "en": "Night Berry Lozenge Dress",
+      "short_en": "Night Berry Lozenge Dress",
+      "slot": "dress",
+      "color": "紫",
+      "tags": [
+        "连衣裙",
+        "织纹"
+      ],
+      "description": "雾紫色搭配内有一点的细菱格，收边使用配套撞色。",
+      "description_en": "Diamond outlines with a center stitch on a violet base with contrasting edge trim.",
+      "design": "dress13"
+    }
+  },
+  "looks": [
+    {
+      "id": "look01",
+      "items": [
+        "top15",
+        "bottom7",
+        "shoes0",
+        "socks10",
+        "acc0"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look02",
+      "items": [
+        "top6",
+        "bottom11",
+        "shoes13",
+        "socks12",
+        "acc9"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look03",
+      "items": [
+        "top5",
+        "bottom15",
+        "shoes7",
+        "socks15",
+        "acc1"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look04",
+      "items": [
+        "top8",
+        "bottom6",
+        "shoes15",
+        "socks7",
+        "acc8"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look05",
+      "items": [
+        "top9",
+        "bottom1",
+        "shoes1",
+        "socks3",
+        "acc3"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look06",
+      "items": [
+        "top4",
+        "bottom12",
+        "shoes9",
+        "socks6",
+        "acc13"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look07",
+      "items": [
+        "top1",
+        "bottom2",
+        "shoes6",
+        "socks14",
+        "acc15"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look08",
+      "items": [
+        "top10",
+        "bottom14",
+        "shoes3",
+        "socks0",
+        "acc4"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look09",
+      "items": [
+        "top15",
+        "bottom6",
+        "shoes3",
+        "socks10",
+        "acc4"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look10",
+      "items": [
+        "top8",
+        "bottom11",
+        "shoes1",
+        "socks7",
+        "acc1"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look11",
+      "items": [
+        "top1",
+        "bottom2",
+        "shoes15",
+        "socks14",
+        "acc3"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look12",
+      "items": [
+        "top9",
+        "bottom14",
+        "shoes6",
+        "socks12",
+        "acc9"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look13",
+      "items": [
+        "top4",
+        "bottom1",
+        "shoes9",
+        "socks0",
+        "acc8"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look14",
+      "items": [
+        "top6",
+        "bottom7",
+        "shoes7",
+        "socks15",
+        "acc0"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look15",
+      "items": [
+        "top10",
+        "bottom12",
+        "shoes13",
+        "socks6",
+        "acc13"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look16",
+      "items": [
+        "top5",
+        "bottom15",
+        "shoes0",
+        "socks3",
+        "acc15"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look17",
+      "items": [
+        "top1",
+        "bottom7",
+        "shoes1",
+        "socks12",
+        "acc13"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look18",
+      "items": [
+        "top15",
+        "bottom12",
+        "shoes15",
+        "socks15",
+        "acc15"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look19",
+      "items": [
+        "top8",
+        "bottom2",
+        "shoes0",
+        "socks6",
+        "acc1"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look20",
+      "items": [
+        "top6",
+        "bottom14",
+        "shoes7",
+        "socks10",
+        "acc4"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look21",
+      "items": [
+        "top4",
+        "bottom1",
+        "shoes9",
+        "socks3",
+        "acc0"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look22",
+      "items": [
+        "top5",
+        "bottom15",
+        "shoes13",
+        "socks7",
+        "acc3"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look23",
+      "items": [
+        "top10",
+        "bottom11",
+        "shoes3",
+        "socks14",
+        "acc8"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look24",
+      "items": [
+        "top9",
+        "bottom6",
+        "shoes6",
+        "socks0",
+        "acc9"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look25",
+      "items": [
+        "top6",
+        "bottom2",
+        "shoes9",
+        "socks15",
+        "acc13"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look26",
+      "items": [
+        "top5",
+        "bottom11",
+        "shoes13",
+        "socks6",
+        "acc9"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look27",
+      "items": [
+        "top8",
+        "bottom14",
+        "shoes1",
+        "socks12",
+        "acc1"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look28",
+      "items": [
+        "top1",
+        "bottom7",
+        "shoes7",
+        "socks14",
+        "acc0"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look29",
+      "items": [
+        "top15",
+        "bottom6",
+        "shoes3",
+        "socks7",
+        "acc3"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look30",
+      "items": [
+        "top10",
+        "bottom12",
+        "shoes15",
+        "socks3",
+        "acc4"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look31",
+      "items": [
+        "top4",
+        "bottom1",
+        "shoes6",
+        "socks10",
+        "acc15"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look32",
+      "items": [
+        "top9",
+        "bottom15",
+        "shoes0",
+        "socks0",
+        "acc8"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look33",
+      "items": [
+        "dress11",
+        "shoes15",
+        "socks6",
+        "acc9"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "雾紫时分",
+        "en": "Soft lilac"
+      }
+    },
+    {
+      "id": "look34",
+      "items": [
+        "dress4",
+        "shoes6",
+        "socks15",
+        "acc1"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "红白节拍",
+        "en": "Red stripe rhythm"
+      }
+    },
+    {
+      "id": "look35",
+      "items": [
+        "dress2",
+        "shoes7",
+        "socks7",
+        "acc8"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "森林散步",
+        "en": "Forest walk"
+      }
+    },
+    {
+      "id": "look36",
+      "items": [
+        "dress13",
+        "shoes3",
+        "socks0",
+        "acc15"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "酒红序曲",
+        "en": "Burgundy overture"
+      }
+    },
+    {
+      "id": "look41",
+      "items": [
+        "top16",
+        "bottom2",
+        "shoes16",
+        "socks14",
+        "acc16"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "午后撞色",
+        "en": "Afternoon in colour"
+      }
+    },
+    {
+      "id": "look37",
+      "items": [
+        "dress11",
+        "shoes9",
+        "socks3",
+        "acc13"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "雾紫时分",
+        "en": "Soft lilac"
+      }
+    },
+    {
+      "id": "look38",
+      "items": [
+        "dress4",
+        "shoes13",
+        "socks12",
+        "acc4"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "红白节拍",
+        "en": "Red stripe rhythm"
+      }
+    },
+    {
+      "id": "look39",
+      "items": [
+        "dress2",
+        "shoes0",
+        "socks14",
+        "acc3"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "森林散步",
+        "en": "Forest walk"
+      }
+    },
+    {
+      "id": "look40",
+      "items": [
+        "dress13",
+        "shoes1",
+        "socks10",
+        "acc0"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "酒红序曲",
+        "en": "Burgundy overture"
+      }
+    }
+  ]
+}

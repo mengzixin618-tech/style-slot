@@ -1,0 +1,1087 @@
+{
+  "top4": {
+    "batch": 1,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "990a1ab093e28f9778033bd8632f421d294b9f7eb48823712c214789b09199fa",
+    "layerHashes": {
+      "public/assets/items/top4-30625d35eda58880.png": "ff72cc0f8ce160d1cb6600750a38c9b1e657f1b3d57f5dda904445f673bdcc43",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top4-coverage-090.webp": "64f727f075868623eac6b1494918286ffddc91eb1ac67342f7b217f68ad50f02",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top4-coverage-180.webp": "e56992589eedec54ca521d89e77f99ae8ed0b261a4cce2010adfbdd82251ab19",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top4-coverage-270.webp": "d9b93ce900730d468201a8a4fdf6dd66932f103b3c47aee5d64046473779a4cd"
+    },
+    "evidence": "material-browser/top4-four-views-game.png",
+    "pairedWith": "bottom2",
+    "issues": [
+      "侧背罩层局部原始半透明仍可透出底色，正面领边处保留原有发丝遮挡。"
+    ]
+  },
+  "top5": {
+    "batch": 1,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "707d3db40fcf3864577c98b9ab02059b42ec67a8a209e902ca06220189baafb9",
+    "layerHashes": {
+      "public/assets/items/top5-studio-front.png": "7d8ec0200785a83600dcbc878a8f02a4519ea829e6783b0559812f8a21808fca",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-090.webp": "5f6e6bc8a43886e7e40df6073393edb4edf944ea3c04f630bb702d16dc07c4a3",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-180.webp": "6f4088d4c94835a36d5afc9fe232a2f7c2de9b70cfb56ab3326aee0f36bd0322",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top5-matte-270.webp": "931968efe9b6a1f8e5bbedeff77d5553484593fb9ffcd496cc89252bc4531136"
+    },
+    "evidence": "material-browser/top5-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "top6": {
+    "batch": 1,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "b3585bb09b8d99889a0baf3cf44caf1029b72b36cdf12c234376d9f3fad43d21",
+    "layerHashes": {
+      "public/assets/items/top6-ce0503453f1955a5.png": "f3378dc57f7714413f9854ad07f54ce3b8661c82f31338ff817a37c89df3c8e9",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top6-under-top15-090.webp": "a347048e49a11881df0768009998a58da487d4bf238c7a2a8a8f09d490e25dc2",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top6-under-top15-180.webp": "c7129a0fa4a1c8531789cedd4c4307492d35b388bed7e88925ac1ff46f1a0532",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top6-under-top15-270.webp": "b1bc97c7d27fc8aef817ee403f6aa067c13fc30a9df842fcfbde90cdaecc1fce",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top6-090.webp": "4a5911d8f5d9a22d8b03826c3a28571c7b0c287a6ebcb4a1b28eee80ee313e7e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top6-180.webp": "1898330cf77e9a12b3af5b2c42f0f68d82022f8f7f70ab5e1e91fb94f3ff5f87",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top6-270.webp": "2cb2d54f8d31c8a53993ea3c4e739f2629c8f149a87da57b772aff9f33daf57e"
+    },
+    "evidence": "material-browser/top6-four-views-game.png",
+    "pairedWith": "top15",
+    "issues": [
+      "背面原领口台阶和下摆系带轮廓沿用。"
+    ]
+  },
+  "bottom15": {
+    "batch": 1,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "56320204f6f7ac8765b40503a70dce6b1b14b3526fbf351838a651ce6e9a905f",
+    "layerHashes": {
+      "public/assets/items/bottom15-772649eaea08915a.png": "00eb05e0aba7b8759de27959e79feb9de401d4ad7e5d0544bef50eca8ea6d6af",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom15-090.webp": "572fad81cc09550c54c6d0f81163c99300170752e67d30f8842a8bab2d961475",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom15-180.webp": "a4547051cb5d052b5be24d306627daed731fc5b0e379ef63f1cc10b4d10f417f",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom15-270.webp": "5dfb8a86f8a0e2a83201531fa64711e301dcda429045aa143fc5a9aea5058790"
+    },
+    "evidence": "material-browser/bottom15-four-views-game.png",
+    "pairedWith": "top5",
+    "issues": [
+      "90° 原裙侧轮廓台阶仍可见。"
+    ]
+  },
+  "socks0": {
+    "batch": 1,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "51310f72801199675b19c33b6aa8c698fac1e777e1545881f81554901bf186bd",
+    "layerHashes": {
+      "public/assets/items/socks0-f999b87e878d9266.png": "4f9f045a193d6fbb0cbd6c6d3e5c3bd6fa8259748d9aae84946b8af1cbcf19a2",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks0-090.webp": "901275110cecc2eb6bb96987343747b8a778db15169a9cb327222def645d78e1",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks0-180.webp": "4bc04908d10b8e3c96485cbb457b5a158fae975b5956e8b1a3e0d1c021b99401",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks0-270.webp": "d25f8ab4f1c129887dd1816d20cb2a39d71844b9dd8ac150b64c8dba615e0b5f"
+    },
+    "evidence": "material-browser/socks0-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": [
+      "侧背面袜口保留原图层薄边。"
+    ]
+  },
+  "top16": {
+    "batch": 2,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "98efc831b2e88d93586c711e7d73fb2f962a3d1c553748895723cdaff4e70bb8",
+    "layerHashes": {
+      "public/assets/items/top16-c6da72d916a5470e.png": "d18352934600e7198276a206eab132e3c3fa41bb208d523202f3886c8205f734",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top16-090.webp": "d2558ffc75d40b1c5b5adf336857ae888f33e54b0865a5967cfe9d8bf03e6c0a",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top16-180.webp": "db60f18c460b8b6c5d55f7cc8247ed2cd3225318416c84d548c0e6a9d18fded0",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top16-270.webp": "d41e754f10af0d64a2df5f1cb302079394337b112e18e50422609a95ce77e9b0"
+    },
+    "evidence": "material-browser/top16-four-views-game.png",
+    "pairedWith": "bottom15",
+    "issues": [
+      "侧面原肩带局部保留浅色遮挡边。"
+    ]
+  },
+  "top1": {
+    "batch": 2,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "6a86b670974728477b64232ef23f90bc358cddd1738cfbc5994ec3dab7eddc4c",
+    "layerHashes": {
+      "public/assets/items/top1-29c667d1b91129b5.png": "023e5e03b08bc987bc60d5d824e95862464210a7a1513b663c21cf0a2c52d010",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top1-coverage-090.webp": "6f05f30274b861144eb559e738a4a5620ce1892cedd0358573fc4cac9b59f1a4",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top1-coverage-270.webp": "634b716f7c71362828aa4eb35977a6a85fa1e287f54f93f28b4b5c1e32fbaf98",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top1-coverage-180.webp": "5e3f8492ecef22259310ea384b2ed635a0a8fe4bf5ba0d8e2bbd8e104a661474"
+    },
+    "evidence": "material-browser/top1-four-views-game.png",
+    "pairedWith": "bottom7",
+    "issues": []
+  },
+  "top8": {
+    "batch": 2,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "8cda970a4f8c658f31b91936ba6d95cff8d69c9a32e8822efcc2807a7b6ddbb7",
+    "layerHashes": {
+      "public/assets/items/top8-883701884c03c5df.png": "2e23a424180f7acf81188041fb8a58388d5ba90a58f8271f26d9f3f451b8672c",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-contour-180.webp": "33889a77653d07e5dd9f18ed8c2f152000a5ab64bacf85ed1dda0d889e956eb8",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-arm-090.webp": "060a496e432284da23bfdc2c8351d794138d7be2ac59cbde77c04b6b2a4f9b92",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-arm-270.webp": "4edd482b8c23b0276bde4e27a2274a6554b098499139a3e042b37f869cb296df"
+    },
+    "evidence": "material-browser/top8-four-views-game.png",
+    "pairedWith": "bottom2",
+    "issues": [
+      "背面腋下及左侧下摆的原透明缺口仍可见。"
+    ]
+  },
+  "top9": {
+    "batch": 2,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "6946e86dbed283daf472b400b454d53557611bda50d89c4346543445586bf28b",
+    "layerHashes": {
+      "public/assets/items/top9-36deb85998ff83ea.png": "a3736fe3fe2d73cec9d03be97e06b90749e2e6a385ee758edd2ad4d1f9912abe",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top9-edge-090.webp": "4c971a9ee12039007290c14abbcd33930bb27f731ca5e55f7f4161fa403f5a67",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top9-fit-180.webp": "7e1f5a6c2e9eda98d123007fdf2464b1f2f7e0b5801d616f0275585f32969f44",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top9-edge-270.webp": "01d8921e21652b97e56af2c77dabcd2c551ce780d82e28cccb5388d4738d7561"
+    },
+    "evidence": "material-browser/top9-four-views-game.png",
+    "pairedWith": "top5",
+    "issues": [
+      "背面袖内侧原透明缺口仍可见。"
+    ]
+  },
+  "top10": {
+    "batch": 2,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "2d20904645db30519fb90725949b1ef201fcd65f9c3e5d4b2ea7c18d7155d2b7",
+    "layerHashes": {
+      "public/assets/items/top10-f86d7ef8e33f0057.png": "868f53c467858b5601174b20aa4d612207c6d4fad100d6b6e8d683cb51c24c9e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top10-matte-090.webp": "0a8c951455dc6c01ea033b25dbe40d743530489a354be2d1470afb6c59cd30fb",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top10-matte-180.webp": "12c253ad37e36337ebcf2fa97a96b11f45f54fa54adc8004a6f2028c88464478",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top10-matte-270.webp": "cf55ae24a46f6c413115f0c47bf2583561df50ab1b922560537333255e0a91b6"
+    },
+    "evidence": "material-browser/top10-four-views-game.png",
+    "pairedWith": "bottom15",
+    "issues": [
+      "原侧面下摆与袖口透明边有轻微台阶。"
+    ]
+  },
+  "socks3": {
+    "batch": 3,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "c7955a657c57f0aca40df097ca4342b648a8e4eb99b8791ce8ffec3218b63696",
+    "layerHashes": {
+      "public/assets/items/socks3-43e8bded5e4a0093.png": "a7c685cda951a763d6fead8c032ddef9b9346f70622b074af79052cf96f25d04",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks3-090.webp": "0dfe96f07c048a139fe1d8ab492845684355fc4faf02f77bdbc5ded7cbd65ec5",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks3-180.webp": "4bbd8048828c0d7dd67d6d2db80d85d5fe7671f69c4476be2c02fca1eae0c5ed",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks3-270.webp": "9554ded3f1fb31409eb4d57666b83a84a995dede9843e61945b54d3579a4691a"
+    },
+    "evidence": "material-browser/socks3-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": []
+  },
+  "socks6": {
+    "batch": 3,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "9e3a5e773830b4482744bdd44a3e18680d6da66400766632a7b5e03303188edf",
+    "layerHashes": {
+      "public/assets/items/socks6-ba836fbb854774db.png": "665801e4d8c9666a4f91191019de536ba138d2677054ef59a044683f4f832123",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks6-090.webp": "d4b4a8dbe5e54536bdec04e2d1852b614e14b957c3af657e6cebbdcacc514fc7",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks6-180.webp": "a1175d83f2cb97b4b39aea455bb123da5ff732519eb028260401a9585b6be0e6",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks6-270.webp": "abafe1bc633cae407cd8f044dd2e18ff9a365831e4e51594099ecf1eeec29eaf"
+    },
+    "evidence": "material-browser/socks6-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": []
+  },
+  "socks7": {
+    "batch": 3,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "50253307322a5873888d68ebcc617925300167ad1ad5ad7383a42e5b3ef7b87f",
+    "layerHashes": {
+      "public/assets/items/socks7-80ea9abd6094f2ad.png": "732fc5194dd097afb5079744737e6e2b0234ff559fdfc642539c17193aad90ec",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks7-090.webp": "3555051c095aa25d230e8533960b7d5d8aa396db2e67196e64a2600cb0cf0723",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks7-180.webp": "2b13b9cf40df4b759cac17ccfbf5202f3fdc88a497a4034464ba25022cee0e4c",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks7-270.webp": "aec8b9cfdf8e29df66d24e69f43199a15f62e03faa80a91f9606ce5fd3fd302c"
+    },
+    "evidence": "material-browser/socks7-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": []
+  },
+  "socks10": {
+    "batch": 3,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "404a6b8db606f54b9b8f74980e96e1def50a34c21a79a0f1dc4ed31d3938af3b",
+    "layerHashes": {
+      "public/assets/items/socks10-f27907830167a2ba.png": "e638e1e9ece2105c5cd2fd9ad0c317f020fdc1db2223a5666952584bd2a4ffdf",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks10-090.webp": "a8221795072374ff529b62e0562063c606221176b4ea0ac82b024c517bdcf422",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks10-180.webp": "c9416c3340f459de2f2e651a69b813bd845ba10e05c261692a66e4a7e663cd6c",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks10-270.webp": "44245bfa305318335b182d19738b03890d369d8c9e00ec41711bbf27d7a627cc"
+    },
+    "evidence": "material-browser/socks10-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": []
+  },
+  "socks12": {
+    "batch": 3,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "5f38f2be5dc7079c2eacb8ff8db7956056b989e9c0dde2a2821dfbc8b7572b8d",
+    "layerHashes": {
+      "public/assets/items/socks12-cf6c0004bfac7f3e.png": "728ac1f50ad5e54c699b7c5174a69c63906b1db7e3d25650d2a28011255d6166",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks12-090.webp": "e6fe769bd9547bb9e7b777236d42e2b252ad9d42601b0035aca758c7589786d0",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks12-180.webp": "5e70c47f40967ee92bb937b66be7725da72ad69f1db5dd064a5ed1125060f1b6",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks12-270.webp": "74d56f777e9785793c365094d88bc4e33a20260bbf9408832ef94f2e24c8d5fd"
+    },
+    "evidence": "material-browser/socks12-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": []
+  },
+  "socks14": {
+    "batch": 3,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "92c4dc7ac134535a967996653d169c962c5e03e031cfd2cb6ab0006518e6119c",
+    "layerHashes": {
+      "public/assets/items/socks14-25ef48fa57d5c087.png": "057ee7f723c4081a2bbde26a4ff866a291b2967966b34b587c1e17a6657a50f3",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks14-090.webp": "f547b5a0342f770479b410d92236c598e7967d9988907c36c52167985fccffb8",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks14-180.webp": "ddeeea54e6c3823a6f03e20ddde3239e1bfa03dadfacbe8c94cb9b91d0cde696",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks14-270.webp": "b721ef8db81423f686caf70cf4d29bfbcd7d099c1d123005f2ff54bc0f33ca7f"
+    },
+    "evidence": "material-browser/socks14-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": []
+  },
+  "socks15": {
+    "batch": 3,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "5bf837940bf07a7e2782d290599ae03793b987eff767acd48080e3e5481c1707",
+    "layerHashes": {
+      "public/assets/items/socks15-03256aa5868712bc.png": "5ced0be3faa8c2f69d19c22de02ac261631b3be454fdb99bb851f384ee61f92f",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-090.webp": "3c8f1ca0fd69b48bba497debcddae1385d9db89dd97a8aab30ba4d41d7b1291b",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-180.webp": "c920a1db302ae1e9894e7a5c889c09600834733923f9fa6e764cf67006b289b8",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/socks15-270.webp": "ca20c7105651e1c6b46bbe1e5043fee263a03a6265743cbe14a097615f4b7dc8"
+    },
+    "evidence": "material-browser/socks15-four-views-game.png",
+    "pairedWith": "shoes9",
+    "issues": []
+  },
+  "top15": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "410644ddcf1b5a1a54b0f2311cb9dfaa8cba6e8586e996b71e358939b3594afe",
+    "layerHashes": {
+      "public/assets/items/top15-bdf118ab32bd3b61.png": "db576d81e6becb461e45d14206ee17b53d9cb6cbac9e28d6844ee70d21087b4c",
+      "frontend/assets/ai-wardrobe/turntable-hd/top-045.webp": "7e694477ea631b5a47da5cdb99a1246be4f3f5a8d105de19f329306c8624e9af",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top15-matte-090.webp": "70511a12e210c4c3548b89bd030ac17951e91b2e08d8e3f28caf800ea28c9b14",
+      "frontend/assets/ai-wardrobe/turntable-hd/top-135.webp": "b70bafefe9230da877c0e2f2013e926a911754d8101d8757e933ca2d9fef00bd",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top15-matte-180.webp": "e48d3c8c7226130ec32e43fba1b51b254d6a6964a3dd12234b53775eeb43416f",
+      "frontend/assets/ai-wardrobe/turntable-hd/top-225.webp": "df3817e0dc93e816621a0d850a9715de24d8ce80051d003cb008556266712017",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top15-matte-270.webp": "ef4e2410e2a395511f82da4bedb0597e0fa1baec287790504274083fcb3e250f",
+      "frontend/assets/ai-wardrobe/turntable-hd/top-315.webp": "4233dc32f0432cbadcb611f2cc133b47232a2c8a1957927b7aa4cac655c13245"
+    },
+    "evidence": "material-browser/top15-eight-views-game.png",
+    "pairedWith": "bottom7",
+    "issues": [
+      "斜向袖边沿用原透明轮廓。"
+    ]
+  },
+  "bottom1": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "8f997d8988d63302d56a556cc4ee9ae018e78c761bab48e8ef19a9fd1d606641",
+    "layerHashes": {
+      "public/assets/items/bottom1-09250542c082011d.png": "312ae1e38fccdb14bca587e63100a7a33dc11a95296d8d27daec10de9807e630",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom1-090.webp": "4ca131334e3a81ee7e59a0b22e04be87ff6aa6d72a42fc5d23d2f1a5b6c3614e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom1-180.webp": "795d27dc24d2bdb5b193ecb2085a4af2f25476c24e296f658aa976e5a6d17e73",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom1-270.webp": "e8c288e512e7906bdf9921a87f245d5052cc408dfbe60e2a748a3056e409637f"
+    },
+    "evidence": "material-browser/bottom1-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "bottom2": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "2ff7aa2e9c63057b20b5024db8bdca1113b3d40fcca37bb8e1854840cebfb2c2",
+    "layerHashes": {
+      "public/assets/items/bottom2-a548134b5c4bf3a6.png": "9b25ca1ffe85dbbc947763164e04fe9a6dd0c84bc0f45d3eee4111e35e584965",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom2-edge-090.webp": "15b7d1b6f530985abd7031e36719ed58f68203f9b8544391ea59f69e2c486063",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom2-edge-180.webp": "c3d76b93d14255a3bbda598fcffa20942958db422f2094f73b84333ee6c4587c",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom2-edge-270.webp": "8ddcf8656f45e5057147df879a55f6216c065ebeed70e7f51ee3ce5b05607e0b"
+    },
+    "evidence": "material-browser/bottom2-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "bottom6": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "45a7d2fb4da760a7625e0844dd845b4b8a8286f66b2e04cdc300a2dcccc7013d",
+    "layerHashes": {
+      "public/assets/items/bottom6-37179756ff425f6f.png": "801689a95d07b8fe3e61b3ec73b3f3bdf33ed398cce5e7c024af4a4bb73a2887",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom6-090.webp": "9e0b0f23a5846f4f5428be8fb6c2ef48b27e5266b9f15f2239c5db2f6f777a41",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom6-180.webp": "0d4454467bdff5306ecbe7e2b3b65b8f1bfa9a5d4585b5290ed4579aafda3f0f",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom6-270.webp": "7abb986599c8f744e3d36936701fa8c2e6b523b22fe716d02a575fd865f59ac2"
+    },
+    "evidence": "material-browser/bottom6-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "bottom7": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "476554f8ba6e248abcccb4609fc96c6ddac1719aa5eb00c844a3e66d9e1886d8",
+    "layerHashes": {
+      "public/assets/items/bottom7-6715cea39a089852.png": "b1d74e873bc8e785baf50b7877116e07ee26c32773ec9f225ad4fe96bc108a96",
+      "frontend/assets/ai-wardrobe/turntable-hd/skirt-045.webp": "c90c093bb8c26c4729e1ede8204adbfb80146ec60694ccb98ef5746f288a24eb",
+      "frontend/assets/ai-wardrobe/turntable-hd/skirt-090.webp": "fe2c670ba1fc6902d766ca0a48f62d552c577e1b06fbeb55596b59b1a5e3d072",
+      "frontend/assets/ai-wardrobe/turntable-hd/skirt-135.webp": "e90edf818bee537472002cb82a7be3af3466869406918eaa35f30ac341414590",
+      "frontend/assets/ai-wardrobe/turntable-hd/skirt-180.webp": "93620df508693dbffbb4ca45b434c5927b40de3512a312931db4e8230fd94fe3",
+      "frontend/assets/ai-wardrobe/turntable-hd/skirt-225.webp": "ab0ec26efcf600cd142934ebd898785acdc7e41b1b73003d1d4cb4ceba773cfa",
+      "frontend/assets/ai-wardrobe/turntable-hd/skirt-270.webp": "200dc83473fdb3309e3e92d3cc41bc5ed8bfc5409685486b0aa67bdf6958b48a",
+      "frontend/assets/ai-wardrobe/turntable-hd/skirt-315.webp": "86662b942cb0e5b5f8241ce306f160843d59832366cf8d8013a41f3e8365a988"
+    },
+    "evidence": "material-browser/bottom7-eight-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "bottom11": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "34985797a29fa1ddc4ccb37209991f3d8b4544628bd93daee377e1e1e7853db1",
+    "layerHashes": {
+      "public/assets/items/bottom11-60665ab9af0a24a8.png": "ac0e5bbb74388f6be3f531ec303ee7238ecfdc1858b7245ab9448de7170bd56e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom11-180.webp": "fce085d53c57e2dedea8823b51dfbb067200eb85de3592d70c80a8bf2e0be1f9",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom11-edge-090.webp": "ca259a59ab8facc8819c186cb06948092621f3297a0a4cc5c3064642f77a88ee",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom11-edge-270.webp": "aef2c88d1b9b02f5766e218a29bae90ccc4f6f37d6eadcfe7a20dce60935d11e"
+    },
+    "evidence": "material-browser/bottom11-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "bottom12": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "c64cf7b86df6def3462a72610b09f7eea52a3fe320006b4d37a47b84e8377477",
+    "layerHashes": {
+      "public/assets/items/bottom12-56051aff0bec5007.png": "a65c0adc574529da03750008e5088256fc39e4140a90047718249ad544f3bcd1",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom12-contour-090.webp": "94f7fa63cc3c89cf0f98eb8524b5d41d1fe84359c2d677d42502f98ca4ba8ac1",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom12-contour-180.webp": "88e230cecad083daae9be631458ba0b7d7788cd66fc380bb4003cb6ed525a260",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom12-contour-270.webp": "b321e807eb1c37773c9d10469de61ffdfdae326ee4bc817dbe4a1c67a4ca7dee"
+    },
+    "evidence": "material-browser/bottom12-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "bottom14": {
+    "batch": 4,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "527582c19b65a7338736311ef41803d2fa6607d92657beffa289c07bdc156468",
+    "layerHashes": {
+      "public/assets/items/bottom14-7951a3a387698ac7.png": "3dddbfa9aa368102c6b05f473d152a45ef9571e2eef1745d3ca8518ca03ba16f",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom14-contour-090.webp": "b15e6e283f6af30f90e74dad973c34f411cf7335e016f3ab50c46bacbaf07285",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom14-contour-180.webp": "43f1be9c03d6bea20a68385262eba7ef766c2438af7f25786ff7ad0f373e66da",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/bottom14-contour-270.webp": "62d9c77189a18edceaa414889b670876268aeaccd46506866c3c57fcb1d2bb80"
+    },
+    "evidence": "material-browser/bottom14-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "dress2": {
+    "batch": 5,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "8eeb632708b0c74f2c1980e816a840a39d9a0a1fa17011f8a4dda8358d28163a",
+    "layerHashes": {
+      "public/assets/items/dress2-f8888c3727301d0c.png": "ac3430b0d3b8b63666f1ff8c7d2ca87dcfb3030a4d53057cb0685c8202f8b617",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress2-edge-090.webp": "c2d400e877f8ff6643c3039dffca1f22d404f33face11bf557206620a1e1311a",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress2-180.webp": "7d82f10fbcf4eb87bc3ea12a02fd33229be4442f1b9576ca5d543bda05402323",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress2-edge-270.webp": "52b93124aaabc1e142449662c85532ca6abfac1bd32efb55227b88c52ae4c1a8"
+    },
+    "evidence": "material-browser/dress2-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "dress4": {
+    "batch": 5,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "8e34eb8bfd1c7389e01305fd9f506b2cdd1a358d549972cdae418d8f55368109",
+    "layerHashes": {
+      "public/assets/items/dress4-effaf9fdaf30f2aa.png": "05d87078fa10cac3c02e6a3ea6ef2bf17fff0d937c5b37f4dff31dcbc5622a8f",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress4-under-top15-090.webp": "035415d8c4ddc27e7642f2aeff60a705cd5c29f4b5c4b9869660b0770c92f29b",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress4-under-top15-fit-180.webp": "98d57b46c2317405825d4648be7cd146bd0ca99acb28c4971d5441ac5b3e9358",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress4-under-top15-270.webp": "43d66a25c639cbef43597d74561d23f89d61c36fef44b1f73b2ec67500a53465",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress4-090.webp": "1d9a2f2b6d1cccbbf564a2f194ca0d81db40b9bf869d5f0d34338dd24492c39b",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress4-fit-180.webp": "d2decebf7ebcd7b4d1d00b8ce7080ce3cdd0c461ddfdda2bd1af041362a90315",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress4-270.webp": "02ff30cb47cb34821be25aedf71a91029615408e0d53acf2fb07f5e924172c49"
+    },
+    "evidence": "material-browser/dress4-four-views-game.png",
+    "pairedWith": "top15",
+    "issues": []
+  },
+  "dress11": {
+    "batch": 5,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "fc267b88930aaea01ca63afeeb3000432af21e0520aaaa366445e5c917d8ed9a",
+    "layerHashes": {
+      "public/assets/items/dress11-f174b95082cad302.png": "b673cd79f4ef426b22bb372fc5ccd59fec68f5b59f4ef7a4e9b9f831734786e1",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress11-shoulder-090.webp": "33577f3cd79b6b1369a3c763ef6466dbe9e2aa97c2443468bc9f286c2038ad99",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress11-shoulder-180.webp": "9c98b80e34c54b3d595621eef1e686332e771c6ccc12085c7375ddce9dc94db7",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress11-shoulder-270.webp": "6ef6ba2b51e0800d7463c27312c3bac1f87ccd4f95249621e68408b4503257f7",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress11-090.webp": "ad0fc3b6ec1c9516bc28acf8bec93efaea1ea4093eeb29d7c882027c3bfa06fc",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress11-180.webp": "2eb1db38822d53b85607dd75f5848bed705e8cae658c42423e807a99677b4eab",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress11-edge-270.webp": "197c20aae8c6cbc8bf8715efb81de5998c29cecfd009d9b8c674f6dd4cd2cffb"
+    },
+    "evidence": "material-browser/dress11-four-views-game.png",
+    "pairedWith": null,
+    "issues": [
+      "原露肩边的绒边锯齿与正面肩带形状仍可见。"
+    ]
+  },
+  "dress13": {
+    "batch": 5,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "87a6e9f20221af4469035f17681c3b48ef018759eab74aa39c0153125038b44f",
+    "layerHashes": {
+      "public/assets/items/dress13-dbf6a2a4a6a23a04.png": "a918c837c1fdf05ccdcfe4ba4f41a8e17c8e8eae65b1190a764ce93b2772df7d",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress13-matte-090.webp": "75734a6a6ee68e642bc53688c5cfca26d96b8585e849a1ace9250b6e8283182f",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress13-matte-180.webp": "796cc22ba128c9053812c824c5de3a3116b53851110935188cef717f62908c84",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/dress13-matte-270.webp": "cf8f002b7c2011b910b6f1ae46f8ed9cb82e3cceb7210ea2ac396a557cd1066d"
+    },
+    "evidence": "material-browser/dress13-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "shoes0": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "7b4b20109c17f754e83551defd45dcb9065dca40c4080175792de0036498cb03",
+    "layerHashes": {
+      "public/assets/items/shoes0-52df707a16787c30.png": "3e9af35d9865d5faf90479f326871f0f0f608d39387648017c8947bfe82547cf",
+      "public/assets/items/shoes0-ground-03de161581b3ab90.png": "03de161581b3ab90ea6d0e851bd3afd4c2fd4c1ab60f2e1ce819389f53aa9da0",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes0-ground-fit2-090.webp": "214c60198bf075da3391bed4744019c6856f6131a18966e30ec59ab406f1347b",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes0-ground-fit2-180.webp": "ce26a001e87101d0872d19d9fd459a81937c5327db28e0e41935cee797f55b5c",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes0-ground-fit2-270.webp": "636a9899d3c0216ab0108d1f156d4e80ef6b6364741067b14d2392ec6cae6530",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes0-fit2-090.webp": "9df9ddada4db900313d6e00effef860432a13134e0cde7dea9070058a2539cff",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes0-fit2-180.webp": "300f03228f88dc7ae97f937016b54279275ab9f983806752283a74d6bd1f380d",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes0-fit2-270.webp": "4fe776cfe4160d9ea19f3880dff299902e59a0f465febbca8167c3a03b9bd016"
+    },
+    "evidence": "material-browser/shoes0-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "shoes1": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "7f8ad08fd8fcb64e51c532b3965f03bdda5985d21cc8e5236153b8dff1ccd1b3",
+    "layerHashes": {
+      "public/assets/items/shoes1-9c347ee2cbb64fe4.png": "3db00263d2911e9a045b8f83e813f867d12b6a5e80bffbaa2803f439cfec729b",
+      "public/assets/items/shoes1-ground-d9542e23bb6050b1.png": "d9542e23bb6050b1e9433ee2d7ed10a6ff50af2a9ecba718aa889ec30496de49",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes1-ground-fit2-090.webp": "bbdd8f0cecc3b4c01322b2657fecb3436cb90d8916cf5d6875003ef4c9939d9b",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes1-ground-fit2-180.webp": "01e149f53bfb4bcfd33813434feb2bedd03c76ced053e606b43d0ef9270ff873",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes1-ground-fit2-270.webp": "2cc87e15247559d31f92f0039bfd76a0dbc9dc777ac2a066d1910837794eea36",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes1-fit2-090.webp": "55ac6b1915db72b67fd4ab2800064a15523b8531cddad514e5490e5edba73501",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes1-fit2-180.webp": "699b943664f96dd6c3f4089fb35f40d5a69f17b5d4349aecfac52836446d45de",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes1-fit2-270.webp": "c8902c0d6e85817c5d387ea0af2f1f9a356da763c6eeefaebaa82341ab00a825"
+    },
+    "evidence": "material-browser/shoes1-four-views-game.png",
+    "pairedWith": "socks0",
+    "issues": []
+  },
+  "shoes3": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "6492b98a1bc6525cffb7dc1c21750662f9e1f5df58d9b26d0876f3ed6b65abd1",
+    "layerHashes": {
+      "public/assets/items/shoes3-914726a36780cbbe.png": "6600e43597d0b1d0c22a99a84cf77934d480fbe20af09d4274fe85b5e58b1a6f",
+      "public/assets/items/shoes3-ground-04fc7d4468ddc391.png": "04fc7d4468ddc391716af3d9fbe0eb9d6759b12c4d1f38521e4221e65002a3ae",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes3-ground-fit2-090.webp": "6ed38abef130f0b74fc8c6647422af4acc8352ac174e20662a42aa6b769e6996",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes3-ground-fit2-180.webp": "8182571d585aa4254d415fcc7bb18a6e7bf580d579fee5a92aa15dcdb5acedb7",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes3-ground-fit2-270.webp": "2086f776014a5fa8f26e699630bc79283cfcc2ba16a67551057e05e7c7fe738c",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes3-fit2-090.webp": "fc858a9e8732891d66366dcf9cd74ee707282a612c66cba439870dd3a99a0447",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes3-fit2-180.webp": "460688c162caee5f8404e8f0c5056f333575a5dec17647cd122c6314dbd639b9",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes3-fit2-270.webp": "2295949dee3bc9312e63df4d4fe6ad48f69552a32ccee3faed3d14fe2b209734"
+    },
+    "evidence": "material-browser/shoes3-four-views-game.png",
+    "pairedWith": null,
+    "issues": [
+      "侧面双搭带保留原透明轮廓上的外挑端点。"
+    ]
+  },
+  "shoes6": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "6400bc6ee9237ad2503deb26ca0a8ad6c19a098e667941d874bf32fb4000020f",
+    "layerHashes": {
+      "public/assets/items/shoes6-49327a9e85636398.png": "8bd4731f1eb96ecc264274092c7796e47bab4815b7afe3fa91fbc9315ab6719c",
+      "public/assets/items/shoes6-ground-8057e7a026a3f6dc.png": "8057e7a026a3f6dc30520dfe8f35291b78a5062e00d9f69d731f73c44e622479",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-090.webp": "863a06cab81e37039eac19f5c06d7995deae0962d324ce929bf122d6ed74931a",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-180.webp": "2b64900c22d9d681e897c5f00f071bcf2bc3787dc22d1a2c1b4f08b0dcdac965",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-270.webp": "56e220d08074da71bf7cdb52d60fcd8a77abe0ec1b80cf28487bd281cbd805ce",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-090.webp": "1dce0100d5c67dc843de7a2ca8d89a394ec58dd823235be61b7ab088c514da9d",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-180.webp": "f08eb54ad5c7209678bb6ced7fd8fa535780db5c01f8761fb9dc2fe9b182d0ef",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-270.webp": "86abe4878a62dcf58ccf19a76b4cf2434d9e49abd0c318808d5e6c32b46431d8"
+    },
+    "evidence": "material-browser/shoes6-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "shoes7": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "b466c56ee6fd7a48d9218bd9198691bfe7529daf09a7582f716e5092be979f1b",
+    "layerHashes": {
+      "public/assets/items/shoes7-008ba37cd0a48cb9.png": "7c37351fb8cecd02009cb131f377f20d3f1524a4e0fbc51ab65f02738e740aaa",
+      "public/assets/items/shoes7-ground-87fc0af03d0cef78.png": "87fc0af03d0cef78cce4b2528d02a3d1d9bf762ad3992511a3a8c40646ccfb3e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes7-ground-fit2-090.webp": "f7078ef7e3b3e1a404c9d29b35d34899d8d71d0cedc6cc0c92f7dab8d2789622",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes7-ground-fit2-180.webp": "e66358addd41696ae96f49c09d2b2b614ccdffcaeefe999754eb8e9435b70668",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes7-ground-fit2-270.webp": "5d1ad9d86aafba9a9018d527c6b38cd57f144ad83dd2f6837f6de4e580327698",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes7-fit2-090.webp": "8185c6d6340dbee73a4c48c7aba4778d5219797272afdcb3bafa157920cc62fd",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes7-fit2-180.webp": "21d1551b215cce1551cb30c3996e1b1fdfea340a12930dbcc10f0ec0cf41c173",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes7-fit2-270.webp": "b54f72d09a4f737b9a239ebc22ab877d12e833d46b1fd78bc61dce5716eb5397"
+    },
+    "evidence": "material-browser/shoes7-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "shoes9": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "275f3fda3c8ce021c0b5a8fb0373b4851820247aa2f74dd2ab2c04a942413c4f",
+    "layerHashes": {
+      "public/assets/items/shoes9-5ee56e9c03a9a760.png": "7e77f047d01be76ff1bb573293c95089b753495f6ffed2c51e267b1f7617a1cd",
+      "public/assets/items/shoes9-ground-8f96f2e9c87ebfd5.png": "8f96f2e9c87ebfd585609db3d81b0b417a049f20595321a20c1e778382b7b7d0",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes9-ground-fit2-090.webp": "af84f18319215e93be38451c1b0b22815589ad676b9e81fc5dca1ca6babdf157",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes9-ground-fit2-180.webp": "522e4c35873209d089b039d7d12d85c85f9bc5133531c1eb4f0955a8c89d8c40",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes9-ground-fit2-270.webp": "3cc88a87aae023ec952576835ee4179e8d985c2eab345496c352f70cd186173a",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes9-fit2-090.webp": "6430577f86cca45b208676b58bfab848ce52c7499543e478f394643053e008bb",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes9-fit2-180.webp": "b450630d29b7e8eae919a2d3079a27285946f596da3acc389fc086d162572d86",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes9-fit2-270.webp": "9954f7515de7a787d966ab7329f5e1833f5b53cfc2dbde8aa5e6a548f42d1192"
+    },
+    "evidence": "material-browser/shoes9-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "shoes13": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "bfadd766b894e203c6cc02be19227d2c33a3cbd3a1eaa23ec2df2d966cc70b77",
+    "layerHashes": {
+      "public/assets/items/shoes13-d52fd15c36ecb04f.png": "a3b9013029d3abb967f5f281ceb1e0d6c497b3f8ff6dfac829e7907e24b29308",
+      "public/assets/items/shoes13-ground-59dae5e134db5f67.png": "59dae5e134db5f6707df5ea62e105de897fa8dc5a9f22e36302cf23f7193a291",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes13-ground-fit2-090.webp": "82812fce68d3b431f25907eb1e6322ac92a765cbbee071a1d84897f4220e43f8",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes13-ground-fit2-180.webp": "bd8b5f7f86be2f0421023cd4ecf11eb5444a53268999b7881a52edf9911647b7",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes13-ground-fit2-270.webp": "3fb0f345afa7f34172fe9046eef1399f603f67ee47dd56fb8206378727d06e21",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes13-fit2-090.webp": "d6f6e939109d2ba70ae574061b95fd37b5411ce4f2898b6c60559f943e73cc82",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes13-fit2-180.webp": "1cc4a87e8740bac25edd307adb91e6a2edf2c1716312b17e6d5fba11fbcb9848",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes13-fit2-270.webp": "30e7c5b0b3540c83e623a0c80d70cdcaf270b611d2486c491166579d279adb96"
+    },
+    "evidence": "material-browser/shoes13-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "shoes15": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "2a8b5bde4f32542c374736857dcc7154c887292f946afe43835d779b1b6983cf",
+    "layerHashes": {
+      "public/assets/items/shoes15-48f695c89b1d59b5.png": "648d42c43070e9f687f260317823b862baefab319db8b1e3bdd667bdd9512720",
+      "public/assets/items/shoes15-ground-2518ad00ae9cd5c5.png": "2518ad00ae9cd5c59ecf1ea4e608000cb0f5021cacfa343678563ce26e255327",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes15-ground-fit2-090.webp": "7f1d5a8735eab6d4b812673019aa9c365f0f2fe9ac8f7219b468db3a8d72fe0c",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes15-ground-fit2-180.webp": "79102fcdf80cb514071f882fb70ff87700e5ed588eb7dcf15733c8470bdd3592",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes15-ground-fit2-270.webp": "d3cb207cae6bad2006f01857725f7207b085c610e31f0fd337db48d8f2fd2003",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes15-fit2-090.webp": "cf46f194bda8d127908f4eb4d2bad44464d4a78a97e0914ede64b3fe5d480485",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes15-fit2-180.webp": "22075ce93af82f29615805005177079b0c5e6d149168229825fe769b547cdbc4",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes15-fit2-270.webp": "f82a164b31e3bc3458e293d881eab81e4188e741081cb98da07059bc4fc1c2d6"
+    },
+    "evidence": "material-browser/shoes15-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "shoes16": {
+    "batch": 6,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "09a812e40da394b7a39935894586374a3ca56c69a964ad629ece2aeeb2942dcf",
+    "layerHashes": {
+      "public/assets/items/shoes16-37383c4c5df48a33.png": "6d88c7477b62cb67af6d21f9468febadf7c0d4b43c55a692bf856d971f72ced0",
+      "public/assets/items/shoes16-ground-22338a28523e1a9b.png": "22338a28523e1a9bcb164777023267a3bf7ad337f2559c05a8aeed8866ccdedd",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes16-ground-090.webp": "e73db55bed608c38d5e19e23d8d992372ee2bb4c36432167fb002fc06e971651",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes16-ground-180.webp": "94ea74e8bb09b998735819cd5a5958af1522234d0b38c644f01fd24177c7ced1",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes16-ground-270.webp": "75c53691a952aac4d2e2f0247dbe90c6845ccb526672fbb86f17d0453e75e577",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes16-090.webp": "cff1d7ba00648b4735a933994b70477559a2dbdcdd10ab013d92eeded0b527dc",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes16-heel-180.webp": "306b3689e8d520261103dc993c4bbd6ef4646b3eec93e1bca70c91b51695a84e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes16-270.webp": "4c4fee554b77bf755893f8d10eedc76514cdba2cd1155da488868b550d2ffb09"
+    },
+    "evidence": "material-browser/shoes16-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "acc0": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "9a3e4652a8d2fa42bb7dd154380c36d4dac26e32a401a4f7627443ba4629e49b",
+    "layerHashes": {
+      "public/assets/items/acc0-f5036240ca1f9142.png": "b53f2f3738849bb9f279af953f21860f8ac316bd988f08672c43d747b294a221",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc0-090.webp": "29085f5b84fabed98d66285f91b46d3909fafec89835fb8e32ac9a5a100dd940",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc0-180.webp": "2f0a10c8fa80c4671aacb8e63c671fba4f5135425ff33d10670601af73efe30d",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc0-270.webp": "f7d214b011583423554d75c27e4a5a2481ad5c4c3c96a402e46a0227825b6bfe"
+    },
+    "evidence": "material-browser/acc0-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "acc1": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "26983191182b14cabd94ab814f556151e9bfa8f8ce7e9bc60a21271b14535a46",
+    "layerHashes": {
+      "public/assets/items/acc1-cd20141fffff5e59.png": "cc20d16f2834f3e89eb0cba8c52432ec7ff967a323f7e28d295893e071343711",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc1-090.webp": "1fadbba5b7c7821ffa209bb8b4f49a17039331a4495a797d7f30f25c3e7e644e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc1-180.webp": "2a8aeb8d24336e0c8c124bf2b658512ad00e03518a134e27f50ad20301b89a65",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc1-270.webp": "7904afd0eb4ffaafd1934b2f371795d4c363a6e4dcdccdf8363a64ce38da4343"
+    },
+    "evidence": "material-browser/acc1-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "acc3": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "06d030b061afa54618e0756fa4475654f8f2a4659b5c0f1febfe0346f81590cd",
+    "layerHashes": {
+      "public/assets/items/acc3-e8d020976268921f.png": "2071b432266a51edfa7610fc79388df9f33c870170951d64ac8aa8faa869e34d",
+      "public/assets/items/acc3-back-81dcacfbed048ed3.png": "17ed7eeee1baf623f6d6ca69478256c8b6bbd214a9df4b096d6462b17dbedd33",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc3-back-090.webp": "11dcf74aaaf48699713b0a363ca7c2c476c76f6c62a98bd095ebafde9610ac38",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc3-180.webp": "e00f3089cff73aac100602eacb1fc683f84b18300306ee59ad38fe838cf80d87",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc3-270.webp": "afb81625a3f7cdb2f6a29938f9d6bb0b9637c5e41a305a0738de0022e270c5b4"
+    },
+    "evidence": "material-browser/acc3-four-views-game.png",
+    "pairedWith": "top5",
+    "issues": []
+  },
+  "acc4": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      45,
+      90,
+      135,
+      180,
+      225,
+      270,
+      315
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "00fe3e81fa0dd89c7b3ed620c031ee259a6a685dcbd025f1bd0ca1d819c51fd5",
+    "layerHashes": {
+      "public/assets/items/acc4-35a61b380652aec9.png": "87ee2bdbdf7791f51ba59ea6c3dfdbd87d63ca34be8a5de6ac99b3c16d65d507",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc4-away-270.webp": "e18fd90289ae109cbbc43c14af0f5b9c29a15e4c96cf52186f3e6552319ea8d8",
+      "frontend/assets/ai-wardrobe/turntable-hd/bag-045.webp": "a5034becee778cf6cbb2b8136d11279bbd6e5747f26c45ea860d4e6d284a7eb9",
+      "frontend/assets/ai-wardrobe/turntable-hd/bag-090.webp": "111bd27bd35e3b921cf08c4f8ab08d7737fed33691642f65eba0418172180309",
+      "frontend/assets/ai-wardrobe/turntable-hd/bag-135.webp": "922c04a36eee1c8b37a9d1e4ac494306cce3072f456fd2c498224dbea88f5561",
+      "frontend/assets/ai-wardrobe/turntable-hd/bag-180.webp": "407881194bf0147912582aad17e74fa06db88a6d3e67bac90d5931331a90e797",
+      "frontend/assets/ai-wardrobe/turntable-hd/bag-225.webp": "280e5e303573d16907f327ff2c81e0f3375165259fd0155f012120f21f0ca96c",
+      "frontend/assets/ai-wardrobe/turntable-hd/bag-315.webp": "d22350d1319eddea15b054df3422ff4a78a47aa59249f12ba4027ea22948cd39"
+    },
+    "evidence": "material-browser/acc4-eight-views-game.png",
+    "pairedWith": "top5",
+    "issues": [
+      "手部与金属扣遮挡像素保留。45°、135°、180°、225° 和 315° 的原手部图层仍有色斑。"
+    ]
+  },
+  "acc8": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "028a4b5f4e59ffb2f13401c2690da89d0dcadc8040ed3ac23d46b2fb4bcdcdd4",
+    "layerHashes": {
+      "public/assets/items/acc8-6df1188fb2d8c900.png": "b65243943e1e0288a3d5e4e2bcbdd44ddaec8b6e90055870d740d06ec567d847",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc8-090.webp": "dda77962439f1c4a4711454a2153363721c31e961402ad9a9fd9b87fe222de71",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc8-180.webp": "6be6b00b3d5015e99d1530085d3884199c93228f45267243732501bab9fc4193",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc8-270.webp": "79eff33b85a8cc7ba104569334725896be3b808aa6dbdb4dbef977c6eda55048"
+    },
+    "evidence": "material-browser/acc8-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "acc9": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "ff29ba84a63e6b9966a3cd89316ef3e17b7a48fc0b044daee3d6f795405ed585",
+    "layerHashes": {
+      "public/assets/items/acc9-ee20b68dc3ab65b8.png": "3afd56a2b0cdf363e8f9f8072021194c27545afbb4e26a8fc6e5d4c4e2f0aa7b",
+      "public/assets/items/acc9-back-4e3ca3128c612e06.png": "b25fe08adcfe3b3381b240852bf29f0d6a16968d05813a3348e15cacef67b97e",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc9-back-270.webp": "6990ed35553ec53658499380cd137fb9e8c7dda771e06df596d07ca7809802a0",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc9-090.webp": "2b5b1d0970a68161db75841e33cae94cf3fb27c53fb9414b6b1cd9477d473773",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc9-180.webp": "b8e2ff0fc308ad89063ff40804b785fed16aaf026311e9efefe8ceee9b5cdbbe"
+    },
+    "evidence": "material-browser/acc9-four-views-game.png",
+    "pairedWith": "top5",
+    "issues": []
+  },
+  "acc13": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "3c6a4c4ea43aa4561fec8fcca566c8f93a579f0e3859f92a2928c6e7af0dc5d9",
+    "layerHashes": {
+      "public/assets/items/acc13-14155a65970f5fbb.png": "ed9c59261f8f89aa7a1a66e505f1ed0bfd77aa0f4b9f7478103acf424c31a26f",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc13-fit-090.webp": "08e52433d3aea7bec87801559d9db7a9499c5636b9f6d2ee52b2f9c7031c1930",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc13-fit-180.webp": "602a9da8ffa12c904e310847290c216cb445582fb1f1691ab5011bd36b7ee70d",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc13-fit-270.webp": "8fb45bb148d09cf6399e9bff507f6a34cae3599e3c9c9d8de0957624b2316702"
+    },
+    "evidence": "material-browser/acc13-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  },
+  "acc15": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "041d89103086ed7a9996e2ba5638248f802548e7dd8b3035a245e0d37cc91888",
+    "layerHashes": {
+      "public/assets/items/acc15-c234f46b13c90a54.png": "fa9c3e887476d23846f36802e2134d8c5f811227c6fe2d3ef0100aba1dadc409",
+      "public/assets/items/acc15-back-cdcf3bd7732b16d6.png": "77c8a10ef4c3c6e36b9e8ee6910379c8b9553eed3483215cd8f16a71572fecad",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc15-back-090.webp": "ed5b36743d01e52356e18f0b9811a142e69021dc2f0d529b2e8151127b88f041",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc15-back-270.webp": "edf150c6c0b20615421cb83c876180d6c33cffbd8ef0c0a0e3a65623f851b90a",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc15-090.webp": "f58910c8a662026a40b1deaf720808ebf614f5cc311dcaccf4f7c1db067a1101",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc15-180.webp": "a14ce807928986b6ffd261f323b6d56a429bb473b2226eccc84e1de894d9515a",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc15-270.webp": "a29832e346c14359c02130496f91569184000c26552240cadb9a8cb6e5577064"
+    },
+    "evidence": "material-browser/acc15-four-views-game.png",
+    "pairedWith": "top5",
+    "issues": []
+  },
+  "acc16": {
+    "batch": 7,
+    "result": "pass",
+    "angles": [
+      0,
+      90,
+      180,
+      270
+    ],
+    "body": "Lin / Medium",
+    "productSha256": "06a95157e724fed9eea5fd8791a001398b0dc522a6924f2737b90022112df8eb",
+    "layerHashes": {
+      "public/assets/items/acc16-5e470b702e314b45.png": "24b119f30f03f10e23a1420c5faa35ba2e1108feb74d88f76c22088a5e328225",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc16-090.webp": "607e0774282d0ceaec273c350c155ad70d5696efe3f65912c47bfb5d0ba6c2ab",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc16-180.webp": "39dd71e5ef5d6795fb106d29e9a34de16c8b09648693026aeb56772d0eae4cb5",
+      "frontend/assets/ai-wardrobe/turntable-hd/reviewed/acc16-270.webp": "a287b743eaa23cc6f1367bfccbe5e48ca44c3a652de871f72315937de538cd69"
+    },
+    "evidence": "material-browser/acc16-four-views-game.png",
+    "pairedWith": null,
+    "issues": []
+  }
+}

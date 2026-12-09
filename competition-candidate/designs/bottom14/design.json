@@ -1,0 +1,24 @@
+{
+  "id": "SS-BT-015",
+  "name": "沉松菱针修身长裤",
+  "en": "Deep Pine Lozenge Slim Trousers",
+  "description": "苔绿色搭配内有一点的细菱格，收边使用配套撞色。",
+  "description_en": "Diamond outlines with a center stitch on a green base with contrasting edge trim.",
+  "body": "#405A50",
+  "trim": "#273B33",
+  "thread": "#74937C",
+  "color": "绿",
+  "shape": "pants",
+  "motif": "diamond",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "日常",
+    "织纹"
+  ],
+  "key": "bottom14",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

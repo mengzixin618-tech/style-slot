@@ -1,0 +1,24 @@
+{
+  "id": "SS-SK-011",
+  "name": "桃雾涟漪中筒袜",
+  "en": "Peach Mist Wave Crew Socks",
+  "description": "杏橙色搭配起伏短波，袜口、袜跟和袜尖使用配套撞色。",
+  "description_en": "Short rolling waves on a apricot base with contrasting cuffs, heels and toes.",
+  "body": "#E8B6A5",
+  "trim": "#A86B64",
+  "thread": "#F9E2CC",
+  "color": "橙",
+  "shape": "crew",
+  "motif": "wave",
+  "placement": "袜筒交错连续排布，袜底留空",
+  "motif_scale": 0.16,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "织纹"
+  ],
+  "key": "socks10",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

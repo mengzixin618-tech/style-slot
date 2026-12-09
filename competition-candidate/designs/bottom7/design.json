@@ -1,0 +1,24 @@
+{
+  "id": "SS-BT-008",
+  "name": "炭苔轻浪短裙",
+  "en": "Charcoal Moss Wave Skirt",
+  "description": "苔绿色搭配起伏短波，收边使用配套撞色。",
+  "description_en": "Short rolling waves on a green base with contrasting edge trim.",
+  "body": "#414F43",
+  "trim": "#293A31",
+  "thread": "#769181",
+  "color": "绿",
+  "shape": "skirt",
+  "motif": "wave",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "日常",
+    "织纹"
+  ],
+  "key": "bottom7",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

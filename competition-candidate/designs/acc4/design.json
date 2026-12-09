@@ -1,0 +1,24 @@
+{
+  "id": "SS-AC-005",
+  "name": "桂糖弧纹圆柄手提包",
+  "en": "Cinnamon Arc Handbag",
+  "description": "暖棕色搭配双弧针迹，收边使用配套撞色。",
+  "description_en": "Paired embroidered arcs on a brown base with contrasting edge trim.",
+  "body": "#AD796D",
+  "trim": "#72483E",
+  "thread": "#E5BC9D",
+  "color": "棕",
+  "shape": "purse",
+  "motif": "arc",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "配饰",
+    "日常"
+  ],
+  "key": "acc4",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

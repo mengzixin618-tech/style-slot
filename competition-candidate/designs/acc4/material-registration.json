@@ -1,0 +1,186 @@
+{
+  "0": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      0
+    ],
+    "crop": [
+      488,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        650,
+        735,
+        740,
+        901
+      ]
+    ]
+  },
+  "90": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      0
+    ],
+    "crop": [
+      281,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        446,
+        805,
+        550,
+        936
+      ]
+    ]
+  },
+  "180": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      1
+    ],
+    "crop": [
+      114,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        290,
+        740,
+        379,
+        901
+      ]
+    ]
+  },
+  "270": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      1
+    ],
+    "crop": [
+      375,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        497,
+        802,
+        588,
+        937
+      ]
+    ]
+  },
+  "45": {
+    "photo": "turntable-on-model-master-diagonal.png",
+    "panel": [
+      0,
+      0
+    ],
+    "crop": [
+      436,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        605,
+        740,
+        695,
+        902
+      ]
+    ]
+  },
+  "135": {
+    "photo": "turntable-on-model-master-diagonal.png",
+    "panel": [
+      1,
+      0
+    ],
+    "crop": [
+      144,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        302,
+        740,
+        382,
+        904
+      ]
+    ]
+  },
+  "225": {
+    "photo": "turntable-on-model-master-diagonal.png",
+    "panel": [
+      0,
+      1
+    ],
+    "crop": [
+      137,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        313,
+        740,
+        390,
+        910
+      ]
+    ]
+  },
+  "315": {
+    "photo": "turntable-on-model-master-diagonal.png",
+    "panel": [
+      1,
+      1
+    ],
+    "crop": [
+      467,
+      704,
+      425,
+      525
+    ],
+    "fabric": "apricot material",
+    "fill_stitches": 11,
+    "preserve_rects": [
+      [
+        617,
+        740,
+        712,
+        903
+      ]
+    ]
+  }
+}

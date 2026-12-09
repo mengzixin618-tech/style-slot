@@ -1,0 +1,48 @@
+﻿技术键	商品	商品图	材质图层	视觉验收	穿脱回归	机位	未开放斜向机位	待修项	实拍
+top16	蜜柚微纹针织背心	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	侧面原肩带局部保留浅色遮挡边。	material-browser/top16-four-views-game.png
+shoes16	冷瓷微花芭蕾鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes16-four-views-game.png
+acc16	雾柳细花翻边针织帽	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc16-four-views-game.png
+top1	雾葡萄斜针卫衣	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/top1-four-views-game.png
+top4	深海青户外拉链卫衣	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	侧背罩层局部原始半透明仍可透出底色，正面领边处保留原有发丝遮挡。	material-browser/top4-four-views-game.png
+top5	海盐方格短袖	已接入棚拍	已有认可四视图	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/top5-four-views-game.png
+top6	岩茶雨点针织衫	已接入棚拍	已接入写实材质 7/7 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	背面原领口台阶和下摆系带轮廓沿用。	material-browser/top6-four-views-game.png
+top8	薄荷陶片短袖衬衫	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	背面腋下及左侧下摆的原透明缺口仍可见。	material-browser/top8-four-views-game.png
+top9	雪松回弧开衫	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	背面袖内侧原透明缺口仍可见。	material-browser/top9-four-views-game.png
+top10	松脂刻线棒球夹克	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	原侧面下摆与袖口透明边有轻微台阶。	material-browser/top10-four-views-game.png
+top15	雨沙菱纹开衫	已接入棚拍	已接入写实材质 8/8 层	通过	通过 24/24	[0, 45, 90, 135, 180, 225, 270, 315]	[]	斜向袖边沿用原透明轮廓。	material-browser/top15-eight-views-game.png
+bottom1	墨梅陶片荷叶短裤	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/bottom1-four-views-game.png
+bottom2	雾榛双针微喇长裤	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/bottom2-four-views-game.png
+bottom6	海蚀斜点直筒长裤	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/bottom6-four-views-game.png
+bottom7	炭苔轻浪短裙	已接入棚拍	已接入写实材质 8/8 层	通过	通过 24/24	[0, 45, 90, 135, 180, 225, 270, 315]	[]		material-browser/bottom7-eight-views-game.png
+bottom11	粉贝细籽百褶裙裤	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/bottom11-four-views-game.png
+bottom12	蓝李花环短裙	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/bottom12-four-views-game.png
+bottom14	沉松菱针修身长裤	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/bottom14-four-views-game.png
+bottom15	麦芽侧条运动裙裤	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	90° 原裙侧轮廓台阶仍可见。	material-browser/bottom15-four-views-game.png
+shoes0	深苔浪纹穆勒鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes0-four-views-game.png
+shoes1	赤茶弧扣厚底鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes1-four-views-game.png
+shoes3	石青双线搭带鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	侧面双搭带保留原透明轮廓上的外挑端点。	material-browser/shoes3-four-views-game.png
+shoes6	燕麦籽点透孔便鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes6-four-views-game.png
+shoes7	雾紫刻线软面鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes7-four-views-game.png
+shoes9	乌莓小菱交叉带鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes9-four-views-game.png
+shoes13	麦秆釉色搭扣便鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes13-four-views-game.png
+shoes15	茶绿叠浪网面鞋	已接入棚拍	已接入写实材质 4/8 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/shoes15-four-views-game.png
+socks0	莓粉纸飞机中筒袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	侧背面袜口保留原图层薄边。	material-browser/socks0-four-views-game.png
+socks3	碧陶跳格中筒袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/socks3-four-views-game.png
+socks6	晨蛋细籽中筒袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/socks6-four-views-game.png
+socks7	夜海短划踝袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/socks7-four-views-game.png
+socks10	桃雾涟漪中筒袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/socks10-four-views-game.png
+socks12	月灰回弧中筒袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/socks12-four-views-game.png
+socks14	抹茶并线中筒袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/socks14-four-views-game.png
+socks15	霜莓散花针织袜	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/socks15-four-views-game.png
+acc0	黛蓝双划棒球帽	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc0-four-views-game.png
+acc1	焦杏菱针贝雷帽	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc1-four-views-game.png
+acc3	雾青双针托特包	已接入棚拍	已接入写实材质 5/5 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc3-four-views-game.png
+acc4	桂糖弧纹圆柄手提包	已接入棚拍	已接入写实材质 8/8 层	通过	通过 24/24	[0, 45, 90, 135, 180, 225, 270, 315]	[]	手部与金属扣遮挡像素保留。45°、135°、180°、225° 和 315° 的原手部图层仍有色斑。	material-browser/acc4-eight-views-game.png
+acc8	雨湖波纹系带帽	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc8-four-views-game.png
+acc9	薄杏籽点斜挎包	已接入棚拍	已接入写实材质 5/5 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc9-four-views-game.png
+acc13	榛墨叠线报童帽	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc13-four-views-game.png
+acc15	杏紫陶片小方包	已接入棚拍	已接入写实材质 7/7 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/acc15-four-views-game.png
+dress2	雾蓝峡谷长袖裙	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/dress2-four-views-game.png
+dress4	岛礁层线针织裙	已接入棚拍	已接入写实材质 7/7 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/dress4-four-views-game.png
+dress11	杏绒微花露肩裙	已接入棚拍	已接入写实材质 4/7 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]	原露肩边的绒边锯齿与正面肩带形状仍可见。	material-browser/dress11-four-views-game.png
+dress13	夜果菱纹长袖裙	已接入棚拍	已接入写实材质 4/4 层	通过	通过 12/12	[0, 90, 180, 270]	[45, 135, 225, 315]		material-browser/dress13-four-views-game.png

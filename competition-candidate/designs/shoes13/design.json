@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-014",
+  "name": "麦秆釉色搭扣便鞋",
+  "en": "Straw Glaze Buckle Flats",
+  "description": "金麦色搭配错列陶片方格，鞋底使用配套撞色。",
+  "description_en": "Staggered tile squares on a gold base with contrasting outsole trim.",
+  "body": "#B19D62",
+  "trim": "#786442",
+  "thread": "#F1DBAC",
+  "color": "黄",
+  "shape": "ballet",
+  "motif": "check",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes13",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

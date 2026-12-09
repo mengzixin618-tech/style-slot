@@ -1,0 +1,24 @@
+{
+  "id": "SS-SH-017",
+  "name": "冷瓷微花芭蕾鞋",
+  "en": "Cool Porcelain Petal Ballet Flats",
+  "description": "蓝色搭配四瓣环纹，鞋底使用配套撞色。",
+  "description_en": "Four-petal rings on a blue base with contrasting outsole trim.",
+  "body": "#778DA9",
+  "trim": "#485D7A",
+  "thread": "#BECDE1",
+  "color": "蓝",
+  "shape": "ballet",
+  "motif": "petal",
+  "placement": "鞋面连续排布，沿鞋底外缘收边",
+  "motif_scale": 0.12,
+  "repeat_width": 0.53,
+  "tags": [
+    "平底",
+    "日常"
+  ],
+  "key": "shoes16",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

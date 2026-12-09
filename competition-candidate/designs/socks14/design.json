@@ -1,0 +1,24 @@
+{
+  "id": "SS-SK-015",
+  "name": "抹茶并线中筒袜",
+  "en": "Matcha Stripe Crew Socks",
+  "description": "苔绿色搭配横向窄条，袜口、袜跟和袜尖使用配套撞色。",
+  "description_en": "Fine horizontal stripes on a green base with contrasting cuffs, heels and toes.",
+  "body": "#CDD2AE",
+  "trim": "#576D57",
+  "thread": "#8CA376",
+  "color": "绿",
+  "shape": "crew",
+  "motif": "stripe",
+  "placement": "袜筒交错连续排布，袜底留空",
+  "motif_scale": 0.16,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "织纹"
+  ],
+  "key": "socks14",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

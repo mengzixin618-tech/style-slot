@@ -1,0 +1,109 @@
+{
+  "task_id": "G04",
+  "input_text": "巴西站周年庆做一个三人拼团开奖，团长多一次抽奖机会，奖品只有一档：100 巴西雷亚尔券，共 300 张，每人最多参与 1 次，不限中奖次数，活动从 12 月 1 日到 12 月 7 日，圣保罗时间，葡萄牙语。",
+  "status": "generated",
+  "config": {
+    "schema_version": "1.3",
+    "activity_id": "g04_br_group_buy_2026",
+    "source_prompt": "巴西站周年庆做一个三人拼团开奖，团长多一次抽奖机会，奖品只有一档：100 巴西雷亚尔券，共 300 张，每人最多参与 1 次，不限中奖次数，活动从 12 月 1 日到 12 月 7 日，圣保罗时间，葡萄牙语。",
+    "gameplay": "group_buy",
+    "region": "BR",
+    "locales": [
+      "pt"
+    ],
+    "default_locale": "pt",
+    "time_window": {
+      "start": "2026-12-01T00:00:00-03:00",
+      "end": "2026-12-07T23:59:59-03:00",
+      "timezone": "America/Sao_Paulo"
+    },
+    "limits": {
+      "per_user_draws": 1,
+      "per_user_wins": null,
+      "reset_period": "none"
+    },
+    "tiers": [
+      {
+        "prize_id": "T1_COUPON_100",
+        "probability": 0.15,
+        "stock_total": 300,
+        "reward": {
+          "type": "coupon",
+          "value": 100,
+          "currency": "BRL"
+        },
+        "i18n": {
+          "pt": {
+            "name": "Cupom de BRL 100"
+          }
+        },
+        "display": {
+          "color": "#C9A227",
+          "icon": "gift-large"
+        }
+      }
+    ],
+    "gameplay_rules": {
+      "group_size": 3,
+      "leader_bonus_draws": 1
+    },
+    "no_prize": {
+      "i18n": {
+        "pt": {
+          "text": "Não foi desta vez, fique de olho nas próximas ações."
+        }
+      }
+    },
+    "copy": {
+      "pt": {
+        "title": "Aniversário BR: Monte seu grupo e ganhe",
+        "subtitle": "Forme um grupo de 3 pessoas e participe do sorteio",
+        "cta": "Participar agora",
+        "rules": "Participe dentro do período do evento para concorrer a cupons limitados."
+      }
+    },
+    "theme": {
+      "style": "festive-modern",
+      "primary": "#1F4E78",
+      "secondary": "#C9A227",
+      "background": "#FFFBF5",
+      "text": "#1B1B1B",
+      "rtl": false,
+      "motifs": [
+        "ribbon",
+        "sparkle"
+      ],
+      "font_hint": "Modern humanist sans-serif"
+    },
+    "ai": {
+      "generated_by": "style-slot-ai-config-engine",
+      "prompt_version": "v1.3.2",
+      "editable_fields": [
+        "tiers",
+        "limits",
+        "gameplay_rules",
+        "copy",
+        "theme",
+        "time_window"
+      ]
+    },
+    "compliance": {
+      "show_probabilities": true,
+      "terms_url": "https://example.com/terms/o4-promo"
+    },
+    "assumptions": [
+      {
+        "path": "limits.reset_period",
+        "value": "none",
+        "reason": "需求未说明“每天重置”或“整场累计”，默认按整场累计（none）处理"
+      },
+      {
+        "path": "tiers[*].probability",
+        "value": "0.15",
+        "reason": "需求未指定各档中奖概率，按档位稀缺度与库存比例合理分配，合计 0.15"
+      }
+    ]
+  },
+  "manual_edits": [],
+  "log_ref": "ai_log/G04.json"
+}

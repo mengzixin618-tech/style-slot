@@ -1,0 +1,24 @@
+{
+  "id": "SS-SK-016",
+  "name": "霜莓散花针织袜",
+  "en": "Frostberry Petal Knit Socks",
+  "description": "柔粉色搭配四瓣环纹，袜口、袜跟和袜尖使用配套撞色。",
+  "description_en": "Four-petal rings on a pink base with contrasting cuffs, heels and toes.",
+  "body": "#D3A1B2",
+  "trim": "#8F586E",
+  "thread": "#FFF1E6",
+  "color": "粉",
+  "shape": "crew",
+  "motif": "petal",
+  "placement": "袜筒交错连续排布，袜底留空",
+  "motif_scale": 0.16,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "织纹"
+  ],
+  "key": "socks15",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

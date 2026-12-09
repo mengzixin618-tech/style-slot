@@ -1,0 +1,117 @@
+{
+  "key": "top8",
+  "entry": "http://127.0.0.1:5281/?activity_id=us_style_slot_v11",
+  "product": {
+    "url": "http://127.0.0.1:5281/assets/ai-wardrobe/top8.webp",
+    "size": [
+      1340,
+      1785
+    ]
+  },
+  "filesActuallyLoaded": [
+    "public/assets/items/top8-883701884c03c5df.png",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-contour-180.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-arm-090.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-arm-270.webp"
+  ],
+  "layerHashes": {
+    "public/assets/items/top8-883701884c03c5df.png": "2e23a424180f7acf81188041fb8a58388d5ba90a58f8271f26d9f3f451b8672c",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-contour-180.webp": "33889a77653d07e5dd9f18ed8c2f152000a5ab64bacf85ed1dda0d889e956eb8",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-arm-090.webp": "060a496e432284da23bfdc2c8351d794138d7be2ac59cbde77c04b6b2a4f9b92",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/top8-arm-270.webp": "4edd482b8c23b0276bde4e27a2274a6554b098499139a3e042b37f869cb296df"
+  },
+  "productSha256": "8cda970a4f8c658f31b91936ba6d95cff8d69c9a32e8822efcc2807a7b6ddbb7",
+  "tests": [
+    {
+      "size": "medium",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    }
+  ],
+  "pairedWith": "bottom2",
+  "unopened": [
+    45,
+    135,
+    225,
+    315
+  ]
+}

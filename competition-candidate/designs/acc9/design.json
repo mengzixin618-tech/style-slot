@@ -1,0 +1,24 @@
+{
+  "id": "SS-AC-010",
+  "name": "薄杏籽点斜挎包",
+  "en": "Almond Seed Crossbody",
+  "description": "燕麦米色搭配三籽点纹，收边使用配套撞色。",
+  "description_en": "Clusters of three seed stitches on a oat base with contrasting edge trim.",
+  "body": "#C2A080",
+  "trim": "#856C56",
+  "thread": "#ECD4B3",
+  "color": "米",
+  "shape": "satchel",
+  "motif": "seed",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "配饰",
+    "日常"
+  ],
+  "key": "acc9",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

@@ -1,0 +1,70 @@
+{
+  "0": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      0
+    ],
+    "crop": [
+      252,
+      1216,
+      500,
+      320
+    ],
+    "fabric": "grape purple",
+    "fill_stitches": 11,
+    "include_dark": true,
+    "material_from": 185
+  },
+  "90": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      0
+    ],
+    "crop": [
+      264,
+      1216,
+      500,
+      320
+    ],
+    "fabric": "grape purple",
+    "fill_stitches": 11,
+    "include_dark": true,
+    "material_from": 166
+  },
+  "180": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      0,
+      1
+    ],
+    "crop": [
+      261,
+      1216,
+      500,
+      320
+    ],
+    "fabric": "grape purple",
+    "fill_stitches": 11,
+    "include_dark": true,
+    "material_from": 166
+  },
+  "270": {
+    "photo": "turntable-on-model-master.png",
+    "panel": [
+      1,
+      1
+    ],
+    "crop": [
+      284,
+      1216,
+      500,
+      320
+    ],
+    "fabric": "grape purple",
+    "fill_stitches": 11,
+    "include_dark": true,
+    "material_from": 166
+  }
+}

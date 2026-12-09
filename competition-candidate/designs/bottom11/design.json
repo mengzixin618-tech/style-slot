@@ -1,0 +1,24 @@
+{
+  "id": "SS-BT-012",
+  "name": "粉贝细籽百褶裙裤",
+  "en": "Shell Seed Pleated Skort",
+  "description": "柔粉色搭配三籽点纹，收边使用配套撞色。",
+  "description_en": "Clusters of three seed stitches on a pink base with contrasting edge trim.",
+  "body": "#D4A6A5",
+  "trim": "#AD797A",
+  "thread": "#FADED1",
+  "color": "粉",
+  "shape": "skirt",
+  "motif": "seed",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "日常",
+    "织纹"
+  ],
+  "key": "bottom11",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

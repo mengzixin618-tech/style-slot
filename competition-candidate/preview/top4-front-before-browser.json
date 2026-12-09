@@ -1,0 +1,38 @@
+{
+  "entry": "http://127.0.0.1:5281/?activity_id=us_style_slot_v11",
+  "tests": [
+    {
+      "size": "medium",
+      "angle": 0,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 0,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 0,
+      "removed": true,
+      "reworn": true
+    }
+  ],
+  "actual": {
+    "resource": "http://127.0.0.1:5281/assets/items/top4-30625d35eda58880.png",
+    "size": [
+      1024,
+      1536
+    ]
+  },
+  "sha256": "764eee63bd65a46917d9902a892d2a5393c4b0263cbdf663c320846248e7cddd",
+  "nativeCrop": [
+    252,
+    183,
+    520,
+    626
+  ],
+  "errors": []
+}

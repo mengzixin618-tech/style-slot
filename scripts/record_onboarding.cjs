@@ -2,13 +2,14 @@
 // Optional environment: PLAYWRIGHT_MODULE, PLAYWRIGHT_BROWSER_EXECUTABLE,
 // FFMPEG (a full build with libx264 and libwebp), STYLE_SLOT_DEMO_URL,
 // STYLE_SLOT_PRIZE_URL (full frontend with a backend on port 8000).
-// Positional filters: device (desktop|mobile|all), comma-separated language keys or all, clip.
+// Positional filters: device (desktop|mobile|all), comma-separated language keys or all, comma-separated clips.
 // --check-layout exercises the selected clips without writing video or poster files.
 const assert = require('node:assert/strict');
 const {spawnSync} = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const {pathToFileURL} = require('node:url');
 
 const localPlaywright = path.join(os.tmpdir(), 'style-slot-playwright/node_modules/playwright');
 const {chromium} = require(process.env.PLAYWRIGHT_MODULE || (fs.existsSync(localPlaywright) ? localPlaywright : 'playwright'));
@@ -17,8 +18,9 @@ const executablePath = process.env.PLAYWRIGHT_BROWSER_EXECUTABLE || (fs.existsSy
 const ffmpeg = process.env.FFMPEG || 'ffmpeg';
 const base = process.env.STYLE_SLOT_DEMO_URL || 'http://127.0.0.1:5174';
 const prizeBase = process.env.STYLE_SLOT_PRIZE_URL || 'http://127.0.0.1:5173';
-const output = path.resolve(__dirname, '../frontend/assets/onboarding/v1');
-const wardrobe = require('../frontend/assets/ai-wardrobe/catalog.json');
+const frontend = path.resolve(process.env.STYLE_SLOT_RECORD_FRONTEND || path.join(__dirname,'../frontend'));
+const output = path.resolve(process.env.STYLE_SLOT_RECORD_OUTPUT || path.join(frontend,'assets/onboarding/v1'));
+const wardrobe = require(path.join(frontend,'assets/ai-wardrobe/catalog.json'));
 const clips = ['1','2a','2b','3a','3b','4','5'];
 const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -476,13 +478,16 @@ async function record(browser, device, lang, locale, clip, checkLayout) {
 }
 
 async function main(){
-  const {recordingLanguages}=await import('../frontend/onboarding.js');
-  const {intlTag}=await import('../frontend/i18n.js');
+  const {recordingLanguages}=await import(pathToFileURL(path.join(frontend,'onboarding.js')).href);
+  const {intlTag}=await import(pathToFileURL(path.join(frontend,'i18n.js')).href);
   const args=process.argv.slice(2),checkLayout=args.includes('--check-layout');
-  const [device='all',languageFilter='all',clip,...extra]=args.filter(arg=>arg!=='--check-layout');
+  const resume=args.includes('--resume');
+  if(resume)assert(process.env.STYLE_SLOT_RECORD_OUTPUT,'Use a dedicated staging directory for --resume');
+  const [device='all',languageFilter='all',clipFilter,...extra]=args.filter(arg=>!['--check-layout','--resume'].includes(arg));
+  const chapters=clipFilter?[...new Set(clipFilter.split(','))]:clips;
   const languages=languageFilter==='all'?recordingLanguages:[...new Set(languageFilter.split(',').map(key=>key.trim()))];
-  assert(!extra.length&&['desktop','mobile','all'].includes(device)&&languages.every(key=>recordingLanguages.includes(key))&&(!clip||clips.includes(clip)),
-    'Usage: node scripts/record_onboarding.cjs [desktop|mobile|all] [lang[,lang...]|all] [clip] [--check-layout]');
+  assert(!extra.length&&['desktop','mobile','all'].includes(device)&&languages.every(key=>recordingLanguages.includes(key))&&chapters.every(clip=>clips.includes(clip)),
+    'Usage: node scripts/record_onboarding.cjs [desktop|mobile|all] [lang[,lang...]|all] [clip[,clip...]] [--check-layout] [--resume]');
   const browser=await chromium.launch({executablePath,
     args:['--enable-webgl','--ignore-gpu-blocklist',...(process.platform==='win32'?['--use-gl=angle','--use-angle=d3d11']:[])],
     ignoreDefaultArgs:['--disable-gpu-compositing'],
@@ -492,7 +497,9 @@ async function main(){
     for(const format of device==='all'?['desktop','mobile']:[device]){
       for(const lang of languages){
         const locale=intlTag(lang);
-        for(const chapter of clip?[clip]:clips){
+        for(const chapter of chapters){
+          const prefix=path.join(output,format,lang,chapter);
+          if(resume&&!checkLayout&&['.mp4','.webp'].every(ext=>fs.existsSync(prefix+ext)&&fs.statSync(prefix+ext).size>0))continue;
           for(let attempt=1;attempt<=2;attempt++){
             try {await record(browser,format,lang,locale,chapter,checkLayout);break;}
             catch(error){

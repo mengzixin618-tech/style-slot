@@ -1,0 +1,24 @@
+{
+  "id": "SS-SK-008",
+  "name": "夜海短划踝袜",
+  "en": "Night Sea Dash Ankle Socks",
+  "description": "蓝色搭配阶梯短划，袜口、袜跟和袜尖使用配套撞色。",
+  "description_en": "Stepped dash stitches on a blue base with contrasting cuffs, heels and toes.",
+  "body": "#57749F",
+  "trim": "#324C72",
+  "thread": "#BED6DB",
+  "color": "蓝",
+  "shape": "ankle",
+  "motif": "dash",
+  "placement": "袜筒交错连续排布，袜底留空",
+  "motif_scale": 0.16,
+  "repeat_width": 0.76,
+  "tags": [
+    "针织",
+    "织纹"
+  ],
+  "key": "socks7",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

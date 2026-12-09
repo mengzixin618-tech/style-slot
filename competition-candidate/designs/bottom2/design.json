@@ -1,0 +1,24 @@
+{
+  "id": "SS-BT-003",
+  "name": "雾榛双针微喇长裤",
+  "en": "Hazel Mist Flare Trousers",
+  "description": "暖棕色搭配成对斜针，收边使用配套撞色。",
+  "description_en": "Paired diagonal stitches on a brown base with contrasting edge trim.",
+  "body": "#BBB09B",
+  "trim": "#8B7B66",
+  "thread": "#E7DECC",
+  "color": "棕",
+  "shape": "pants",
+  "motif": "pin",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "日常",
+    "织纹"
+  ],
+  "key": "bottom2",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}

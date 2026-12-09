@@ -1,0 +1,275 @@
+{
+  "socks0": {
+    "file": "designs/socks0/studio-master.png",
+    "origin": "output/商品主图棚拍样片/socks0-studio-v1.png",
+    "generator": "内置 imagegen",
+    "prompt": "designs/棚拍生成提示词.md"
+  },
+  "top5": {
+    "file": "designs/top5/studio-master.png",
+    "origin": "output/商品主图棚拍样片/top5-studio-v1.png",
+    "generator": "内置 imagegen",
+    "prompt": "designs/棚拍生成提示词.md"
+  },
+  "bottom15": {
+    "file": "designs/bottom15/studio-master.png",
+    "generator": "内置 imagegen",
+    "prompt": "designs/bottom15/studio-prompt.md"
+  },
+  "top6": {
+    "file": "designs/top6/studio-master.png",
+    "generator": "内置 imagegen",
+    "prompt": "designs/top6/studio-prompt.md"
+  },
+  "top4": {
+    "file": "designs/top4/studio-master.png",
+    "generator": "内置 imagegen",
+    "prompt": "designs/top4/studio-prompt.md"
+  },
+  "top16": {
+    "file": "designs/top16/studio-master.png",
+    "generator": "内置 imagegen",
+    "origin": "候选包已有棚拍母图"
+  },
+  "top1": {
+    "file": "designs/top1/studio-master.png",
+    "generator": "内置 imagegen",
+    "origin": "候选包已有棚拍母图",
+    "prompt": "designs/top1/studio-prompt.md"
+  },
+  "top8": {
+    "file": "designs/top8/studio-master.png",
+    "generator": "内置 imagegen",
+    "origin": "候选包已有棚拍母图",
+    "prompt": "designs/top8/studio-prompt.md"
+  },
+  "top9": {
+    "file": "designs/top9/studio-master.png",
+    "generator": "内置 imagegen",
+    "origin": "候选包已有棚拍母图",
+    "prompt": "designs/top9/studio-prompt.md"
+  },
+  "top10": {
+    "file": "designs/top10/studio-master.png",
+    "generator": "内置 imagegen",
+    "origin": "候选包已有棚拍母图",
+    "prompt": "designs/top10/studio-prompt.md"
+  },
+  "socks3": {
+    "file": "designs/socks3/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/socks3/studio-prompt.md"
+  },
+  "socks6": {
+    "file": "designs/socks6/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/socks6/studio-prompt.md"
+  },
+  "socks7": {
+    "file": "designs/socks7/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/socks7/studio-prompt.md"
+  },
+  "socks10": {
+    "file": "designs/socks10/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/socks10/studio-prompt.md",
+    "framing": "contain"
+  },
+  "socks12": {
+    "file": "designs/socks12/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/socks12/studio-prompt.md"
+  },
+  "socks14": {
+    "file": "designs/socks14/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/socks14/studio-prompt.md"
+  },
+  "socks15": {
+    "file": "designs/socks15/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/socks15/studio-prompt.md",
+    "framing": "contain"
+  },
+  "top15": {
+    "file": "designs/top15/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/top15/studio-prompt.md",
+    "framing": "contain"
+  },
+  "bottom1": {
+    "file": "designs/bottom1/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/bottom1/studio-prompt.md",
+    "framing": "contain"
+  },
+  "bottom2": {
+    "file": "designs/bottom2/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/bottom2/studio-prompt.md",
+    "framing": "contain"
+  },
+  "bottom6": {
+    "file": "designs/bottom6/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/bottom6/studio-prompt.md",
+    "framing": "contain"
+  },
+  "bottom7": {
+    "file": "designs/bottom7/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/bottom7/studio-prompt.md",
+    "framing": "contain"
+  },
+  "bottom11": {
+    "file": "designs/bottom11/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/bottom11/studio-prompt.md",
+    "framing": "contain"
+  },
+  "bottom12": {
+    "file": "designs/bottom12/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/bottom12/studio-prompt.md",
+    "framing": "contain"
+  },
+  "bottom14": {
+    "file": "designs/bottom14/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/bottom14/studio-prompt.md",
+    "framing": "contain"
+  },
+  "dress2": {
+    "file": "designs/dress2/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/dress2/studio-prompt.md",
+    "framing": "contain"
+  },
+  "dress4": {
+    "file": "designs/dress4/studio-master-fit.png",
+    "generator": "ImageGen",
+    "prompt": "designs/dress4/studio-prompt-fit.md",
+    "framing": "contain"
+  },
+  "dress11": {
+    "file": "designs/dress11/studio-master-fit.png",
+    "generator": "ImageGen",
+    "prompt": "designs/dress11/studio-prompt-fit.md",
+    "framing": "contain"
+  },
+  "dress13": {
+    "file": "designs/dress13/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/dress13/studio-prompt.md",
+    "framing": "contain"
+  },
+  "shoes0": {
+    "file": "designs/shoes0/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes0/studio-prompt.md",
+    "framing": "contain"
+  },
+  "shoes1": {
+    "file": "designs/shoes1/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes1/studio-prompt.md",
+    "framing": "contain"
+  },
+  "shoes3": {
+    "file": "designs/shoes3/studio-master-fit.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes3/studio-prompt-fit.md",
+    "framing": "contain"
+  },
+  "shoes6": {
+    "file": "designs/shoes6/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes6/studio-prompt.md",
+    "framing": "contain"
+  },
+  "shoes7": {
+    "file": "designs/shoes7/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes7/studio-prompt.md",
+    "framing": "contain"
+  },
+  "shoes9": {
+    "file": "designs/shoes9/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes9/studio-prompt.md",
+    "framing": "contain"
+  },
+  "shoes13": {
+    "file": "designs/shoes13/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes13/studio-prompt.md",
+    "framing": "contain"
+  },
+  "shoes15": {
+    "file": "designs/shoes15/studio-master-fit.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes15/studio-prompt-fit.md",
+    "framing": "contain"
+  },
+  "shoes16": {
+    "file": "designs/shoes16/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/shoes16/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc0": {
+    "file": "designs/acc0/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc0/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc1": {
+    "file": "designs/acc1/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc1/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc3": {
+    "file": "designs/acc3/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc3/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc4": {
+    "file": "designs/acc4/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc4/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc8": {
+    "file": "designs/acc8/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc8/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc9": {
+    "file": "designs/acc9/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc9/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc13": {
+    "file": "designs/acc13/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc13/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc15": {
+    "file": "designs/acc15/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc15/studio-prompt.md",
+    "framing": "contain"
+  },
+  "acc16": {
+    "file": "designs/acc16/studio-master.png",
+    "generator": "ImageGen",
+    "prompt": "designs/acc16/studio-prompt.md",
+    "framing": "contain"
+  }
+}

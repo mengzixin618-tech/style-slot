@@ -1,0 +1,14 @@
+{
+  "entry": "http://127.0.0.1:5281/?activity_id=candidate_top5_1796804356646",
+  "angle": 0,
+  "role": 2,
+  "bottom": "bottom15",
+  "alphaCanvas": [
+    1024,
+    1536
+  ],
+  "layer": "/assets/items/top5-studio-front.png",
+  "unchangedBaseHairBottom": true,
+  "beforeAndAfterScreenshotsMatch": true,
+  "playerErrors": []
+}

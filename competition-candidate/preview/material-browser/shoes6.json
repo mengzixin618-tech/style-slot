@@ -1,0 +1,125 @@
+{
+  "key": "shoes6",
+  "entry": "http://127.0.0.1:5281/?activity_id=us_style_slot_v11",
+  "product": {
+    "url": "http://127.0.0.1:5281/assets/ai-wardrobe/shoes6.webp",
+    "size": [
+      1340,
+      1785
+    ]
+  },
+  "filesActuallyLoaded": [
+    "public/assets/items/shoes6-49327a9e85636398.png",
+    "public/assets/items/shoes6-ground-8057e7a026a3f6dc.png",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-090.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-180.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-270.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-090.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-180.webp",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-270.webp"
+  ],
+  "layerHashes": {
+    "public/assets/items/shoes6-49327a9e85636398.png": "8bd4731f1eb96ecc264274092c7796e47bab4815b7afe3fa91fbc9315ab6719c",
+    "public/assets/items/shoes6-ground-8057e7a026a3f6dc.png": "8057e7a026a3f6dc30520dfe8f35291b78a5062e00d9f69d731f73c44e622479",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-090.webp": "863a06cab81e37039eac19f5c06d7995deae0962d324ce929bf122d6ed74931a",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-180.webp": "2b64900c22d9d681e897c5f00f071bcf2bc3787dc22d1a2c1b4f08b0dcdac965",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-ground-fit2-270.webp": "56e220d08074da71bf7cdb52d60fcd8a77abe0ec1b80cf28487bd281cbd805ce",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-090.webp": "1dce0100d5c67dc843de7a2ca8d89a394ec58dd823235be61b7ab088c514da9d",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-180.webp": "f08eb54ad5c7209678bb6ced7fd8fa535780db5c01f8761fb9dc2fe9b182d0ef",
+    "frontend/assets/ai-wardrobe/turntable-hd/reviewed/shoes6-fit2-270.webp": "86abe4878a62dcf58ccf19a76b4cf2434d9e49abd0c318808d5e6c32b46431d8"
+  },
+  "productSha256": "6400bc6ee9237ad2503deb26ca0a8ad6c19a098e667941d874bf32fb4000020f",
+  "tests": [
+    {
+      "size": "medium",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "medium",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "small",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 0,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 90,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 180,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    },
+    {
+      "size": "large",
+      "angle": 270,
+      "rendered": true,
+      "removed": true,
+      "reworn": true
+    }
+  ],
+  "pairedWith": null,
+  "unopened": [
+    45,
+    135,
+    225,
+    315
+  ]
+}

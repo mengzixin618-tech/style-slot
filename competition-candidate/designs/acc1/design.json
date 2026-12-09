@@ -1,0 +1,24 @@
+{
+  "id": "SS-AC-002",
+  "name": "焦杏菱针贝雷帽",
+  "en": "Apricot Lozenge Beret",
+  "description": "杏橙色搭配内有一点的细菱格，收边使用配套撞色。",
+  "description_en": "Diamond outlines with a center stitch on a apricot base with contrasting edge trim.",
+  "body": "#AF7D5F",
+  "trim": "#764F3F",
+  "thread": "#EBC2A0",
+  "color": "橙",
+  "shape": "beret",
+  "motif": "diamond",
+  "placement": "面料连续排布，沿版型纵向对齐",
+  "motif_scale": 0.11,
+  "repeat_width": 0.57,
+  "tags": [
+    "配饰",
+    "日常"
+  ],
+  "key": "acc1",
+  "embroidery": "embroidery.png",
+  "repeat": "repeat.png",
+  "palette": "palette.png"
+}
