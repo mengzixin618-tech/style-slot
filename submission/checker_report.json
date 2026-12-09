@@ -2,9 +2,9 @@
   "task": "O4",
   "checker_version": "O4-checker-1.3",
   "checker_sha256": "e5b8e06b71229979cb9b8f96232b1b2f08942e57daec0ef6732f8d1a26879395",
-  "generated_at": "2026-12-09T05:34:11.208422+00:00",
-  "team": "Style Slot",
-  "base_url": "http://127.0.0.1:51929",
+  "generated_at": "2026-12-09T05:59:45.043794+00:00",
+  "team": "",
+  "base_url": "http://127.0.0.1:62777",
   "mode": "reset",
   "audit": false,
   "config_file": "style_slot.json",
@@ -38,7 +38,7 @@
     "prob_draws_per_user": 50,
     "threads": 64,
     "timeout": 10.0,
-    "seed": 2026,
+    "seed": 7319,
     "scenario": "all",
     "strict": false
   },
@@ -54,8 +54,8 @@
         "per_user_draws": 2,
         "per_user_wins": 1,
         "time_window": {
-          "start": "2026-12-09T04:34:11+00:00",
-          "end": "2026-12-09T11:34:11+00:00"
+          "start": "2026-12-09T04:59:45+00:00",
+          "end": "2026-12-09T11:59:45+00:00"
         },
         "tiers": [
           {
@@ -77,7 +77,7 @@
       },
       "users": 400,
       "draws_per_user": 4,
-      "seed": 2026,
+      "seed": 7319,
       "checks": [
         {
           "key": "S0",
@@ -140,7 +140,7 @@
           "name": "错误率与延迟（仅报告）",
           "pass": true,
           "hard": false,
-          "detail": "错误率 0.000%，P95 19.4 ms，吞吐 4400 次/秒"
+          "detail": "错误率 0.000%，P95 27.8 ms，吞吐 3393 次/秒"
         }
       ],
       "stats_before": {
@@ -175,13 +175,13 @@
         "malformed_examples": []
       },
       "perf": {
-        "elapsed_s": 0.364,
-        "rps": 4400.4,
+        "elapsed_s": 0.472,
+        "rps": 3393.3,
         "latency_ms": {
-          "p50": 13.06,
-          "p95": 19.35,
-          "p99": 32.86,
-          "max": 41.97
+          "p50": 16.41,
+          "p95": 27.83,
+          "p99": 47.3,
+          "max": 57.07
         },
         "error_rate": 0.0
       },
@@ -235,8 +235,8 @@
         "per_user_draws": 50,
         "per_user_wins": null,
         "time_window": {
-          "start": "2026-12-09T04:34:11+00:00",
-          "end": "2026-12-09T11:34:11+00:00"
+          "start": "2026-12-09T04:59:45+00:00",
+          "end": "2026-12-09T11:59:45+00:00"
         },
         "tiers": [
           {
@@ -258,7 +258,7 @@
       },
       "users": 500,
       "draws_per_user": 51,
-      "seed": 2026,
+      "seed": 7319,
       "checks": [
         {
           "key": "S0",
@@ -307,14 +307,14 @@
           "name": "概率偏差 <= ±1pp（25000 次有效抽奖）",
           "pass": true,
           "hard": true,
-          "detail": "最大偏差 0.232 个百分点"
+          "detail": "最大偏差 0.188 个百分点"
         },
         {
           "key": "E",
           "name": "错误率与延迟（仅报告）",
           "pass": true,
           "hard": false,
-          "detail": "错误率 0.000%，P95 19.3 ms，吞吐 4237 次/秒"
+          "detail": "错误率 0.000%，P95 19.0 ms，吞吐 4436 次/秒"
         }
       ],
       "stats_before": {
@@ -338,8 +338,8 @@
       "requests": {
         "sent": 25500,
         "ok_200": 25000,
-        "wins": 10103,
-        "no_prize": 14897,
+        "wins": 10067,
+        "no_prize": 14933,
         "status_counts": {
           "200": 25000,
           "429": 500
@@ -349,13 +349,13 @@
         "malformed_examples": []
       },
       "perf": {
-        "elapsed_s": 6.018,
-        "rps": 4237.2,
+        "elapsed_s": 5.749,
+        "rps": 4435.7,
         "latency_ms": {
-          "p50": 13.94,
-          "p95": 19.31,
-          "p99": 30.36,
-          "max": 45.6
+          "p50": 13.41,
+          "p95": 18.96,
+          "p99": 23.64,
+          "max": 57.55
         },
         "error_rate": 0.0
       },
@@ -363,15 +363,15 @@
         "tiers": {
           "T1_COUPON_50": {
             "stock_total": 51000,
-            "issued": 514
+            "issued": 503
           },
           "T2_COUPON_10": {
             "stock_total": 51000,
-            "issued": 2531
+            "issued": 2517
           },
           "T3_FREESHIP": {
             "stock_total": 51000,
-            "issued": 7058
+            "issued": 7047
           }
         },
         "total_draws": 25000,
@@ -382,31 +382,31 @@
           "prize_id": "T1_COUPON_50",
           "probability": 0.02,
           "stock_total": 51000,
-          "issued_stats": 514,
-          "wins_in_responses": 514,
-          "observed_rate": 0.02056,
-          "deviation_pp": 0.056
+          "issued_stats": 503,
+          "wins_in_responses": 503,
+          "observed_rate": 0.02012,
+          "deviation_pp": 0.012
         },
         {
           "prize_id": "T2_COUPON_10",
           "probability": 0.1,
           "stock_total": 51000,
-          "issued_stats": 2531,
-          "wins_in_responses": 2531,
-          "observed_rate": 0.10124,
-          "deviation_pp": 0.124
+          "issued_stats": 2517,
+          "wins_in_responses": 2517,
+          "observed_rate": 0.10068,
+          "deviation_pp": 0.068
         },
         {
           "prize_id": "T3_FREESHIP",
           "probability": 0.28,
           "stock_total": 51000,
-          "issued_stats": 7058,
-          "wins_in_responses": 7058,
-          "observed_rate": 0.28232,
-          "deviation_pp": 0.232
+          "issued_stats": 7047,
+          "wins_in_responses": 7047,
+          "observed_rate": 0.28188,
+          "deviation_pp": 0.188
         }
       ],
-      "no_prize_rate": 0.59588,
+      "no_prize_rate": 0.59732,
       "pass": true
     }
   ],
@@ -423,7 +423,7 @@
       "name": "库存耗尽后不回落到其他档（仅报告）",
       "pass": true,
       "hard": false,
-      "detail": "T1_COUPON_50 库存 1、概率 50%，T2_COUPON_10 概率 30%：2000 次有效抽奖中 T1_COUPON_50 中出 1 次，T2_COUPON_10 中出 586 次（29.3%）"
+      "detail": "T1_COUPON_50 库存 1、概率 50%，T2_COUPON_10 概率 30%：2000 次有效抽奖中 T1_COUPON_50 中出 1 次，T2_COUPON_10 中出 597 次（29.8%）"
     },
     {
       "key": "X2",
@@ -440,8 +440,8 @@
       "score": 4,
       "max": 4,
       "error_rate": 0.0,
-      "p95_ms": 19.35,
-      "detail": "错误率 0.000% 得 2 分，P95 19.4 ms 得 2 分（各取场景中较差的值）"
+      "p95_ms": 27.83,
+      "detail": "错误率 0.000% 得 2 分，P95 27.8 ms 得 2 分（各取场景中较差的值）"
     },
     "ENG-02": {
       "score": 3,
@@ -464,5 +464,5 @@
     "stock": true,
     "prob": true
   },
-  "report_path": "D:\\coding\\style-slot\\reports\\checker_2026.json"
+  "report_path": "D:\\coding\\style-slot\\submission\\checker_report.json"
 }

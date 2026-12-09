@@ -1,0 +1,32 @@
+{
+  "team": "",
+  "checker_version": "O4-checker-1.3",
+  "service": {
+    "start_command": "python frontend/serve.py",
+    "start_notes": "从 src/ 运行。Python 3.11+，先执行 python -m pip install -r requirements.txt。设置 O4_RESET_TOKEN、STYLE_SLOT_ADMIN_TOKEN；启用 AI 时另外设置 DEEPSEEK_API_KEY。前端 5173，接口 8000。",
+    "base_url": "http://127.0.0.1:8000",
+    "implements_reset": true,
+    "reset_token_env": "O4_RESET_TOKEN"
+  },
+  "checker_report": "checker_report.json",
+  "deliverables": {
+    "report": "",
+    "video": "",
+    "ai_collab_log": "AI协作记录.md"
+  },
+  "ai_services": [
+    {
+      "name": "DeepSeek（deepseek-flash）",
+      "usage": "运营配置解析、受控修改、规则文案与玩家穿搭点评"
+    }
+  ],
+  "declarations": {
+    "no_secrets": true,
+    "no_checker_specific_logic": true
+  },
+  "pending_fields": {
+    "team": "由队员填写报名队名",
+    "deliverables.report": "由队员填写最终方案报告位置",
+    "deliverables.video": "由队员在成片后填写最终视频位置，并以实际成片时间码更新证据索引"
+  }
+}

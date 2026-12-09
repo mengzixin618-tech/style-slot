@@ -1,0 +1,516 @@
+{
+  "items": {
+    "top1": {
+      "slot": "top",
+      "kind": "top",
+      "src": "/assets/items/top1-29c667d1b91129b5.png"
+    },
+    "top4": {
+      "slot": "outerwear",
+      "kind": "outerwear",
+      "src": "/assets/items/top4-30625d35eda58880.png",
+      "underlayClip": [
+        [
+          452,
+          243
+        ],
+        [
+          566,
+          243
+        ],
+        [
+          611,
+          365
+        ],
+        [
+          622,
+          531
+        ],
+        [
+          657,
+          661
+        ],
+        [
+          663,
+          687
+        ],
+        [
+          676,
+          790
+        ],
+        [
+          1024,
+          808
+        ],
+        [
+          1024,
+          1536
+        ],
+        [
+          0,
+          1536
+        ],
+        [
+          0,
+          808
+        ],
+        [
+          341,
+          790
+        ],
+        [
+          354,
+          687
+        ],
+        [
+          360,
+          661
+        ],
+        [
+          392,
+          531
+        ],
+        [
+          405,
+          365
+        ]
+      ]
+    },
+    "top5": {
+      "slot": "top",
+      "kind": "top",
+      "src": "/assets/items/top5-d34d521e3aed26ef.png"
+    },
+    "top6": {
+      "slot": "top",
+      "kind": "top",
+      "src": "/assets/items/top6-ce0503453f1955a5.png"
+    },
+    "top8": {
+      "slot": "top",
+      "kind": "top",
+      "src": "/assets/items/top8-883701884c03c5df.png"
+    },
+    "top9": {
+      "slot": "outerwear",
+      "kind": "outerwear",
+      "src": "/assets/items/top9-36deb85998ff83ea.png",
+      "underlayClip": [
+        [
+          445,
+          253
+        ],
+        [
+          576,
+          253
+        ],
+        [
+          611,
+          365
+        ],
+        [
+          622,
+          531
+        ],
+        [
+          688,
+          808
+        ],
+        [
+          694,
+          834
+        ],
+        [
+          707,
+          881
+        ],
+        [
+          1024,
+          899
+        ],
+        [
+          1024,
+          1536
+        ],
+        [
+          0,
+          1536
+        ],
+        [
+          0,
+          899
+        ],
+        [
+          310,
+          881
+        ],
+        [
+          323,
+          834
+        ],
+        [
+          329,
+          808
+        ],
+        [
+          392,
+          531
+        ],
+        [
+          405,
+          365
+        ]
+      ]
+    },
+    "top10": {
+      "slot": "outerwear",
+      "kind": "outerwear",
+      "src": "/assets/items/top10-f86d7ef8e33f0057.png",
+      "underlayClip": [
+        [
+          467,
+          247
+        ],
+        [
+          556,
+          247
+        ],
+        [
+          611,
+          365
+        ],
+        [
+          622,
+          531
+        ],
+        [
+          674,
+          776
+        ],
+        [
+          680,
+          802
+        ],
+        [
+          693,
+          849
+        ],
+        [
+          1024,
+          867
+        ],
+        [
+          1024,
+          1536
+        ],
+        [
+          0,
+          1536
+        ],
+        [
+          0,
+          867
+        ],
+        [
+          324,
+          849
+        ],
+        [
+          337,
+          802
+        ],
+        [
+          343,
+          776
+        ],
+        [
+          392,
+          531
+        ],
+        [
+          405,
+          365
+        ]
+      ]
+    },
+    "top15": {
+      "slot": "outerwear",
+      "kind": "outerwear",
+      "src": "/assets/items/top15-bdf118ab32bd3b61.png",
+      "underlayClip": [
+        [
+          447,
+          259
+        ],
+        [
+          574,
+          259
+        ],
+        [
+          611,
+          365
+        ],
+        [
+          622,
+          531
+        ],
+        [
+          661,
+          703
+        ],
+        [
+          667,
+          729
+        ],
+        [
+          680,
+          790
+        ],
+        [
+          1024,
+          808
+        ],
+        [
+          1024,
+          1536
+        ],
+        [
+          0,
+          1536
+        ],
+        [
+          0,
+          808
+        ],
+        [
+          338,
+          790
+        ],
+        [
+          351,
+          729
+        ],
+        [
+          357,
+          703
+        ],
+        [
+          392,
+          531
+        ],
+        [
+          405,
+          365
+        ]
+      ]
+    },
+    "bottom1": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom1-09250542c082011d.png"
+    },
+    "bottom2": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom2-a548134b5c4bf3a6.png"
+    },
+    "bottom6": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom6-37179756ff425f6f.png"
+    },
+    "bottom7": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom7-6715cea39a089852.png"
+    },
+    "bottom11": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom11-60665ab9af0a24a8.png"
+    },
+    "bottom12": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom12-56051aff0bec5007.png"
+    },
+    "bottom14": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom14-7951a3a387698ac7.png"
+    },
+    "bottom15": {
+      "slot": "bottom",
+      "kind": "bottom",
+      "src": "/assets/items/bottom15-772649eaea08915a.png"
+    },
+    "shoes0": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes0-52df707a16787c30.png",
+      "groundSrc": "/assets/items/shoes0-ground-03de161581b3ab90.png"
+    },
+    "shoes1": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes1-9c347ee2cbb64fe4.png",
+      "groundSrc": "/assets/items/shoes1-ground-d9542e23bb6050b1.png"
+    },
+    "shoes3": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes3-914726a36780cbbe.png",
+      "groundSrc": "/assets/items/shoes3-ground-04fc7d4468ddc391.png"
+    },
+    "shoes6": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes6-49327a9e85636398.png",
+      "groundSrc": "/assets/items/shoes6-ground-8057e7a026a3f6dc.png"
+    },
+    "shoes7": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes7-008ba37cd0a48cb9.png",
+      "groundSrc": "/assets/items/shoes7-ground-87fc0af03d0cef78.png"
+    },
+    "shoes9": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes9-5ee56e9c03a9a760.png",
+      "groundSrc": "/assets/items/shoes9-ground-8f96f2e9c87ebfd5.png"
+    },
+    "shoes13": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes13-d52fd15c36ecb04f.png",
+      "groundSrc": "/assets/items/shoes13-ground-59dae5e134db5f67.png"
+    },
+    "shoes15": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes15-48f695c89b1d59b5.png",
+      "groundSrc": "/assets/items/shoes15-ground-2518ad00ae9cd5c5.png"
+    },
+    "socks0": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks0-f999b87e878d9266.png"
+    },
+    "socks3": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks3-43e8bded5e4a0093.png"
+    },
+    "socks6": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks6-ba836fbb854774db.png"
+    },
+    "socks7": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks7-80ea9abd6094f2ad.png"
+    },
+    "socks10": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks10-f27907830167a2ba.png"
+    },
+    "socks12": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks12-cf6c0004bfac7f3e.png"
+    },
+    "socks14": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks14-25ef48fa57d5c087.png"
+    },
+    "socks15": {
+      "slot": "socks",
+      "kind": "socks",
+      "src": "/assets/items/socks15-03256aa5868712bc.png"
+    },
+    "acc0": {
+      "slot": "hat",
+      "kind": "hat",
+      "src": "/assets/items/acc0-f5036240ca1f9142.png"
+    },
+    "acc1": {
+      "slot": "hat",
+      "kind": "hat",
+      "src": "/assets/items/acc1-cd20141fffff5e59.png"
+    },
+    "acc3": {
+      "slot": "bag",
+      "kind": "bag",
+      "src": "/assets/items/acc3-e8d020976268921f.png",
+      "backSrc": "/assets/items/acc3-back-81dcacfbed048ed3.png"
+    },
+    "acc4": {
+      "slot": "bag",
+      "kind": "bag",
+      "src": "/assets/items/acc4-35a61b380652aec9.png"
+    },
+    "acc8": {
+      "slot": "hat",
+      "kind": "hat",
+      "src": "/assets/items/acc8-6df1188fb2d8c900.png"
+    },
+    "acc9": {
+      "slot": "bag",
+      "kind": "bag",
+      "src": "/assets/items/acc9-ee20b68dc3ab65b8.png",
+      "backSrc": "/assets/items/acc9-back-4e3ca3128c612e06.png"
+    },
+    "acc13": {
+      "slot": "hat",
+      "kind": "hat",
+      "src": "/assets/items/acc13-14155a65970f5fbb.png"
+    },
+    "acc15": {
+      "slot": "bag",
+      "kind": "bag",
+      "src": "/assets/items/acc15-c234f46b13c90a54.png",
+      "backSrc": "/assets/items/acc15-back-cdcf3bd7732b16d6.png"
+    },
+    "dress2": {
+      "slot": "top",
+      "kind": "dress",
+      "src": "/assets/items/dress2-f8888c3727301d0c.png"
+    },
+    "dress4": {
+      "slot": "top",
+      "kind": "dress",
+      "src": "/assets/items/dress4-effaf9fdaf30f2aa.png"
+    },
+    "dress11": {
+      "slot": "top",
+      "kind": "dress",
+      "src": "/assets/items/dress11-f174b95082cad302.png"
+    },
+    "dress13": {
+      "slot": "top",
+      "kind": "dress",
+      "src": "/assets/items/dress13-dbf6a2a4a6a23a04.png"
+    },
+    "top16": {
+      "slot": "top",
+      "kind": "top",
+      "src": "/assets/items/top16-c6da72d916a5470e.png"
+    },
+    "acc16": {
+      "slot": "hat",
+      "kind": "hat",
+      "src": "/assets/items/acc16-5e470b702e314b45.png"
+    },
+    "shoes16": {
+      "slot": "shoes",
+      "kind": "shoes",
+      "src": "/assets/items/shoes16-37383c4c5df48a33.png",
+      "groundSrc": "/assets/items/shoes16-ground-22338a28523e1a9b.png"
+    }
+  },
+  "baseSha256": "fa614d1bd4625d40ed7a37506dd46ba619c26ed00a4b854f91a907400c8015d9"
+}

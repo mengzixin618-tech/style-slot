@@ -1,0 +1,1280 @@
+{
+  "characters": [
+    {"id": 0, "name": {"zh": "林", "en": "Lin"}, "gender": "female", "shape": "slim", "tone": "light", "preview": "look09"},
+    {"id": 1, "name": {"zh": "玛雅", "en": "Maya"}, "gender": "female", "shape": "curvy", "tone": "deep", "preview": "look30"},
+    {"id": 2, "name": {"zh": "诺尔", "en": "Noor"}, "gender": "female", "shape": "slim", "tone": "medium", "preview": "look31"},
+    {"id": 3, "name": {"zh": "阿尔芭", "en": "Alba"}, "gender": "female", "shape": "regular", "tone": "light", "preview": "look08"}
+  ],
+  "products": {
+    "top16": {
+      "id": "2863245", "sku": "swtop30210608860", "name": "浅蓝罗纹针织背心",
+      "en": "DAZY Ribbed Crop Knit Cami Top", "short_en": "Blue ribbed knit tank", "slot": "top",
+      "color": "蓝", "tags": ["针织", "休闲"],
+      "url": "https://m.shein.com/jp/Ribbed-Crop-Knit-Cami-Top-p-2863245-cat-2217.html",
+      "source": "https://img.ltwebstatic.com/images3_pi/2021/09/02/16305517323867ac8472022275d44b6f375f4017af_thumbnail_720x.jpg"
+    },
+    "shoes16": {
+      "id": "434631892", "sku": "", "name": "红色蝴蝶结芭蕾平底鞋",
+      "en": "Bow Decor Ballet Flats", "short_en": "Red bow ballet flats", "slot": "shoes",
+      "color": "红", "tags": ["蝴蝶结", "通勤"],
+      "url": "https://us.shein.com/2026-Spring-Summer-New-Women-s-Shoes-Bow-Decor-Ballet-Flats-Mothers-Day-Gift-p-434631892.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/06/27/ac/17825741156968fe7414df7d77f9b53f175cca8ea0_thumbnail_405x552.jpg"
+    },
+    "acc16": {
+      "id": "17567670", "sku": "", "name": "芥末黄翻边针织帽",
+      "en": "Winter Warm Cuffed Knitted Beanie", "short_en": "Mustard cuffed beanie", "slot": "acc",
+      "color": "黄", "tags": ["针织", "休闲"],
+      "url": "https://nz.shein.com/Winter-Warm-Beanies-Casual-Short-Thread-Hip-Hop-Hat-Adult-Men-Female-Wool-Knitted-Skull-Cap-Elastic-Unisex-p-17567670.html",
+      "source": "https://img.ltwebstatic.com/images3_spmp/2023/06/08/1686239472d093ed5573a323383349e5af449c92bf_thumbnail_900x.jpg"
+    },
+    "top1": {
+      "id": "578908755",
+      "sku": "sz261026182596779754228",
+      "name": "向日葵印花卫衣",
+      "en": "Flower Design Sweatshirt Plaid Pattern Women's Casual Graphic Crewneck Sweatshirt Cow Print Pumpkin Thanksgiving Fall Floral Cactus Star Graphic Every",
+      "slot": "top",
+      "url": "https://us.shein.com/Flower-Design-Sweatshirt-Plaid-Pattern-Women-s-Casual-Graphic-Crewneck-Sweatshirt-Cow-Print-Pumpkin-Thanksgiving-Fall-Floral-Cactus-Star-Graphic-Every-p-578908755.html",
+      "source": "https://img.ltwebstatic.com/v4/p/spmp/2026/10/26/79/1793005818e03c3ed8ca54bef620535ddff118626a_square.png",
+      "short_en": "Sunflower sweatshirt",
+      "color": "灰",
+      "tags": [
+        "印花",
+        "休闲"
+      ]
+    },
+    "top4": {
+      "id": "576057792",
+      "sku": "sz261016213043143907355",
+      "name": "红色印花拉链卫衣",
+      "en": "Women's Zip-Up Hoodie: Large Tiger Portrait With Ornamental Curves And Script, Vintage Tattoo Style For Everyday Casual Outfits",
+      "slot": "top",
+      "url": "https://us.shein.com/Women-s-Zip-Up-Hoodie-Large-Tiger-Portrait-With-Ornamental-Curves-And-Script-Vintage-Tattoo-Style-For-Everyday-Casual-Outfits-p-576057792.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/10/16/95/1792156676d2e0e96327085c193cd9077296273251.jpg",
+      "short_en": "Red graphic zip hoodie",
+      "color": "红",
+      "tags": [
+        "印花",
+        "街头"
+      ]
+    },
+    "top5": {
+      "id": "567266368",
+      "sku": "sz260916095056733946098",
+      "name": "蝴蝶印花白 T 恤",
+      "en": "Vintage Watercolor Green Butterfly & Beige Floral Print Women's Short Sleeve Cotton Blend T-Shirt Spring Summer Casual Wear",
+      "slot": "top",
+      "url": "https://us.shein.com/Vintage-Watercolor-Green-Butterfly-Beige-Floral-Print-Women-s-Short-Sleeve-Cotton-Blend-T-Shirt-Spring-Summer-Casual-Wear-p-567266368.html",
+      "source": "http://img.ltwebstatic.com/v4/p/spmp/2026/09/16/f5/17895234075039a8fe12a62b979c18a6382425417a.png",
+      "short_en": "Butterfly floral tee",
+      "color": "白",
+      "tags": [
+        "印花",
+        "休闲"
+      ]
+    },
+    "top6": {
+      "id": "518768319",
+      "sku": "sz260623174541850601031",
+      "name": "酒红色长袖针织衫",
+      "en": "SHEIN LUNE Women's Solid Color Round Neck Raglan Long Sleeve Casual Pullover Sweater",
+      "slot": "top",
+      "url": "https://us.shein.com/SHEIN-LUNE-Women-s-Solid-Color-Round-Neck-Raglan-Long-Sleeve-Casual-Pullover-Sweater-p-518768319.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2026/07/03/5a/17830811191e00dac2b11bf704581a6a4bf295cfb2.jpg",
+      "short_en": "Burgundy raglan knit",
+      "color": "酒红",
+      "tags": [
+        "针织",
+        "通勤"
+      ]
+    },
+    "top8": {
+      "id": "48147624",
+      "sku": "sz2410231075617163",
+      "name": "黑白格纹收腰衬衫",
+      "en": "SCARLUX Summer Fall Women Y2K Plaid Fitted Collared Shirt, Button‑Down Short Sleeve Cotton Top For Homecoming Street Wear",
+      "slot": "top",
+      "url": "https://us.shein.com/SCARLUX-Summer-Fall-Women-Y2K-Plaid-Fitted-Collared-Shirt-Button-Down-Short-Sleeve-Cotton-Top-For-Homecoming-Street-Wear-p-48147624.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2025/12/16/d0/1765880528da43aae8bc85dce7497c5dbf8d86f973.jpg",
+      "short_en": "Gingham button-up",
+      "color": "黑白",
+      "tags": [
+        "格纹",
+        "通勤"
+      ]
+    },
+    "top9": {
+      "id": "126219929",
+      "sku": "sz25071538934350052",
+      "name": "橄榄绿针织开衫",
+      "en": "PRETTYGARDEN Womens Stripes Oversized Cardigan Sweaters Fall Long Lantern Sleeve Knit Open Front Lightweight Sweater  Winter Clothes For Women",
+      "slot": "top",
+      "url": "https://us.shein.com/PRETTYGARDEN-Womens-Stripes-Oversized-Cardigan-Sweaters-Fall-Long-Lantern-Sleeve-Knit-Open-Front-Lightweight-Sweater-Winter-Clothes-For-Women-p-126219929.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2025/07/15/53/175255080572f3398a6fea80c65641298871c9d633.jpg",
+      "short_en": "Olive striped cardigan",
+      "color": "橄榄绿",
+      "tags": [
+        "针织",
+        "休闲"
+      ]
+    },
+    "top10": {
+      "id": "559367585",
+      "sku": "sz260820184292148838102",
+      "name": "拼色字母棒球外套",
+      "en": "Washi-Ngton Comm-Anders Women Button Down Jacket Dress",
+      "slot": "top",
+      "url": "https://us.shein.com/Washi-Ngton-Comm-Anders-Women-Button-Down-Jacket-Dress-p-559367585.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/08/20/b1/1787222538cf2cb0376864f1755d903e3c3c15c7c7_squfix.jpg",
+      "short_en": "Two-tone varsity jacket",
+      "color": "黄红",
+      "tags": [
+        "拼色",
+        "运动"
+      ]
+    },
+    "top15": {
+      "id": "574022461",
+      "sku": "sz261012181920689244294",
+      "name": "米色菱格针织开衫",
+      "en": "Women's Diamond Pattern Knit Cardigan, Button Front Long Sleeve Sweater, Autumn/Winter Casual Short Cardigan",
+      "slot": "top",
+      "url": "https://us.shein.com/Women-s-Diamond-Pattern-Knit-Cardigan-Button-Front-Long-Sleeve-Sweater-Autumn-Winter-Casual-Short-Cardigan-p-574022461.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/10/12/0e/17918005967b2665b71ef6479fc76291bef4073f8f.jpg",
+      "short_en": "Argyle cardigan",
+      "color": "米",
+      "tags": [
+        "针织",
+        "格纹"
+      ]
+    },
+    "bottom1": {
+      "id": "141268255",
+      "sku": "sz25051578576682889",
+      "name": "黑白格纹短裤",
+      "en": "Comfortcana Women's Casual Black & White Plaid Ruffle Hem Shorts, Suitable For Summer",
+      "slot": "bottom",
+      "url": "https://us.shein.com/Comfortcana-Women-s-Casual-Black-White-Plaid-Ruffle-Hem-Shorts-Suitable-For-Summer-p-141268255.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2026/03/24/93/17743172701cd61c497cd0aa5ff47a17d732112a16.jpg",
+      "short_en": "Gingham ruffle shorts",
+      "color": "黑白",
+      "tags": [
+        "格纹",
+        "休闲"
+      ]
+    },
+    "bottom2": {
+      "id": "67289699",
+      "sku": "sz25022014573572438",
+      "name": "米白微喇牛仔裤",
+      "en": "SHEIN LUNE Women's Casual Solid Color Slant Pocket Denim Flare Pants",
+      "slot": "bottom",
+      "url": "https://us.shein.com/SHEIN-LUNE-Women-s-Casual-Solid-Color-Slant-Pocket-Denim-Flare-Pants-p-67289699.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2025/04/16/a1/1744788405eadebfac5565cc6fd228fb84a0e4e3ba.jpg",
+      "short_en": "Ivory flared jeans",
+      "color": "米白",
+      "tags": [
+        "牛仔",
+        "通勤"
+      ]
+    },
+    "bottom6": {
+      "id": "95225882",
+      "sku": "sz25051323845684838",
+      "name": "花卉刺绣牛仔裤",
+      "en": "Anewsta New Elegant Women's Blue Embroidered Straight-Leg Jeans, Suitable For Valentine's Day And Mother's Day",
+      "slot": "bottom",
+      "url": "https://us.shein.com/Anewsta-New-Elegant-Women-s-Blue-Embroidered-Straight-Leg-Jeans-Suitable-For-Valentine-s-Day-And-Mother-s-Day-p-95225882.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2025/06/10/ed/1749552395a5ed8cb6a254e0d29a34cba617c4e06b.jpg",
+      "short_en": "Floral embroidered jeans",
+      "color": "浅蓝",
+      "tags": [
+        "刺绣",
+        "牛仔"
+      ]
+    },
+    "bottom7": {
+      "id": "579636752",
+      "sku": "st261029020898820656262",
+      "name": "藏黑运动短裙",
+      "en": "New Balance NB Grey Casual Short Skirts Women's BK Moderate Short Skirt A-Line Skirt",
+      "slot": "bottom",
+      "url": "https://us.shein.com/New-Balance-NB-Grey-Casual-Short-Skirts-Women-s-BK-Moderate-Short-Skirt-A-Line-Skirt-p-579636752.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/10/29/01/179321088222e6a32c159bd269b9463496823962aa_square.jpg",
+      "short_en": "Black sports skirt",
+      "color": "黑",
+      "tags": [
+        "运动"
+      ]
+    },
+    "bottom11": {
+      "id": "582253550",
+      "sku": "st261106181301111855813",
+      "name": "白色百褶裙裤",
+      "en": "Women's High Waist Tennis Skirt Stretch Breathable Athletic Skorts With Built In Shorts Anti Slip Running Skirt For Workout Tennis And Gym",
+      "slot": "bottom",
+      "url": "https://us.shein.com/Women-s-High-Waist-Tennis-Skirt-Stretch-Breathable-Athletic-Skorts-With-Built-In-Shorts-Anti-Slip-Running-Skirt-For-Workout-Tennis-And-Gym-p-582253550.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/11/06/5f/1793959949290417b7bae2472e6b7df6621456970d.jpg",
+      "short_en": "White pleated skort",
+      "color": "白",
+      "tags": [
+        "百褶",
+        "运动"
+      ]
+    },
+    "bottom12": {
+      "id": "340705589",
+      "sku": "sz251205336318322371",
+      "name": "黑色立体花饰短裙",
+      "en": "GlowEve Black 3D Floral Elegant A-Line Mini Skirt For Women ,Petite Women",
+      "slot": "bottom",
+      "url": "https://us.shein.com/GlowEve-Black-3D-Floral-Elegant-A-Line-Mini-Skirt-For-Women-Petite-Women-p-340705589.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2025/12/27/e3/1766820800ec724e9ec6c215571c7c363e096cae2d.jpg",
+      "short_en": "Floral mini skirt",
+      "color": "黑",
+      "tags": [
+        "花饰",
+        "派对"
+      ]
+    },
+    "bottom14": {
+      "id": "194819893",
+      "sku": "sz25062803303162421",
+      "name": "深蓝修身牛仔裤",
+      "en": "SHEIN LUNE Women's Navy Blue Autumn Casual Everyday Fleece Skinny Jeans,High Waist Winter Slim Trousers,Solid Color Commuting Simple High-Waisted Denim Pants",
+      "slot": "bottom",
+      "url": "https://us.shein.com/SHEIN-LUNE-Women-s-Navy-Blue-Autumn-Casual-Everyday-Fleece-Skinny-Jeans-High-Waist-Winter-Slim-Trousers-Solid-Color-Commuting-Simple-High-Waisted-Denim-Pants-p-194819893.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2025/09/30/7e/1759245327410a4cf28b53f3cd23df7fd79a2966e2.jpg",
+      "short_en": "Navy skinny jeans",
+      "color": "深蓝",
+      "tags": [
+        "牛仔",
+        "休闲"
+      ]
+    },
+    "bottom15": {
+      "id": "75981615",
+      "sku": "sz2412129299428888",
+      "name": "绿条纹白色运动裙裤",
+      "en": "Missguided x Playboy Athletic Tennis Style Skort With Side Stripes Mini Skirt Performance Training Sport Bottom",
+      "slot": "bottom",
+      "url": "https://us.shein.com/Missguided-x-Playboy-Athletic-Tennis-Style-Skort-With-Side-Stripes-Mini-Skirt-Performance-Training-Sport-Bottom-p-75981615.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2025/05/21/02/17478145607b7d35a9f60bf57a6acf763ba53195d3.jpg",
+      "short_en": "Green-striped skort",
+      "color": "白绿",
+      "tags": [
+        "条纹",
+        "运动"
+      ]
+    },
+    "shoes0": {
+      "id": "565000087",
+      "sku": "sx251224142971742563885",
+      "name": "黑色褶面穆勒鞋",
+      "en": "Solecia Bohemian Matte Mules Shoes, Women's Cork-Soled Retro Casual Slouchy",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Solecia-Bohemian-Matte-Mules-Shoes-Women-s-Cork-Soled-Retro-Casual-Slouchy-p-565000087.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2026/09/08/d8/1788856383b41a3461e5496eb6a203ee9d1fc11b45.jpg",
+      "short_en": "Black gathered mules",
+      "color": "黑",
+      "tags": [
+        "褶饰",
+        "通勤"
+      ]
+    },
+    "shoes1": {
+      "id": "572364283",
+      "sku": "sx260406212838869424365",
+      "name": "黑色金属扣乐福鞋",
+      "en": "Women's Thick Sole Loafers, British Style Slip-On Platform Shoes, Commute Versatile JK Uniform Leather Shoes, Thick Sole Platform Height-Increasing, Commute Work, JK Outfit, Daily Street Wear, Retro Academy Style All-Season Leather Shoes",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Women-s-Thick-Sole-Loafers-British-Style-Slip-On-Platform-Shoes-Commute-Versatile-JK-Uniform-Leather-Shoes-Thick-Sole-Platform-Height-Increasing-Commute-Work-JK-Outfit-Daily-Street-Wear-Retro-Academy-Style-All-Season-Leather-Shoes-p-572364283.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/10/05/df/179120760877737cd5fe5dafe32ab0967be107b6a1_square.jpg",
+      "short_en": "Hardware loafers",
+      "color": "黑",
+      "tags": [
+        "金属扣",
+        "通勤"
+      ]
+    },
+    "shoes3": {
+      "id": "557569641",
+      "sku": "sx260815231502495607266",
+      "name": "黑色搭带包头鞋",
+      "en": "Black Mary Jane Shoes 2026 Summer Low-Cut Breathable Ballet Trainers",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Black-Mary-Jane-Shoes-2026-Summer-Low-Cut-Breathable-Ballet-Trainers-p-557569641.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/08/15/a8/178680691490a520221718af6d77fc81dc49957666_square.jpg",
+      "short_en": "Black strap trainers",
+      "color": "黑",
+      "tags": [
+        "搭带",
+        "休闲"
+      ]
+    },
+    "shoes6": {
+      "id": "181584871",
+      "sku": "sx25082033153494511",
+      "name": "奶油色镂空搭扣鞋",
+      "en": "Solecia Women's Slip-On Flat Mule Shoes, Casual Mesh Loafers, Fashionable & Comfortable",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Solecia-Women-s-Slip-On-Flat-Mule-Shoes-Casual-Mesh-Loafers-Fashionable-Comfortable-p-181584871.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2025/09/26/87/1758879021f83c120d63dcfb701b1e618426fa4465.jpg",
+      "short_en": "Cream mesh mules",
+      "color": "奶油",
+      "tags": [
+        "镂空",
+        "休闲"
+      ]
+    },
+    "shoes7": {
+      "id": "565207147",
+      "sku": "sx260909180991136776775",
+      "name": "棕色软面乐福鞋",
+      "en": "Solid Color Memory Foam Fuzzy Flurry Trim Metal Buckle Loafers Flats Slippers Womens Winter Warm Faux PU Leather Fashion Casual Footwear",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Solid-Color-Memory-Foam-Fuzzy-Flurry-Trim-Metal-Buckle-Loafers-Flats-Slippers-Womens-Winter-Warm-Faux-PU-Leather-Fashion-Casual-Footwear-p-565207147.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/09/09/62/1788948544297821e139cf5f529546e9f6c97cd531_square.jpg",
+      "short_en": "Brown soft loafers",
+      "color": "棕",
+      "tags": [
+        "乐福",
+        "通勤"
+      ]
+    },
+    "shoes9": {
+      "id": "488909648",
+      "sku": "sx251222163180118023660",
+      "name": "咖啡色交叉带平底鞋",
+      "en": "Rosivie Women's Square Toe Ballet Flats With Cross Strap Mary Jane Design, Slip-On Casual Flats For Office Work And Daily Wear",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Rosivie-Women-s-Square-Toe-Ballet-Flats-With-Cross-Strap-Mary-Jane-Design-Slip-On-Casual-Flats-For-Office-Work-And-Daily-Wear-p-488909648.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2026/06/09/d3/17809984982890459e7ab520ebb4ad0e4dd2267a05.jpg",
+      "short_en": "Cross-strap ballet flats",
+      "color": "咖啡",
+      "tags": [
+        "交叉带",
+        "通勤"
+      ]
+    },
+    "shoes13": {
+      "id": "556937453",
+      "sku": "sx260812083523667912505",
+      "name": "姜黄色搭扣便鞋",
+      "en": "Scalloped Crochet Trim Buckle Clog Mules For Women, Closed Toe Slip On Flat Slides, Boho Casual Birken Style Shoes",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Scalloped-Crochet-Trim-Buckle-Clog-Mules-For-Women-Closed-Toe-Slip-On-Flat-Slides-Boho-Casual-Birken-Style-Shoes-p-556937453.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/08/24/74/17875314150d00f0863efc08e0bc9e2374823551f2_square.jpg",
+      "short_en": "Yellow buckle clogs",
+      "color": "姜黄",
+      "tags": [
+        "搭扣",
+        "休闲"
+      ]
+    },
+    "shoes15": {
+      "id": "561698007",
+      "sku": "sx260610172441549966161",
+      "name": "浅蓝网眼平底鞋",
+      "en": "Rosivie Women's Single Strap Mary Jane Fashion Shoes, Hand-Woven Hollow Detail, Elegant Comfortable Square Toe Flat Ballet Shoes Fall Shoes",
+      "slot": "shoes",
+      "url": "https://us.shein.com/Rosivie-Women-s-Single-Strap-Mary-Jane-Fashion-Shoes-Hand-Woven-Hollow-Detail-Elegant-Comfortable-Square-Toe-Flat-Ballet-Shoes-Fall-Shoes-p-561698007.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2026/08/28/91/1787896947e0d2b5d7238b60a5bf4048ca8cc5558d.jpg",
+      "short_en": "Blue woven Mary Janes",
+      "color": "浅蓝",
+      "tags": [
+        "网眼",
+        "休闲"
+      ]
+    },
+    "socks0": {
+      "id": "574426190",
+      "sku": "si261011145624137687940",
+      "name": "粉色中筒袜",
+      "en": "1/5/10 Pairs Women's Solid Color Letter Stripe Mid-Calf Socks, Unisex, Moisture-Wicking Breathable Sports Socks, Suitable For Fitness, Running, Travel And Daily Wear, Preppy Style",
+      "slot": "socks",
+      "url": "https://us.shein.com/1-5-10-Pairs-Women-s-Solid-Color-Letter-Stripe-Mid-Calf-Socks-Unisex-Moisture-Wicking-Breathable-Sports-Socks-Suitable-For-Fitness-Running-Travel-And-Daily-Wear-Preppy-Style-p-574426190.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/10/29/13/1793243574001d4e0fc9d0cadf9cc7a2b24343925a.jpg",
+      "short_en": "Pink crew socks",
+      "color": "粉",
+      "tags": [
+        "休闲"
+      ]
+    },
+    "socks3": {
+      "id": "554815735",
+      "sku": "si260810114060478684909",
+      "name": "棋盘格撞色卡通袜",
+      "en": "1 Pair Women's Bear Mid-Calf Socks, Cute & Fun Bear Design, Checkerboard Contrast Pattern, Unisex, Fashionable Street & Campus Style, Soft & Comfortable Fluffy Fabric, Suitable For Daily Wear, Home, Office, School, Sports & Leisure",
+      "slot": "socks",
+      "url": "https://us.shein.com/1-Pair-Women-s-Bear-Mid-Calf-Socks-Cute-Fun-Bear-Design-Checkerboard-Contrast-Pattern-Unisex-Fashionable-Street-Campus-Style-Soft-Comfortable-Fluffy-Fabric-Suitable-For-Daily-Wear-Home-Office-School-Sports-Leisure-p-554815735.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/11/06/54/1793948470eb75326e70a7bf1992b228fce5cb4a77.jpg",
+      "short_en": "Checkerboard bear socks",
+      "color": "黑白",
+      "tags": [
+        "撞色",
+        "街头"
+      ]
+    },
+    "socks6": {
+      "id": "555217614",
+      "sku": "si260810133899043083698",
+      "name": "灰色蝴蝶花纹袜",
+      "en": "2/4 Pairs Women Balletcore Mid-Calf Slouch Socks, Hollow Mesh Polka Dot Bow Socks, Autumn Winter, Ideal For Back To School & Festive Occasions",
+      "slot": "socks",
+      "url": "https://us.shein.com/2-4-Pairs-Women-Balletcore-Mid-Calf-Slouch-Socks-Hollow-Mesh-Polka-Dot-Bow-Socks-Autumn-Winter-Ideal-For-Back-To-School-Festive-Occasions-p-555217614.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/08/10/25/1786340294303c77c32369fece53bce10bdfaf0b03.jpg",
+      "short_en": "Grey bow crew socks",
+      "color": "灰",
+      "tags": [
+        "图案",
+        "休闲"
+      ]
+    },
+    "socks7": {
+      "id": "565181990",
+      "sku": "st260909174530244159946",
+      "name": "蓝色几何短袜",
+      "en": "Vans Athletic Socks Women Breathable Lightweight Good Elasticity Versatile School Daily Green Blue White Yellow VN000ND2ZX71",
+      "slot": "socks",
+      "url": "https://us.shein.com/Vans-Athletic-Socks-Women-Breathable-Lightweight-Good-Elasticity-Versatile-School-Daily-Green-Blue-White-Yellow-VN000ND2ZX71-p-565181990.html",
+      "source": "https://img.ltwebstatic.com/v4/p/liteapp/2026/09/11/0f/17890937299373588f5c5e2a70e4df8c3e1af0baa9.png",
+      "short_en": "Blue geometric socks",
+      "color": "蓝",
+      "tags": [
+        "几何",
+        "运动"
+      ]
+    },
+    "socks10": {
+      "id": "525161823",
+      "sku": "si260711164273915697695",
+      "name": "红边人物图案白袜",
+      "en": "Ralph Lauren Spring Bear Crew Socks |",
+      "slot": "socks",
+      "url": "https://us.shein.com/Ralph-Lauren-Spring-Bear-Crew-Socks--p-525161823.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/07/11/d3/1783759331bea6fa660c473cac20876496ccc33a36_square.jpg",
+      "short_en": "Red-trim bear socks",
+      "color": "白",
+      "tags": [
+        "印花",
+        "休闲"
+      ]
+    },
+    "socks12": {
+      "id": "504237285",
+      "sku": "si260611094393664725904",
+      "name": "黑色图案中筒袜",
+      "en": "3 Pairs Random Unisex All-Season Cartoon Letter Graphic Versatile Sweat-Absorbent Breathable Mid-Calf Socks",
+      "slot": "socks",
+      "url": "https://us.shein.com/3-Pairs-Random-Unisex-All-Season-Cartoon-Letter-Graphic-Versatile-Sweat-Absorbent-Breathable-Mid-Calf-Socks-p-504237285.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/06/11/a6/17811423428f80818807873016b4d1c3c378127482.jpg",
+      "short_en": "Black graphic socks",
+      "color": "黑",
+      "tags": [
+        "图案",
+        "休闲"
+      ]
+    },
+    "socks14": {
+      "id": "481791357",
+      "sku": "si260522165787100640922",
+      "name": "绿色条纹白袜",
+      "en": "5 Pairs Women's Striped & Solid Color Mid-Calf Socks, Casual Minimalist Breathable Sports Socks, Versatile For Daily Wear, All Seasons",
+      "slot": "socks",
+      "url": "https://us.shein.com/5-Pairs-Women-s-Striped-Solid-Color-Mid-Calf-Socks-Casual-Minimalist-Breathable-Sports-Socks-Versatile-For-Daily-Wear-All-Seasons-p-481791357.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/05/22/e4/17794403481b3df9aebbc96e76a056bcb62ca5a275.jpg",
+      "short_en": "Green-striped socks",
+      "color": "白绿",
+      "tags": [
+        "条纹",
+        "运动"
+      ]
+    },
+    "socks15": {
+      "id": "581844302",
+      "sku": "st261104183729838041920",
+      "name": "红绿爱心白袜",
+      "en": "Christmas Mid-Calf Coral Fleece Floor Socks - Santa & Reindeer Themed (-Style)",
+      "slot": "socks",
+      "url": "https://us.shein.com/Christmas-Mid-Calf-Coral-Fleece-Floor-Socks-Santa-Reindeer-Themed-Style--p-581844302.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/11/04/77/179378854810c1010da4d826bf02aaecb052bc9745_square.jpg",
+      "short_en": "Red & green heart socks",
+      "color": "白",
+      "tags": [
+        "撞色",
+        "休闲"
+      ]
+    },
+    "acc0": {
+      "id": "513182562",
+      "sku": "sc260628181493552457417",
+      "name": "水洗黑棒球帽",
+      "en": "Fortable, Suitable For Daily Wear, Parties, Travel, Outdoor Activities, And Holiday Celebrations. A Stylish And Unique Accessory, An Ideal Gift Choice",
+      "slot": "acc",
+      "url": "https://us.shein.com/Fortable-Suitable-For-Daily-Wear-Parties-Travel-Outdoor-Activities-And-Holiday-Celebrations-A-Stylish-And-Unique-Accessory-An-Ideal-Gift-Choice-p-513182562.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/06/27/13/1782528433a997bae5b174d33c0b8acba1b66922ad_square.jpg",
+      "short_en": "Washed black cap",
+      "color": "黑",
+      "tags": [
+        "运动"
+      ]
+    },
+    "acc1": {
+      "id": "547182443",
+      "sku": "sc260803162459203797457",
+      "name": "水洗绿贝雷帽",
+      "en": "Women Distressed Frayed Washed Denim Beret Cap Oversized French Painter Hat Vintage Y2K Grunge Casual Streetwear Spring Summer Daily Hat For Girls",
+      "slot": "acc",
+      "url": "https://us.shein.com/Women-Distressed-Frayed-Washed-Denim-Beret-Cap-Oversized-French-Painter-Hat-Vintage-Y2K-Grunge-Casual-Streetwear-Spring-Summer-Daily-Hat-For-Girls-p-547182443.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/08/03/6b/178574538208cf4e12c1719f59b3f17a1d3fb4ae33_square.jpg",
+      "short_en": "Washed green beret",
+      "color": "绿",
+      "tags": [
+        "复古"
+      ]
+    },
+    "acc3": {
+      "id": "566499646",
+      "sku": "sg260911100175243494334",
+      "name": "粉紫色托特包",
+      "en": "Solid Color Zipper Closure Shoulder Bag Women's Large Capacity Tote Bag Multi-Layered Handbag With Top Handle For Office Daily Use",
+      "slot": "acc",
+      "url": "https://us.shein.com/Solid-Color-Zipper-Closure-Shoulder-Bag-Women-s-Large-Capacity-Tote-Bag-Multi-Layered-Handbag-With-Top-Handle-For-Office-Daily-Use-p-566499646.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/09/11/e6/178909199533f62607067b10752df177d7e273d638.jpg",
+      "short_en": "Pink tote",
+      "color": "粉紫",
+      "tags": [
+        "通勤"
+      ]
+    },
+    "acc4": {
+      "id": "578751320",
+      "sku": "sg261024180222380747867",
+      "name": "粉色圆柄手提包",
+      "en": "Elegant Black Cloud Hobo Bag, Women's Soft Pleated Top Handle Purse With Gold Metal Accent, Versatile Handbag For Work And Date,Black Clutch Purse",
+      "slot": "acc",
+      "url": "https://us.shein.com/Elegant-Black-Cloud-Hobo-Bag-Women-s-Soft-Pleated-Top-Handle-Purse-With-Gold-Metal-Accent-Versatile-Handbag-For-Work-And-Date-Black-Clutch-Purse-p-578751320.html",
+      "source": "https://img.ltwebstatic.com/v4/p/spmp/2026/10/24/1a/1792836199fcc5c07153769235d73ca19f7ef64a22.png",
+      "short_en": "Pink top-handle bag",
+      "color": "粉",
+      "tags": [
+        "派对"
+      ]
+    },
+    "acc8": {
+      "id": "390931241",
+      "sku": "sc260113205394394310956",
+      "name": "藏青系带渔夫帽",
+      "en": "1pc New Korean-Style Women's Foldable Large-Brimmed Sun Hat For Summer, Black Vinyl, UV Protection, Bucket Hat",
+      "slot": "acc",
+      "url": "https://us.shein.com/1pc-New-Korean-Style-Women-s-Foldable-Large-Brimmed-Sun-Hat-For-Summer-Black-Vinyl-UV-Protection-Bucket-Hat-p-390931241.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/01/13/0b/1768308845f1ecc973d07ed868e0899e4ea28b1219.jpg",
+      "short_en": "Navy sun hat",
+      "color": "藏青",
+      "tags": [
+        "户外"
+      ]
+    },
+    "acc9": {
+      "id": "474878646",
+      "sku": "sg260518224134269676163",
+      "name": "白色翻盖单肩包",
+      "en": "PRADA Leather Shoulder Bag Women's White White",
+      "slot": "acc",
+      "url": "https://us.shein.com/PRADA-Leather-Shoulder-Bag-Women-s-White-White-p-474878646.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/05/18/7d/177911528059972c9bb092c7a4e93355056832f07a_squfix.jpg",
+      "short_en": "White shoulder bag",
+      "color": "白",
+      "tags": [
+        "通勤"
+      ]
+    },
+    "acc13": {
+      "id": "249772830",
+      "sku": "sc2408289224929624",
+      "name": "黑色报童帽",
+      "en": "1pc Women's Lace Navy Cap, Street Fashion Beret Hat, Outdoor Casual Flat Top Cap Suitable For Autumn/Winter Travel, Beach Party",
+      "slot": "acc",
+      "url": "https://us.shein.com/1pc-Women-s-Lace-Navy-Cap-Street-Fashion-Beret-Hat-Outdoor-Casual-Flat-Top-Cap-Suitable-For-Autumn-Winter-Travel-Beach-Party-p-249772830.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2025/10/28/fd/176164647514cd0055ee476f2315a8c497fe3325ec_square.jpg",
+      "short_en": "Black peaked cap",
+      "color": "黑",
+      "tags": [
+        "复古"
+      ]
+    },
+    "acc15": {
+      "id": "582624841",
+      "sku": "sg261108212066568437537",
+      "name": "深色拉链单肩包",
+      "en": "COACH DAKOTA 24 Mens Navy Crossbody Shoulder Bag Daily Travel Silver Hardware Detachable Charm Zippered Pocket Adjustable Strap For Father Birthday",
+      "slot": "acc",
+      "url": "https://us.shein.com/COACH-DAKOTA-24-Mens-Navy-Crossbody-Shoulder-Bag-Daily-Travel-Silver-Hardware-Detachable-Charm-Zippered-Pocket-Adjustable-Strap-For-Father-Birthday-p-582624841.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/11/08/6f/1794143935bd650d668d8f174ffbadd3d51ea8a113.jpg",
+      "short_en": "Dark zip shoulder bag",
+      "color": "深色",
+      "tags": [
+        "通勤"
+      ]
+    },
+    "dress2": {
+      "id": "580021958",
+      "sku": "sz261029175802510238578",
+      "name": "森林绿长袖连衣裙",
+      "en": "Women Casual Ribbed Knit Dress, Round Neck Puff Long Sleeve A Line Dress With Pockets Fall Daily Wear",
+      "slot": "dress",
+      "url": "https://us.shein.com/Women-Casual-Ribbed-Knit-Dress-Round-Neck-Puff-Long-Sleeve-A-Line-Dress-With-Pockets-Fall-Daily-Wear-p-580021958.html",
+      "source": "https://img.ltwebstatic.com/v4/j/spmp/2026/10/29/00/1793257161acc44ce733a725f097dfe2ef4610fcaa.jpg",
+      "short_en": "Forest green knit dress",
+      "color": "森林绿",
+      "tags": [
+        "针织",
+        "休闲"
+      ]
+    },
+    "dress4": {
+      "id": "48392390",
+      "sku": "sz2410303628590053",
+      "name": "红白条纹针织连衣裙",
+      "en": "Aloruh Modern Casual Bodycon Mini Backless Tie-Up Flare Sleeve Asymmetrical Striped Women Sweater Dress",
+      "slot": "dress",
+      "url": "https://us.shein.com/Aloruh-Modern-Casual-Bodycon-Mini-Backless-Tie-Up-Flare-Sleeve-Asymmetrical-Striped-Women-Sweater-Dress-p-48392390.html",
+      "source": "http://img.ltwebstatic.com/images3_pi/2024/11/22/41/1732264858f0c49e0097014557a300bf3f9c740ffd.jpg",
+      "short_en": "Red striped mini dress",
+      "color": "红白",
+      "tags": [
+        "条纹",
+        "针织"
+      ]
+    },
+    "dress11": {
+      "id": "560969915",
+      "sku": "sz260611201621026027170",
+      "name": "灰紫色露肩针织裙",
+      "en": "Feyla Fuzzy Gray Cold Shoulder Knit Dress Dinner Anniversary Birthday Tea Party Date Fall Romantic Elegant Christmas New Year",
+      "slot": "dress",
+      "url": "https://us.shein.com/Feyla-Fuzzy-Gray-Cold-Shoulder-Knit-Dress-Dinner-Anniversary-Birthday-Tea-Party-Date-Fall-Romantic-Elegant-Christmas-New-Year-p-560969915.html",
+      "source": "https://img.ltwebstatic.com/v4/j/dps/PS2026092928538/34dc9e7140f193870fca2dcb417085299247e498bd4517f9f252760cdcbfc890.jpg",
+      "short_en": "Lilac cold-shoulder dress",
+      "color": "灰紫",
+      "tags": [
+        "针织",
+        "派对"
+      ]
+    },
+    "dress13": {
+      "id": "354245194",
+      "sku": "sz251224183844562141548",
+      "name": "酒红色长袖连衣裙",
+      "en": "SHEIN Elenzya Autumn/Winter Korean Style Elegant Colorblock Round Neck Long Sleeve Cinched Waist Short Puff Dress",
+      "slot": "dress",
+      "url": "https://us.shein.com/SHEIN-Elenzya-Autumn-Winter-Korean-Style-Elegant-Colorblock-Round-Neck-Long-Sleeve-Cinched-Waist-Short-Puff-Dress-p-354245194.html",
+      "source": "http://img.ltwebstatic.com/v4/j/pi/2026/01/05/4e/17676091369012d5ccd6fa70afce7c93d2a748c390.jpg",
+      "short_en": "Burgundy long-sleeve dress",
+      "color": "酒红",
+      "tags": [
+        "通勤"
+      ]
+    }
+  },
+  "looks": [
+    {
+      "id": "look01",
+      "items": [
+        "top15",
+        "bottom7",
+        "shoes0",
+        "socks10",
+        "acc0"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look02",
+      "items": [
+        "top6",
+        "bottom11",
+        "shoes13",
+        "socks12",
+        "acc9"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look03",
+      "items": [
+        "top5",
+        "bottom15",
+        "shoes7",
+        "socks15",
+        "acc1"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look04",
+      "items": [
+        "top8",
+        "bottom6",
+        "shoes15",
+        "socks7",
+        "acc8"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look05",
+      "items": [
+        "top9",
+        "bottom1",
+        "shoes1",
+        "socks3",
+        "acc3"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look06",
+      "items": [
+        "top4",
+        "bottom12",
+        "shoes9",
+        "socks6",
+        "acc13"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look07",
+      "items": [
+        "top1",
+        "bottom2",
+        "shoes6",
+        "socks14",
+        "acc15"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look08",
+      "items": [
+        "top10",
+        "bottom14",
+        "shoes3",
+        "socks0",
+        "acc4"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look09",
+      "items": [
+        "top15",
+        "bottom6",
+        "shoes3",
+        "socks10",
+        "acc4"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look10",
+      "items": [
+        "top8",
+        "bottom11",
+        "shoes1",
+        "socks7",
+        "acc1"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look11",
+      "items": [
+        "top1",
+        "bottom2",
+        "shoes15",
+        "socks14",
+        "acc3"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look12",
+      "items": [
+        "top9",
+        "bottom14",
+        "shoes6",
+        "socks12",
+        "acc9"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look13",
+      "items": [
+        "top4",
+        "bottom1",
+        "shoes9",
+        "socks0",
+        "acc8"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look14",
+      "items": [
+        "top6",
+        "bottom7",
+        "shoes7",
+        "socks15",
+        "acc0"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look15",
+      "items": [
+        "top10",
+        "bottom12",
+        "shoes13",
+        "socks6",
+        "acc13"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look16",
+      "items": [
+        "top5",
+        "bottom15",
+        "shoes0",
+        "socks3",
+        "acc15"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look17",
+      "items": [
+        "top1",
+        "bottom7",
+        "shoes1",
+        "socks12",
+        "acc13"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look18",
+      "items": [
+        "top15",
+        "bottom12",
+        "shoes15",
+        "socks15",
+        "acc15"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look19",
+      "items": [
+        "top8",
+        "bottom2",
+        "shoes0",
+        "socks6",
+        "acc1"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look20",
+      "items": [
+        "top6",
+        "bottom14",
+        "shoes7",
+        "socks10",
+        "acc4"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look21",
+      "items": [
+        "top4",
+        "bottom1",
+        "shoes9",
+        "socks3",
+        "acc0"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look22",
+      "items": [
+        "top5",
+        "bottom15",
+        "shoes13",
+        "socks7",
+        "acc3"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look23",
+      "items": [
+        "top10",
+        "bottom11",
+        "shoes3",
+        "socks14",
+        "acc8"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look24",
+      "items": [
+        "top9",
+        "bottom6",
+        "shoes6",
+        "socks0",
+        "acc9"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look25",
+      "items": [
+        "top6",
+        "bottom2",
+        "shoes9",
+        "socks15",
+        "acc13"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "莓红日记",
+        "en": "The burgundy edit"
+      }
+    },
+    {
+      "id": "look26",
+      "items": [
+        "top5",
+        "bottom11",
+        "shoes13",
+        "socks6",
+        "acc9"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "蝴蝶来信",
+        "en": "Butterfly study"
+      }
+    },
+    {
+      "id": "look27",
+      "items": [
+        "top8",
+        "bottom14",
+        "shoes1",
+        "socks12",
+        "acc1"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "格纹街角",
+        "en": "Gingham on the corner"
+      }
+    },
+    {
+      "id": "look28",
+      "items": [
+        "top1",
+        "bottom7",
+        "shoes7",
+        "socks14",
+        "acc0"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "向日葵晴天",
+        "en": "Sunflower season"
+      }
+    },
+    {
+      "id": "look29",
+      "items": [
+        "top15",
+        "bottom6",
+        "shoes3",
+        "socks7",
+        "acc3"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "菱格午后",
+        "en": "Argyle afternoon"
+      }
+    },
+    {
+      "id": "look30",
+      "items": [
+        "top10",
+        "bottom12",
+        "shoes15",
+        "socks3",
+        "acc4"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "校队俱乐部",
+        "en": "Varsity club"
+      }
+    },
+    {
+      "id": "look31",
+      "items": [
+        "top4",
+        "bottom1",
+        "shoes6",
+        "socks10",
+        "acc15"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "街头虎纹",
+        "en": "The tiger print edit"
+      }
+    },
+    {
+      "id": "look32",
+      "items": [
+        "top9",
+        "bottom15",
+        "shoes0",
+        "socks0",
+        "acc8"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "橄榄绿周末",
+        "en": "An olive weekend"
+      }
+    },
+    {
+      "id": "look33",
+      "items": [
+        "dress11",
+        "shoes15",
+        "socks6",
+        "acc9"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "雾紫时分",
+        "en": "Soft lilac"
+      }
+    },
+    {
+      "id": "look34",
+      "items": [
+        "dress4",
+        "shoes6",
+        "socks15",
+        "acc1"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "红白节拍",
+        "en": "Red stripe rhythm"
+      }
+    },
+    {
+      "id": "look35",
+      "items": [
+        "dress2",
+        "shoes7",
+        "socks7",
+        "acc8"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "森林散步",
+        "en": "Forest walk"
+      }
+    },
+    {
+      "id": "look36",
+      "items": [
+        "dress13",
+        "shoes3",
+        "socks0",
+        "acc15"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "酒红序曲",
+        "en": "Burgundy overture"
+      }
+    },
+    {
+      "id": "look41",
+      "items": ["top16", "bottom2", "shoes16", "socks14", "acc16"],
+      "model": 0,
+      "title": {"zh": "午后撞色", "en": "Afternoon in colour"}
+    },
+    {
+      "id": "look37",
+      "items": [
+        "dress11",
+        "shoes9",
+        "socks3",
+        "acc13"
+      ],
+      "model": 0,
+      "title": {
+        "zh": "雾紫时分",
+        "en": "Soft lilac"
+      }
+    },
+    {
+      "id": "look38",
+      "items": [
+        "dress4",
+        "shoes13",
+        "socks12",
+        "acc4"
+      ],
+      "model": 1,
+      "title": {
+        "zh": "红白节拍",
+        "en": "Red stripe rhythm"
+      }
+    },
+    {
+      "id": "look39",
+      "items": [
+        "dress2",
+        "shoes0",
+        "socks14",
+        "acc3"
+      ],
+      "model": 2,
+      "title": {
+        "zh": "森林散步",
+        "en": "Forest walk"
+      }
+    },
+    {
+      "id": "look40",
+      "items": [
+        "dress13",
+        "shoes1",
+        "socks10",
+        "acc0"
+      ],
+      "model": 3,
+      "title": {
+        "zh": "酒红序曲",
+        "en": "Burgundy overture"
+      }
+    }
+  ]
+}

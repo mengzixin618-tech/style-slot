@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHEIN STYLE · #SHEINtrend Room</title>
+<script>
+const url = new URL(location.href);
+const studio = url.hash === '#studio';
+url.pathname = url.pathname.replace(/[^/]*$/, studio ? 'demo.html' : 'ai-fitting.html');
+location.replace(url.href);
+</script><a href="./ai-fitting.html">打开 #SHEINtrend Room</a></html>

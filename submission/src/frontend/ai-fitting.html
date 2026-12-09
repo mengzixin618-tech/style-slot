@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN" data-loading-language><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="data:,"><title>SHEIN STYLE · #SHEINtrend Room</title><link rel="stylesheet" href="./ai-fitting.css?v=pack-progress"><link rel="stylesheet" href="./prize-tickets.css?v=grand-cue"><link rel="stylesheet" href="./onboarding.css"></head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="social-icons">
+  <symbol id="social-icon-instagram" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="8" cy="8" r="2.8"/><circle cx="11.6" cy="4.6" r=".65" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="social-icon-whatsapp" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.2 13.1 1.8 14l.8-2.7a6.2 6.2 0 1 1 1.6 1.8Z"/><path d="M5.4 5c-.6.5-.2 2.1 1 3.4 1.2 1.4 2.8 2 3.5 1.5l.7-.8-1.9-1-.6.7c-.9-.4-1.4-1-1.8-1.8l.5-.6-.9-1.8Z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="social-icon-facebook" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 14V8.5H11l.3-2H9.2V5.2c0-.6.2-1 1-1h1.2V2.4c-.2 0-.9-.2-1.7-.2C8 2.2 7 3.2 7 5v1.5H5.2v2H7V14Z" fill="currentColor" stroke="none"/></symbol>
+</svg>
+<header><div class="bar">
+  <div class="masthead"><a class="brand" href="#main">SHEIN STYLE</a><h1 lang="en" dir="ltr">#SHEINtrend Room</h1></div>
+  <a id="studio-return" href="./studio.html" hidden>← <span data-i="campaignStudio"></span></a>
+  <nav class="main-nav" data-label="fitting" aria-label="试衣间">
+    <button id="dexBtn" aria-haspopup="dialog"><span data-i="dex">穿搭图鉴</span><b id="dex-nav-progress"></b></button>
+    <button id="trophy-btn" aria-haspopup="dialog" data-i="trophyRoom">奖杯柜</button>
+    <button id="albumBtn" aria-haspopup="dialog"><span data-i="collection">我的造型</span><b id="count">0</b></button>
+    <button type="button" id="guide-entry" aria-haspopup="dialog" hidden>新手指引</button>
+    <button id="lang" aria-label="中文 / English">EN</button>
+  </nav>
+</div>
+<div id="removal-notice" hidden>
+  <span id="removal-message"></span>
+  <button id="undo-removal" type="button" data-i="undoRemoval">撤回</button>
+  <button id="dismiss-removal" type="button" data-label="close" aria-label="关闭">×</button>
+  <span id="removal-progress" aria-hidden="true"></span>
+</div>
+</header>
+<aside id="entry-notice" aria-live="polite"><span id="entry-message">正在载入试衣间…</span> <a id="entry-retry" href="">重新加载</a></aside>
+<script>
+  if (/^en/i.test(new URLSearchParams(location.search).get('lang') || '')) {
+    document.getElementById('entry-message').textContent = 'Loading the fitting room…';
+    document.getElementById('entry-retry').textContent = 'Reload';
+  }
+</script>
+<main id="main">
+<section id="draft-campaign-copy" class="draft-campaign-copy" hidden aria-labelledby="draft-campaign-title">
+  <h2 id="draft-campaign-title"></h2><p id="draft-campaign-subtitle"></p>
+</section>
+<p id="intro" hidden></p>
+<div id="preview-tier-field" hidden>
+  <fieldset id="preview-tier">
+    <legend id="preview-tier-label"></legend>
+    <div id="preview-tier-options"></div>
+  </fieldset>
+</div>
+<div class="layout">
+<section class="visual" id="fitting-panel">
+  <div class="stage-toolbar">
+  <div class="character-bar"><strong id="character-name"></strong><button id="change-character" data-i="changeCharacter">更换角色</button></div>
+  <div id="avatar-body-size" hidden>
+    <span id="avatar-body-size-label" data-i="avatarBodySize">体型</span>
+    <fieldset aria-labelledby="avatar-body-size-label">
+      <label><input type="radio" name="avatar-body-size" value="small"><span data-i="avatarBodySmall">小体型</span></label>
+      <label><input type="radio" name="avatar-body-size" value="medium" checked><span data-i="avatarBodyMedium">中体型</span></label>
+      <label><input type="radio" name="avatar-body-size" value="large"><span data-i="avatarBodyLarge">大体型</span></label>
+    </fieldset>
+  </div>
+  <a id="turntable-entry" class="turntable-entry" data-i="turntableEntry" hidden></a>
+  </div>
+  <div class="stage-wrap"><div id="stage">
+    <canvas id="avatar-turntable" role="img" aria-label="多角度试衣预览" hidden></canvas>
+    <div id="paper-doll" role="img" aria-label="试衣预览">
+      <img src="/assets/ai-wardrobe/base-model-cutout.webp" class="layer-base-model" alt="" draggable="false">
+      <img class="layer-bag-back" data-slot="bag-back" alt="" draggable="false">
+      <img class="layer-shoes" data-slot="socks" alt="" draggable="false">
+      <img class="layer-shoes" data-slot="shoe-ground" alt="" draggable="false">
+      <img class="layer-shoes" data-slot="shoes" alt="" draggable="false">
+      <img class="layer-bottom" data-slot="bottom" alt="" draggable="false">
+      <img class="layer-top" data-slot="top" alt="" draggable="false">
+      <img class="layer-outerwear" data-slot="outerwear" alt="" draggable="false">
+      <img class="layer-outerwear" data-slot="bag" alt="" draggable="false">
+      <img class="layer-outerwear" data-slot="hat" alt="" draggable="false">
+      <img src="/assets/front-hair.png" class="layer-front-hair" alt="" draggable="false">
+    </div>
+    <div id="avatar-swipe-cue" aria-hidden="true" hidden>
+      <svg viewBox="0 0 28 16" fill="none"><path d="M25 8H4m6-6L4 8l6 6"/></svg>
+      <svg viewBox="0 0 28 16" fill="none"><path d="M3 8h21m-6-6 6 6-6 6"/></svg>
+    </div>
+  </div>
+  <div id="avatar-drag-cue" hidden>
+    <span id="avatar-drag-caption" aria-hidden="true"></span>
+    <button id="dismiss-avatar-cue" type="button" data-label="close" aria-label="关闭">×</button>
+  </div>
+  <div id="avatar-controls" hidden>
+    <button id="avatar-left" type="button" data-label="avatarLeft">←</button>
+    <output id="avatar-angle" aria-live="polite">0°</output>
+    <button id="avatar-right" type="button" data-label="avatarRight">→</button>
+    <span id="avatar-drag-help" aria-live="polite">左右拖动模特</span>
+  </div>
+  </div>
+  <section class="outfit-dock" aria-labelledby="worn-heading">
+    <div class="dock-head">
+      <div><h2 id="worn-heading" tabindex="-1" data-i="currentlyWorn">当前穿搭</h2>
+        <strong id="lookTitle"></strong> <small id="lookId"></small> <small id="worn-count"></small>
+      </div>
+      <div class="dock-tools"><button id="clear-outfit" disabled data-i="clearOutfit">一键全脱</button><button id="random-outfit" disabled data-i="randomOutfit">随机换装</button></div>
+    </div>
+    <button id="back-to-character" hidden data-i="backToCharacter"></button>
+    <details id="worn-pieces" open><summary data-i="wornDetails">身上单品</summary><div id="worn-list"></div></details>
+    <div class="dock-actions"><button id="save" class="primary" data-i="save">收藏造型</button><button id="card" data-i="card">下载造型卡</button><button id="show-card" hidden data-i="roastCard"></button></div>
+    <div class="tools" id="play-tools" hidden><button id="previous-play"></button><button id="note"></button><button id="share"></button></div>
+    <div class="dock-tools"><button id="avatar-reset" data-i="avatarReset" hidden></button><button id="worn-photo" aria-haspopup="dialog" hidden data-i="productPhoto"></button></div>
+    <output id="outfit-status" aria-live="polite"></output><p id="fitting-notice" role="status" hidden></p>
+  </section>
+</section>
+<div class="workbench">
+  <div class="mode-bar"><div class="tab-strip" role="tablist" data-label="workbench">
+    <button id="pack-tab" role="tab" aria-selected="true" aria-controls="pack-panel"><span aria-hidden="true">🎁</span> <span data-i="packTitle">穿搭卡包</span> <b id="pack-badge"></b></button>
+    <button id="wardrobe-tab" role="tab" aria-selected="false" tabindex="-1" aria-controls="wardrobe"><span aria-hidden="true">👗</span> <span data-i="wardrobe">商品衣橱</span> <b id="wardrobe-count"></b></button>
+  </div><a class="preview-shortcut" href="#fitting-panel" data-i="livePreview"></a></div>
+<section class="pack-panel" id="pack-panel" role="tabpanel" aria-labelledby="pack-tab">
+  <div class="bag-interaction">
+  <h2 id="pack-title" data-i="packTitle">穿搭卡包</h2>
+  <div id="pack-view" tabindex="0" aria-labelledby="pack-title" aria-describedby="pack-help">
+    <div class="pack-dark" aria-hidden="true"></div>
+    <div class="pack-flash" aria-hidden="true"></div>
+    <div class="pack-scene">
+      <div class="pack-shadow"></div>
+      <canvas id="pack-rotation" aria-hidden="true"></canvas>
+      <div class="pack-glow" aria-hidden="true"></div>
+    </div>
+    <div class="pack-floor" aria-hidden="true"></div>
+    <span id="ribbon-grip" aria-hidden="true"></span>
+    <span id="bag-contents" hidden>SHARE YOUR ATTITUDE</span>
+    <div id="sweep-hint" hidden><span data-i="sweepHint">按住，从左向右滑动翻开吊牌</span><i aria-hidden="true"></i></div>
+    <div id="pack-tags" aria-describedby="sweep-hint" role="group" aria-label="穿搭吊牌"></div>
+  </div>
+  <p id="bag-loading" role="status" data-i="bagLoading">正在载入购物袋…</p>
+  <div class="pack-controls"><button id="pack-left" type="button" disabled data-label="turnLeft">↶</button><small id="pack-help" data-i="packHelp">拖袋身旋转 · 向右拉带尾</small><button id="pack-right" type="button" disabled data-label="turnRight">↷</button></div>
+  <div class="pack-actions"><button class="primary" id="shuffle" disabled data-i="spin">拉开丝带</button><button id="reveal-tags" type="button" class="primary" hidden></button><button id="skip-pack" type="button" hidden data-i="skip">跳过动画</button><button id="pack-mute" type="button" hidden data-i="packMute" aria-pressed="false">静音</button></div>
+  <p id="status" role="status"></p>
+  <div class="round-recovery" id="round-recovery" hidden>
+    <button type="button" id="round-sync"></button>
+    <button type="button" id="round-awards" aria-controls="campaign-owned"></button>
+  </div>
+  </div>
+  <div class="campaign-panel">
+  <div id="campaign" hidden><small id="campaign-name" dir="auto"></small><button id="draw" hidden disabled></button><output id="chance"></output></div>
+  <div id="prize-preview-tools" hidden>
+    <output id="preview-count" hidden></output>
+    <a id="prize-preview-link" hidden></a>
+  </div>
+  <section id="pack-progress" hidden aria-live="polite">
+    <p id="pack-wins"></p>
+    <div class="pack-reward-actions">
+      <button id="share-ootd" type="button" disabled></button>
+      <div id="invite-progress" hidden>
+        <bdi id="invite-quota" dir="ltr"></bdi>
+        <div class="invite-progress-copy">
+          <strong id="invite-quota-label" data-i="inviteDrawsEarned">今日已获助力次数</strong>
+          <span id="invite-next"></span>
+          <div class="invite-segments" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <button id="invite-friends" type="button" class="primary share-drawer-toggle" aria-expanded="false" aria-controls="pack-social-drawer" disabled><span data-i="inviteFriends">邀请好友开包</span></button>
+    </div>
+    <div id="pack-social-drawer" class="share-drawer" data-open="false"><div class="share-drawer-inner" inert>
+    <div id="pack-social-panel">
+      <small id="pack-practice-invite-hint" data-i="previewInviteHint" hidden></small>
+      <div class="invite-link-bar"><input id="invite-link" type="text" readonly dir="ltr" aria-label="Invitation link"><button id="pack-copy-invite" type="button" data-i="copyInvite">复制助力链接</button></div>
+      <small id="pack-invite-carry" hidden></small>
+      <small id="pack-share-reward"></small>
+      <div class="social-share-buttons"><button id="pack-share-instagram" type="button" data-social="instagram"><svg width="16" height="16" aria-hidden="true"><use href="#social-icon-instagram"/></svg><span dir="ltr">Instagram</span></button><button id="pack-share-whatsapp" type="button" data-social="whatsapp"><svg width="16" height="16" aria-hidden="true"><use href="#social-icon-whatsapp"/></svg><span dir="ltr">WhatsApp</span></button><button id="pack-share-facebook" type="button" data-social="facebook"><svg width="16" height="16" aria-hidden="true"><use href="#social-icon-facebook"/></svg><span dir="ltr">Facebook</span></button></div>
+      <output id="pack-social-status" aria-live="polite" hidden></output>
+    </div>
+    </div></div>
+  </section>
+  <details id="campaign-owned" hidden><summary id="campaign-owned-title"></summary><div id="campaign-awards"></div></details>
+  </div>
+  <article id="review-summary" hidden><strong id="review-title"></strong><p id="review-line"></p><button id="review-open" data-i="roastCard"></button></article>
+  <details id="prize-drawer" class="prize-drawer"><summary data-i="prizeDrawer"></summary>
+    <section id="campaign-offers" hidden aria-label="Campaign rewards"></section>
+    <p id="campaign-rules" dir="auto" hidden></p>
+  </details>
+</section>
+<section id="wardrobe" role="tabpanel" aria-labelledby="wardrobe-tab" hidden>
+  <h2 id="wardrobe-heading" data-i="wardrobe">商品衣橱</h2><p data-i="wardrobeGuide">点商品图试穿，再点同一件就能脱下。</p>
+  <div id="filters"></div><div id="catalog"></div>
+</section></div></div></main>
+<dialog id="detail"><div class="heading"><h2 id="itemTitle"></h2><button class="close" aria-label="Close">×</button></div><div class="photo"><img id="product" alt=""></div><div class="tools"><button id="zoom"></button><button id="save-product"></button><a id="source" target="_blank" rel="noopener noreferrer" data-i="source">SHEIN 商品页 ↗</a></div><p id="sku"></p><p id="product-description"></p><button id="try" class="primary" data-i="try">保留此件，随机搭配</button><p id="detail-status" role="status"></p></dialog>
+<dialog id="album" aria-labelledby="album-heading"><div class="heading"><h2 id="album-heading" data-i="collection">我的造型</h2><button class="close" aria-label="Close">×</button></div><div class="tab-strip" role="tablist" data-label="collection">
+  <button id="saved-tab" role="tab" aria-controls="savedList" aria-selected="true" data-i="mySaved"></button>
+  <button id="historyBtn" role="tab" aria-controls="history-dialog" aria-selected="false" tabindex="-1" data-i="history"></button>
+</div><div id="savedList" role="tabpanel" aria-labelledby="saved-tab"></div>
+<section id="history-dialog" role="tabpanel" aria-labelledby="historyBtn" hidden><div id="history-list"></div></section></dialog>
+<dialog id="character-picker" aria-labelledby="pickerTitle">
+  <div class="heading"><h2 id="pickerTitle" data-i="chooseCharacter">选择试衣角色</h2><button id="cancel-character" class="close" aria-label="Close" hidden>×</button></div>
+  <div id="character-preview-tiers"></div>
+  <p data-i="pickerHelp">角色决定开包搭配池，所有搭配均在同一素体上预览。</p>
+  <div class="character-filters"><label><span data-i="gender">性别</span><select id="gender"></select></label><label><span data-i="shape">体型</span><select id="shape"></select></label><label><span data-i="tone">肤色</span><select id="tone"></select></label></div>
+  <div id="characters"></div>
+  <button id="confirm-character" class="primary" disabled data-i="confirmCharacter">确认角色</button>
+  <a id="turntable-picker-entry" class="turntable-entry" data-i="turntableEntry" hidden>多角度试穿</a>
+</dialog>
+<dialog id="dex-dialog" aria-labelledby="dex-title">
+  <div class="catalog-dialog-head">
+    <div class="heading"><h2 id="dex-title" data-i="dex">穿搭图鉴</h2><button class="close" aria-label="Close">×</button></div>
+    <p id="dex-progress"></p><div id="dex-filters" role="group"></div>
+  </div>
+  <div id="dex-items"></div>
+</dialog>
+<dialog id="trophy-dialog" aria-labelledby="trophy-title">
+  <div class="heading"><h2 id="trophy-title" data-i="trophyRoom">奖杯柜</h2><button class="close" aria-label="Close">×</button></div>
+  <div id="trophy-list"></div>
+</dialog>
+<dialog id="roast-dialog" aria-labelledby="roast-heading">
+  <div class="roast-surface">
+  <div class="heading"><h2 id="roast-heading" data-i="roastCard">吐槽穿搭卡</h2><button class="close" aria-label="Close">×</button></div>
+  <div class="roast-body"><img id="roast-photo" alt=""><div class="roast-copy"><small id="roast-character"></small><h3 id="roast-title"></h3><p id="roast-line"></p><p id="roast-tip"></p><ul id="roast-items"></ul></div></div>
+  <div class="roast-sheen" aria-hidden="true"></div>
+  </div>
+  <div class="roast-actions">
+  <p id="roast-note" hidden></p>
+  <div class="buttons"><button id="roast-save" data-i="save">收藏造型</button><button id="roast-export" data-i="card">下载造型卡 ↓</button><button id="roast-share" type="button" class="primary share-drawer-toggle" aria-expanded="false" aria-controls="roast-social-drawer" aria-describedby="roast-share-reward"><span id="roast-share-label" data-i="shareLook">分享造型卡</span></button></div>
+  <p id="roast-share-reward" class="share-reward-note" aria-live="polite" hidden></p>
+  <div class="roast-collection"><button id="roast-collected" type="button"></button><span id="roast-duplicates" hidden data-i="allCollected">已全部收录</span></div>
+  <div id="roast-social-drawer" class="share-drawer" data-open="false"><div class="share-drawer-inner" inert>
+  <section id="roast-social-panel" aria-labelledby="roast-social-title">
+    <div class="social-share-section">
+      <span id="roast-social-title" data-i="shareTo">分享到社媒</span>
+      <div class="social-share-buttons"><button id="share-instagram" type="button" data-social="instagram"><svg width="16" height="16" aria-hidden="true"><use href="#social-icon-instagram"/></svg><span dir="ltr">Instagram</span></button><button id="share-whatsapp" type="button" data-social="whatsapp"><svg width="16" height="16" aria-hidden="true"><use href="#social-icon-whatsapp"/></svg><span dir="ltr">WhatsApp</span></button><button id="share-facebook" type="button" data-social="facebook"><svg width="16" height="16" aria-hidden="true"><use href="#social-icon-facebook"/></svg><span dir="ltr">Facebook</span></button></div>
+      <button id="share-native" type="button" data-i="shareMore">系统分享 / 保存图文</button>
+    </div>
+    <div id="roast-invite">
+      <div class="invite-link-heading"><label for="roast-invite-url" data-i="boostLinkLabel">好友助力链接</label><small id="roast-invite-progress" hidden></small></div>
+      <div class="invite-link-bar">
+        <input id="roast-invite-url" type="text" readonly dir="ltr" aria-describedby="roast-invite-hint">
+        <button id="roast-copy-invite" type="button" data-i="copyInvite">复制助力链接</button>
+      </div>
+      <small id="roast-invite-hint"></small>
+    </div>
+    <output id="roast-share-status" aria-live="polite" hidden></output>
+  </section>
+  </div></div>
+  </div>
+</dialog>
+<dialog id="prize-dialog" aria-labelledby="prize-heading">
+  <button type="button" class="close" aria-label="关闭">×</button>
+  <h2 id="prize-heading"></h2>
+  <div id="prize-reveal"></div>
+  <form method="dialog"><button id="prize-continue" class="primary" value="continue"></button></form>
+</dialog>
+<template id="trophy-mark"><span class="trophy-mark" aria-hidden="true"><i class="trophy-bowl"></i><i class="trophy-foot"></i></span></template>
+<div id="trophy-toast" role="status" hidden><div id="trophy-announcements"></div></div>
+<footer class="studio-access" id="studio-footer" hidden><b>SHEIN STYLE</b><a id="studio-entry" href="./studio.html"></a><small id="studio-service-note" hidden></small></footer>
+
+<script type="importmap">{"imports":{"three":"./assets/pack-vendor/three.module.js"}}</script>
+<script src="./assets/pack-vendor/gsap.min.js" defer></script>
+<script src="./assets/pack-vendor/CustomEase.min.js" defer></script>
+<script src="./pack-model.js?v=atelier-bow-1" defer></script>
+<script src="./shopping-bag.js?v=pack-recovery" defer></script>
+<script src="./pack-audio.js?v=grand-cue" defer></script>
+<script src="./pack-win-effects.js?v=grand-cue" defer></script>
+<script src="./outfit-pack.js?v=pack-layout" defer></script>
+<script src="./avatar-body.js?v=coverage-1" defer></script>
+<script src="./paper-doll.js?v=shoe-cutout-1" defer></script>
+<script src="./avatar-turntable.js?v=fitting-controls" defer></script>
+<script src="./ai-fitting.js?v=campaign-title-opt-in" defer></script></body></html>

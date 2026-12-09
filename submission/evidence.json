@@ -1,0 +1,146 @@
+{
+  "items": {
+    "OPS-01": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-01_draft.png",
+        "note": "法国活动 AI 草稿在预览中；界面要求校验后确认发布。正式视频待录。"
+      }
+    ],
+    "OPS-02": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-02_blocked.png",
+        "note": "概率设为 88% 与 15%，超出 100%，拦截原因出现在工作台。"
+      }
+    ],
+    "OPS-03": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-03_defaults.png",
+        "note": "建议清单逐项标了站点默认、明确指定及待确认的排期、语言等。"
+      }
+    ],
+    "OPS-04": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-04_limits.png",
+        "note": "一句话修改显示 limits.per_user_draws 从 2 到 3。"
+      }
+    ],
+    "OPS-05": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-05_published_stats.png",
+        "note": "V2 发布后，统计仍显示 1 次参与、1 名玩家及 1 份已发奖。另有 M02 快照；同一用户的完整视频待录。"
+      }
+    ],
+    "OPS-06": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-06_rollback.png",
+        "note": "V3 注明回滚至 V1，V2、V1 历史仍可见。正式视频待录。"
+      }
+    ],
+    "OPS-07": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-07_GB.png",
+        "note": "复制至 GB 后规则与文案使用 en-GB，按 Europe/London 重置，当地券细节待配置。"
+      },
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-07_GBP_currency.png",
+        "note": "同一复用草稿两档奖励显示 GBP；工作台标出缺失的金额、概率及库存。"
+      }
+    ],
+    "OPS-08": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/OPS-08_rules.png",
+        "note": "法国草稿展示每日 2 次、好友奖励、最多中奖 1 次和巴黎当地零点的摘要。"
+      }
+    ],
+    "CX-E01": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E01_player.png",
+        "note": "法国站试衣间首屏可见角色、开袋与活动入口。"
+      }
+    ],
+    "CX-E02": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E02_E08_prizes.png",
+        "note": "消费者展开规则，看到两档券各 15% 和余量。"
+      }
+    ],
+    "CX-E04": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E04_award.png",
+        "note": "实际中奖券满 80 欧减 10 欧，显示范围和到期时间。"
+      }
+    ],
+    "CX-E05": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E05_no_coupon.png",
+        "note": "本次未获券，造型卡提供保存、分享和查看新单品。"
+      }
+    ],
+    "CX-E06": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E06_zero.png",
+        "note": "用完两次后，同一法国玩家页面显示 0 次。"
+      }
+    ],
+    "CX-E07": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E07_future.png",
+        "note": "未来时间窗口的实际玩家页。"
+      },
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E07_ended.png",
+        "note": "已结束时间窗口的实际玩家页。"
+      }
+    ],
+    "CX-E08": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E02_E08_prizes.png",
+        "note": "领取一份后二档可见剩余 14/15。"
+      }
+    ],
+    "CX-E11": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E11_mobile.png",
+        "note": "375×840 的法国活动玩家页。"
+      }
+    ],
+    "CX-E12": [
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E12_copy.png",
+        "note": "运营核对窗口显示法语活动标题、参与规则及候选券文案。"
+      },
+      {
+        "type": "screenshot",
+        "path": "screenshots/CX-E05_no_coupon.png",
+        "note": "实际未中奖时造型卡给出穿搭点评并明确本次未得券。"
+      }
+    ],
+    "ENG-03": [
+      {
+        "type": "code",
+        "path": "src/backend/engine.py",
+        "lines": "84-99",
+        "note": "SQLite 写事务与进程内锁；扣库存和参与上限更新位于同一事务。另见 draw 方法。"
+      }
+    ]
+  }
+}
